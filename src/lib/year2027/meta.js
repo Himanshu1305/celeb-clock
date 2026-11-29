@@ -76,6 +76,7 @@ export const p2027 = {
   /** @param {string} slug */ festivalHi: slug => `/hi/festivals/2027/${slug}`,
   hinduCalendar: '/hindu-calendar-2027',
   pradosh: '/pradosh-vrat-2027',
+  masikShivratri: '/masik-shivratri-2027',
   numerology: '/numerology-2027',
   chinese: '/chinese-horoscope-2027',
 };
@@ -86,7 +87,7 @@ export function year2027Routes() {
     p2027.rashifalHub, ...RASHI_SLUGS_2027.map((_, i) => p2027.rashifal(i)),
     p2027.rashifalHubHi, ...RASHI_SLUGS_HI_2027.map((_, i) => p2027.rashifalHi(i)),
     p2027.horoscopeHub, ...SIGN_SLUGS_2027.map((_, i) => p2027.horoscope(i)),
-    p2027.hinduCalendar, ...TITHI_LIST_SLUGS_2027.map(s => `/${s}`), p2027.pradosh,
+    p2027.hinduCalendar, ...TITHI_LIST_SLUGS_2027.map(s => `/${s}`), p2027.pradosh, p2027.masikShivratri,
     ...FESTIVAL_SLUGS_2027.map(p2027.festival),
     ...HI_FESTIVAL_SLUGS_2027.map(p2027.festivalHi),
     p2027.numerology, p2027.chinese,
@@ -175,6 +176,11 @@ export function year2027Meta(route) {
     title: 'Pradosh Vrat 2027 Dates: Full List & Puja Time | BornClock',
     description: 'All 25 Pradosh Vrat dates of 2027 with Som, Bhaum and Shani Pradosh, the evening puja window and Trayodashi start and end times (IST, New Delhi) — computed from real Sun and Moon positions.',
     h1: 'Pradosh Vrat 2027 — all dates with puja time',
+  };
+  if (r === p2027.masikShivratri) return {
+    title: 'Masik Shivratri 2027 Dates & Nishita Puja Time | BornClock',
+    description: 'All 13 Masik Shivratri dates of 2027, including Maha Shivratri and Sawan Shivratri, with the Nishita (midnight) puja time and Chaturdashi start and end (IST, New Delhi), computed from real Sun and Moon positions.',
+    h1: 'Masik Shivratri 2027 — all dates with Nishita puja time',
   };
   if ((m = r.match(/^\/(ekadashi|purnima|amavasya)-2027$/))) return TITHI_LIST[/** @type {'ekadashi-2027'} */ (`${m[1]}-2027`)];
   if ((m = r.match(/^\/festivals\/2027\/([a-z-]+)$/))) {

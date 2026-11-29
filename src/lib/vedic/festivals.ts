@@ -844,6 +844,34 @@ export function pradoshDays(year: number): PradoshDay[] {
   return out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : a.dateISO > b.dateISO ? 1 : 0));
 }
 
+export interface ShivratriDay {
+  dateISO: string;
+  /** Amanta month and the purnimanta (North Indian) name of the same Krishna paksha. */
+  month: string;
+  monthPurnimanta: string;
+  /** Chaturdashi start / end (UTC ms). */
+  tithiStart: number;
+  tithiEnd: number;
+  /** The Nishita (midnight muhurta) window (UTC ms) on the night of dateISO. */
+  nishita: [number, number];
+  /** True for the Magha amanta / Phalguna purnimanta one — Maha Shivratri. */
+  maha: boolean;
+}
+
+/** Every Masik (monthly) Shivratri of a year: Krishna Chaturdashi prevailing at Nishita
+ *  (midnight) — exactly the rule and resolution the calendar uses for Maha Shivratri, so the
+ *  Magha one is the Maha Shivratri date (checked in src/lib/year2027/__tests__). */
+export function masikShivratriDays(year: number): ShivratriDay[] {
+  const out: ShivratriDay[] = [];
+  for (const m of amantaMonths(year)) {
+    const d = observanceDate(m, 'Krishna', 14, 'nishita');
+    if (!d.startsWith(String(year))) continue;
+    const s = tithiSpan(m, 'Krishna', 14);
+    out.push({ dateISO: d, month: m.name, monthPurnimanta: purnimantaMonthName(m.name, 'Krishna'), tithiStart: s.start, tithiEnd: s.end, nishita: kalaWindow(d, 'nishita'), maha: m.name === 'Magha' });
+  }
+  return out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : a.dateISO > b.dateISO ? 1 : 0));
+}
+
 /** The exact instant (UTC ms) of each sidereal Sankranti whose festival date is in the year. */
 export function sankrantiInstants(year: number): Array<{ sign: number; dateISO: string; instant: number }> {
   const raw = sankrantis(new Date(Date.UTC(year - 1, 11, 20)), new Date(Date.UTC(year + 1, 0, 10)));

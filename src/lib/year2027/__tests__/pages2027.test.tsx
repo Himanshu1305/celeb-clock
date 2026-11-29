@@ -17,6 +17,7 @@ import { year2027Routes } from '../meta.js';
 import YearForecastPage from '@/pages/year2027/YearForecastPage';
 import FestivalDatePage from '@/pages/year2027/FestivalDatePage';
 import PradoshVrat2027 from '@/pages/year2027/PradoshVrat2027';
+import MasikShivratri2027 from '@/pages/year2027/MasikShivratri2027';
 
 afterEach(() => cleanup());
 
@@ -134,6 +135,16 @@ describe('B14 — rendered pages', () => {
     expect(container.querySelector('[data-testid="pradosh2027-table"] tr[data-date="2027-08-14"]')?.textContent).toMatch(/Shani Pradosh/);
     expect(container.querySelector('[data-testid="jsonld-year2027-faq"]')).toBeTruthy();
     expect(container.textContent).toMatch(/Mahashivratri 2027/);
+    expect(container.textContent).not.toMatch(/scientifically|guarantee|death|disease/i);
+  });
+
+  it('Masik Shivratri 2027 page lists every engine date with FAQ schema and no fear wording', () => {
+    const { container } = renderAt('/masik-shivratri-2027', '/masik-shivratri-2027', <MasikShivratri2027 />);
+    expect(container.querySelector('[data-testid="shivratri2027-h1"]')?.textContent).toBe('Masik Shivratri 2027 — all dates with Nishita puja time');
+    expect(container.querySelectorAll('[data-testid="shivratri2027-table"] tbody tr')).toHaveLength(13);
+    expect(container.querySelector('[data-testid="shivratri2027-table"] tr[data-date="2027-03-06"]')?.textContent).toMatch(/Maha Shivratri/);
+    expect(container.querySelector('[data-testid="shivratri2027-table"] tr[data-date="2027-07-31"]')?.textContent).toMatch(/Sawan Shivratri/);
+    expect(container.querySelector('[data-testid="jsonld-year2027-faq"]')).toBeTruthy();
     expect(container.textContent).not.toMatch(/scientifically|guarantee|death|disease/i);
   });
 

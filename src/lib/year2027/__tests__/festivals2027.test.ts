@@ -3,7 +3,7 @@
  * and equals the date the /festivals/2027 calendar shows.
  */
 import { describe, it, expect } from 'vitest';
-import { computeFestivalCalendar, festivalDetails, tithiDays, pradoshDays } from '@/lib/vedic/festivals';
+import { computeFestivalCalendar, festivalDetails, tithiDays, pradoshDays, masikShivratriDays } from '@/lib/vedic/festivals';
 import { festivals2027 } from '../festivalData';
 import { FESTIVALS_2027 } from '../meta.js';
 import { FESTIVAL_TEXT_EN, FESTIVAL_TEXT_HI } from '../festivalContent';
@@ -97,5 +97,22 @@ describe('Pradosh Vrat 2027 list == festival engine calendar', () => {
     for (const r of rows) expect(r.tithiEnd).toBeGreaterThan(r.tithiStart);
     // drikpanchang.com Shani Pradosha 2027 page: 14 Aug 2027; Mahashivratri eve 5 Mar 2027.
     expect(rows.map(r => r.dateISO)).toEqual(expect.arrayContaining(['2027-08-14', '2027-03-05']));
+  });
+});
+
+describe('Masik Shivratri 2027 list == festival engine', () => {
+  const rows = masikShivratriDays(2027);
+  it('has 13 dates and the Magha one is the calendar\'s Maha Shivratri', () => {
+    expect(rows).toHaveLength(13);
+    const maha = cal.filter(f => f.name === 'Maha Shivratri').map(f => f.dateISO);
+    expect(rows.filter(r => r.maha).map(r => r.dateISO)).toEqual(maha);
+  });
+  it('Chaturdashi covers Nishita on every date and Drik reference dates match', () => {
+    for (const r of rows) {
+      expect(r.tithiStart).toBeLessThanOrEqual(r.nishita[0]);
+      expect(r.tithiEnd).toBeGreaterThan(r.nishita[0]);
+    }
+    // drikpanchang.com/vrats/masik-shivaratri-dates.html?year=2027 (opened 29 Nov 2026), New Delhi.
+    expect(rows.map(r => r.dateISO)).toEqual(['2027-01-05', '2027-02-04', '2027-03-06', '2027-04-05', '2027-05-04', '2027-06-03', '2027-07-02', '2027-07-31', '2027-08-30', '2027-09-28', '2027-10-27', '2027-11-26', '2027-12-25']);
   });
 });
