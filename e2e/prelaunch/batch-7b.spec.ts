@@ -4,7 +4,7 @@
  * Mix of pure-logic (compatibility prose composition) and browser tests (client-rendered
  * content + discoverability). Browser tests run against the vite dev server.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import {
   loveProse, friendshipProse, workProse, aspectName, signDistance, type Sign,
 } from '../../src/lib/compatibilityProse';

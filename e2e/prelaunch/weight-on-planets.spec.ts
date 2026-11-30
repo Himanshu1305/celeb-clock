@@ -3,7 +3,7 @@
  * Pure-logic over src/lib/planetGravity.ts — validation, unit conversion, and one
  * planet result checked against its cited NASA gravity ratio. No browser/servers.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import {
   PLANETS, weightOn, kgToLb, lbToKg, isValidWeight, displayWeight,
 } from '../../src/lib/planetGravity';

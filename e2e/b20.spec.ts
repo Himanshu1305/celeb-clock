@@ -4,10 +4,10 @@
  *   Prod:   BASE_URL=https://bornclock.com npx playwright test e2e/b20.spec.ts
  * Screenshots go to docs/b20/ when SHOTS=1.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import { readFileSync } from 'node:fs';
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:4321';
+const BASE = process.env.BASE_URL ?? process.env.E2E_BASE_URL ?? 'http://localhost:4321';
 const SHOTS = process.env.SHOTS === '1';
 test.use({ baseURL: BASE });
 // The cookie banner covers the city list on a phone; decline non-essential cookies up front.

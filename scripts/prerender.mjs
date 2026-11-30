@@ -403,6 +403,7 @@ async function launchBrowser() {
   const puppeteerCore = puppeteer.default || puppeteer;
 
   const LOCAL_CHROME_PATHS = [
+    ...(process.env.PW_CHROMIUM ? [process.env.PW_CHROMIUM] : []),
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium-browser',

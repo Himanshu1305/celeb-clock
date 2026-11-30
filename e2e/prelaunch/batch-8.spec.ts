@@ -2,7 +2,7 @@
  * Suite — batch-8.spec.ts  (BATCH-8 browser: P3 DobInput UX, P1 compat depth, P5 nav,
  * P6 routing/grid, P2 gift). Runs against the vite dev server.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // ── P3 — DobInput behaviour on the homepage hero ────────────────────────────────
 test.describe('P3 — DobInput', () => {

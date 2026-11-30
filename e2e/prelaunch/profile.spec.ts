@@ -4,7 +4,7 @@
  * Subscriber [mocked]: "N of 9" balance present (profiles REST + get-credits mocked).
  * Invoices card shows the no-purchase empty-state line.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, type TestUser } from '../helpers/db';
 
 let freeUser: TestUser;

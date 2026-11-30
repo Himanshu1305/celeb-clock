@@ -6,7 +6,7 @@
  * /pricing and /upgrade agree on subscription prices in both currencies.
  * Geo is mocked (ipapi) for determinism.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 async function mockGeo(page: Page, code: 'IN' | 'US') {
   const name = code === 'IN' ? 'India' : 'United States';

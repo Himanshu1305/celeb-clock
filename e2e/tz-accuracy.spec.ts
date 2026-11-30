@@ -1,7 +1,7 @@
 // fix-timezone-accuracy — real-use browser tests (staging; real engine, real geocoder,
 // no mocks). Expected Moon/zone values come from the independent reference
 // (src/lib/timezone/__tests__/fixtures/independent-reference.json).
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 async function pickCity(page: Page, testid: string, query: string, label: string) {
   const input = page.getByTestId(testid);

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // P5 real-use checks on the live preview. Each asserts a real result renders
 // from the real (unmocked) API — not just that a page loaded.

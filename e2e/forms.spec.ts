@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Form validation', () => {
   test('/contact form has required fields', async ({ page }) => {

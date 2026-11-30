@@ -6,12 +6,12 @@
  * (NOTES-admin-roles.sql) with no code path to unit-test; its security boundary is the
  * existing has_role RLS.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const DIST = resolve(process.cwd(), 'dist');
-const WORKER = 'http://localhost:3001';
+const WORKER = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 const html = (route: string) => readFileSync(resolve(DIST, route.replace(/^\//, ''), 'index.html'), 'utf-8');
 const distExists = existsSync(resolve(DIST, 'index.html'));
 

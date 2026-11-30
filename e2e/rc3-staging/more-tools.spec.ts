@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // RC3 Rule-4 — second batch of real submissions on the LIVE staging worker:
 // the birth-time Vedic section (the lagna-crash fix, Item 2 bug #3), plus

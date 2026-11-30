@@ -8,7 +8,7 @@
  * This test does NOT attempt to download PDFs — it validates that the locked
  * preview renders cleanly for varied inputs.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 async function fillDob(page: Page, dob: string) {
   const [y, m, d] = dob.split('-');

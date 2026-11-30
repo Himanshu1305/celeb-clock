@@ -2,7 +2,7 @@
  * 09-mobile — Mobile viewport (390×844) layout and interaction tests.
  * Checks no horizontal scroll, hamburger open/close, touch target sizes.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 test.use({ viewport: { width: 390, height: 844 } });
 

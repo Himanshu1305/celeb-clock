@@ -8,7 +8,7 @@
  * function against the live Supabase project (throwaway user only). It fires the
  * function's internal notification email once per run — harmless.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, fetchProfile, db, type TestUser } from '../helpers/db';
 
 const created: TestUser[] = [];

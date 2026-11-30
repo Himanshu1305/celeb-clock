@@ -2,7 +2,7 @@
  * Suite — batch-9.spec.ts  (browser: P3/P4/P6/P8/P9/P10 + A3 prior-batch regression checks).
  * Runs against the vite dev server.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 // Type "14/12/1990" continuously into a DobInput (single focus, per-key).
 async function typeDob(page, dd: string, mm: string, yyyy: string) {

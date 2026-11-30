@@ -2,9 +2,9 @@
  * 07-subscriptions — Upgrade page structure + create-subscription API validation.
  * Does NOT create real subscriptions — tests input validation and method guards only.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
-const API = 'http://localhost:3001';
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 const FAKE_USER = '00000000-0000-0000-0000-000000000000';
 
 // ── Upgrade page ──────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 // RC3 Testing §2 — negative/edge handling at the real UI layer. Form-level validation
 // is engine/logic, browser-independent; run on the default project set. These confirm

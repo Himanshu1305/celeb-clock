@@ -4,7 +4,7 @@
  * /api/report-entitlement per state and asserts the exact card strings.
  * ?currency=INR forces a single currency so the ₹-XOR-$ invariant is deterministic.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, type TestUser } from '../helpers/db';
 
 let user: TestUser;

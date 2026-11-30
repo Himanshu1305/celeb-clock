@@ -3,7 +3,7 @@
  * Verifies that auth pages render, nav shows correct state for guests,
  * and report generation works for unauthenticated users.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 async function fillDob(page: Page, dob: string) {
   const [y, m, d] = dob.split('-');

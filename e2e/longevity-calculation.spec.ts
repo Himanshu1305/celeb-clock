@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from './fixtures';
 import { completeQuiz } from './helpers';
 
 // Helper: extract forecast number from results page

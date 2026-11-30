@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Tarot Card by Birthday', () => {
   test('page loads with h1 and card selection', async ({ page }) => {

@@ -4,7 +4,7 @@
  * sign-out clears session / /profile redirects when logged out.
  * (1,2,6 = real-inbox items on the founder's manual list.)
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, TEST_PASSWORD, type TestUser } from '../helpers/db';
 
 let confirmed: TestUser;

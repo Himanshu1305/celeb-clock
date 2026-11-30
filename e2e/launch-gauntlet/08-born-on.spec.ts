@@ -1,7 +1,7 @@
 /**
  * 08-born-on — Born-on page suite: content, navigation, graceful error handling.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 test('/born-on index renders all 12 months', async ({ page }) => {
   await page.goto('/born-on');

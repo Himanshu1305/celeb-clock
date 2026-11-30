@@ -6,7 +6,7 @@
  * is a live content test on /born-in-may. Phase 5 (compatibility Western label + nav)
  * asserts prerendered content + footer discoverability.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { purchaseEmailSubject, purchaseEmailHasAttachment } from '../../api/_invoice-email';

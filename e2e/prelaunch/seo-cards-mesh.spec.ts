@@ -9,7 +9,7 @@
  *   og:image present + twitter:image + the referenced .webp resolves on disk,
  *   and the type's mesh block renders (its links appear in the HTML).
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 

@@ -2,7 +2,7 @@
  * Suite — batch-9-logic.spec.ts  (pure logic: P2 stale-chunk retry, P7 life-expectancy facts)
  * No browser/servers.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { loadWithReload, isChunkLoadError, type ReloadDeps } from '../../src/lib/lazyWithRetry';

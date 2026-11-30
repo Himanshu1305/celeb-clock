@@ -9,7 +9,7 @@
  *   4. delayed session → the fetch AWAITS getSession before querying (not anon-first).
  *   5. grantPromo / revoke error paths return the DB message (component surfaces it).
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import {
   loadAdminUsers,
   grantPromoDays,

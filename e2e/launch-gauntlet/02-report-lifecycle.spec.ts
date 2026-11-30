@@ -3,7 +3,7 @@
  * locked-preview state: cover + twins visible, sections 3-7 show lock placeholder,
  * unlock CTA present, download button hidden.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 const FORM_DOB = '1990-06-15';
 const FORM_NAME = 'Gauntlet Test';

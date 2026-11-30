@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const PUBLIC_ROUTES = [
   { path: '/', title: 'BornClock', h1Contains: 'decoded' },

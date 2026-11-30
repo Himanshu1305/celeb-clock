@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // FINAL Rule-4: real use of the NEW P1–P5 interactive tools on the LIVE staging
 // worker (not mocked), across Chromium desktop / WebKit iPhone / Android Chrome.

@@ -1,7 +1,7 @@
 /**
  * 01-public-pages — Every public route loads without console errors or crashes.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 const PUBLIC_ROUTES = [
   { path: '/', titleContains: 'BornClock' },

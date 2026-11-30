@@ -4,7 +4,7 @@
  * "Outside India" → $6.99 in the modal; India→Karnataka → ₹199. STOPS at the modal
  * — never completes a payment (invoice counters stay at 1001).
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, type TestUser } from '../helpers/db';
 
 let user: TestUser;

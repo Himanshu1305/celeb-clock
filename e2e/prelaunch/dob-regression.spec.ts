@@ -6,7 +6,7 @@
  * focus-after-advance and never the field VALUE after two digits, so the stale-closure
  * pad-on-advance-blur ("31"→"03", "05"→"00") went uncaught. These assert the value per key.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 test.describe('P1 — DobInput realistic typing (homepage hero)', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); await page.waitForLoadState('networkidle'); });

@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-const BASE = process.env.PLAYWRIGHT_BASE_URL || 'https://staging.bornclock.com';
+const BASE = process.env.PLAYWRIGHT_BASE_URL || process.env.E2E_BASE_URL || 'https://staging.bornclock.com';
 
 test.describe('Born-On Page — Birthday Report CTA', () => {
 

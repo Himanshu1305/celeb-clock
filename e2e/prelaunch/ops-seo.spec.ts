@@ -3,9 +3,9 @@
  * Admin guard, create-order sentinel, renamed-route 301, sitemap size,
  * per-page title/canonical uniqueness, hub pages 200 + h1.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
-const API = 'http://localhost:3001';   // worker directly (301s + api live here)
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';   // worker directly (301s + api live here)
 
 test('/admin redirects a normal (guest) user away', async ({ page }) => {
   await page.goto('/admin');

@@ -9,7 +9,7 @@
  *
  * Requires vite :3000 + api backend :3001 (see gauntlet.config.ts).
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // RC3 Rule-4: real birth details entered, real form submitted, real (unmocked) API
 // responds, correct result renders — on the LIVE staging worker. These cover the

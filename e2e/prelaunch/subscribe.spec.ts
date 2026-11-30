@@ -5,10 +5,10 @@
  * blog UI success + inline-validation states. Uses the .invalid test domain so no
  * real email is ever sent; rows are cleaned up in afterAll.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { db, testEmail } from '../helpers/db';
 
-const API = 'http://localhost:3001';
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 const emails: string[] = [];
 
 test.afterAll(async () => {

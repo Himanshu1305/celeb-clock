@@ -7,7 +7,7 @@
  * Some checks are unit-style (validateDob, getNationalDays) and import the source
  * modules directly (Playwright transpiles TS). The rest drive the dev server.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import { validateDob } from '../../src/data/rhythmFraming';
 import { getNationalDays } from '../../src/data/nationalDays';
 import { MONTH_HUB_DATA } from '../../src/data/monthHubData';

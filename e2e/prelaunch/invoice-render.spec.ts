@@ -3,7 +3,7 @@
  * NO payments, NO invoice-counter mutation. Imports generateInvoiceHTML directly
  * and asserts on the rendered HTML for three tax modes. (73 proven in Studio.)
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { generateInvoiceHTML, type InvoiceRecord } from '../../src/lib/invoice-generator';
 
 const REGD_ADDRESS = 'A206, Aparna Sarovar Zenith';   // must appear ONCE (footer only)

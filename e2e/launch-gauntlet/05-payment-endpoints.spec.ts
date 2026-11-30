@@ -6,9 +6,9 @@
  *
  * Requires: vercel dev running on :3001 with .env.local loaded.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
-const API = 'http://localhost:3001';
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 const FAKE_SLUG = 'gauntlet-nonexistent-slug-xyz';
 const FAKE_USER = '00000000-0000-0000-0000-000000000000';
 

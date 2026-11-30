@@ -9,7 +9,7 @@
  * "Compatibility" is de-duplicated (Vedic only), no route is duplicated across
  * categories, mobile parity holds, and the Admin tab stays guest-invisible.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 const desktopNav = (page: Page) => page.locator('nav.hidden.md\\:flex').first();
 

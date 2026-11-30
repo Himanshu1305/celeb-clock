@@ -28,6 +28,14 @@ const LOCAL_ONLY_SPECS = [
 const BASE_URL = process.env.E2E_BASE_URL || 'https://staging.bornclock.com';
 // Set PW_CHROMIUM to a Chromium binary when Playwright's own browser is not installed.
 const launchOptions = process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {};
+// Part I.21: pre-dismiss the cookie-consent banner so it can't overlap/intercept clicks — for
+// whichever origin the suite runs against (it used to be pinned to staging + :4173 only).
+const CONSENT = JSON.stringify({ essential: true, analytics: true, marketing: true, timestamp: '2026-01-01T00:00:00.000Z', version: '1.0' });
+const storageState = {
+  cookies: [],
+  origins: [...new Set([new URL(BASE_URL).origin, 'https://staging.bornclock.com', 'http://localhost:4173'])]
+    .map(origin => ({ origin, localStorage: [{ name: 'cookie_consent', value: CONSENT }] })),
+};
 
 export default defineConfig({
   testDir: './e2e',
@@ -39,9 +47,7 @@ export default defineConfig({
   timeout: 30000,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    // Part I.21: pre-dismiss the cookie-consent banner globally so it can't
-    // overlap/intercept clicks (Part D/H finding). Low-risk baseline localStorage.
-    storageState: 'e2e/.playwright-consent.json',
+    storageState,
     baseURL: BASE_URL,
     launchOptions,
     trace: 'on-first-retry',

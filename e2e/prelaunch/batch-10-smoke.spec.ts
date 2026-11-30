@@ -3,7 +3,7 @@
  * One smoke test per new route: h1 present + non-empty, unique page-specific title,
  * and no uncaught page errors. Runs against the vite dev server.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 const ROUTES: { path: string; title: RegExp }[] = [
   { path: '/life-expectancy-india',      title: /Life Expectancy in India/i },
