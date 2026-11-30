@@ -133,17 +133,18 @@ test.describe('FIX 3 — /api/contact send verification (delivery)', () => {
   });
 });
 
-test.describe('FIX 2 — prerendered homepage carries the science-card row', () => {
+test.describe('FIX 2 — prerendered homepage carries the science tools', () => {
   // The bug was a stale edge-cached shell WITHOUT the row. The prerendered artifact (source of
   // truth for what gets deployed) must always contain the row + all three card hrefs; if this
   // fails, the homepage will ship without the row regardless of edge caching.
-  test('dist/index.html contains the row section and all three card hrefs', () => {
+  test('dist/index.html contains the Science column and its tool hrefs', () => {
     let html: string;
     try { html = readFileSync(resolve(process.cwd(), 'dist/index.html'), 'utf8'); }
     catch { test.skip(true, 'dist/index.html not built — run after `npm run build`'); return; }
-    expect(html).toContain('science-card-row');
-    for (const href of ['/biological-age', '/country-comparison', '/energy-forecast']) {
-      expect(html).toContain(`href="${href}"`);
+    // Homepage redesign: the card row became the #science column (src/pages/Index.tsx).
+    expect(html).toContain('id="science"');
+    for (const href of ['/life-expectancy', '/biological-age', '/country-comparison', '/weight-on-planets']) {
+      expect(html).toMatch(new RegExp(`href="${href}/?"`));
     }
   });
 });

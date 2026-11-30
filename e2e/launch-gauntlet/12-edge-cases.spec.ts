@@ -9,6 +9,7 @@
  *
  * Requires vite :3000 + api backend :3001 (see gauntlet.config.ts).
  */
+import { requireBackend } from '../helpers/backend';
 import { test, expect } from '../fixtures';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -76,6 +77,7 @@ test('birthday-report: impossible date (Feb 29 non-leap) shows validation error'
 
 for (const slug of ['february-29', 'december-31']) {
   test(`/born-on/${slug} renders without crash and shows celebrity cards`, async ({ page }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
     const errs = trackPageErrors(page);
     await page.goto(`/born-on/${slug}`);
     await page.waitForLoadState('networkidle');
@@ -117,6 +119,7 @@ for (const route of STATIC_ROUTES) {
 // ── 4. Mobile 390px + mocked IN visitor → CountryExtrasSection (geo fix) ──────
 
 test('mobile 390px: CountryExtrasSection shows for IN visitor and stays visible (no flash)', async ({ page, context }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
   await page.setViewportSize({ width: 390, height: 844 });
   // Seed the resolved-country cache the Phase-1 hook reads synchronously.
   await context.addInitScript(() => {
@@ -171,6 +174,7 @@ test('/biological-age loads without crash and shows quiz UI', async ({ page }) =
 // BUG-AUDIT.md). Guest-created reports are is_paid=false → locked preview.
 
 test('report: guest-created report renders a locked preview with unlock CTA', async ({ page }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
   await page.goto('/birthday-report');
   await page.waitForLoadState('networkidle');
   await page.locator('input[placeholder*="Priya"]').first().fill('Preview Lock Test');

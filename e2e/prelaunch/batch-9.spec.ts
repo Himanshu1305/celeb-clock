@@ -14,26 +14,28 @@ async function typeDob(page, dd: string, mm: string, yyyy: string) {
 test.describe('P4 — planets link + dedupe', () => {
   test('homepage planets teaser links /weight-on-planets (not /planetary-age)', async ({ page }) => {
     await page.goto('/'); await page.waitForLoadState('networkidle');
-    await expect(page.locator('a[href="/weight-on-planets"]').first()).toBeVisible();
+    await expect(page.locator(':is(a[href="/weight-on-planets"],a[href="/weight-on-planets/"])').first()).toBeVisible();
   });
   test('/planetary-age no longer has a weight input; cross-links /weight-on-planets', async ({ page }) => {
     await page.goto('/planetary-age'); await page.waitForLoadState('networkidle');
-    await expect(page.locator('a[href="/weight-on-planets"]').first()).toBeVisible();
+    await expect(page.locator(':is(a[href="/weight-on-planets"],a[href="/weight-on-planets/"])').first()).toBeVisible();
     // the interactive weight calculator (a number input for weight) is gone
     await expect(page.locator('input[placeholder="e.g. 70"], input[placeholder="e.g. 154"]')).toHaveCount(0);
   });
 });
 
-// ── P10 — homepage science card row ──────────────────────────────────────────────
-test.describe('P10 — science card row', () => {
-  test('three cards with correct hrefs render; row present at 390px', async ({ page }) => {
+// ── P10 — homepage science tools ─────────────────────────────────────────────────
+// The homepage redesign replaced the three-card "science-card-row" with a Science column
+// (#science, SCIENCE_TOOLS in src/pages/Index.tsx); the science tools must still be one click away.
+test.describe('P10 — homepage science column', () => {
+  test('science tools render with correct hrefs; column present at 390px', async ({ page }) => {
     for (const w of [1280, 390]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto('/'); await page.waitForLoadState('networkidle');
-      const row = page.getByTestId('science-card-row');
+      const row = page.locator('#science');
       await expect(row).toBeVisible();
-      for (const href of ['/biological-age', '/country-comparison', '/energy-forecast']) {
-        await expect(row.locator(`a[href="${href}"]`)).toBeVisible();
+      for (const href of ['/life-expectancy', '/biological-age', '/country-comparison', '/weight-on-planets']) {
+        await expect(row.locator(`:is(a[href="${href}"],a[href="${href}/"])`)).toBeVisible();
       }
     }
   });
@@ -142,6 +144,6 @@ test.describe('A3 — prior-batch regressions', () => {
     await page.locator('nav.hidden.md\\:flex [data-testid="nav-cat-science"]').click();
     const menu = page.locator('[role="menu"]').last();
     await menu.waitFor({ state: 'visible' });
-    await expect(menu.locator('a[href="/life-expectancy"]')).toBeVisible();
+    await expect(menu.locator(':is(a[href="/life-expectancy"],a[href="/life-expectancy/"])')).toBeVisible();
   });
 });

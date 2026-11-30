@@ -1,4 +1,5 @@
-import { test, expect } from './fixtures';
+import { navHrefs } from './helpers/nav';
+import { test, expect, LOCAL_RUN } from './fixtures';
 
 const BASE = process.env.PLAYWRIGHT_BASE_URL || process.env.E2E_BASE_URL || 'https://staging.bornclock.com';
 
@@ -68,7 +69,8 @@ test.describe('Celebrity Pages — E2E', () => {
     await expect(page.locator('[data-testid="celebrity-page"]')).toBeVisible();
     expect(await page.locator('h1').count()).toBe(1);
     await expect(page.locator('[data-testid="facts-table"]')).toBeVisible();
-    expect(await page.locator('[data-testid="faq-question"]').count()).toBe(5);
+    // B23 added a sixth question; the profile must show at least five.
+    expect(await page.locator('[data-testid="faq-question"]').count()).toBeGreaterThanOrEqual(5);
   });
   test('TC-E2E-10: Person schema present', async ({ page }) => {
     await loadFirstWorking(page);
@@ -79,7 +81,7 @@ test.describe('Celebrity Pages — E2E', () => {
     }
     expect(found).toBe(true);
   });
-  test('TC-E2E-11: FAQPage schema has 5 questions', async ({ page }) => {
+  test('TC-E2E-11: FAQPage schema matches the visible FAQ (≥5 questions)', async ({ page }) => {
     await loadFirstWorking(page);
     await page.waitForLoadState('networkidle');
     let count = 0;
@@ -89,7 +91,8 @@ test.describe('Celebrity Pages — E2E', () => {
         if (d['@type'] === 'FAQPage') count = Math.max(count, d.mainEntity?.length || 0);
       } catch { /* */ }
     }
-    expect(count).toBe(5);
+    expect(count).toBeGreaterThanOrEqual(5);
+    expect(count).toBe(await page.locator('[data-testid="faq-question"]').count());
   });
   test('TC-E2E-12: CTA links to birthday report', async ({ page }) => {
     await loadFirstWorking(page);
@@ -134,6 +137,12 @@ test.describe('Celebrity Pages — E2E', () => {
   });
   test('TC-E2E-16: homepage links to /celebrity/', async ({ page }) => {
     await page.goto(BASE);
+    await page.waitForLoadState('networkidle');
+    // The link is in the footer ("Celebrity profiles"), which renders as it scrolls into view.
+    await expect.poll(async () => {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+      return page.locator('footer a[href*="/celebrity/"]').count();
+    }, { timeout: 15_000 }).toBeGreaterThan(0);
     expect(await page.locator('a[href*="/celebrity/"]').count()).toBeGreaterThanOrEqual(1);
   });
   test('TC-E2E-17: born-on page links to celebrity profiles', async ({ page }) => {
@@ -141,9 +150,10 @@ test.describe('Celebrity Pages — E2E', () => {
     await expect(page.locator('a[href*="/celebrity/"]').first()).toBeVisible();
     expect(await page.locator('a[href*="/celebrity/"]').count()).toBeGreaterThanOrEqual(1);
   });
-  test('TC-E2E-18: Explore nav has celebrity link', async ({ page }) => {
+  test('TC-E2E-18: site nav has celebrity link', async ({ page }) => {
     await page.goto(BASE);
-    expect(await page.locator('a[href*="/celebrity/"]').count()).toBeGreaterThanOrEqual(1);
+    await page.waitForLoadState('networkidle');
+    expect(await navHrefs(page)).toContain('/celebrity');
   });
 
   // MOBILE
@@ -161,12 +171,14 @@ test.describe('Celebrity Pages — E2E', () => {
 
   // PERFORMANCE
   test('TC-E2E-21: celebrity index under 3 seconds', async ({ page }) => {
+    test.skip(LOCAL_RUN, 'load-time budgets are only meaningful against the deployed CDN');
     const start = Date.now();
     await page.goto(`${BASE}/celebrity/`);
     await page.waitForLoadState('networkidle');
     expect(Date.now() - start).toBeLessThan(3000);
   });
   test('TC-E2E-22: celebrity page under 3 seconds', async ({ page }) => {
+    test.skip(LOCAL_RUN, 'load-time budgets are only meaningful against the deployed CDN');
     const start = Date.now();
     await loadFirstWorking(page);
     await page.waitForLoadState('networkidle');
@@ -192,7 +204,7 @@ test.describe('Celebrity Pages — E2E', () => {
     const res = await page.goto(`${BASE}/born-on/august-6/india/`);
     expect(res?.status()).toBe(200);
     const title = await page.title();
-    expect(title.toLowerCase()).toContain('august 6');
+    expect(title.toLowerCase()).toMatch(/august 6|6 august/); // India pages use "6 August Birthday: …"
     expect(title.toLowerCase()).not.toBe('bornclock');
   });
 

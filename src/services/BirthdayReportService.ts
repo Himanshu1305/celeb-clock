@@ -353,7 +353,9 @@ export async function getReport(slug: string): Promise<any | null> {
     const res = await fetch(`/api/report?slug=${encodeURIComponent(slug)}`, {
       headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
     });
-    if (!res.ok) return null;
+    // Release an unread error body: Chrome otherwise keeps the request open until GC, so the
+    // page never goes network-idle (the expired-report page hung every e2e idle wait).
+    if (!res.ok) { res.body?.cancel().catch(() => {}); return null; }
     const data = await res.json();
     return data && data.report_data ? data : null;
   } catch {

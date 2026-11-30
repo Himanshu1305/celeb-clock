@@ -18,6 +18,7 @@ import { join, extname } from 'node:path';
 import worker from '../functions/_worker';
 
 const PORT = Number(process.argv[2] ?? 4400);
+const SERVE_ORIGIN = process.env.E2E_SERVE_HOST ?? 'https://bornclock.com';
 const DIST = 'dist';
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css',
@@ -64,19 +65,27 @@ createServer(async (req, res) => {
   try {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
-    const url = `http://localhost:${PORT}${req.url ?? '/'}`;
+    // The worker sees the PRODUCTION host, so the suite tests what bornclock.com serves (real
+    // robots.txt, indexable X-Robots-Tag, production-only redirects) rather than the
+    // staging/preview behaviour (Disallow-all robots, noindex everywhere). E2E_SERVE_HOST overrides.
+    const url = `${SERVE_ORIGIN}${req.url ?? '/'}`;
     const body = chunks.length && req.method !== 'GET' && req.method !== 'HEAD' ? Buffer.concat(chunks) : undefined;
     const r: Response = await worker.fetch(
-      new Request(url, { method: req.method, headers: req.headers as Record<string, string>, body, redirect: 'manual' }),
+      new Request(url, { method: req.method, headers: { ...(req.headers as Record<string, string>), host: new URL(SERVE_ORIGIN).host }, body, redirect: 'manual' }),
       env as never,
       { waitUntil() {}, passThroughOnException() {} } as never,
     );
     const headers: Record<string, string> = {};
     r.headers.forEach((v, k) => { if (k !== 'content-encoding' && k !== 'content-length') headers[k] = v; });
     // Absolute redirects to the production host stay on this server.
-    if (headers.location) headers.location = headers.location.replace(/^https:\/\/(www\.)?bornclock\.com/, `http://localhost:${PORT}`);
+    if (headers.location) headers.location = headers.location.replace(/^https?:\/\/(www\.)?(staging\.)?bornclock\.com/, `http://localhost:${PORT}`);
+    // Send a real Content-Length like Cloudflare does: with chunked framing Chrome leaves an
+    // unread error body (e.g. a 404 the app checks with res.ok and never reads) "in flight",
+    // so the page never reaches network idle.
+    const buf = Buffer.from(await r.arrayBuffer());
+    headers['content-length'] = String(buf.length);
     res.writeHead(r.status, headers);
-    res.end(Buffer.from(await r.arrayBuffer()));
+    res.end(buf);
   } catch (e) {
     res.writeHead(500, { 'content-type': 'text/plain' });
     res.end(String((e as Error)?.stack ?? e));

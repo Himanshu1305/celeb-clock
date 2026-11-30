@@ -93,5 +93,5 @@ test('Trust strip carries a "How we test" link to /how-it-works', async ({ page 
   await page.goto('/manglik/');
   const link = page.getByTestId('trust-strip-link');
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('href', '/how-it-works#vedic');
+  await expect(link).toHaveAttribute('href', /^\/how-it-works\/?#vedic$/);
 });

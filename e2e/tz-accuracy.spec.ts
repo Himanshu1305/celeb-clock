@@ -3,6 +3,10 @@
 // (src/lib/timezone/__tests__/fixtures/independent-reference.json).
 import { test, expect, type Page } from './fixtures';
 
+// "Chitra pada 3" — the word "pada" carries a glossary tooltip (TermTip) whose screen-reader
+// text "(What does pada mean?)" sits between the word and the number.
+const padaText = (nak: string, pada: number) => new RegExp(`${nak} pada(?: \\([^)]*\\))? ${pada}\\b`);
+
 async function pickCity(page: Page, testid: string, query: string, label: string) {
   const input = page.getByTestId(testid);
   await input.fill(query);
@@ -51,12 +55,12 @@ test.describe('Kundali Matching — foreign births', () => {
     await expect(page.getByTestId('kmatch-place-b')).toHaveText('Pontiac, Michigan, USA');
     await expect(page.getByTestId('kmatch-tz-b')).toContainText('America/Detroit · UTC−05:00');
     await expect(page.getByTestId('kmatch-moon-b')).toContainText('Tula 0.28°');
-    await expect(page.getByTestId('kmatch-moon-b')).toContainText('Chitra pada 3');
+    await expect(page.getByTestId('kmatch-moon-b')).toContainText(padaText('Chitra', 3));
     await expect(page.getByTestId('kmatch-lagna-b')).toContainText('Makara');
     await expect(page.getByTestId('kmatch-note-b').first()).toHaveText('Moon is near a sign boundary. A small birth-time difference can change this result. Please double-check the birth time.');
     await expect(page.getByTestId('kmatch-tz-a')).toContainText('Asia/Kolkata · UTC+05:30');
     await expect(page.getByTestId('kmatch-moon-a')).toContainText('Meena');
-    await expect(page.getByTestId('kmatch-moon-a')).toContainText('Revati pada 1');
+    await expect(page.getByTestId('kmatch-moon-a')).toContainText(padaText('Revati', 1));
     await expect(page.getByTestId('kmatch-method')).toHaveText('Sidereal (Lahiri), computed from your exact birthplace and local time.');
 
     // Full 8-koota table. Timezone-dependent kootas match Astrotalk exactly; Vashya/Yoni/Gana
@@ -76,7 +80,7 @@ test.describe('Kundali Matching — foreign births', () => {
     await expect(page.getByTestId('kmatch-tz-a')).toContainText('Australia/Sydney · UTC+11:00');
     await expect(page.getByTestId('kmatch-tz-b')).toContainText('Australia/Brisbane · UTC+10:00');
     await expect(page.getByTestId('kmatch-moon-a')).toContainText('Dhanu 2.2'); // ref 2.259°
-    await expect(page.getByTestId('kmatch-moon-a')).toContainText('Mula pada 1');
+    await expect(page.getByTestId('kmatch-moon-a')).toContainText(padaText('Mula', 1));
     await expect(page.getByTestId('kmatch-moon-b')).toContainText('Dhanu 2.8'); // ref 2.817°
     await expect(page.getByTestId('kmatch-lagna-a')).toContainText('Vrishabha');
     await expect(page.getByTestId('kmatch-lagna-b')).toContainText('Mithuna');
@@ -92,9 +96,9 @@ test.describe('Kundali Matching — foreign births', () => {
     await expect(page.getByTestId('kmatch-tz-a')).toContainText('Europe/London · UTC+01:00');
     await expect(page.getByTestId('kmatch-tz-b')).toContainText('Europe/Berlin · UTC+02:00');
     await expect(page.getByTestId('kmatch-moon-a')).toContainText('Tula');
-    await expect(page.getByTestId('kmatch-moon-a')).toContainText('Swati pada 3');
+    await expect(page.getByTestId('kmatch-moon-a')).toContainText(padaText('Swati', 3));
     await expect(page.getByTestId('kmatch-moon-b')).toContainText('Kumbha');
-    await expect(page.getByTestId('kmatch-moon-b')).toContainText('Shatabhisha pada 1');
+    await expect(page.getByTestId('kmatch-moon-b')).toContainText(padaText('Shatabhisha', 1));
     await expect(page.getByTestId('kmatch-lagna-a')).toContainText('Dhanu');
     await expect(page.getByTestId('kmatch-lagna-b')).toContainText('Vrishabha');
     await expect(page.getByTestId('kmatch-koota-total')).toHaveText('20 / 36');
@@ -125,7 +129,7 @@ test.describe('Kundali — foreign birth', () => {
     await expect(page.getByTestId('kundali-birth-data-lagna')).toContainText('Simha 2.0'); // ref 2.013°
     await expect(page.getByTestId('kundali-lagna')).toContainText('Simha');
     await expect(page.getByTestId('kundali-birth-data-moon')).toContainText('Meena');
-    await expect(page.getByTestId('kundali-birth-data-moon')).toContainText('Revati pada 4');
+    await expect(page.getByTestId('kundali-birth-data-moon')).toContainText(padaText('Revati', 4));
     // Moon 359.82° is 0.18° from the Meena/Mesha edge → boundary note.
     await expect(page.getByTestId('kundali-birth-data-note').first()).toContainText('Moon is near a sign boundary.');
     await expect(page.getByTestId('kundali-birth-data-method')).toHaveText('Sidereal (Lahiri), computed from your exact birthplace and local time.');

@@ -3,6 +3,7 @@
  * locked-preview state: cover + twins visible, sections 3-7 show lock placeholder,
  * unlock CTA present, download button hidden.
  */
+import { requireBackend } from '../helpers/backend';
 import { test, expect, type Page } from '../fixtures';
 
 const FORM_DOB = '1990-06-15';
@@ -16,6 +17,8 @@ async function fillDob(page: Page, dob: string) {
 }
 
 test.describe('Birthday report creation and locked preview', () => {
+  test.beforeAll(requireBackend); // creates real reports (Supabase)
+  test.beforeEach(requireBackend);
   let reportUrl = '';
 
   test('form submits and redirects to /report/[slug]', async ({ page }) => {

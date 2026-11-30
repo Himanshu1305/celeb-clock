@@ -10,6 +10,7 @@
  *
  * Requires: Vite dev server on localhost:3000.
  */
+import { requireBackend } from '../helpers/backend';
 import { test, expect, type Page } from '../fixtures';
 
 async function fillDob(page: Page, dob: string) {
@@ -22,6 +23,8 @@ async function fillDob(page: Page, dob: string) {
 const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:3000';
 
 test.describe('F-01 — returnTo links on locked report', () => {
+  test.beforeAll(requireBackend); // creates real reports (Supabase)
+  test.beforeEach(requireBackend);
   let reportUrl: string;
   let slug: string;
 

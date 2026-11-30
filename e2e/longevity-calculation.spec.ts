@@ -53,6 +53,7 @@ test.describe('Longevity calculation — sanity checks', () => {
   });
 
   test('female user gets different baseline to male user', async ({ page }) => {
+    test.setTimeout(90_000); // two full quiz runs
     // Male run
     await completeQuiz(page, { dob: '1985-06-15', gender: 'male' });
     const maleForecast = await getForecastNumber(page);
@@ -73,13 +74,13 @@ test.describe('Longevity calculation — sanity checks', () => {
     await completeQuiz(page, { dob: '1990-01-01' });
 
     // Score card shows "Your Longevity Score" heading — look for score number nearby
-    const scoreCard = page.locator('text=Your Longevity Score').locator('..').locator('..');
+    const scoreCard = page.locator('div.rounded-2xl', { has: page.getByRole('heading', { name: 'Your Longevity Score' }) }).first();
     if (await scoreCard.isVisible({ timeout: 5000 }).catch(() => false)) {
-      const cardText = await scoreCard.innerText();
-      // Extract any 1-3 digit number from the card text
-      const nums = cardText.match(/\b(\d{1,3})\b/g)?.map(Number) ?? [];
-      const scores = nums.filter(n => n > 0 && n <= 100);
-      expect(scores.length).toBeGreaterThan(0);
+      // The score counts up from 0 on reveal — poll until the animated number lands.
+      await expect.poll(async () => {
+        const nums = (await scoreCard.innerText()).match(/\b(\d{1,3})\b/g)?.map(Number) ?? [];
+        return nums.filter(n => n > 0 && n <= 100).length;
+      }, { timeout: 10_000 }).toBeGreaterThan(0);
     }
   });
 

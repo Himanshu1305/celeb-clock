@@ -2,11 +2,13 @@
  * Suite — batch-8.spec.ts  (BATCH-8 browser: P3 DobInput UX, P1 compat depth, P5 nav,
  * P6 routing/grid, P2 gift). Runs against the vite dev server.
  */
+import { norm } from '../helpers/nav';
 import { test, expect, type Page } from '../fixtures';
 
 // ── P3 — DobInput behaviour on the homepage hero ────────────────────────────────
 test.describe('P3 — DobInput', () => {
-  test.beforeEach(async ({ page }) => { await page.goto('/'); await page.waitForLoadState('networkidle'); });
+  // The homepage hero no longer has the DOB trio; the Age Calculator is the canonical DobInput.
+  test.beforeEach(async ({ page }) => { await page.goto('/age-calculator/'); await page.waitForLoadState('networkidle'); });
 
   test('auto-advance on 2 digits (05 in Day → Month focused)', async ({ page }) => {
     await page.locator('#dob-day').first().pressSequentially('05');
@@ -91,7 +93,7 @@ test.describe('P6 — routing + grid', () => {
     const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
     const hrefs = await page.locator('a[href^="/compatibility/"]').evaluateAll(els =>
       els.map(e => (e as HTMLAnchorElement).getAttribute('href')!));
-    const pairHrefs = hrefs.filter(h => /^\/compatibility\/[a-z]+\/[a-z]+$/.test(h));
+    const pairHrefs = hrefs.map(norm).filter(h => /^\/compatibility\/[a-z]+\/[a-z]+$/.test(h));
     // every link is canonical (first sign alphabetically ≤ second) — never a redirect source
     for (const h of pairHrefs) {
       const [, a, b] = h.match(/^\/compatibility\/([a-z]+)\/([a-z]+)$/)!;
@@ -111,7 +113,7 @@ async function menuHrefs(page: Page, trigger: string): Promise<string[]> {
   await menu.waitFor({ state: 'visible' });
   const hrefs = await menu.locator('a[href^="/"]').evaluateAll(els => els.map(e => (e as HTMLAnchorElement).getAttribute('href')!));
   await page.keyboard.press('Escape');
-  return hrefs;
+  return hrefs.map(norm);
 }
 test.describe('P5 — nav', () => {
   test('desktop 1280: Life Expectancy under Science & Longevity; Numerology under Mystic; Gift under Birthday Fun', async ({ page }) => {
@@ -143,7 +145,7 @@ test.describe('P5 — nav', () => {
     await page.goto('/'); await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: /Toggle navigation menu/i }).click();
     for (const href of ['/life-expectancy', '/numerology', '/gift']) {
-      await expect(page.locator(`a[href="${href}"]:visible`).first()).toBeVisible();
+      await expect(page.locator(`:is(a[href="${href}"],a[href="${href}/"]):visible`).first()).toBeVisible();
     }
   });
 });

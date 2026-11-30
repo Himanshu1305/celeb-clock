@@ -8,10 +8,12 @@ test.describe('Form validation', () => {
     const submitBtn = page.locator('button[type="submit"]').or(page.locator('button:has-text("Send")')).first();
     if (await submitBtn.isVisible()) {
       await submitBtn.click();
+      // The form validates in JS (noValidate): an empty submit flags the name field
+      // (aria-invalid) and shows a "Missing information" toast instead of sending.
       const nameInput = page.locator('input[name="name"], input[placeholder*="name"]').first();
       if (await nameInput.isVisible()) {
-        const validity = await nameInput.evaluate((el: HTMLInputElement) => el.validity.valid);
-        expect(validity).toBe(false);
+        await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+        await expect(page.getByText('Missing information').first()).toBeVisible();
       }
     }
   });

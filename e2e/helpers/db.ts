@@ -26,7 +26,7 @@ let _client: SupabaseClient | null = null;
 export function db(): SupabaseClient {
   if (!SUPABASE_URL || !SERVICE_KEY) {
     // No service-role credentials (a local/sandbox run): skip the calling test rather than fail it.
-    try { test.skip(true, 'needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (see e2e/helpers/backend.ts)'); } catch { /* outside a test */ }
+    test.skip(true, 'needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (see e2e/helpers/backend.ts)');
     throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing — run with `set -a; source .env.local; set +a`');
   }
   if (!_client) _client = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });

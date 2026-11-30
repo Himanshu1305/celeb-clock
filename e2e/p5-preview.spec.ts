@@ -1,3 +1,4 @@
+import { requireBackend } from './helpers/backend';
 import { test, expect } from './fixtures';
 
 // P5 real-use checks on the live preview. Each asserts a real result renders
@@ -56,6 +57,7 @@ test.describe('P5-2 conversion funnel', () => {
 
 test.describe('P5-4 born-today photos (free-licensed + credited)', () => {
   test('photo endpoint returns a free image + credit through BornClock', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
     // Depends on the live Wikimedia API; under parallel load its unauthenticated
     // API can transiently rate-limit. Real users hit the 7-day edge cache after
     // the first resolve, so retry a few times to mirror that.

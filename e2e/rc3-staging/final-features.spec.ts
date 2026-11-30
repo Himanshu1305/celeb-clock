@@ -41,23 +41,29 @@ test('Child Kundli — real birth details render a temperament/support reading',
 
 // ── P1: Daily Panchang for a city ──────────────────────────────────────────
 test('Panchang — selecting a city renders the five limbs (tithi/nakshatra)', async ({ page }) => {
+  // The page now opens on today's panchang for a default city, with a city <select>.
   await page.goto('/panchang/');
-  await expect(page.getByTestId('panchang-cities')).toBeVisible({ timeout: 30_000 });
-  await page.locator('[data-testid="panchang-cities"] button').first().click();
-  await expect(page.getByTestId('panchang-limbs')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('panchang-limbs')).toContainText(/Tithi|Paksha|Nakshatra|Yoga|Karana/i);
-  await expect(page.getByTestId('panchang-windows')).toContainText(/Rahu|Gulika|Yamaganda/i);
+  const daily = page.getByTestId('panchang-daily');
+  await expect(daily).toBeVisible({ timeout: 30_000 });
+  await expect(daily).toContainText(/Tithi|Paksha|Nakshatra|Yoga|Karana/i);
+  await expect(daily).toContainText(/Rahu|Gulika|Yamaganda/i);
+  const select = page.getByTestId('panchang-city-select').locator('select').or(page.locator('select[data-testid="panchang-city-select"]')).first();
+  if (await select.count()) {
+    await select.selectOption({ index: 1 });
+    await expect(daily).toContainText(/Tithi|Nakshatra/i, { timeout: 20_000 });
+  }
 });
 
 // ── P1: Rashifal computed per period ───────────────────────────────────────
 test('Rashifal — a sign + period renders a computed, graded forecast', async ({ page }) => {
+  // The daily view moved onto the daily-content mechanism (rashifal-daily); weekly is rashifal-week.
   await page.goto('/rashifal/mesh/today/');
-  await expect(page.getByTestId('rashifal-overview')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('rashifal-daily')).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId('rashifal-periods')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(FAIL_TEXT);
   // Switch to the weekly period and confirm it still renders.
   await page.goto('/rashifal/mesh/week/');
-  await expect(page.getByTestId('rashifal-overview')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('rashifal-week')).toBeVisible({ timeout: 30_000 });
 });
 
 // ── P4: Chinese zodiac yearly forecast ─────────────────────────────────────

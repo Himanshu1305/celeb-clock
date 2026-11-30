@@ -1,9 +1,9 @@
 import { test, expect } from './fixtures';
 
 const PUBLIC_ROUTES = [
-  { path: '/', title: 'BornClock', h1Contains: 'decoded' },
+  { path: '/', title: 'BornClock', h1Contains: 'birth date reveals' },
   { path: '/age-calculator', title: 'Age Calculator', h1Contains: 'Age' },
-  { path: '/life-expectancy', title: 'Life Expectancy', h1Contains: 'Life Expectancy' },
+  { path: '/life-expectancy', title: 'Life Expectancy', h1Contains: 'How long could you live' },
   { path: '/biological-age', title: 'Biological Age', h1Contains: 'Biological Age' },
   { path: '/planetary-age', title: 'Planetary Age', h1Contains: 'universe' },
   { path: '/country-comparison', title: 'Country', h1Contains: 'countries' },
@@ -13,7 +13,7 @@ const PUBLIC_ROUTES = [
   { path: '/numerology', title: 'Numerology', h1Contains: 'Numerology' },
   { path: '/birthstone', title: 'Birthstone', h1Contains: 'Birthstone' },
   { path: '/generation', title: 'Generation', h1Contains: 'Generation' },
-  { path: '/celebrity-birthday', title: 'Celebrity', h1Contains: 'Celebrity' },
+  { path: '/celebrity-birthday', title: 'Celebrity', h1Contains: 'shares my birthday' },
   { path: '/todays-birthdays', title: "Today's Birthdays", h1Contains: 'Birthday' },
   { path: '/birthday-report', title: 'Birthday Report', h1Contains: 'Birthday' },
   { path: '/upgrade', title: 'Upgrade', h1Contains: 'Premium' },
@@ -27,8 +27,9 @@ const PUBLIC_ROUTES = [
   { path: '/biorhythm', title: 'Biorhythm', h1Contains: 'Biorhythm' },
   { path: '/compatibility', title: 'Compatibility', h1Contains: 'Compatibility' },
   { path: '/rashi-ratna', title: 'Rashi Ratna', h1Contains: 'Rashi' },
-  { path: '/birthday', title: 'Birthday', h1Contains: 'Birthday' },
-  { path: '/birthday/6/17', title: 'Birthday', h1Contains: 'June 17' },
+  // B25: /birthday/* now 301s to the one-page-per-date /born-on/ pages
+  { path: '/born-on/', title: 'Born On', h1Contains: 'born on' },
+  { path: '/born-on/june-17/', title: 'June 17', h1Contains: 'June 17' },
   { path: '/contact', title: 'Contact', h1Contains: 'Contact' },
   { path: '/privacy', title: 'Privacy', h1Contains: 'Privacy' },
   { path: '/terms', title: 'Terms', h1Contains: 'Terms' },
@@ -36,7 +37,7 @@ const PUBLIC_ROUTES = [
   { path: '/answers/how-long-will-i-live', title: 'How Long', h1Contains: 'How Long' },
   { path: '/answers/what-is-my-biological-age', title: 'Biological Age', h1Contains: 'Biological Age' },
   { path: '/celebrity-birthday/', title: 'Birthday', h1Contains: 'Birthday' },
-  { path: '/answers/how-old-am-i-on-mars', title: 'Mars', h1Contains: 'Mars' },
+  { path: '/answers/how-old-am-i-on-mars', title: 'Mars', h1Contains: 'universe' },
   { path: '/answers/what-is-my-zodiac-sign', title: 'Zodiac', h1Contains: 'Zodiac' },
   { path: '/answers/what-is-my-life-path-number', title: 'Life Path', h1Contains: 'Life Path' },
   { path: '/answers/how-to-calculate-age', title: 'Calculate', h1Contains: 'Age' },
@@ -95,17 +96,18 @@ test.describe('All public routes load without errors', () => {
 });
 
 test.describe('Navigation bar', () => {
-  test('nav is visible and white on dark-bg pages', async ({ page }) => {
+  test('nav is visible and readable (light text on the dark site header)', async ({ page }) => {
+    // The site header is the brand navy on every page; its links must be light so they read.
     for (const path of ['/biological-age', '/country-comparison']) {
       await page.goto(path);
-      const nav = page.locator('nav, header').first();
-      await expect(nav).toBeVisible();
-      const bg = await nav.evaluate(el => window.getComputedStyle(el).backgroundColor);
-      // Transparent (rgba(0,0,0,0)) counts as non-dark — element inherits light page bg
-      const isTransparent = bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent';
-      const rgb = bg.match(/\d+/g)?.map(Number) ?? [255, 255, 255];
-      const isDark = !isTransparent && rgb[0] < 80 && rgb[1] < 80 && rgb[2] < 80;
-      expect(isDark).toBe(false);
+      const header = page.locator('header').first();
+      await expect(header).toBeVisible();
+      const { bg, fg } = await header.evaluate(el => {
+        const cs = window.getComputedStyle(el);
+        return { bg: cs.backgroundColor, fg: window.getComputedStyle(el.querySelector('nav') ?? el).color };
+      });
+      const lum = (c: string) => { const [r, g, b] = (c.match(/\d+/g) ?? ['255', '255', '255']).map(Number); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      expect(Math.abs(lum(fg) - lum(bg)), `nav text ${fg} on header ${bg}`).toBeGreaterThan(120);
     }
   });
 
@@ -121,7 +123,8 @@ test.describe('Navigation bar', () => {
 
   test('no Upgrade button flash on authenticated pages', async ({ page }) => {
     await page.goto('/life-expectancy');
-    await page.waitForTimeout(500);
+    await page.waitForLoadState('networkidle');
+    await page.locator('h1').first().waitFor();
     const upgradeVisible = await page.locator('text=Upgrade').first().isVisible();
     await page.waitForTimeout(1000);
     const upgradeVisibleAfter = await page.locator('text=Upgrade').first().isVisible();

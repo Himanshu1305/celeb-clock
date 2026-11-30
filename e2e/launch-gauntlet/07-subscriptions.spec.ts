@@ -2,6 +2,7 @@
  * 07-subscriptions — Upgrade page structure + create-subscription API validation.
  * Does NOT create real subscriptions — tests input validation and method guards only.
  */
+import { requireBackend } from '../helpers/backend';
 import { test, expect } from '../fixtures';
 
 const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
@@ -47,6 +48,7 @@ test('create-subscription: GET → 405', async ({ request }) => {
 });
 
 test('create-subscription: missing planId → 400', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const res = await request.post(`${API}/api/create-subscription`, {
     data: { userId: FAKE_USER },
   });
@@ -56,6 +58,7 @@ test('create-subscription: missing planId → 400', async ({ request }) => {
 });
 
 test('create-subscription: missing userId → 400', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const res = await request.post(`${API}/api/create-subscription`, {
     data: { planId: 'plan_GAUNTLET_FAKE' },
   });
@@ -65,6 +68,7 @@ test('create-subscription: missing userId → 400', async ({ request }) => {
 });
 
 test('create-subscription: unknown planId → 400', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const res = await request.post(`${API}/api/create-subscription`, {
     data: { planId: 'plan_GAUNTLET_UNKNOWN', userId: FAKE_USER },
   });

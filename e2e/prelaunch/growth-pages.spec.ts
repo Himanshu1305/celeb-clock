@@ -7,6 +7,8 @@
  * Some checks are unit-style (validateDob, getNationalDays) and import the source
  * modules directly (Playwright transpiles TS). The rest drive the dev server.
  */
+import { navHrefs } from '../helpers/nav';
+import { requireBackend } from '../helpers/backend';
 import { test, expect, type Page } from '../fixtures';
 import { validateDob } from '../../src/data/rhythmFraming';
 import { getNationalDays } from '../../src/data/nationalDays';
@@ -58,7 +60,7 @@ test('month hub: single currency under geo IN + links every date incl. Feb 29', 
 
   await page.goto('/born-in-february');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('a[href="/born-on/february-29"]')).toHaveCount(1);
+  await expect(page.locator(':is(a[href="/born-on/february-29"],a[href="/born-on/february-29/"])')).toHaveCount(1);
 });
 
 // ── POSITIVE: fitness widget renders a result for a valid DOB ───────────────────
@@ -100,11 +102,12 @@ test('national days: Aug 15 shows the block with India; a dateless day shows non
 });
 
 // ── POSITIVE: new Explore nav entries exist ────────────────────────────────────
-test('nav/footer expose the new growth entries', async ({ page }) => {
+test('site nav exposes the new growth entries', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('a[href="/born-in"]').first()).toBeVisible();
-  await expect(page.locator('a[href="/biorhythm-workout-calculator"]').first()).toBeVisible();
+  const all = await navHrefs(page);
+  expect(all).toContain('/born-in');
+  expect(all).toContain('/biorhythm-workout-calculator');
 });
 
 // ── NEGATIVE + EDGE (unit): validateDob ────────────────────────────────────────
@@ -168,6 +171,7 @@ const indiaSection = (page: Page) =>
   page.locator('div', { has: page.locator('h3', { hasText: /from India/i }) }).last();
 
 test('[real] India section: /born-on/january-1 (geo IN) shows several ranked Indian cards', async ({ page }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
   await mockGeoIN(page);
   await page.goto('/born-on/january-1');
   await page.waitForLoadState('networkidle');
@@ -181,6 +185,7 @@ test('[real] India section: /born-on/january-1 (geo IN) shows several ranked Ind
 });
 
 test('[real] India section: no empty shell — heading only renders alongside cards', async ({ page }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
   await mockGeoIN(page);
   await page.goto('/born-on/january-1');
   await page.waitForLoadState('networkidle');

@@ -19,6 +19,8 @@ export * from '@playwright/test';
 const BASE_URL = process.env.E2E_BASE_URL || '';
 const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(BASE_URL);
 const STUB_EXTERNAL = LOCAL && !process.env.E2E_LIVE_EXTERNAL;
+/** True when the suite runs against the local server (no CDN; load-time budgets are not meaningful). */
+export const LOCAL_RUN = LOCAL;
 
 export function isExternal(url: string): boolean {
   try {

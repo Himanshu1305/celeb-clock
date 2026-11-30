@@ -9,7 +9,8 @@
 import { test, expect } from '../fixtures';
 
 test.describe('P1 — DobInput realistic typing (homepage hero)', () => {
-  test.beforeEach(async ({ page }) => { await page.goto('/'); await page.waitForLoadState('networkidle'); });
+  // The homepage hero no longer has the DOB trio; the Age Calculator is the canonical DobInput.
+  test.beforeEach(async ({ page }) => { await page.goto('/age-calculator/'); await page.waitForLoadState('networkidle'); });
 
   test('type "1" then "4" in Day → 14, no premature pad/advance', async ({ page }) => {
     const day = page.locator('#dob-day').first();

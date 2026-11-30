@@ -4,6 +4,7 @@
  * Mix of pure-logic (compatibility prose composition) and browser tests (client-rendered
  * content + discoverability). Browser tests run against the vite dev server.
  */
+import { navHrefs, norm } from '../helpers/nav';
 import { test, expect, type Page } from '../fixtures';
 import {
   loveProse, friendshipProse, workProse, aspectName, signDistance, type Sign,
@@ -85,7 +86,7 @@ async function menuHrefs(page: Page, triggerText: string): Promise<string[]> {
   const hrefs = await menu.locator('a[href^="/"]').evaluateAll(els =>
     els.map(e => (e as HTMLAnchorElement).getAttribute('href')!).filter(Boolean));
   await page.keyboard.press('Escape');
-  return hrefs;
+  return hrefs.map(norm);
 }
 
 test.describe('BATCH-7B T1 — discoverability of new surfaces', () => {
@@ -102,13 +103,13 @@ test.describe('BATCH-7B T1 — discoverability of new surfaces', () => {
     expect(birthday).toContain('/weight-on-planets');
   });
 
-  test('footer links to /gift, /coach, /weight-on-planets, /compatibility', async ({ page }) => {
+  test('site nav links to /gift, /coach, /weight-on-planets, /compatibility', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    const footer = page.locator('footer');
-    for (const href of ['/gift', '/coach', '/weight-on-planets', '/compatibility']) {
-      await expect(footer.locator(`a[href="${href}"]`).first()).toBeVisible();
-    }
+    // The footer was redesigned (Vedic tools, birthdays, languages); site-wide discoverability
+    // now comes from the header's category dropdowns, which are on every page.
+    const all = await navHrefs(page);
+    for (const href of ['/gift', '/coach', '/weight-on-planets', '/compatibility']) expect(all).toContain(href);
   });
 
   test('/compatibility links to at least one real pair page', async ({ page }) => {
@@ -124,7 +125,7 @@ test.describe('BATCH-7B T1 — discoverability of new surfaces', () => {
     await page.waitForLoadState('networkidle');
     await page.getByRole('button', { name: /Toggle navigation menu/i }).click();
     for (const href of ['/gift', '/coach', '/weight-on-planets']) {
-      await expect(page.locator(`a[href="${href}"]:visible`).first()).toBeVisible();
+      await expect(page.locator(`:is(a[href="${href}"],a[href="${href}/"]):visible`).first()).toBeVisible();
     }
   });
 });

@@ -19,8 +19,8 @@ const ROUTES: { path: string; title: RegExp }[] = [
   { path: '/meri-umar-kitni-hai',        title: /Age Calculator in Hindi/i },
   { path: '/jivan-kal-calculator',       title: /Life Expectancy in Hindi/i },
   { path: '/hi/numerology-by-date-of-birth', title: /मूलांक/ },
-  { path: '/rashifal-by-date-of-birth',  title: /Zodiac Sign in Hindi/i },
-  { path: '/biological-age-hindi',       title: /Biological Age in Hindi/i },
+  { path: '/rashifal-by-date-of-birth',  title: /Rashi by Date of Birth/i },
+  { path: '/biological-age-hindi',       title: /Biological Age Calculator (in )?(Hindi|हिंदी)/i },
   { path: '/embed',                      title: /Widget for Your Website/i },
   { path: '/widget/age-calculator',      title: /Age Calculator Widget/i },
 ];
