@@ -9,13 +9,13 @@ import { test, expect } from '../fixtures';
 const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';   // worker directly (301s + api live here)
 
 test('/admin redirects a normal (guest) user away', async ({ page }) => {
-  requireBackend(); // needs the live backend (Supabase / payment keys)
   await page.goto('/admin');
   await page.waitForLoadState('networkidle');
   await expect(page).not.toHaveURL(/\/admin/);
 });
 
 test('create-order sentinel → {"error":"Report not found"}', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const res = await request.post(`${API}/api/create-order`, {
     data: { product: 'birthday_report', report_slug: 'zzzzzzzz', userId: '00000000-0000-0000-0000-000000000000', currency: 'INR', userEmail: 't@t.com' },
   });

@@ -5,7 +5,7 @@ import { test, expect, type Page } from './fixtures';
 
 // "Chitra pada 3" — the word "pada" carries a glossary tooltip (TermTip) whose screen-reader
 // text "(What does pada mean?)" sits between the word and the number.
-const padaText = (nak: string, pada: number) => new RegExp(`${nak} pada(?: \\([^)]*\\))? ${pada}\\b`);
+const padaText = (nak: string, pada: number) => new RegExp(`${nak} pada(?: \\(What does [^?]*\\?\\))? ${pada}\\b`);
 
 async function pickCity(page: Page, testid: string, query: string, label: string) {
   const input = page.getByTestId(testid);
@@ -63,13 +63,13 @@ test.describe('Kundali Matching — foreign births', () => {
     await expect(page.getByTestId('kmatch-moon-a')).toContainText(padaText('Revati', 1));
     await expect(page.getByTestId('kmatch-method')).toHaveText('Sidereal (Lahiri), computed from your exact birthplace and local time.');
 
-    // Full 8-koota table. Timezone-dependent kootas match Astrotalk exactly; Vashya/Yoni/Gana
-    // differ by the engine's (unchanged) koota rules → 15 instead of Astrotalk's 13.5.
+    // Full 8-koota table. Guna Milan now follows AstroSage exactly (founder decision; verified
+    // couple P1×P2 in src/lib/vedic/__tests__/matchmakingAstroSage.test.ts): Vashya ½, Yoni 1, Gana 0.
     expect(await rows(page)).toEqual({
-      varna: '1 / 1', vashya: '1 / 2', tara: '1.5 / 3', yoni: '2 / 4',
-      graha_maitri: '0.5 / 5', gana: '1 / 6', bhakoot: '0 / 7', nadi: '8 / 8',
+      varna: '1 / 1', vashya: '0.5 / 2', tara: '1.5 / 3', yoni: '1 / 4',
+      graha_maitri: '0.5 / 5', gana: '0 / 6', bhakoot: '0 / 7', nadi: '8 / 8',
     });
-    await expect(page.getByTestId('kmatch-koota-total')).toHaveText('15 / 36');
+    await expect(page.getByTestId('kmatch-koota-total')).toHaveText('12.5 / 36');
   });
 
   test('Australia: Sydney (AEDT, DST) × Brisbane (AEST, no DST), January', async ({ page }) => {
@@ -101,7 +101,9 @@ test.describe('Kundali Matching — foreign births', () => {
     await expect(page.getByTestId('kmatch-moon-b')).toContainText(padaText('Shatabhisha', 1));
     await expect(page.getByTestId('kmatch-lagna-a')).toContainText('Dhanu');
     await expect(page.getByTestId('kmatch-lagna-b')).toContainText('Vrishabha');
-    await expect(page.getByTestId('kmatch-koota-total')).toHaveText('20 / 36');
+    // 19, not the old 20: Guna Milan now follows AstroSage's tables (matchmakingAstroSage.test.ts).
+    // Engine breakdown: Varna 1, Vashya 2, Tara 3, Yoni 0, Maitri 5, Gana 0 (Deva boy × Rakshasa girl), Bhakoot 0, Nadi 8.
+    await expect(page.getByTestId('kmatch-koota-total')).toHaveText('19 / 36');
   });
 
   test('typing a city without picking never guesses — asks the user to pick', async ({ page }) => {

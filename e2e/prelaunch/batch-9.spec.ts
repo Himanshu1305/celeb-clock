@@ -35,7 +35,7 @@ test.describe('P10 — homepage science column', () => {
       const row = page.locator('#science');
       await expect(row).toBeVisible();
       for (const href of ['/life-expectancy', '/biological-age', '/country-comparison', '/weight-on-planets']) {
-        await expect(row.locator(`:is(a[href="${href}"],a[href="${href}/"])`)).toBeVisible();
+        await expect(row.locator(`:is(a[href="${href}"],a[href="${href}/"])`).first()).toBeVisible();
       }
     }
   });

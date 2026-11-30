@@ -110,10 +110,10 @@ test.describe('Celebrity Pages — E2E', () => {
   // CRITICAL: YEAR-ONLY DOB NEVER SHOWS JANUARY 1
   test('TC-E2E-14: year-only celebrity pages never show January 1 as birthday', async ({ page }) => {
     await page.goto(`${BASE}/celebrity/`);
-    const links = await page.locator('[data-testid="celebrity-index-link"]').all();
+    // Collect the hrefs first: locators re-resolve against whichever page is loaded.
+    const hrefs = await page.locator('[data-testid="celebrity-index-link"]').evaluateAll(els => els.map(e => e.getAttribute('href')));
     let checked = 0;
-    for (const link of links.slice(0, 30)) {
-      const href = await link.getAttribute('href');
+    for (const href of hrefs.slice(0, 30)) {
       if (!href) continue;
       const res = await page.goto(`${BASE}${href}`);
       if (res?.status() !== 200) continue;
@@ -138,11 +138,9 @@ test.describe('Celebrity Pages — E2E', () => {
   test('TC-E2E-16: homepage links to /celebrity/', async ({ page }) => {
     await page.goto(BASE);
     await page.waitForLoadState('networkidle');
-    // The link is in the footer ("Celebrity profiles"), which renders as it scrolls into view.
-    await expect.poll(async () => {
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      return page.locator('footer a[href*="/celebrity/"]').count();
-    }, { timeout: 15_000 }).toBeGreaterThan(0);
+    // The homepage's own footer columns link the profiles index ("Celebrity Profiles").
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(page.locator('a[href="/celebrity/"]').first()).toBeAttached();
     expect(await page.locator('a[href*="/celebrity/"]').count()).toBeGreaterThanOrEqual(1);
   });
   test('TC-E2E-17: born-on page links to celebrity profiles', async ({ page }) => {
