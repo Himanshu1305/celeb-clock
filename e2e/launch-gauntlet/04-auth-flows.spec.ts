@@ -3,7 +3,8 @@
  * Verifies that auth pages render, nav shows correct state for guests,
  * and report generation works for unauthenticated users.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { requireBackend } from '../helpers/backend';
+import { test, expect, type Page } from '../fixtures';
 
 async function fillDob(page: Page, dob: string) {
   const [y, m, d] = dob.split('-');
@@ -47,6 +48,7 @@ test('guest can reach /birthday-report and see the form', async ({ page }) => {
 //   ON public.birthday_reports FOR INSERT TO anon WITH CHECK (user_id IS NULL);
 // Until that policy exists, anon inserts are rejected by RLS and saveReport returns null.
 test('guest can generate a report (no sign-in required)', async ({ page }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   await page.goto('/birthday-report');
   await page.waitForLoadState('networkidle');
 
@@ -69,6 +71,7 @@ test('nav shows Sign In when not authenticated', async ({ page }) => {
 });
 
 test('report page shows Sign in to Unlock CTA for unauthenticated users', async ({ page }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   // Create a report first
   await page.goto('/birthday-report');
   await page.waitForLoadState('networkidle');

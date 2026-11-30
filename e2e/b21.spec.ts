@@ -2,9 +2,9 @@
  * B21 — Kundli depth (Avkahada + Ghatak, Prastarashtakavarga, East Indian chart, ayanamsa choice) and /prashna.
  *   Local: npx tsx scripts/b20-local-serve.mts 4321 & BASE_URL=http://localhost:4321 npx playwright test -c playwright.b21.config.ts
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:4321';
+const BASE = process.env.BASE_URL ?? process.env.E2E_BASE_URL ?? 'http://localhost:4321';
 const SHOTS = process.env.SHOTS === '1';
 test.use({ baseURL: BASE });
 test.beforeEach(async ({ page }) => {

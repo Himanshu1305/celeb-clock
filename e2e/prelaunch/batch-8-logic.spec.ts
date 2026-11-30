@@ -2,7 +2,7 @@
  * Suite — batch-8-logic.spec.ts  (BATCH-8 pure logic: P4 feedback, P3 DOB validation, P1 prose)
  * Deterministic unit tests over the shared libs — no browser / servers.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import {
   passesEngagementGate, routeSentiment, isPubliclyVisible, shouldShowAverage,
   averageRating, publicComments, type FeedbackRow,

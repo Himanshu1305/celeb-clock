@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { fillDOB, selectGender, clickThroughSteps } from './helpers';
 
 test.describe('DOB input — edge cases', () => {

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 // ============================================================
 // NEGATIVE TESTING — invalid inputs, error states, failures

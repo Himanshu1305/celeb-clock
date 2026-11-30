@@ -6,7 +6,7 @@
  * /pricing and /upgrade agree on subscription prices in both currencies.
  * Geo is mocked (ipapi) for determinism.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 async function mockGeo(page: Page, code: 'IN' | 'US') {
   const name = code === 'IN' ? 'India' : 'United States';
@@ -50,7 +50,7 @@ const CTA_PAGES: Array<{ path: string; trigger: (p: Page) => Promise<void> }> = 
   { path: '/tarot-card-by-birthday', trigger: async p => { await fillDob(p); await p.getByRole('button', { name: /Find My Card/i }).first().click(); } },
   // BATCH-8 P6: the compatibility calculator now NAVIGATES to the canonical pair page,
   // where the priced "Generate My Report" CTA renders.
-  { path: '/compatibility', trigger: async p => { await p.locator('select').nth(0).selectOption({ index: 1 }); await p.locator('select').nth(1).selectOption({ index: 2 }); await p.getByRole('button', { name: /compatib|calculate|check/i }).first().click(); await p.waitForURL(/\/compatibility\/[a-z]+\/[a-z]+/); } },
+  { path: '/compatibility', trigger: async p => { await p.locator('select').nth(0).selectOption({ index: 1 }); await p.locator('select').nth(1).selectOption({ index: 2 }); /* the date-of-birth calculator now sits above the sign pickers */ await p.getByRole('button', { name: /Check Compatibility/i }).first().click(); await p.waitForURL(/\/compatibility\/[a-z]+\/[a-z]+/); } },
 ];
 
 for (const { path, trigger } of CTA_PAGES) {

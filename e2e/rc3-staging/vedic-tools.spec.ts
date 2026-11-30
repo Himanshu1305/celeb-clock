@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // RC3 Rule-4: real birth details entered, real form submitted, real (unmocked) API
 // responds, correct result renders — on the LIVE staging worker. These cover the
@@ -93,5 +93,5 @@ test('Trust strip carries a "How we test" link to /how-it-works', async ({ page 
   await page.goto('/manglik/');
   const link = page.getByTestId('trust-strip-link');
   await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('href', '/how-it-works#vedic');
+  await expect(link).toHaveAttribute('href', /^\/how-it-works\/?#vedic$/);
 });

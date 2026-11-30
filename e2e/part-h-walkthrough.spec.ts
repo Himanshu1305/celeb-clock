@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 /**
  * Part H — whole-journey walkthrough against REAL staging (real Gemini, real
@@ -144,7 +144,7 @@ test('8. Discoverability: Vedic hub reachable from the site nav (Astrology menu)
   // Desktop Astrology dropdown should now list the Kundali hub.
   const astro = p4.locator('button', { hasText: 'Astrology' }).first();
   await astro.click().catch(() => {});
-  const kundaliLink = p4.locator('a[href="/kundali"]');
+  const kundaliLink = p4.locator(':is(a[href="/kundali"],a[href="/kundali/"])');
   consistency.navHasKundali = String(await kundaliLink.count() > 0);
   await p4.screenshot({ path: `${SHOTS}/10-nav-astrology-menu.png`, fullPage: true });
   await ctx4.close();

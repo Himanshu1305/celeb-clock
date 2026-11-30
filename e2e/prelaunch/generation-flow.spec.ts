@@ -4,7 +4,7 @@
  * success phase shows the result block ONLY; "Generate another" updates the card off
  * "1 free report"; report #2 is genuinely locked (DB: is_paid=false).
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, db, type TestUser } from '../helpers/db';
 
 let user: TestUser;

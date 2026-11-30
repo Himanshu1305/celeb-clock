@@ -1,7 +1,8 @@
 /**
  * 08-born-on — Born-on page suite: content, navigation, graceful error handling.
  */
-import { test, expect } from '@playwright/test';
+import { requireBackend } from '../helpers/backend';
+import { test, expect } from '../fixtures';
 
 test('/born-on index renders all 12 months', async ({ page }) => {
   await page.goto('/born-on');
@@ -12,11 +13,13 @@ test('/born-on index renders all 12 months', async ({ page }) => {
     'July', 'August', 'September', 'October', 'November', 'December',
   ];
   for (const month of MONTHS) {
-    await expect(page.getByText(month, { exact: false }).first()).toBeVisible();
+    // Each month is its own section heading (the bare text also appears in hidden menus).
+    await expect(page.getByRole('heading', { name: month, exact: true }).first()).toBeVisible();
   }
 });
 
 test('/born-on/july-15 has unique title and ≥1 celebrity card', async ({ page }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
   await page.goto('/born-on/july-15');
   await page.waitForLoadState('networkidle');
 
@@ -60,6 +63,7 @@ test('/born-on/notamonth-99 redirects gracefully — no crash', async ({ page })
 });
 
 test('/born-on/july-15 canonical celebrity order is stable across reloads', async ({ page }) => {
+  requireBackend(); // celebrity/report data comes from Supabase
   await page.goto('/born-on/july-15');
   await page.waitForLoadState('networkidle');
   await page.waitForSelector('.glass-card h3', { timeout: 20000 });

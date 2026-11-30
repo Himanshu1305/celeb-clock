@@ -6,9 +6,9 @@
  *   npm run build && ./node_modules/.bin/wrangler dev --port 3001    (Terminal 1)
  *   playwright test --config e2e/prelaunch/prelaunch.config.ts       (Terminal 2)
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
-const API = 'http://localhost:3001'; // worker directly (redirects + assets live here)
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001'; // worker directly (redirects + assets live here)
 
 test.describe('Part AD — Part 1: trailing-slash canonicalization (301, not 307)', () => {
   test('/born-on/august-6/india → 301 → trailing-slash form', async ({ request }) => {

@@ -6,12 +6,13 @@
  * (NOTES-admin-roles.sql) with no code path to unit-test; its security boundary is the
  * existing has_role RLS.
  */
-import { test, expect } from '@playwright/test';
+import { navHrefs } from '../helpers/nav';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const DIST = resolve(process.cwd(), 'dist');
-const WORKER = 'http://localhost:3001';
+const WORKER = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 const html = (route: string) => readFileSync(resolve(DIST, route.replace(/^\//, ''), 'index.html'), 'utf-8');
 const distExists = existsSync(resolve(DIST, 'index.html'));
 
@@ -33,21 +34,16 @@ test.describe('BATCH-7 P6 — /born-in months hub', () => {
 
   test('a month page links back to the hub (hub → month → hub)', () => {
     const doc = html('/born-in-may');
-    expect(doc).toContain('href="/born-in"');
+    expect(doc).toMatch(/href="\/born-in\/?"/);
     expect(doc.toLowerCase()).toContain('born in each month');
   });
 
-  test('/born-in reachable from the footer (every page)', async ({ page }) => {
+  test('/born-in reachable from the site nav (every page, desktop)', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('footer').getByRole('link', { name: 'Born in Each Month' })).toBeVisible();
-  });
-
-  test('/born-in reachable from the Explore nav (desktop)', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    await page.getByRole('button', { name: /explore/i }).first().click().catch(() => {});
-    await expect(page.getByRole('link', { name: /Born in Each Month/i }).first()).toBeVisible({ timeout: 5000 });
+    // The footer was redesigned (Vedic tools, birthdays, languages); site-wide discoverability
+    // now comes from the header's category dropdowns, which are on every page.
+    expect(await navHrefs(page)).toContain('/born-in');
   });
 });
 

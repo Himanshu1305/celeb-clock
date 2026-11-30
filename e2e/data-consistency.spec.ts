@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { fillDOB } from './helpers';
 
 test.describe('Data consistency across pages', () => {
@@ -53,7 +53,7 @@ test.describe('Data consistency across pages', () => {
     const answerPages = [
       { path: '/answers/how-long-will-i-live', ctaTarget: '/life-expectancy' },
       { path: '/answers/what-is-my-biological-age', ctaTarget: '/biological-age' },
-      { path: '/answers/how-old-am-i-on-mars', ctaTarget: '/planetary-age' },
+      // /answers/how-old-am-i-on-mars now 301s to /planetary-age itself (no CTA to check).
       { path: '/answers/what-is-my-life-path-number', ctaTarget: '/numerology' },
       { path: '/answers/how-to-calculate-age', ctaTarget: '/age-calculator' },
     ];
@@ -63,9 +63,8 @@ test.describe('Data consistency across pages', () => {
       await page.waitForLoadState('networkidle');
 
       // Find the CTA button/link
-      const ctaLink = page.locator(`a[href="${ctaTarget}"]`).first();
-      const exists = await ctaLink.isVisible({ timeout: 3000 });
-      expect(exists).toBe(true);
+      const ctaLink = page.locator(`:is(a[href="${ctaTarget}"],a[href="${ctaTarget}/"])`).first();
+      await expect(ctaLink, `${path} → ${ctaTarget}`).toBeVisible();
 
       // Breadcrumb / nav with Home should be present (page has both a top nav and a
       // breadcrumb nav containing "Home" — assert at least one is visible).

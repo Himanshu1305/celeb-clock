@@ -5,17 +5,20 @@
  * blog UI success + inline-validation states. Uses the .invalid test domain so no
  * real email is ever sent; rows are cleaned up in afterAll.
  */
-import { test, expect } from '@playwright/test';
+import { requireBackend } from '../helpers/backend';
+import { test, expect } from '../fixtures';
 import { db, testEmail } from '../helpers/db';
 
-const API = 'http://localhost:3001';
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 const emails: string[] = [];
 
 test.afterAll(async () => {
+  if (!emails.length || !process.env.SUPABASE_SERVICE_ROLE_KEY) return; // nothing written without the backend
   for (const e of emails) await db().from('email_subscribers').delete().ilike('email', e);
 });
 
 test('API positive: valid email → ok:true and a row in email_subscribers', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const email = testEmail('subA'); emails.push(email);
   const res = await request.post(`${API}/api/subscribe`, { data: { email, consent: true, source: 'blog', weeklyDigest: true } });
   expect(res.status()).toBe(200);
@@ -27,6 +30,7 @@ test('API positive: valid email → ok:true and a row in email_subscribers', asy
 });
 
 test('API duplicate: same email again → idempotent ok:true (no error)', async ({ request }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const email = testEmail('subDup'); emails.push(email);
   const first = await request.post(`${API}/api/subscribe`, { data: { email, consent: true, source: 'blog' } });
   expect((await first.json()).ok).toBe(true);
@@ -51,6 +55,7 @@ test('API missing consent → 400', async ({ request }) => {
 });
 
 test('blog UI: valid email → "subscribed" success state', async ({ page }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
   const email = testEmail('subUI'); emails.push(email);
   await page.goto('/blog');
   await page.waitForLoadState('networkidle');

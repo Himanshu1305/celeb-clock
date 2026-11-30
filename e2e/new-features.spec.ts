@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('Tarot Card by Birthday', () => {
   test('page loads with h1 and card selection', async ({ page }) => {
@@ -179,12 +179,13 @@ test.describe('Rashi Ratna — Indian Vedic Birthstones', () => {
 
 test.describe('Birthday Hub — /birthday', () => {
   test('hub page loads listing all months', async ({ page }) => {
-    await page.goto('/birthday');
+    await page.goto('/birthday'); // B25: 301 → /born-on/ ("Celebrities Born On")
     await page.waitForLoadState('networkidle');
+    await expect(page).toHaveURL(/\/born-on\/$/);
     const h1 = page.locator('h1').first();
     await expect(h1).toBeVisible();
     const h1Text = await h1.innerText();
-    expect(h1Text.toLowerCase()).toContain('birthday');
+    expect(h1Text.toLowerCase()).toContain('born on');
 
     const januaryLink = page.locator('text=January').or(page.locator('text=Jan')).first();
     await expect(januaryLink).toBeVisible({ timeout: 5000 });

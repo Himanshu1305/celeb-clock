@@ -2,9 +2,9 @@
  * 10-emails-and-reports — send-email and save-report API validation tests.
  * Tests input validation only — does not send real emails or persist test rows.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
-const API = 'http://localhost:3001';
+const API = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 
 // ── send-email ────────────────────────────────────────────────────────────────
 

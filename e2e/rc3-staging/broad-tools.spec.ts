@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // RC3 Rule-4 — third batch: broadens real-use coverage to the client-side / birthday /
 // science tools on the live staging worker. These use the shared DobInput trio

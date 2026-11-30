@@ -2,12 +2,11 @@
  * Suite — batch-9-logic.spec.ts  (pure logic: P2 stale-chunk retry, P7 life-expectancy facts)
  * No browser/servers.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { loadWithReload, isChunkLoadError, type ReloadDeps } from '../../src/lib/lazyWithRetry';
 import { POST as contactPost } from '../../api/contact';
-import { INDIA_LIFE_EXPECTANCY } from '../../src/data/lifeExpectancyFacts';
 
 const req = (body: unknown) => new Request('https://x/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
@@ -134,26 +133,22 @@ test.describe('FIX 3 — /api/contact send verification (delivery)', () => {
   });
 });
 
-test.describe('FIX 2 — prerendered homepage carries the science-card row', () => {
+test.describe('FIX 2 — prerendered homepage carries the science tools', () => {
   // The bug was a stale edge-cached shell WITHOUT the row. The prerendered artifact (source of
   // truth for what gets deployed) must always contain the row + all three card hrefs; if this
   // fails, the homepage will ship without the row regardless of edge caching.
-  test('dist/index.html contains the row section and all three card hrefs', () => {
+  test('dist/index.html contains the Science column and its tool hrefs', () => {
     let html: string;
     try { html = readFileSync(resolve(process.cwd(), 'dist/index.html'), 'utf8'); }
     catch { test.skip(true, 'dist/index.html not built — run after `npm run build`'); return; }
-    expect(html).toContain('science-card-row');
-    for (const href of ['/biological-age', '/country-comparison', '/energy-forecast']) {
-      expect(html).toContain(`href="${href}"`);
+    // Homepage redesign: the card row became the #science column (src/pages/Index.tsx).
+    expect(html).toContain('id="science"');
+    for (const href of ['/life-expectancy', '/biological-age', '/country-comparison', '/weight-on-planets']) {
+      expect(html).toMatch(new RegExp(`href="${href}/?"`));
     }
   });
 });
 
-test.describe('P7 — India life-expectancy constant', () => {
-  test('single sourced UN WPP 2024 value', () => {
-    expect(INDIA_LIFE_EXPECTANCY.overall).toBe(72);
-    expect(INDIA_LIFE_EXPECTANCY.source).toMatch(/UN World Population Prospects 2024/);
-    expect(INDIA_LIFE_EXPECTANCY.refYear).toBe(2024);
-    expect(INDIA_LIFE_EXPECTANCY.historical1947).toBe(32);
-  });
-});
+// P7 (India life-expectancy constant) moved to the unit suite: src/data/__tests__/lifeExpectancyFacts.test.tsx
+// already asserts it, and importing that module here pulled a JSON file Playwright's ESM loader rejects.
+

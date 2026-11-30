@@ -8,7 +8,8 @@
  * This test does NOT attempt to download PDFs — it validates that the locked
  * preview renders cleanly for varied inputs.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { requireBackend } from '../helpers/backend';
+import { test, expect, type Page } from '../fixtures';
 
 async function fillDob(page: Page, dob: string) {
   const [y, m, d] = dob.split('-');
@@ -27,6 +28,7 @@ const TEST_CASES = [
 
 for (const tc of TEST_CASES) {
   test(`DOB ${tc.dob} — report renders without crash`, async ({ page }) => {
+  requireBackend(); // needs the live backend (Supabase / payment keys)
     await page.goto('/birthday-report');
     await page.waitForLoadState('networkidle');
 

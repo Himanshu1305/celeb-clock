@@ -7,7 +7,7 @@
  *   title, a canonical that is NOT the homepage, an in-body FAQPage schema, and an
  *   answer-first paragraph — asserted on CONTENT, never status alone.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 

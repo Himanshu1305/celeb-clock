@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from './fixtures';
 
 async function generateBirthdayReport(page: Page) {
   await page.goto('/birthday-report');

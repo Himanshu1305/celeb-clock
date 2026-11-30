@@ -9,7 +9,7 @@
  * missing — and a dedicated bogus-route guard proves the suite can still tell a real
  * page from a fallback. Runs against the live SPA (client render — the path that broke).
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 
 const NOT_FOUND = 'Article Not Found';
 

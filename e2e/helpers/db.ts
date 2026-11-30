@@ -11,6 +11,7 @@
  * Every created user MUST be removed in afterAll (try/finally). sweepTestUsers()
  * cleans anything left by a crashed run.
  */
+import { test } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Page } from '@playwright/test';
 
@@ -24,6 +25,8 @@ export const TEST_PASSWORD = 'Test-Prelaunch-123!';
 let _client: SupabaseClient | null = null;
 export function db(): SupabaseClient {
   if (!SUPABASE_URL || !SERVICE_KEY) {
+    // No service-role credentials (a local/sandbox run): skip the calling test rather than fail it.
+    test.skip(true, 'needs SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (see e2e/helpers/backend.ts)');
     throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY missing — run with `set -a; source .env.local; set +a`');
   }
   if (!_client) _client = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });

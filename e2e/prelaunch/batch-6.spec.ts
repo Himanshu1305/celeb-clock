@@ -6,7 +6,9 @@
  * is a live content test on /born-in-may. Phase 5 (compatibility Western label + nav)
  * asserts prerendered content + footer discoverability.
  */
-import { test, expect } from '@playwright/test';
+import { navHrefs } from '../helpers/nav';
+import { requireBackend } from '../helpers/backend';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { purchaseEmailSubject, purchaseEmailHasAttachment } from '../../api/_invoice-email';
@@ -53,6 +55,7 @@ const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 
 test.describe('BATCH-6 Phase 1 — month-hub Indian celebrities', () => {
   test('the /born-in-may Indian query surfaces recognisable Indians (≥3, incl. Tagore)', async () => {
+  requireBackend(); // celebrity/report data comes from Supabase
     const db = createClient(SUPA_URL, SUPA_ANON, { auth: { persistSession: false } });
     const { data, error } = await db
       .from('celebrity_sitelinks')
@@ -86,13 +89,11 @@ test.describe('BATCH-6 Phase 5 — compatibility Western label + nav', () => {
     expect(doc.toLowerCase()).toContain('vedic');
   });
 
-  test('Compatibility is discoverable from the footer (every page)', async ({ page }) => {
+  test('Compatibility is discoverable from the site nav (every page)', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // Part Q triage: the footer now carries TWO "Compatibility" links (see Part Q flags —
-    // duplicate footer/nav link, a pre-existing product-intent question, not a Part Q change).
-    // This test only asserts DISCOVERABILITY, which either link satisfies → scope to .first()
-    // to avoid a strict-mode violation without masking the duplication (flagged separately).
-    await expect(page.locator('footer').getByRole('link', { name: 'Compatibility' }).first()).toBeVisible();
+    // The footer was redesigned (Vedic tools, birthdays, languages); site-wide discoverability
+    // now comes from the header's category dropdowns, which are on every page.
+    expect(await navHrefs(page)).toContain('/compatibility');
   });
 });

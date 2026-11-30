@@ -2,7 +2,7 @@
  * 11-seo-surface — Robots, sitemap, llms.txt, OG image, and born-on page SEO checks.
  * Validates that all critical SEO infrastructure is wired up and serving correct content.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../fixtures';
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';

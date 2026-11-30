@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 
 // RC3 Rule-4 — second batch of real submissions on the LIVE staging worker:
 // the birth-time Vedic section (the lagna-crash fix, Item 2 bug #3), plus
@@ -77,9 +77,8 @@ test('Personal Year — a real birth date yields a personal-year number', async 
 
 test('Numerology — a real birth date yields a Life Path result', async ({ page }) => {
   await page.goto('/numerology/');
-  await page.getByLabel('Day', { exact: true }).fill('14');
-  await page.getByLabel('Month', { exact: true }).fill('03');
-  await page.getByLabel('Year', { exact: true }).fill('1990');
+  // The Day/Month/Year trio became a single native date input (num-dob).
+  await page.getByTestId('num-dob').fill('1990-03-14');
   const calc = page.getByRole('button', { name: /calculate|life path|reveal/i }).first();
   if (await calc.count()) await calc.click().catch(() => {});
   await expect(page.locator('body')).toContainText(/Life Path|Life-Path/i, { timeout: 20_000 });

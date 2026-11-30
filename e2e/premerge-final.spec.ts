@@ -1,4 +1,4 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from './fixtures';
 import { fillDOB, selectGender, clickThroughSteps, completeQuiz } from './helpers';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -108,13 +108,13 @@ test.describe('Three-tier information architecture', () => {
     await page.waitForTimeout(400);
 
     // Step 1 FAQ
-    const step1FAQ = await page.locator('details summary').first().innerText().catch(() => '');
+    const step1FAQ = await page.locator('main details summary').first().innerText().catch(() => '');
 
     // Go to step 2
     await clickThroughSteps(page, 1);
     await page.waitForTimeout(500);
 
-    const step2FAQ = await page.locator('details summary').first().innerText().catch(() => '');
+    const step2FAQ = await page.locator('main details summary').first().innerText().catch(() => '');
 
     if (step1FAQ && step2FAQ) {
       expect(step1FAQ).not.toBe(step2FAQ);
@@ -138,8 +138,9 @@ test.describe('Three-tier information architecture', () => {
     }
   });
 
-  // NEGATIVE: page-level FAQ NOT visible during quiz (phase = quiz)
-  test('NEGATIVE: page-level FAQ hidden during quiz phase', async ({ page }) => {
+  // Batch 9b changed this: the page-level FAQ is always rendered, because it is the only source
+  // of the page's FAQPage schema and Google requires the marked-up questions to be visible.
+  test('POSITIVE: page-level FAQ is present during the quiz (backs the FAQPage schema)', async ({ page }) => {
     await page.goto('/life-expectancy');
     await page.waitForLoadState('networkidle');
     await fillDOB(page, '1985-06-15');
@@ -149,10 +150,7 @@ test.describe('Three-tier information architecture', () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(500);
 
-    // The general FAQ heading should NOT be visible during the quiz
-    await expect(
-      page.locator('text=Life Expectancy Calculator FAQs').first()
-    ).not.toBeVisible({ timeout: 2000 });
+    await expect(page.locator('text=Life Expectancy Calculator FAQs').first()).toBeVisible({ timeout: 5000 });
   });
 
   // POSITIVE: page-level FAQ IS visible after quiz completion
@@ -176,7 +174,7 @@ test.describe('Three-tier information architecture', () => {
     await page.waitForTimeout(500);
 
     // Step 8 FAQ should include social-related content
-    const faqText = await page.locator('details').first().locator('summary').innerText().catch(() => '');
+    const faqText = await page.locator('main details').first().locator('summary').innerText().catch(() => '');
     if (faqText) {
       // Step 8 is about social connections — FAQ should mention community anchor or social
       expect(
@@ -296,7 +294,7 @@ test.describe('Celebrity deduplication', () => {
 
   // NEGATIVE: no celebrity name appears more than once on the same page
   test('NEGATIVE: no celebrity name is duplicated on birthday page', async ({ page }) => {
-    await page.goto('/birthday/6/2'); // June 2 — was showing Mani Ratnam twice
+    await page.goto('/born-on/june-2/'); // June 2 — was showing Mani Ratnam twice (/birthday/6/2 now 301s here)
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(2000);
 
@@ -310,7 +308,8 @@ test.describe('Celebrity deduplication', () => {
     const duplicates: string[] = [];
     for (const name of nameEls) {
       const clean = name.trim();
-      if (clean.length > 2 && seen.has(clean)) {
+      // FAQ questions ("Who was born on June 2?") legitimately repeat as heading + schema text.
+      if (clean.length > 2 && !clean.endsWith('?') && seen.has(clean)) {
         duplicates.push(clean);
       }
       seen.add(clean);

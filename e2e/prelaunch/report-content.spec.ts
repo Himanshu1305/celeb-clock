@@ -4,7 +4,7 @@
  * with Earth and shows 8 planet cards; Moon Sign + Nakshatra approximation caveats.
  * Plus a unit check of zodiacPlurals for all 12 signs.
  */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from '../fixtures';
 import { createTestUser, deleteTestUser, loginViaForm, type TestUser } from '../helpers/db';
 import { westernZodiacPlural } from '../../src/lib/zodiacPlurals';
 
