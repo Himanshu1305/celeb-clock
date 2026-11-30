@@ -22,6 +22,13 @@ const LOCAL_ONLY_SPECS = [
   '**/prelaunch/paywall-modal.spec.ts',               // needs .env.local service-role (helpers/db)
 ];
 
+// The suite runs against E2E_BASE_URL when set — normally the local production-like server
+// (scripts/e2e-local-serve.mts: the real Worker + this branch's dist/), so it tests exactly
+// the DOM the branch produces. Default stays staging for a run from a machine that can reach it.
+const BASE_URL = process.env.E2E_BASE_URL || 'https://staging.bornclock.com';
+// Set PW_CHROMIUM to a Chromium binary when Playwright's own browser is not installed.
+const launchOptions = process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {};
+
 export default defineConfig({
   testDir: './e2e',
   testIgnore: process.env.E2E_LOCAL ? [] : LOCAL_ONLY_SPECS,
@@ -35,7 +42,8 @@ export default defineConfig({
     // Part I.21: pre-dismiss the cookie-consent banner globally so it can't
     // overlap/intercept clicks (Part D/H finding). Low-risk baseline localStorage.
     storageState: 'e2e/.playwright-consent.json',
-    baseURL: 'https://staging.bornclock.com',
+    baseURL: BASE_URL,
+    launchOptions,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'off',

@@ -7,7 +7,6 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { loadWithReload, isChunkLoadError, type ReloadDeps } from '../../src/lib/lazyWithRetry';
 import { POST as contactPost } from '../../api/contact';
-import { INDIA_LIFE_EXPECTANCY } from '../../src/data/lifeExpectancyFacts';
 
 const req = (body: unknown) => new Request('https://x/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
@@ -149,11 +148,6 @@ test.describe('FIX 2 — prerendered homepage carries the science-card row', () 
   });
 });
 
-test.describe('P7 — India life-expectancy constant', () => {
-  test('single sourced UN WPP 2024 value', () => {
-    expect(INDIA_LIFE_EXPECTANCY.overall).toBe(72);
-    expect(INDIA_LIFE_EXPECTANCY.source).toMatch(/UN World Population Prospects 2024/);
-    expect(INDIA_LIFE_EXPECTANCY.refYear).toBe(2024);
-    expect(INDIA_LIFE_EXPECTANCY.historical1947).toBe(32);
-  });
-});
+// P7 (India life-expectancy constant) moved to the unit suite: src/data/__tests__/lifeExpectancyFacts.test.tsx
+// already asserts it, and importing that module here pulled a JSON file Playwright's ESM loader rejects.
+
