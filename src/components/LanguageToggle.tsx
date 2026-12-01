@@ -1,12 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import '@/i18n';
-import { ALL_LANGS, switchTarget } from '@/lib/lang/langs.js';
+import { ALL_LANGS } from '@/lib/lang/langs.js';
 import { canonicalHref } from '@/lib/seo/canonicalPath.js';
+import { uiLangOf, equivalentPath, landingPath, isUiLang, type UiLang } from '@/lib/lang/chrome';
 
 const here = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
 
+/** The same page in `lang` (the page's declared translations included), else that language's home. */
+export function switchTo(pathname: string, lang: string): string {
+  if (!isUiLang(lang)) return '/';
+  if (uiLangOf(pathname) === lang) return pathname;
+  return equivalentPath(pathname, lang as UiLang, true) ?? landingPath(lang as UiLang);
+}
+
 /**
- * EN / हि switch the interface language (i18n), as before. B18: a compact "भाषा ▾"
+ * EN / हि go to the same page in English / Hindi (or that language's home page when the page has
+ * no translation). They used to only flip an i18n flag that no page reads, so choosing हि left
+ * the page in English. B18: a compact "भाषा ▾"
  * dropdown lists every language — English, Hindi and the eight regional languages — and
  * links to the SAME page in that language when it exists (src/lib/lang/langs.js
  * switchTarget), else to that language's landing page. The target is re-read on click so
@@ -14,8 +24,13 @@ const here = () => (typeof window !== 'undefined' ? window.location.pathname : '
  */
 export function LanguageToggle() {
   const { i18n } = useTranslation();
-  const current = i18n.language?.startsWith('hi') ? 'hi' : 'en';
-  const set = (lng: 'en' | 'hi') => { i18n.changeLanguage(lng); };
+  const pageLang = uiLangOf(here());
+  const current = pageLang === 'hi' ? 'hi' : pageLang === 'en' ? 'en' : null;
+  const set = (lng: 'en' | 'hi') => {
+    i18n.changeLanguage(lng); // remembered preference
+    const target = switchTo(here(), lng);
+    if (target !== here()) window.location.assign(canonicalHref(target));
+  };
 
   const btn = (active: boolean) =>
     // Rendered only inside AuthNav's navy site-header, so the inactive state uses a
@@ -33,11 +48,11 @@ export function LanguageToggle() {
           {ALL_LANGS.map(l => (
             <li key={l.code}>
               <a
-                href={canonicalHref(switchTarget(here(), l.code))}
+                href={canonicalHref(switchTo(here(), l.code))}
                 lang={l.code}
                 hrefLang={l.code}
                 data-lang={l.code}
-                onClick={e => { e.preventDefault(); window.location.assign(canonicalHref(switchTarget(here(), l.code))); }}
+                onClick={e => { e.preventDefault(); window.location.assign(canonicalHref(switchTo(here(), l.code))); }}
                 className="block rounded px-2 py-1.5 text-sm text-brand-ink hover:bg-brand-gold/10"
               >
                 {l.native}

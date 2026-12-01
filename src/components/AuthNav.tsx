@@ -1,5 +1,7 @@
 import { Link } from '@/components/seo/CanonicalLink';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { useLocation } from 'react-router-dom';
+import { t, uiLangOf } from '@/lib/lang/chrome';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +20,7 @@ import {
 export const AuthNav = () => {
   const { user, profile, signOut, isPremium } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
+  const lang = uiLangOf(useLocation().pathname);
 
   if (!user) {
     return (
@@ -32,12 +35,12 @@ export const AuthNav = () => {
             size="sm"
             className="bg-transparent border-white/50 text-white hover:bg-white/10 hover:text-white"
           >
-            Sign In
+            {t('Sign In', lang)}
           </Button>
         </Link>
         <Link to="/auth/?signup=true">
           <Button size="sm" className="gap-1">
-            Join Free
+            {t('Join Free', lang)}
             <ArrowRight className="w-3 h-3" />
           </Button>
         </Link>

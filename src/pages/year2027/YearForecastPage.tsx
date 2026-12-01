@@ -8,6 +8,7 @@
  * The page is fixed to the calendar year 2027 (no "today" content), so the prerendered HTML
  * never goes stale.
  */
+import { PLACE_HI } from '@/lib/vedic/remedies/temples';
 import { OtherLanguages } from '@/components/lang/OtherLanguages';
 import { useMemo } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
@@ -307,7 +308,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
                     ...(mantra ? [{ label: t.mantra, value: <><span lang="sa">{mantra.devanagari}</span><br /><em>{mantra.transliteration}</em> — {mantra.count[lang]}, {mantra.when[lang]}</> }] : []),
                     { label: t.fasting, value: e.free.fasting.text[lang] },
                     ...(e.daan[0] ? [{ label: t.daan, value: `${e.daan[0].what[lang]} — ${e.daan[0].toWhom[lang]}, ${e.daan[0].day[lang]}` }] : []),
-                    ...(temple ? [{ label: t.temple, value: `${temple.name[lang]} (${temple.town}, ${temple.state})` }] : []),
+                    ...(temple ? [{ label: t.temple, value: lang === 'hi' ? `${temple.name.hi} (${PLACE_HI[temple.town] ?? temple.town}, ${PLACE_HI[temple.state] ?? temple.state})` : `${temple.name[lang]} (${temple.town}, ${temple.state})` }] : []),
                   ]} />
                   <p className="text-sm !mt-2"><Link to={lang === 'hi' ? `/hi/upay/${e.slug}` : `/remedies/${e.slug}`} className="underline">{t.fullRem}</Link></p>
                 </Card>
@@ -340,7 +341,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
           {' · '}<Link to={western ? `/zodiac/${SIGN_SLUGS_2027[idx]}/` : lang === 'hi' ? `/hi/rashifal/${RASHI_SLUGS_HI_2027[idx]}/` : `/rashifal/${RASHI_SLUGS_2027[idx]}/today/`} className="underline">{western ? `${name} sign guide` : lang === 'hi' ? `आज का ${name} राशिफल` : `${name} rashifal today`}</Link>
           {' · '}<Link to="/hindu-calendar-2027/" className="underline">{lang === 'hi' && !western ? 'हिंदू कैलेंडर 2027' : 'Hindu calendar 2027'}</Link>
           {' · '}<Link to="/numerology-2027/" className="underline">{lang === 'hi' && !western ? 'अंक ज्योतिष 2027' : 'Numerology 2027'}</Link>
-          {!western && <>{' · '}<Link to={`${p2027.horoscope(idx)}/`} className="underline">{SIGN_EN[idx]} horoscope 2027 (Western)</Link></>}
+          {!western && <>{' · '}<Link to={`${p2027.horoscope(idx)}/`} className="underline">{lang === 'hi' ? 'पश्चिमी होरोस्कोप 2027 (अंग्रेज़ी में)' : `${SIGN_EN[idx]} horoscope 2027 (Western)`}</Link></>}
         </p>
       </section>
     </PajPage>

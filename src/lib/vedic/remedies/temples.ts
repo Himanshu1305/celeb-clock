@@ -166,3 +166,18 @@ export const TEMPLES: Record<string, Temple> = {
 };
 
 export type TempleId = keyof typeof TEMPLES;
+
+/** Hindi spellings of the temple towns, districts and states (the Hindi pages showed them in English). */
+export const PLACE_HI: Record<string, string> = {
+  'Trimbak': 'त्र्यंबक', 'Nashik': 'नासिक', 'Maharashtra': 'महाराष्ट्र',
+  'Srikalahasti': 'श्रीकालहस्ती', 'Tirupati': 'तिरुपति', 'Andhra Pradesh': 'आंध्र प्रदेश',
+  'Ujjain': 'उज्जैन', 'Madhya Pradesh': 'मध्य प्रदेश',
+  'Shani Shingnapur (Nevasa taluka)': 'शनि शिंगणापुर (नेवासा तालुका)', 'Ahilyanagar (Ahmednagar)': 'अहिल्यानगर (अहमदनगर)',
+  'Thirunallar': 'तिरुनल्लार', 'Karaikal': 'कराईकल', 'Puducherry (UT)': 'पुडुचेरी (केंद्र शासित प्रदेश)',
+  'Thirunageswaram (near Kumbakonam)': 'तिरुनागेश्वरम (कुंभकोणम के पास)', 'Thanjavur': 'तंजावुर', 'Tamil Nadu': 'तमिलनाडु',
+  'Keezhaperumpallam (near Poompuhar)': 'कीळपेरुम्पल्लम (पूम्पुहार के पास)', 'Mayiladuthurai': 'मयिलादुतुरै',
+  'Gaya': 'गया', 'Bihar': 'बिहार',
+  'Prabhas Patan, Veraval': 'प्रभास पाटन, वेरावल', 'Gir Somnath': 'गिर सोमनाथ', 'Gujarat': 'गुजरात',
+  'Suryanar Kovil': 'सूर्यनार कोविल', 'Thingalur': 'तिंगलूर', 'Vaitheeswaran Koil': 'वैदीश्वरन कोइल',
+  'Thiruvenkadu': 'तिरुवेंकाडु', 'Alangudi': 'आलंगुडी', 'Thiruvarur': 'तिरुवारूर', 'Kanjanur': 'कंजनूर',
+};
