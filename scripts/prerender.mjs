@@ -246,6 +246,14 @@ async function prerenderRoute(page, baseUrl, route) {
       html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${escapedDesc}$2`);
     }
 
+    // ── Served-head marker ──────────────────────────────────────────────────────
+    // src/components/SEO.tsx keeps this page's served <title>/description (the tuned values
+    // above, or the Worker's daily injection) on the first render of THIS route instead of
+    // letting the page component overwrite them. Drop any marker inherited from the shell
+    // (the SPA fallback is the prerendered home page).
+    html = html.replace(/<meta name="bc-head"[^>]*>\s*/gi, '');
+    html = html.replace('</head>', `<meta name="bc-head" content="${route}" /></head>`);
+
     // ── Canonical + og/twitter URL (Batch 7) ──────────────────────────────────
     // The base index.html's home canonical/og:url/twitter:url sit next to the
     // page's own react-helmet (data-rh) tags. Pick ONE canonical — the page's own

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PageFallback } from "@/lib/servedPage";
 import { lazyWithReload, ChunkErrorBoundary } from "@/lib/lazyWithRetry";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -299,7 +300,9 @@ const App = () => (
                 body, so it overlays everything). Invisible during prerender (no session). */}
             <MissingStateModal />
             <ChunkErrorBoundary>
-            <Suspense fallback={<div className="min-h-screen" aria-hidden="true" />}>
+            {/* data-bc-page marks the page's own markup for the no-flash fallback (src/lib/servedPage). */}
+            <div data-bc-page="" style={{ display: 'contents' }}>
+            <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/results" element={<BirthdayResults />} />
@@ -624,6 +627,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             </Suspense>
+            </div>
             </ChunkErrorBoundary>
           </BrowserRouter>
         </BirthDateProvider>

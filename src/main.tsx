@@ -4,11 +4,14 @@ import "./styles/fonts.css";
 import "./index.css";
 import "./i18n";
 import { applyCurrencyOverrideFromUrl } from "@/lib/pricing";
+import { captureServedPage } from "@/lib/servedPage";
 
 // Honour ?currency=USD|INR before first paint — forces display + checkout
 // currency for the session (persisted in sessionStorage). Testing/admin aid.
 applyCurrencyOverrideFromUrl();
 
+// Keep the served (prerendered) page on screen while its code loads — see src/lib/servedPage.
+captureServedPage();
 createRoot(document.getElementById("root")!).render(<App />);
 
 // Installable PWA (P3): register the service worker in built (non-dev) environments only,

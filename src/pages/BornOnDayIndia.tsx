@@ -94,6 +94,11 @@ export default function BornOnDayIndia() {
   // B23: Indian searchers write the day first ("6 August birthday", "6 August ko kiska birthday hai").
   const dmLabel = `${day} ${monthName}`;
   const display = celebs.map(toDisplay);
+  // Title/meta come from the same build-time list the prerender uses (indiaBornOnDates.json), so
+  // the HTML Google fetches and the page after it loads carry one title — not "— M. Night
+  // Shyamalan & More" first and "Born on August 6" once the live list arrives.
+  const seoEntry = DATES.find(d => d.slug === slug);
+  const seoTop = (seoEntry?.top3 ?? []).map(name => ({ name }));
   const topNames = celebs.slice(0, 3).map(c => c.name);
 
   // Prev/next among generated India dates (calendar order).
@@ -155,8 +160,8 @@ export default function BornOnDayIndia() {
       seo={(
         <>
           <SEO
-            title={generateBornOnIndiaTitle(monthName, day, celebs)}
-            description={generateBornOnIndiaMeta(monthName, day, celebs)}
+            title={generateBornOnIndiaTitle(monthName, day, seoTop)}
+            description={generateBornOnIndiaMeta(monthName, day, seoTop, seoEntry?.count)}
             canonicalUrl={`/born-on/${slug}/india`}
             ogType="website"
             ogImage="https://bornclock.com/og/born-on.png"
