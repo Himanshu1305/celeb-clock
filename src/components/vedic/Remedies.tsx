@@ -13,6 +13,8 @@ import {
   REMEDIES, TEMPLES, GEM_CAUTION, remedyByKey,
   type Finding, type Lang, type L10n, type Mantra, type Practice, type RemedyEntry,
 } from '@/lib/vedic/remedies';
+import { SRC_HI } from '@/lib/vedic/remedies/sources';
+import { PLACE_HI } from '@/lib/vedic/remedies/temples';
 
 const T = {
   meaning: { en: 'What this means for you', hi: 'आपके लिए इसका अर्थ' },
@@ -60,7 +62,7 @@ export function remedyPath(entry: RemedyEntry, lang: Lang): string {
 }
 
 function Src({ s, lang }: { s: string; lang: Lang }) {
-  return <span className="block text-[11px] text-muted-foreground/80 mt-0.5">{t('source', lang)}: {s}</span>;
+  return <span className="block text-[11px] text-muted-foreground/80 mt-0.5">{t('source', lang)}: {lang === 'hi' ? (SRC_HI[s] ?? s) : s}</span>;
 }
 
 function MantraCard({ m, lang }: { m: Mantra; lang: Lang }) {
@@ -154,7 +156,9 @@ export function RemedyActions({ entry, lang = 'en' }: { entry: RemedyEntry; lang
               return (
                 <li key={id} data-testid="remedy-temple" className="rounded-lg border border-border p-2">
                   <div className="font-semibold text-foreground">{tx(tp.name, lang)}</div>
-                  <div className="text-xs">{tp.town}, {lang === 'hi' ? `${tp.district} ज़िला` : `${tp.district} district`}, {tp.state}</div>
+                  <div className="text-xs">{lang === 'hi'
+                    ? `${PLACE_HI[tp.town] ?? tp.town}, ${PLACE_HI[tp.district] ?? tp.district} ज़िला, ${PLACE_HI[tp.state] ?? tp.state}`
+                    : `${tp.town}, ${tp.district} district, ${tp.state}`}</div>
                   <div className="mt-1">{tx(tp.association, lang)}</div>
                   <span className="block text-[11px] text-muted-foreground/80 mt-0.5">
                     {t('verified', lang)}:{' '}

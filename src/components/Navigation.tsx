@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/components/AdminRoute';
+import { t, tTrigger, uiLangOf, menuTarget, landingPath } from '@/lib/lang/chrome';
 
 // ── Part U: FOUR-CATEGORY navigation (+ a small fifth "More/Resources" group) ──
 // This is a PRESENTATION-LAYER regrouping only — every route below is unchanged
@@ -28,7 +29,7 @@ type NavCategory = { key: string; trigger: string; heading: string; icon: Lucide
 // Mystic, Science, and the small Resources "More" group. This is a SITE-WIDE nav change
 // (every page). (Superseding the earlier Part V "Vedic first" order.) The homepage
 // "choose your path" cards are intentionally left as-is unless a later part changes them.
-const NAV_CATEGORIES: NavCategory[] = [
+export const NAV_CATEGORIES: NavCategory[] = [
   {
     key: 'birthday', trigger: 'Birthday Fun', heading: 'Birthday Fun & Celebrity Twins', icon: Cake,
     items: [
@@ -132,6 +133,13 @@ export const Navigation = () => {
   const noSlash = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
   const isActive = (path: string) => noSlash(location.pathname) === noSlash(path);
   const isHomePage = location.pathname === '/';
+  // Language pages (Hindi / regional) get the menus in their language, and each link goes to
+  // that language's version of the page when one exists (else the English page, marked EN).
+  const lang = uiLangOf(location.pathname);
+  const homeTo = lang === 'en' ? '/' : `${landingPath(lang)}/`;
+  const enTag = (
+    <span className="ml-auto text-[9px] font-semibold tracking-wide text-muted-foreground border border-border rounded px-1" title={t('This page is in English', lang)}>EN</span>
+  );
 
   // Trial UI is account-age driven; a paid subscriber must never see it. Gate
   // every trial surface on !isPaidSubscriber (premium_status also excludes them,
@@ -182,10 +190,10 @@ export const Navigation = () => {
             fifth "More" (Resources) group. */}
         <nav className="hidden md:flex items-center gap-1 flex-wrap">
           {!isHomePage && (
-            <Link to="/">
+            <Link to={homeTo}>
               <Button variant="ghost" size="sm" className="gap-2 transition-all">
                 <Home className="w-4 h-4" />
-                <span className="hidden sm:inline">Home</span>
+                <span className="hidden sm:inline">{t('Home', lang)}</span>
               </Button>
             </Link>
           )}
@@ -200,22 +208,26 @@ export const Navigation = () => {
                   data-testid={`nav-cat-${cat.key}`}
                 >
                   <cat.icon className="w-4 h-4" />
-                  <span className="hidden md:inline">{cat.trigger}</span>
+                  <span className="hidden md:inline">{tTrigger(cat.trigger, lang)}</span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="max-h-[80vh] overflow-y-auto">
                 <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-muted-foreground">
-                  {cat.heading}
+                  {t(cat.heading, lang)}
                 </DropdownMenuLabel>
-                {cat.items.map((item) => (
-                  <Link key={item.path} to={item.path}>
-                    <DropdownMenuItem className={`gap-2 cursor-pointer ${isActive(item.path) ? 'bg-accent' : ''}`}>
-                      <span className="text-base leading-none">{item.emoji}</span>
-                      <span className="flex-1">{item.label}</span>
-                      {item.premium && <ProBadge className="ml-auto" />}
-                    </DropdownMenuItem>
-                  </Link>
-                ))}
+                {cat.items.map((item) => {
+                  const target = menuTarget(item.path, lang);
+                  return (
+                    <Link key={item.path} to={target.to}>
+                      <DropdownMenuItem className={`gap-2 cursor-pointer ${isActive(item.path) ? 'bg-accent' : ''}`}>
+                        <span className="text-base leading-none">{item.emoji}</span>
+                        <span className="flex-1">{t(item.label, lang)}</span>
+                        {item.premium && <ProBadge className="ml-auto" />}
+                        {target.english && enTag}
+                      </DropdownMenuItem>
+                    </Link>
+                  );
+                })}
               </DropdownMenuContent>
             </DropdownMenu>
           ))}
@@ -240,7 +252,7 @@ export const Navigation = () => {
               to="/upgrade/"
               className="bg-brand-gold !text-brand-navy px-4 py-2 rounded-lg text-sm font-semibold hover:bg-brand-gold-hover transition-colors"
             >
-              Upgrade
+              {t('Upgrade', lang)}
             </Link>
           )}
 
@@ -272,26 +284,30 @@ export const Navigation = () => {
           >
             <div className="py-2 px-2 pb-8">
               {!isHomePage && (
-                <Link to="/" onClick={closeMobile} className={mobileLinkClass('/')}>
+                <Link to={homeTo} onClick={closeMobile} className={mobileLinkClass('/')}>
                   <Home className="w-4 h-4 text-gray-500 flex-shrink-0" />
-                  Home
+                  {t('Home', lang)}
                 </Link>
               )}
 
               {NAV_CATEGORIES.map((cat) => (
                 <div key={cat.key} data-testid={`mobile-cat-${cat.key}`}>
-                  {mobileSectionLabel(cat.heading)}
-                  {cat.items.map(item => (
-                    <Link key={item.path} to={item.path} onClick={closeMobile} className={mobileLinkClass(item.path)}>
-                      <span className="w-4 text-center text-base leading-none flex-shrink-0">{item.emoji}</span>
-                      <span className="flex-1">{item.label}</span>
-                      {item.premium && (
-                        <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/20 text-[10px] px-1.5 py-0 h-4">
-                          <Crown className="w-2.5 h-2.5 mr-0.5" />PRO
-                        </Badge>
-                      )}
-                    </Link>
-                  ))}
+                  {mobileSectionLabel(t(cat.heading, lang))}
+                  {cat.items.map(item => {
+                    const target = menuTarget(item.path, lang);
+                    return (
+                      <Link key={item.path} to={target.to} onClick={closeMobile} className={mobileLinkClass(item.path)}>
+                        <span className="w-4 text-center text-base leading-none flex-shrink-0">{item.emoji}</span>
+                        <span className="flex-1">{t(item.label, lang)}</span>
+                        {item.premium && (
+                          <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/20 text-[10px] px-1.5 py-0 h-4">
+                            <Crown className="w-2.5 h-2.5 mr-0.5" />PRO
+                          </Badge>
+                        )}
+                        {target.english && enTag}
+                      </Link>
+                    );
+                  })}
                 </div>
               ))}
 

@@ -116,7 +116,7 @@ test.describe('BATCH-7B T1 — discoverability of new surfaces', () => {
     await page.goto('/compatibility');
     await page.waitForLoadState('networkidle');
     // Best-matches grid renders /compatibility/{a}/{b} links.
-    await expect(page.locator('a[href^="/compatibility/"]').first()).toBeVisible();
+    await expect(page.locator('main a[href^="/compatibility/"]').first()).toBeVisible(); // (the header's language menu links here too)
   });
 
   test('390px mobile: /gift, /coach, /weight-on-planets all reachable', async ({ page }) => {

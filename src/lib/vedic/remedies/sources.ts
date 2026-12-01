@@ -32,3 +32,31 @@ export const SRC = {
   gandamool: 'Gandamool Shanti custom — 27th day after birth or the next recurrence of the birth nakshatra (as given by Drik Panchang)',
   sense: 'Practical, constructive habit (no special source needed)',
 } as const;
+
+/**
+ * The same source labels in Hindi, for the Hindi remedy pages (/hi/upay, /hi/sade-sati …),
+ * which showed these English labels under every remedy. Book and deity names are kept as
+ * Hindi readers know them.
+ */
+export const SRC_HI: Record<string, string> = {
+  [SRC.beej]: 'नवग्रह बीज मंत्र (पारंपरिक ग्रह-जप ग्रंथ)',
+  [SRC.navagrahaStotra]: 'नवग्रह स्तोत्र, महर्षि व्यास रचित',
+  [SRC.mahaMrityunjaya]: 'महामृत्युंजय मंत्र — ऋग्वेद 7.59.12 (यजुर्वेद में भी)',
+  [SRC.hanumanChalisa]: 'हनुमान चालीसा — गोस्वामी तुलसीदास',
+  [SRC.adityaHridayam]: 'आदित्य हृदय स्तोत्र — वाल्मीकि रामायण, युद्ध कांड (सर्ग 105)',
+  [SRC.panchakshari]: 'ॐ नमः शिवाय (पंचाक्षरी) — शैव परंपरा (श्री रुद्रम्, यजुर्वेद)',
+  [SRC.vara]: 'वार-व्रत परंपरा — हर वार का स्वामी एक ग्रह',
+  [SRC.daan]: 'नवग्रह दान परंपरा (ग्रह-शांति)',
+  [SRC.lalKitab]: 'लाल किताब (लोक-उपाय परंपरा)',
+  [SRC.grahaShanti]: 'ग्रह शांति / नवग्रह पूजा परंपरा (पाराशरी उपाय, बृहत् पाराशर होरा शास्त्र)',
+  [SRC.devata]: 'लोक-प्रचलित ग्रह–देवता परंपरा (हर ग्रह के साथ एक देवता)',
+  [SRC.shraddha]: 'श्राद्ध और पितृ पक्ष परंपरा (पुराण और धर्मशास्त्र)',
+  [SRC.temple]: 'मंदिर परंपरा (सत्यापित मंदिर सूची)',
+  [SRC.matching]: 'अष्टकूट मिलान की प्रचलित ज्योतिष पद्धति',
+  [SRC.bphs]: 'बृहत् पाराशर होरा शास्त्र',
+  [SRC.gemTradition]: 'रत्न परंपरा — पूरी कुंडली देखकर, जैसा /gemstones पर',
+  [SRC.dasharathaShani]: 'राजा दशरथ कृत शनि स्तोत्र (पारंपरिक पाठ)',
+  [SRC.ganesha]: 'ॐ गं गणपतये नमः — गणपति परंपरा',
+  [SRC.gandamool]: 'गंडमूल शांति — जन्म के 27वें दिन या जन्म-नक्षत्र के अगले आगमन पर (द्रिक पंचांग के अनुसार)',
+  [SRC.sense]: 'व्यावहारिक, रचनात्मक आदत (किसी विशेष ग्रंथ की आवश्यकता नहीं)',
+};

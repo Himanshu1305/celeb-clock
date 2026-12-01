@@ -246,6 +246,18 @@ async function prerenderRoute(page, baseUrl, route) {
       html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${escapedDesc}$2`);
     }
 
+    // ── Form controls wait for the app ──────────────────────────────────────────
+    // The prerendered page is static until the app's code loads (createRoot then replaces it),
+    // so anything typed or clicked in that window was silently lost. Disable the form controls
+    // in the served HTML; the live page renders its own, enabled ones. Text and links unaffected.
+    {
+      const r0 = html.indexOf('<div id="root">');
+      if (r0 >= 0) {
+        const head = html.slice(0, r0), body = html.slice(r0);
+        html = head + body.replace(/<(input|select|textarea|button)\b(?![^>]*\sdisabled)([^>]*)>/gi, '<$1 disabled data-bc-wait=""$2>');
+      }
+    }
+
     // ── Served-head marker ──────────────────────────────────────────────────────
     // src/components/SEO.tsx keeps this page's served <title>/description (the tuned values
     // above, or the Worker's daily injection) on the first render of THIS route instead of

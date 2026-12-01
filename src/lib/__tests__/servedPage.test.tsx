@@ -17,6 +17,8 @@ describe('servedPage — no blank flash on first load', () => {
     m.captureServedPage();
     const { container } = render(<m.PageFallback />);
     expect(container.querySelector('h1')?.textContent).toBe('Served page');
+    // view-only: input typed into the copy would be lost when the live page mounts
+    expect(container.querySelector('[data-bc-served]')?.hasAttribute('inert')).toBe(true);
   });
 
   it('a stamp for another route (the SPA fallback shell) is ignored', async () => {
