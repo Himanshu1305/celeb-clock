@@ -1113,7 +1113,7 @@ export function getTitleForRoute(route) {
     const t = BLOG[slug];
     // P7 brand-suffix: append "| BornClock" only when it won't push the title past ~65 chars
     // (per the "unless length would overflow" rule) — most article titles keep their natural form.
-    return t ? { title: (t.length + 12 <= 65) ? `${t} | BornClock` : t, description: `Read ${t} on the BornClock Health & Longevity Blog. Science-backed, sourced, updated regularly.` } : null;
+    return t ? { title: (!/\bBornClock\b/i.test(t) && t.length + 12 <= 65) ? `${t} | BornClock` : t, description: `Read ${t} on the BornClock Health & Longevity Blog. Science-backed, sourced, updated regularly.` } : null;
   }
 
   // /birthday/:month (index page for a month)
