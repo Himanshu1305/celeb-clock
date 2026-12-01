@@ -275,8 +275,8 @@ export default function TarotByBirthday() {
       seo={(
         <>
           <SEO
-            title="Tarot Card by Birthday — Draw Your Card & Find Your Major Arcana | BornClock"
-            description="Draw your tarot card interactively — then discover your permanent Major Arcana card from your date of birth. Free animated tarot card reading with full interpretations."
+            title="Tarot Card by Birthday: Find Your Birth Card | BornClock"
+            description="Free tarot birth card calculator: enter your date of birth to find your Major Arcana birth card and its full meaning, then draw a card for today."
             keywords="tarot card by birthday, birthday tarot card, tarot birth card calculator, major arcana calculator, tarot by date of birth"
             canonicalUrl="/tarot-card-by-birthday"
           />

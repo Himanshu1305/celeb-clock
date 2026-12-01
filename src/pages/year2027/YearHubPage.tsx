@@ -15,6 +15,7 @@ import { longDate, range, span, shortDate, TONE_WORD, type Lang } from '@/lib/ye
 import { WESTERN_SIGNS, WESTERN_DATES } from '@/lib/year2027/western';
 import { p2027, year2027Meta, RASHI_NAME_EN, RASHI_NAME_HI, Y2027_PUBLISHED, Y2027_UPDATED } from '@/lib/year2027/meta.js';
 import { ToneBadge, H2, Card, FaqList, YearJsonLd } from './parts';
+import { festival2027, dayLabel } from '@/lib/year2027/festivalData';
 
 const SITE = 'https://bornclock.com';
 
@@ -32,11 +33,14 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
   const sadeSati = readings.filter(r => r.saturn.status === 'sadeSati').map(r => nameFor(r.signIndex));
   const dhaiya = readings.filter(r => r.saturn.status === 'dhaiya').map(r => nameFor(r.signIndex));
 
+  const holi = western ? festival2027('holi', 'en') : undefined;
+  const holika = western ? festival2027('holika-dahan', 'en') : undefined;
   const faq = western
     ? [
-        { question: 'Which planets shape 2027?', answer: `Jupiter moves through ${moves('Jupiter')}; Saturn stays in ${moves('Saturn')}. There are ${sky.eclipses.length} eclipses and ${sky.retro.filter(x => x.planet === 'Mercury').length} Mercury retrograde periods.` },
+        { question: 'What is significant about 2027 in astrology?', answer: `Jupiter moves through ${moves('Jupiter')}; Saturn stays in ${moves('Saturn')}. There are ${sky.eclipses.length} eclipses and ${sky.retro.filter(x => x.planet === 'Mercury').length} Mercury retrograde periods. In numerology 2027 is a universal year 11/2, and in the Chinese calendar it is the Year of the Fire Goat.` },
         { question: 'Is this horoscope based on my Sun sign?', answer: 'Yes. Western horoscopes read the year from your Sun sign, counting each planet’s “solar house” from it. If you follow Vedic astrology, read the Rashifal 2027 for your Moon sign instead.' },
         { question: 'When are the Mercury retrogrades of 2027?', answer: sky.retro.filter(x => x.planet === 'Mercury').map(x => range(x.from, x.to, 'en')).join(', ') + '.' },
+        ...(holi ? [{ question: 'When is Holi in 2027?', answer: `Holi 2027 is on ${dayLabel(holi.dateISO, 'en')} (New Delhi)${holika ? `, with Holika Dahan on the evening of ${dayLabel(holika.dateISO, 'en')}` : ''}. The festival dates, tithis and puja times for the whole year are on the Hindu calendar 2027 page.` }] : []),
         { question: 'How is it calculated?', answer: 'From the real tropical positions of the planets through 2027, split at every exact sign change, and read by classical house rules. It describes tendencies, not certainties.' },
       ]
     : L === 'en'

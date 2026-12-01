@@ -150,7 +150,7 @@ export default function CompatibilityPage() {
 
   const seoTitle = calcSigns
     ? `${calcSigns.s1} and ${calcSigns.s2} Compatibility — ${getCompatibility(calcSigns.s1, calcSigns.s2).overall}% Match | BornClock`
-    : 'Zodiac Compatibility Calculator — How Compatible Are You? | BornClock';
+    : 'Zodiac Compatibility Calculator: Love Match | BornClock';
 
   // Canonical = the alphabetical pair (both URL orders point to one page), so
   // aries/leo and leo/aries don't compete as duplicate content.
@@ -200,7 +200,7 @@ export default function CompatibilityPage() {
           title={seoTitle}
           description={calcSigns
             ? `${calcSigns.s1} and ${calcSigns.s2} compatibility (Western zodiac): their love, friendship and work match with pair-specific strengths, challenges and advice — element, modality and ruling-planet reasoning.`
-            : "Calculate zodiac compatibility for any two signs. Free love, friendship, and work compatibility calculator for all 144 sign combinations."}
+            : "Free zodiac compatibility calculator: any two signs, with a love, friendship and work match score plus strengths, challenges and advice for all 144 pairs."}
           keywords="zodiac compatibility, are aries and leo compatible, horoscope compatibility, birthday compatibility calculator, love compatibility zodiac"
           canonicalUrl={canonicalUrl}
         />
