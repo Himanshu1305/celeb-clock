@@ -38,6 +38,38 @@ const DEFAULT_OG_IMAGE = `${SITE_URL}/og/default.png`;
 const TWITTER_HANDLE = '@bornclock';
 const DEFAULT_DESCRIPTION = 'Know your time. Live it well. Life expectancy, birthday insights, and the science of a longer life — all from your date of birth. Free at BornClock.';
 
+/**
+ * The head a prerendered page was SERVED with (title, description, social title/description),
+ * captured once at boot before react-helmet rewrites anything.
+ *
+ * Why: scripts/prerender.mjs writes CTR-tuned titles/descriptions from prerender-titles.mjs, and
+ * the Worker injects today's values into the daily pages (Panchang, Rahu Kaal, …) — but each page
+ * component passes its own (older, longer) strings to <SEO>, and Helmet used to overwrite the
+ * served head as soon as the app loaded. Google reads the rendered page, so it saw the old titles.
+ * The prerender stamps <meta name="bc-head" content="/route"> on every page it writes; on the first
+ * render of THAT route the served values win. Client-side navigation to other routes is unaffected.
+ */
+type ServedHead = { path: string; title: string; description: string; ogTitle: string; ogDescription: string };
+const normPath = (p: string) => (p.length > 1 ? p.replace(/\/+$/, '') : p);
+const SERVED_HEAD: ServedHead | null = (() => {
+  if (typeof document === 'undefined') return null;
+  const marker = document.querySelector('meta[name="bc-head"]')?.getAttribute('content');
+  if (!marker) return null;
+  const content = (sel: string) => document.head.querySelector(sel)?.getAttribute('content') || '';
+  const title = document.title;
+  const description = content('meta[name="description"]');
+  if (!title) return null;
+  return {
+    path: normPath(marker), title, description,
+    ogTitle: content('meta[property="og:title"]') || title,
+    ogDescription: content('meta[property="og:description"]') || description,
+  };
+})();
+function servedHeadForCurrentPage(): ServedHead | null {
+  if (!SERVED_HEAD || typeof window === 'undefined') return null;
+  return normPath(window.location.pathname) === SERVED_HEAD.path ? SERVED_HEAD : null;
+}
+
 export const SEO = ({
   title,
   description = DEFAULT_DESCRIPTION,
@@ -61,7 +93,11 @@ export const SEO = ({
   // SITE_NAME again produced the doubled tab title "… | BornClock | BornClock - Age &
   // Birthday Calculator". If the title already carries the brand, use it as-is; only
   // the un-branded titles (e.g. the homepage) get the full SITE_NAME suffix.
-  const fullTitle = /\bBornClock\b/i.test(title) ? title : `${title} | ${SITE_NAME}`;
+  const served = servedHeadForCurrentPage();
+  const fullTitle = served?.title || (/\bBornClock\b/i.test(title) ? title : `${title} | ${SITE_NAME}`);
+  if (served?.description) description = served.description;
+  const socialTitle = served?.ogTitle || fullTitle;
+  const socialDescription = served?.ogDescription || description;
   // Canonical must be the final 200 URL. The Worker 307-redirects non-slash →
   // trailing-slash, so emit the trailing-slash form (matches the sitemap) — a
   // non-slash canonical points at a URL that redirects, which is a weaker signal.
@@ -91,7 +127,7 @@ export const SEO = ({
     const baseData: any = {
       '@context': 'https://schema.org',
       '@type': ogType === 'article' ? 'Article' : 'WebPage',
-      headline: title.replace(/\s*[|·]\s*BornClock.*$/i, ''),
+      headline: fullTitle.replace(/\s*[|·]\s*BornClock.*$/i, ''),
       description: description,
       url: fullCanonicalUrl || SITE_URL,
       image: ogImage,
@@ -199,8 +235,8 @@ export const SEO = ({
       {/* Open Graph / Facebook */}
       <meta property="og:type" content={ogType} />
       <meta property="og:url" content={fullCanonicalUrl || SITE_URL} />
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
+      <meta property="og:title" content={socialTitle} />
+      <meta property="og:description" content={socialDescription} />
       <meta property="og:image" content={ogImage} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
@@ -229,8 +265,8 @@ export const SEO = ({
       <meta name="twitter:site" content={TWITTER_HANDLE} />
       <meta name="twitter:creator" content={TWITTER_HANDLE} />
       <meta name="twitter:url" content={fullCanonicalUrl || SITE_URL} />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
+      <meta name="twitter:title" content={socialTitle} />
+      <meta name="twitter:description" content={socialDescription} />
       <meta name="twitter:image" content={ogImage} />
       <meta name="twitter:image:alt" content={title} />
       

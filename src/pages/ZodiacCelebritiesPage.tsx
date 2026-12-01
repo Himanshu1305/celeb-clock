@@ -22,6 +22,16 @@ export function zodiacCelebritiesTitle(sign: string): string {
   return t.length <= 70 ? t : `${sign} Celebrities — Indian & Global | BornClock`;
 }
 
+/** ≤160 chars, whole sentences: drops trailing names until it fits. */
+export function zodiacCelebritiesDescription(sign: string, dateRange: string, names: string[]): string {
+  for (let n = names.length; n >= 0; n--) {
+    const who = n ? `${list(names.slice(0, n))} and more` : 'actors, cricketers, singers and leaders';
+    const d = `Famous ${sign} celebrities (${dateRange}): ${who}. Indian and global ${sign} birthdays, each with a profile.`;
+    if (d.length <= 160) return d;
+  }
+  return `Famous ${sign} celebrities (${dateRange}), Indian and global, each with a birthday profile.`;
+}
+
 export default function ZodiacCelebritiesPage() {
   const { sign = '' } = useParams<{ sign: string }>();
   const z = getZodiacBySlug(sign);
@@ -30,7 +40,8 @@ export default function ZodiacCelebritiesPage() {
   const world3 = d.world.slice(0, 3).map(c => c.n);
   const india3 = d.india.slice(0, 3).map(c => c.n);
   const title = zodiacCelebritiesTitle(z.name);
-  const description = `Famous ${z.name} celebrities (${z.dateRange}): ${list([...world3.slice(0, 2), ...india3.slice(0, 2)])} and more. Indian and global ${z.name}s, each with a birthday profile.`.slice(0, 158);
+  // No "${z.name}s" plural (it gave "Tauruss", "Ariess") and no mid-word cut.
+  const description = zodiacCelebritiesDescription(z.name, z.dateRange, [...world3.slice(0, 2), ...india3.slice(0, 2)]);
   const faqs = [
     { question: `Which celebrities are ${z.name}?`, answer: `Famous ${z.name}s (born ${z.dateRange}) include ${list(d.world.slice(0, 5).map(c => c.n))}.` },
     { question: `Which Indian celebrities are ${z.name}?`, answer: d.india.length ? `Indian celebrities with the Sun in ${z.name} include ${list(d.india.slice(0, 6).map(c => c.n))}.` : `See the list on this page.` },
