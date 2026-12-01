@@ -27,6 +27,8 @@ export function captureServedPage(): void {
 /** Route Suspense fallback: the served markup on the first load, else an empty placeholder. */
 export function PageFallback() {
   const html = served && norm(window.location.pathname) === served.path ? served.html : null;
-  if (html) return <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
+  // `inert`: the copy is for looking at only. Typing into a field during the ~0.1s before the
+  // live page mounts would be lost when React swaps it in, so the copy can't be focused or clicked.
+  if (html) return <div style={{ display: 'contents' }} {...{ inert: '' }} data-bc-served="" dangerouslySetInnerHTML={{ __html: html }} />;
   return <div className="min-h-screen" aria-hidden="true" />;
 }
