@@ -844,6 +844,30 @@ export function pradoshDays(year: number): PradoshDay[] {
   return out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : a.dateISO > b.dateISO ? 1 : 0));
 }
 
+export interface SankashtiDay {
+  dateISO: string;
+  /** Amanta month and the purnimanta (North Indian) name of the same Krishna paksha. */
+  month: string;
+  monthPurnimanta: string;
+  /** Krishna Chaturthi start / end (UTC ms). */
+  tithiStart: number;
+  tithiEnd: number;
+}
+
+/** Every Sankashti Chaturthi of a year: Krishna Chaturthi prevailing at moonrise — the same
+ *  rule and dates as the calendar's "Sankashti Chaturthi" rows (checked in
+ *  src/lib/year2027/__tests__). */
+export function sankashtiDays(year: number): SankashtiDay[] {
+  const out: SankashtiDay[] = [];
+  for (const m of amantaMonths(year)) {
+    const d = observanceDate(m, 'Krishna', 4, 'moonrise');
+    if (!d.startsWith(String(year))) continue;
+    const s = tithiSpan(m, 'Krishna', 4);
+    out.push({ dateISO: d, month: m.name, monthPurnimanta: purnimantaMonthName(m.name, 'Krishna'), tithiStart: s.start, tithiEnd: s.end });
+  }
+  return out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : a.dateISO > b.dateISO ? 1 : 0));
+}
+
 /** The exact instant (UTC ms) of each sidereal Sankranti whose festival date is in the year. */
 export function sankrantiInstants(year: number): Array<{ sign: number; dateISO: string; instant: number }> {
   const raw = sankrantis(new Date(Date.UTC(year - 1, 11, 20)), new Date(Date.UTC(year + 1, 0, 10)));

@@ -17,6 +17,7 @@ import { year2027Routes } from '../meta.js';
 import YearForecastPage from '@/pages/year2027/YearForecastPage';
 import FestivalDatePage from '@/pages/year2027/FestivalDatePage';
 import PradoshVrat2027 from '@/pages/year2027/PradoshVrat2027';
+import SankashtiChaturthi2027 from '@/pages/year2027/SankashtiChaturthi2027';
 
 afterEach(() => cleanup());
 
@@ -134,6 +135,20 @@ describe('B14 — rendered pages', () => {
     expect(container.querySelector('[data-testid="pradosh2027-table"] tr[data-date="2027-08-14"]')?.textContent).toMatch(/Shani Pradosh/);
     expect(container.querySelector('[data-testid="jsonld-year2027-faq"]')).toBeTruthy();
     expect(container.textContent).toMatch(/Mahashivratri 2027/);
+    expect(container.textContent).not.toMatch(/scientifically|guarantee|death|disease/i);
+  });
+
+  it('Sankashti Chaturthi 2027 page lists every engine date with moonrise, FAQ schema and no fear wording', () => {
+    const { container } = renderAt('/sankashti-chaturthi-2027', '/sankashti-chaturthi-2027', <SankashtiChaturthi2027 />);
+    expect(container.querySelector('[data-testid="sankashti2027-h1"]')?.textContent).toBe('Sankashti Chaturthi 2027 — all dates with moonrise time');
+    expect(container.querySelectorAll('[data-testid="sankashti2027-table"] tbody tr')).toHaveLength(12);
+    const row = (d: string) => container.querySelector(`[data-testid="sankashti2027-table"] tr[data-date="${d}"]`)?.textContent ?? '';
+    expect(row('2027-01-25')).toMatch(/Lambodara Sankashti.*Sakat Chauth/);
+    expect(row('2027-06-22')).toMatch(/Angaraki/);
+    expect(row('2027-10-18')).toMatch(/Karwa Chauth/);
+    // Drik Panchang New Delhi moonrise, 25 Jan 2027: 9:16 PM.
+    expect(row('2027-01-25')).toMatch(/21:16/);
+    expect(container.querySelector('[data-testid="jsonld-year2027-faq"]')).toBeTruthy();
     expect(container.textContent).not.toMatch(/scientifically|guarantee|death|disease/i);
   });
 

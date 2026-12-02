@@ -281,6 +281,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/results/?$",
  "^/sade-sati/?$",
  "^/sade-sati/[^/]+/?$",
+ "^/sankashti-chaturthi-2027/?$",
  "^/science-longevity/?$",
  "^/sun-vs-moon-sign/?$",
  "^/tarot-card-by-birthday/?$",

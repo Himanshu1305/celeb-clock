@@ -3,7 +3,7 @@
  * and equals the date the /festivals/2027 calendar shows.
  */
 import { describe, it, expect } from 'vitest';
-import { computeFestivalCalendar, festivalDetails, tithiDays, pradoshDays } from '@/lib/vedic/festivals';
+import { computeFestivalCalendar, festivalDetails, tithiDays, pradoshDays, sankashtiDays } from '@/lib/vedic/festivals';
 import { festivals2027 } from '../festivalData';
 import { FESTIVALS_2027 } from '../meta.js';
 import { FESTIVAL_TEXT_EN, FESTIVAL_TEXT_HI } from '../festivalContent';
@@ -97,5 +97,20 @@ describe('Pradosh Vrat 2027 list == festival engine calendar', () => {
     for (const r of rows) expect(r.tithiEnd).toBeGreaterThan(r.tithiStart);
     // drikpanchang.com Shani Pradosha 2027 page: 14 Aug 2027; Mahashivratri eve 5 Mar 2027.
     expect(rows.map(r => r.dateISO)).toEqual(expect.arrayContaining(['2027-08-14', '2027-03-05']));
+  });
+});
+
+describe('Sankashti Chaturthi 2027 list == festival engine calendar', () => {
+  const rows = sankashtiDays(2027);
+  it('has the same dates as the calendar\'s Sankashti rows, and Karwa Chauth is the Ashwina one', () => {
+    const calDates = cal.filter(f => f.name.startsWith('Sankashti Chaturthi')).map(f => f.dateISO).sort();
+    expect(rows.map(r => r.dateISO)).toEqual(calDates);
+    expect(rows).toHaveLength(12);
+    expect(rows.find(r => r.month === 'Ashwina')!.dateISO).toBe(cal.find(f => f.name === 'Karwa Chauth')!.dateISO);
+  });
+  it('matches Drik Panchang\'s 2027 list', () => {
+    for (const r of rows) expect(r.tithiEnd).toBeGreaterThan(r.tithiStart);
+    // drikpanchang.com/vrats/sankashti-chaturthi-dates.html?year=2027 (opened 2 Dec 2026), New Delhi.
+    expect(rows.map(r => r.dateISO)).toEqual(['2027-01-25', '2027-02-24', '2027-03-25', '2027-04-24', '2027-05-23', '2027-06-22', '2027-07-22', '2027-08-20', '2027-09-19', '2027-10-18', '2027-11-17', '2027-12-16']);
   });
 });

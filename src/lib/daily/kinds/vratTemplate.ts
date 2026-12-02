@@ -34,7 +34,7 @@ export const EKADASHI_HI: Record<string, string> = {
  * "Sankashti Chaturthi" article (en.wikipedia.org/wiki/Sankashti_Chaturthi), whose
  * Phalguna = Bhalachandra matches Drik Panchang's amanta Phalguna "Bhalachandra Sankashti".
  */
-const SANKASHTI_FORM: Record<string, { en: string; hi: string }> = {
+export const SANKASHTI_FORM: Record<string, { en: string; hi: string }> = {
   Chaitra: { en: 'Vikata', hi: 'विकट' }, Vaishakha: { en: 'Chakraraja Ekadanta', hi: 'चक्रराज एकदंत' },
   Jyeshtha: { en: 'Krishna Pingala', hi: 'कृष्ण पिंगल' }, Ashadha: { en: 'Gajanana', hi: 'गजानन' },
   Shravana: { en: 'Heramba', hi: 'हेरंब' }, Bhadrapada: { en: 'Vighnaraja', hi: 'विघ्नराज' },
