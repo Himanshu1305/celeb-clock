@@ -100,7 +100,7 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
         {/* B18: the personal annual chart (Varshphal) complements the Moon-sign forecasts. */}
         {!western && (
           <p data-testid="year2027-varshphal-link" className="text-sm text-brand-ink !mb-4">
-            {L === 'hi' ? 'राशि से आगे, अपनी जन्म कुंडली से बना वर्ष का फल: ' : 'Want a forecast built from your own birth chart, not just your Moon sign? '}
+            {L === 'hi' ? 'जन्म तिथि से राशिफल 2027 चाहिए? राशि से आगे, अपनी जन्म कुंडली से बना वर्ष का फल: ' : 'Want your Rashifal 2027 by date of birth, built from your own birth chart and not just your Moon sign? '}
             <Link to={L === 'hi' ? '/hi/varshphal/' : '/varshphal/'} className="underline font-semibold">{L === 'hi' ? 'अपना वर्षफल 2027 देखें (मुफ़्त) →' : 'See your Varshphal 2027 — free annual horoscope →'}</Link>
           </p>
         )}

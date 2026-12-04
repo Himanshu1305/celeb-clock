@@ -93,13 +93,13 @@ export const GUIDE_META = {
   },
   // B18: Varshphal (Tajik annual chart) — free tool, English + Hindi.
   '/varshphal': {
-    title: 'Varshphal 2027 — Free Annual Horoscope (Tajik) | BornClock',
-    description: 'Free Varshphal 2027: your Tajik annual chart from the exact Sun return — year lord, Muntha, Sahams, Mudda dasha and a month-by-month outlook.',
+    title: 'Varshphal 2027: Rashifal by Date of Birth | BornClock',
+    description: 'Free Varshphal 2027: your Rashifal 2027 by date of birth, from your Tajik annual chart — year lord, Muntha, Sahams, Mudda dasha and a monthly outlook.',
     h1: 'Varshphal — Free Annual Horoscope (Tajik)',
   },
   '/hi/varshphal': {
-    title: 'वर्षफल 2027 — मुफ़्त वार्षिक कुंडली (ताजिक) | BornClock',
-    description: 'मुफ़्त वर्षफल 2027: सूर्य के ठीक जन्म-अंश पर लौटने से बनी ताजिक वर्ष कुंडली — वर्षेश, मुंथा, सहम, मुद्दा दशा और महीनेवार फल।',
+    title: 'वर्षफल 2027 — जन्म तिथि से राशिफल 2027 (मुफ़्त) | BornClock',
+    description: 'मुफ़्त वर्षफल 2027: जन्म तिथि से आपका राशिफल 2027 (Rashifal 2027 by date of birth) — ताजिक वर्ष कुंडली से वर्षेश, मुंथा, सहम, मुद्दा दशा और महीनेवार फल।',
     h1: 'वर्षफल — मुफ़्त वार्षिक कुंडली (ताजिक)',
   },
 };

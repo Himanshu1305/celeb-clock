@@ -64,8 +64,8 @@ export default function NameNumerologyPage() {
       testId="name-numerology-page"
       seo={(
         <SEO
-          title="Name Numerology Calculator — Chaldean Number & Meaning | BornClock"
-          description="Free name number calculator: your Chaldean name number, compound number and its traditional meaning (Cheiro), plus Western Expression, Soul Urge and Personality numbers."
+          title="Name Numerology Calculator: Your Name Number | BornClock"
+          description="Free name numerology calculator: your Chaldean name number, compound number and meaning, plus Western Expression, Soul Urge and Personality numbers."
           keywords="name numerology calculator, name number calculator, chaldean name number, compound number meaning, numerology by name, expression number"
           canonicalUrl="/name-numerology"
         />

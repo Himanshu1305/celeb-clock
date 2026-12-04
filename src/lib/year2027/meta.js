@@ -114,12 +114,12 @@ export function year2027Meta(route) {
   const r = route.length > 1 ? route.replace(/\/+$/, '') : route;
   if (r === p2027.rashifalHub) return {
     title: 'Rashifal 2027: Yearly Horoscope, All 12 Rashis | BornClock',
-    description: 'Rashifal 2027 for all 12 Moon signs, computed from the real 2027 transits of Saturn, Jupiter, Rahu–Ketu and the faster planets: month-by-month outlook, Sade Sati, eclipses and remedies.',
+    description: 'Rashifal 2027 for all 12 Moon signs from the real 2027 transits of Saturn, Jupiter, Rahu–Ketu and faster planets: monthly outlook, Sade Sati, eclipses.',
     h1: 'Rashifal 2027 — yearly horoscope for all 12 rashis',
   };
   if (r === p2027.rashifalHubHi) return {
     title: 'राशिफल 2027 — सभी 12 राशियों का वार्षिक भविष्यफल | BornClock',
-    description: 'राशिफल 2027: सभी 12 राशियों का वार्षिक भविष्यफल — शनि, गुरु, राहु-केतु और अन्य ग्रहों के 2027 के वास्तविक गोचर से गणना, महीनेवार फल, साढ़ेसाती, ग्रहण और सरल उपाय।',
+    description: 'राशिफल 2027: सभी 12 राशियों का वार्षिक भविष्यफल — शनि, गुरु, राहु-केतु के 2027 के वास्तविक गोचर से महीनेवार फल, साढ़ेसाती, ग्रहण और सरल उपाय।',
     h1: 'राशिफल 2027 — सभी 12 राशियों का वार्षिक भविष्यफल',
   };
   if (r === p2027.horoscopeHub) return {
