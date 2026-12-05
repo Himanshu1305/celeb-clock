@@ -34,6 +34,7 @@ export const SIGN_SLUGS_2027 = SIGN_EN.map(s => s.toLowerCase());
 export const FESTIVALS_2027 = [
   { slug: 'lohri', en: 'Lohri', hi: 'लोहड़ी', engine: 'Lohri' },
   { slug: 'makar-sankranti', en: 'Makar Sankranti', hi: 'मकर संक्रांति', engine: 'Makar Sankranti (Uttarayana)', hiPage: true },
+  { slug: 'pongal', en: 'Pongal', hi: 'पोंगल', engine: 'Pongal (Thai Pongal)' },
   { slug: 'vasant-panchami', en: 'Vasant Panchami', hi: 'वसंत पंचमी', engine: 'Vasant Panchami' },
   { slug: 'mahashivratri', en: 'Mahashivratri', hi: 'महाशिवरात्रि', engine: 'Maha Shivratri', hiPage: true },
   { slug: 'holika-dahan', en: 'Holika Dahan', hi: 'होलिका दहन', engine: 'Holika Dahan' },
@@ -180,6 +181,12 @@ export function year2027Meta(route) {
   if ((m = r.match(/^\/festivals\/2027\/([a-z-]+)$/))) {
     const f = FESTIVALS_2027.find(x => x.slug === m?.[1]);
     if (!f) return null;
+    // Pongal is a solar festival with no tithi: its own title / H1 name the four days people search for.
+    if (f.slug === 'pongal') return {
+      title: 'Pongal 2027 Date: Bhogi, Thai & Mattu Pongal | BornClock',
+      description: 'Pongal 2027 date from the Sun’s entry into Makara: Bhogi, Thai Pongal, Mattu Pongal and Kaanum Pongal, the Sankranti moment, rituals, kolam and FAQs.',
+      h1: 'Pongal 2027 — date and the four days of the festival',
+    };
     return {
       title: festivalTitle(f.en),
       description: `${f.en} 2027 date for New Delhi, computed by our festival engine from real Sun and Moon positions: tithi start and end times, the puja window, what it is, how it is observed, regional names and FAQs.`,

@@ -186,6 +186,26 @@ export function festivals2027(lang: Lang): Festival2027[] {
       }
       continue;
     }
+    if (f.slug === 'pongal') {
+      // Solar: Thai Pongal = the first day of the Tamil month Thai = the Makar Sankranti festival day (engine).
+      const makar = sk.find(s => s.sign === 9)!;
+      const row = cal.find(x => x.name === f.engine)!;
+      const sun = delhiSunTimes(row.dateISO);
+      const days = [
+        { d: addDays(row.dateISO, -1), en: 'Bhogi Pongal', hi: 'भोगी पोंगल' },
+        { d: row.dateISO, en: 'Thai Pongal (Surya Pongal)', hi: 'थाई पोंगल (सूर्य पोंगल)' },
+        { d: addDays(row.dateISO, 1), en: 'Mattu Pongal', hi: 'मट्टू पोंगल' },
+        { d: addDays(row.dateISO, 2), en: 'Kaanum Pongal', hi: 'कानुम पोंगल' },
+      ];
+      for (const x of days) timings.push({ label: en ? x.en : x.hi, value: dayLabel(x.d, lang) });
+      timings.push({ label: en ? 'Sankranti moment (Sun enters sidereal Capricorn — the month Thai begins)' : 'संक्रांति का क्षण (सूर्य का मकर राशि में प्रवेश — थाई मास आरंभ)', value: stamp(makar.instant, lang) });
+      timings.push({ label: en ? 'Sunrise on Thai Pongal (New Delhi)' : 'थाई पोंगल के दिन सूर्योदय (नई दिल्ली)', value: istTime(sun.rise) });
+      if (istDay(makar.instant) !== row.dateISO) notes.push(en
+        ? `The Sun enters Capricorn after sunset on ${dayLabel(istDay(makar.instant), 'en')} (after sunset in Chennai as well as New Delhi), so the solar month Thai — and Thai Pongal — begin with the next sunrise, ${dayLabel(row.dateISO, 'en')}.`
+        : `सूर्य ${dayLabel(istDay(makar.instant), 'hi')} को सूर्यास्त के बाद मकर राशि में प्रवेश करते हैं, इसलिए थाई मास और थाई पोंगल अगले सूर्योदय, ${dayLabel(row.dateISO, 'hi')} से आरंभ होते हैं।`);
+      out.push({ slug: f.slug, name, dateISO: row.dateISO, tithiLabel: en ? 'Solar festival — the first day of the Tamil month Thai (the Sun’s entry into Makara)' : 'सौर पर्व — तमिल मास थाई का पहला दिन (सूर्य का मकर राशि में प्रवेश)', timings, notes });
+      continue;
+    }
     throw new Error(`festival ${f.slug}: "${f.engine}" not found in the engine`);
   }
   out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : 1));
