@@ -2324,9 +2324,9 @@ If answers are concerning, start with ONE stress-reduction technique today.
     id: '12',
     slug: 'bmi-weight-life-expectancy-healthy-weight-guide',
     title: 'BMI, Weight & Life Expectancy: Complete Guide to Healthy Weight for Longevity',
-    metaTitle: 'BMI & Life Expectancy | How Weight Affects How Long You Live',
+    metaTitle: 'BMI, Obesity & Life Expectancy: The Research | BornClock',
     excerpt: 'Discover how your weight and BMI affect your life expectancy. Learn the optimal weight range for longevity and science-backed tips for healthy weight.',
-    metaDescription: 'Learn how BMI and weight affect life expectancy. Discover the optimal weight for longevity and healthy weight tips. Free BMI calculator included.',
+    metaDescription: 'Obesity and life expectancy by BMI range, from large studies: why very low and very high BMI both shorten lifespan, the healthiest range and BMI\'s limits.',
     category: 'life-expectancy',
     author: 'BornClock Health Research Team',
     authorBio: 'The BornClock team creates well-researched content about age, birthdays, zodiac signs, and longevity to help you discover fascinating insights about your special day.',
@@ -2337,6 +2337,7 @@ If answers are concerning, start with ONE stress-reduction technique today.
     keywords: ['BMI and life expectancy', 'healthy weight for longevity', 'obesity life expectancy', 'weight and lifespan', 'optimal BMI'],
     faqs: [
       { question: 'What is the healthiest BMI for longevity?', answer: 'Research suggests BMI between 22.5-25 is optimal for longevity. Both underweight (<18.5) and obese (>30) are associated with shorter lifespans.' },
+      { question: 'Do thinner people live longer?', answer: 'Not always. Large studies find a U-shaped pattern: life expectancy is highest around a BMI of 22.5-25 and lower for both underweight (under 18.5) and obesity (30+). Fitness, waist size and diet matter too, so BMI is one signal, not a verdict.' },
       { question: 'How much does obesity reduce life expectancy?', answer: 'Severe obesity (BMI 40+) can reduce life expectancy by 8-14 years. Even moderate obesity (BMI 30-35) reduces lifespan by about 3 years.' },
       { question: 'Is BMI an accurate health measure?', answer: 'BMI is a useful screening tool but has limitations. It doesn\'t account for muscle mass, body fat distribution, or metabolic health. Waist circumference is an important additional measure.' },
       { question: 'Can you be "fat but fit"?', answer: 'Fitness does provide benefits regardless of weight. However, research shows that maintaining a healthy weight PLUS being fit provides the most longevity benefits.' }

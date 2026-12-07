@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } fr
 import { resolve, dirname, join, extname } from 'path';
 import { fileURLToPath } from 'url';
 import { getTitleForRoute, bornOnTitle } from './prerender-titles.mjs';
+import { bornOnDescription } from '../src/lib/seo/bornOnMeta.js';
 import { finalizeHead, pickCanonical, hasJsonLdType } from './lib/headDedupe.mjs';
 import { pageLangForPath, withHtmlLang } from '../src/lib/seo/pageLang.js';
 
@@ -219,7 +220,7 @@ async function prerenderRoute(page, baseUrl, route) {
       // Build description — for born-on pages, prepend real celebrity names if available
       let desc = meta.description;
       if (meta._month && celebNames.length > 0) {
-        desc = `Famous people born on ${meta._month} ${meta._day} (${meta._zodiac}) include ${celebNames.join(', ')}. Zodiac, birthstone, day-of-year facts, and birthday insights at BornClock.`;
+        desc = bornOnDescription(meta._month, meta._day, meta._zodiac, celebNames);
       }
       const escapedDesc = desc.replace(/"/g, '&quot;');
 

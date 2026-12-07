@@ -24,6 +24,26 @@ import { year2027Meta } from '../src/lib/year2027/meta.js';
 import { langMetaFor } from '../src/lib/lang/registry.js';
 // B14: the main astrology landing pages — one shared copy with the pages.
 import { guideMetaFor } from '../src/lib/seo/guideMeta.js';
+import { bornOnDescription } from '../src/lib/seo/bornOnMeta.js';
+
+// Blog meta descriptions, read from the post data (src/data/blogPosts.ts + blogPostsExtra.ts)
+// so the served HTML carries each post's own metaDescription instead of a generic
+// "Read <title> on the BornClock … Blog" line. Only plain single-quoted strings are read;
+// a post whose description is a template literal keeps the generic fallback.
+export const BLOG_DESC = (() => {
+  const map = new Map();
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const f of ['../src/data/blogPosts.ts', '../src/data/blogPostsExtra.ts']) {
+    let src = '';
+    try { src = readFileSync(resolve(here, f), 'utf-8'); } catch { continue; }
+    const re = /slug:\s*'([a-z0-9-]+)'((?:(?!\bslug:)[\s\S])*?)metaDescription:\s*'((?:[^'\\]|\\.)*)'/g;
+    let m;
+    while ((m = re.exec(src))) {
+      if (!map.has(m[1])) map.set(m[1], m[3].replace(/\\(.)/g, '$1'));
+    }
+  }
+  return map;
+})();
 
 // Indian born-on facet data (slug → {top3, count}) for /born-on/:slug/india titles.
 const INDIA_BORNON_MAP = new Map(
@@ -132,7 +152,7 @@ const BLOG = {
   'best-foods-to-eat-to-live-longer-longevity-diet':           'Best Foods to Eat to Live Longer: The Science-Backed Longevity Diet Guide (2026)',
   'how-exercise-affects-life-expectancy-workout-guide':        'Exercise & Life Expectancy | Best Workouts to Live Longer',
   'how-stress-affects-health-life-expectancy-management-tips': 'Stress & Life Expectancy | How Stress Shortens Your Life',
-  'bmi-weight-life-expectancy-healthy-weight-guide':           'BMI & Life Expectancy | How Weight Affects How Long You Live',
+  'bmi-weight-life-expectancy-healthy-weight-guide':           'BMI, Obesity & Life Expectancy: The Research | BornClock',
   'smoking-life-expectancy-how-to-quit-complete-guide':        'Smoking & Life Expectancy | How Smoking Shortens Your Life',
   'secrets-of-people-who-live-to-100-centenarian-habits':      'How to Live to 100 | 10 Centenarian Secrets Revealed',
   'hidden-cost-chronic-stress-rewires-brain-body':             'Chronic Stress Effects on Brain & Body | Science-Backed Guide',
@@ -1098,8 +1118,8 @@ export function getTitleForRoute(route) {
     const zodiac = getZodiacSign(month, day);
     return {
       title: bornOnTitle(monthName, day, '', zodiac),
-      // description is a template; caller injects celeb names if available
-      description: `Discover celebrities born on ${monthName} ${day} — ${zodiac} sign, birthstone, day-of-year facts, and birthday insights. Ranked by global recognition.`,
+      // description without names; the caller re-builds it with the top celeb names from the DOM
+      description: bornOnDescription(monthName, day, zodiac),
       // carry these for the caller to build a richer description
       _month: monthName,
       _day: day,
@@ -1113,7 +1133,7 @@ export function getTitleForRoute(route) {
     const t = BLOG[slug];
     // P7 brand-suffix: append "| BornClock" only when it won't push the title past ~65 chars
     // (per the "unless length would overflow" rule) — most article titles keep their natural form.
-    return t ? { title: (!/\bBornClock\b/i.test(t) && t.length + 12 <= 65) ? `${t} | BornClock` : t, description: `Read ${t} on the BornClock Health & Longevity Blog. Science-backed, sourced, updated regularly.` } : null;
+    return t ? { title: (!/\bBornClock\b/i.test(t) && t.length + 12 <= 65) ? `${t} | BornClock` : t, description: BLOG_DESC.get(slug) || `Read ${t} on the BornClock Health & Longevity Blog. Science-backed, sourced, updated regularly.` } : null;
   }
 
   // /birthday/:month (index page for a month)

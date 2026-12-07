@@ -15,6 +15,7 @@ import { ArrowLeft, ArrowRight, ArrowRightCircle, Star, Sparkles } from 'lucide-
 import indiaDates from '@/data/indiaBornOnDates.json';
 import { celebsOn } from '@/lib/celebsByDay';
 import { generateBornOnTitle } from '@/utils/seoHelpers';
+import { bornOnDescription, SIGN_RANGES } from '@/lib/seo/bornOnMeta.js';
 import { birthdayDateFacts } from '@/data/birthdayDateFacts';
 import { postsForTags } from '@/lib/mesh';
 import { SharePageBar } from '@/components/SharePageBar';
@@ -183,10 +184,12 @@ export default function BornOnDay() {
   });
   // B23: the page's own question first ("Who was born on …?"), then one personality question.
   const indiaNames = staticDay.india.slice(0, 3).map(c => c.n);
+  const signRange = (SIGN_RANGES as Record<string, string>)[zodiac.sign] ?? '';
   const personaFaqs = [
     ...(topNames.length ? [{ question: `Who was born on ${monthName} ${day}?`, answer: `Famous people born on ${monthName} ${day} include ${topNames.join(', ')}. The full list, ranked by global recognition, is on this page.` }] : []),
     ...(topNames.length ? [{ question: `Who is the most famous person born on ${monthName} ${day}?`, answer: `By global recognition (the number of Wikipedia language editions), ${topNames[0]} ranks first among people born on ${monthName} ${day}.` }] : []),
     ...(indiaNames.length ? [{ question: `Which Indian celebrities were born on ${monthName} ${day}?`, answer: `Indian celebrities born on ${day} ${monthName} include ${indiaNames.join(', ')}.` }] : []),
+    { question: `What zodiac sign is ${monthName} ${day}?`, answer: `${monthName} ${day} falls under ${zodiac.sign} (${signRange}), a ${zodiac.element} sign ruled by ${zodiac.planet}, in the Western (tropical) zodiac. For your Vedic Moon sign (Rashi) you need your birth time and place too.` },
     { question: `What is the personality of someone born on ${monthName} ${day}?`, answer: personaAnswer },
     { question: `What is the Birth Day Number for ${monthName} ${day}?`, answer: `${monthName} ${day} reduces to Birth Day Number ${bNum}${bNumData ? ` (${bNumData.name})` : ''}. This reflects the day of the month only — your full Life Path number, calculated from your complete birth date, is in the Birthday Blueprint.` },
     { question: `Which zodiac signs are most compatible with ${monthName} ${day} (${zodiac.sign})?`, answer: `As a ${zodiac.sign}, people born on ${monthName} ${day} are most compatible with ${persona.compatibleSigns.join(', ')}.` },
@@ -201,9 +204,9 @@ export default function BornOnDay() {
       acceptedAnswer: { '@type': 'Answer', text: f.answer },
     })),
   };
-  const metaDesc = (topNames.length > 0
-    ? `Famous people born on ${monthName} ${day} (${zodiac.sign}) include ${topNames.join(', ')}. Day ${doy} of the year — discover zodiac, birthstone, and birthday insights.`
-    : `Discover celebrities born on ${monthName} ${day} — ${zodiac.sign} (${zodiac.element}), birthstone ${birthstoneAnswer(birthstone)}, day ${doy} of the year.`) + nationalDaySuffix;
+  // GSC Dec 2026: "<date> zodiac / star sign" searches land here — the snippet opens with the answer.
+  // Shared with scripts/prerender.mjs via src/lib/seo/bornOnMeta.js.
+  const metaDesc = bornOnDescription(monthName, day, zodiac.sign, topNames, nationalDaySuffix);
 
   const jsonLd = celebrities.length > 0 ? {
     '@context': 'https://schema.org',
@@ -322,10 +325,10 @@ export default function BornOnDay() {
         <div className="bg-card border border-border rounded-xl p-6 mb-6">
           <div className="flex items-center gap-3 mb-3">
             <Star className="w-5 h-5 text-primary" />
-            <h2 className="font-semibold text-lg text-foreground">Western Zodiac Sign</h2>
+            <h2 className="font-semibold text-lg text-foreground">What zodiac sign is {monthName} {day}?</h2>
           </div>
           <p className="text-muted-foreground mb-3">
-            People born on {monthName} {day} are <strong className="text-foreground">{zodiac.sign}</strong> ({zodiac.element} sign, ruled by {zodiac.planet}).
+            People born on {monthName} {day} are <strong className="text-foreground">{zodiac.sign}</strong>{signRange ? ` (${signRange})` : ''} — a {zodiac.element} sign, ruled by {zodiac.planet}.
           </p>
           <Link to={`/zodiac/${zodiacSlug}`} className="text-primary hover:underline text-sm">
             Full {zodiac.sign} guide →
