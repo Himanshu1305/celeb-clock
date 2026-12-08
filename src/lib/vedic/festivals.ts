@@ -844,6 +844,51 @@ export function pradoshDays(year: number): PradoshDay[] {
   return out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : a.dateISO > b.dateISO ? 1 : 0));
 }
 
+export interface KalashtamiDay {
+  dateISO: string;
+  /** Amanta month and the purnimanta (North Indian) name of the same Krishna paksha. */
+  month: string;
+  monthPurnimanta: string;
+  /** Krishna Ashtami start / end (UTC ms). */
+  tithiStart: number;
+  tithiEnd: number;
+  /** The test instant on dateISO: sunset + pradosh (144 min) + one ghati (24 min), UTC ms. */
+  nightCheck: number;
+  /** True for the Margashirsha (purnimanta) one — Kalabhairav Jayanti. */
+  bhairavJayanti: boolean;
+}
+
+/** Every Masik Kalashtami of a year: the day whose night Krishna Ashtami prevails on — the
+ *  Vratraj rule as Drik Panchang applies it (Ashtami must still run one ghati after pradosh
+ *  kaal, i.e. at sunset + 168 min, New Delhi). When two evenings qualify the later one (the
+ *  sunrise day) is taken; a tithi that qualifies on no evening falls back to the civil day of
+ *  its midpoint. 2027 checked against two New Delhi lists in src/lib/year2027/__tests__. */
+export function kalashtamiDays(year: number): KalashtamiDay[] {
+  const out: KalashtamiDay[] = [];
+  for (const m of amantaMonths(year)) {
+    const { start, end } = tithiSpan(m, 'Krishna', 8);
+    const first = isoAddDays(istDate(new Date(start)), -1);
+    const last = isoAddDays(istDate(new Date(end)), 1);
+    const check = (iso: string) => dayTimes(iso).set + 168 * MIN;
+    let d = '';
+    for (let iso = first; iso <= last; iso = isoAddDays(iso, 1)) {
+      const t = check(iso);
+      if (t >= start && t < end) d = iso;
+    }
+    if (!d) {
+      const mid = (start + end) / 2;
+      for (let iso = first; iso <= last; iso = isoAddDays(iso, 1)) {
+        const t = dayTimes(iso);
+        if (mid >= t.rise && mid < t.nextRise) { d = iso; break; }
+      }
+      if (!d) d = istDate(new Date(mid));
+    }
+    if (!d.startsWith(String(year))) continue;
+    out.push({ dateISO: d, month: m.name, monthPurnimanta: purnimantaMonthName(m.name, 'Krishna'), tithiStart: start, tithiEnd: end, nightCheck: check(d), bhairavJayanti: m.name === 'Kartika' });
+  }
+  return out.sort((a, b) => (a.dateISO < b.dateISO ? -1 : a.dateISO > b.dateISO ? 1 : 0));
+}
+
 /** The exact instant (UTC ms) of each sidereal Sankranti whose festival date is in the year. */
 export function sankrantiInstants(year: number): Array<{ sign: number; dateISO: string; instant: number }> {
   const raw = sankrantis(new Date(Date.UTC(year - 1, 11, 20)), new Date(Date.UTC(year + 1, 0, 10)));

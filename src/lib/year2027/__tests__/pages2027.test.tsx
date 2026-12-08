@@ -17,6 +17,7 @@ import { year2027Routes } from '../meta.js';
 import YearForecastPage from '@/pages/year2027/YearForecastPage';
 import FestivalDatePage from '@/pages/year2027/FestivalDatePage';
 import PradoshVrat2027 from '@/pages/year2027/PradoshVrat2027';
+import Kalashtami2027 from '@/pages/year2027/Kalashtami2027';
 
 afterEach(() => cleanup());
 
@@ -134,6 +135,15 @@ describe('B14 — rendered pages', () => {
     expect(container.querySelector('[data-testid="pradosh2027-table"] tr[data-date="2027-08-14"]')?.textContent).toMatch(/Shani Pradosh/);
     expect(container.querySelector('[data-testid="jsonld-year2027-faq"]')).toBeTruthy();
     expect(container.textContent).toMatch(/Mahashivratri 2027/);
+    expect(container.textContent).not.toMatch(/scientifically|guarantee|death|disease/i);
+  });
+
+  it('Kalashtami 2027 page lists every engine date with FAQ schema and no fear wording', () => {
+    const { container } = renderAt('/kalashtami-2027', '/kalashtami-2027', <Kalashtami2027 />);
+    expect(container.querySelector('[data-testid="kalashtami2027-h1"]')?.textContent).toBe('Kalashtami 2027 — all Masik Kalashtami dates');
+    expect(container.querySelectorAll('[data-testid="kalashtami2027-table"] tbody tr')).toHaveLength(12);
+    expect(container.querySelector('[data-testid="kalashtami2027-table"] tr[data-date="2027-11-20"]')?.textContent).toMatch(/Kalabhairav Jayanti/);
+    expect(container.querySelector('[data-testid="jsonld-year2027-faq"]')).toBeTruthy();
     expect(container.textContent).not.toMatch(/scientifically|guarantee|death|disease/i);
   });
 

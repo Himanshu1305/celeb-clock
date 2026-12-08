@@ -120,6 +120,7 @@ export default function PradoshVrat2027() {
         <LinkChips items={[
           { label: 'Pradosh Vrat katha & puja vidhi', to: '/vrat/pradosh-vrat/' },
           { label: 'Mahashivratri 2027', to: '/festivals/2027/mahashivratri/' },
+          { label: 'Kalashtami 2027', to: '/kalashtami-2027/' },
           { label: 'Ekadashi 2027', to: '/ekadashi-2027/' },
           { label: 'Purnima 2027', to: '/purnima-2027/' },
           { label: 'Amavasya 2027', to: '/amavasya-2027/' },

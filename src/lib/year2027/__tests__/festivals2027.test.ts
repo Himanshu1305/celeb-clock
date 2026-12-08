@@ -3,7 +3,7 @@
  * and equals the date the /festivals/2027 calendar shows.
  */
 import { describe, it, expect } from 'vitest';
-import { computeFestivalCalendar, festivalDetails, tithiDays, pradoshDays } from '@/lib/vedic/festivals';
+import { computeFestivalCalendar, festivalDetails, tithiDays, pradoshDays, kalashtamiDays } from '@/lib/vedic/festivals';
 import { festivals2027 } from '../festivalData';
 import { FESTIVALS_2027 } from '../meta.js';
 import { FESTIVAL_TEXT_EN, FESTIVAL_TEXT_HI } from '../festivalContent';
@@ -97,5 +97,22 @@ describe('Pradosh Vrat 2027 list == festival engine calendar', () => {
     for (const r of rows) expect(r.tithiEnd).toBeGreaterThan(r.tithiStart);
     // drikpanchang.com Shani Pradosha 2027 page: 14 Aug 2027; Mahashivratri eve 5 Mar 2027.
     expect(rows.map(r => r.dateISO)).toEqual(expect.arrayContaining(['2027-08-14', '2027-03-05']));
+  });
+});
+
+describe('Kalashtami 2027 list == festival engine', () => {
+  const rows = kalashtamiDays(2027);
+  it('has 12 dates; Krishna Ashtami runs one ghati past pradosh on each; Kalabhairav Jayanti is 20 Nov', () => {
+    expect(rows).toHaveLength(12);
+    for (const r of rows) {
+      expect(r.tithiStart).toBeLessThanOrEqual(r.nightCheck);
+      expect(r.tithiEnd).toBeGreaterThan(r.nightCheck);
+    }
+    expect(rows.filter(r => r.bhairavJayanti).map(r => r.dateISO)).toEqual(['2027-11-20']);
+  });
+  it('matches published New Delhi / India lists', () => {
+    // toolninja.in/tools/kalashtami-dates (New Delhi) and festivalsdatetime.co.in 2027 Kalashtami list
+    // (India), both read 8 Dec 2026 — all 12 dates equal; Ashtami times equal to the minute.
+    expect(rows.map(r => r.dateISO)).toEqual(['2027-01-29', '2027-02-28', '2027-03-29', '2027-04-28', '2027-05-28', '2027-06-27', '2027-07-26', '2027-08-24', '2027-09-23', '2027-10-22', '2027-11-20', '2027-12-20']);
   });
 });
