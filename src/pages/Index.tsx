@@ -28,7 +28,7 @@ import '@/styles/homepage.css';
 // follows here too. Its bespoke, approved visual design is kept as-is.
 import '@/styles/central/themes.css';
 import { palette, brandVar, ui } from '../theme/palette';
-import { FEATURED_ON } from '@/config/featuredOn';
+import { FeaturedOnLinks } from '@/components/FeaturedOnLinks';
 
 const EXAMPLE_ISO = '1998-03-14';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -389,9 +389,9 @@ export default function Index() {
             <FootCol color={ui.blueOnDark} title="SCIENCE" links={[['Life Expectancy', '/life-expectancy'], ['Biological Age', '/biological-age'], ['Country Comparison', '/country-comparison'], ['Planetary Age', '/planetary-age'], ['Planetary Weight', '/weight-on-planets']]} />
             <FootCol color="white" title="BORNCLOCK" links={[['How it works', '/how-it-works'], ['Accuracy', '/accuracy'], ['Answers', '/answers'], ['Articles', '/articles'], ['About', '/about'], ['Editorial Policy', '/editorial-policy'], ['Pricing', '/pricing'], ['Privacy', '/privacy'], ['Contact', '/contact']]} />
           </div>
-          <nav aria-label="Featured on" data-testid="footer-featured-on" style={{ fontSize: 11, marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: '4px 12px' }}>
+          <nav aria-label="Featured on" data-testid="footer-featured-on" style={{ fontSize: 11, marginTop: 12, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' }}>
             <span style={{ fontWeight: 700, color: 'white' }}>Featured on:</span>
-            {FEATURED_ON.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener" style={{ color: ui.homeFooterLink }}>{l.label}</a>)}
+            <FeaturedOnLinks linkStyle={{ color: ui.homeFooterLink }} />
           </nav>
         </div>
       </div>

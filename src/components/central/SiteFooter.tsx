@@ -3,7 +3,7 @@ import { LANGS } from '@/lib/lang/langs.js';
 import { POPULAR_TOOLS } from './popularTools';
 import { useLocation } from 'react-router-dom';
 import { t, uiLangOf, menuTarget } from '@/lib/lang/chrome';
-import { FEATURED_ON } from '@/config/featuredOn';
+import { FeaturedOnLinks } from '@/components/FeaturedOnLinks';
 
 export type FooterLink = { label: string; to: string };
 
@@ -61,9 +61,9 @@ export function SiteFooter({
         {LANGS.map(l => <Link key={l.code} to={`/${l.code}/`} lang={l.code}>{l.native}</Link>)}
       </nav>
       {/* Directory listings that ask for a link back (src/config/featuredOn.ts). */}
-      <nav className="footer-nav" aria-label="Featured on" data-testid="footer-featured-on" style={{ display: 'flex', padding: '0 0 12px', flexWrap: 'wrap', gap: '4px 14px' }}>
+      <nav className="footer-nav" aria-label="Featured on" data-testid="footer-featured-on" style={{ display: 'flex', padding: '0 0 12px', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px' }}>
         <span>{t('Featured on:', lang)}</span>
-        {FEATURED_ON.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+        <FeaturedOnLinks />
       </nav>
       <div className="footer-bottom"><span>{t(note, lang)}</span></div>
     </footer>

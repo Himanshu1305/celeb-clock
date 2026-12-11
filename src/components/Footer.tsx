@@ -8,7 +8,7 @@ import { getStoredConsent } from '@/components/CookieConsent';
 import { useAuth } from '@/hooks/useAuth';
 import { ArrowRight } from 'lucide-react';
 import { ui } from '../theme/palette';
-import { FEATURED_ON } from '@/config/featuredOn';
+import { FeaturedOnLinks } from '@/components/FeaturedOnLinks';
 
 const SHARE_TEXT = 'Check out BornClock — find your age on every planet, celebrity birthday twins, life expectancy, zodiac & more!';
 const SHARE_URL = 'https://bornclock.com';
@@ -225,9 +225,9 @@ export const Footer = () => {
         </nav>
 
         {/* Directory listings that ask for a link back (free plans). */}
-        <nav aria-label="Featured on" data-testid="footer-featured-on" className="mb-6 text-xs flex flex-wrap gap-x-3 gap-y-1">
+        <nav aria-label="Featured on" data-testid="footer-featured-on" className="mb-6 text-xs flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="font-semibold text-foreground">Featured on:</span>
-          {FEATURED_ON.map(l => <a key={l.href} href={l.href} target="_blank" rel="noopener" className="text-muted-foreground hover:text-primary transition-colors">{l.label}</a>)}
+          <FeaturedOnLinks linkClassName="text-muted-foreground hover:text-primary transition-colors" />
         </nav>
 
         <Separator className="mb-6" />
