@@ -280,7 +280,7 @@ export default function VedicAstrologyLanding() {
     ['Is the example chart actually calculated?', 'Yes. Its planetary positions and ascendant were calculated for 14 March 1990, 10:30 IST in New Delhi using the astronomy-engine library, Lahiri sidereal positions and whole-sign houses. The page re-computes the same chart live.'],
     ['Do you predict exactly what will happen to me?', 'No. We show real planetary periods and classical combinations, always labelled as traditional association — never a guaranteed date or outcome. Where a period matters, we give the honest window, not a fabricated “on this day” claim.'],
     ['How is this different from a generic horoscope app?', 'Generic apps recycle one Sun-sign paragraph for millions. This is your individual chart — real planetary positions, your Dasha timeline, detected yogas graded by strength — computed, cross-verified and honest about its limits.'],
-    ['Is my birth data private?', 'Yes. Your birth details are used to compute your chart and are stored only on your own device unless you explicitly choose to save them to your account. Nothing is sold or shared.'],
+    ['Is my birth data private?', 'Your birth date, time and place are sent to our servers to calculate the chart. We keep a cached copy of the calculated chart, with no name, email or IP address, so repeat requests are fast; readings and the AI astrologer use Google Gemini. Your details are saved to an account only if you choose to. Nothing is sold or shared. Full details are in our Privacy Policy.'],
     // B14: hub Q&As from the guide (same single FAQPage).
     ...VEDIC_EXTRA_FAQ,
   ];
