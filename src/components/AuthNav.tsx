@@ -38,7 +38,9 @@ export const AuthNav = () => {
             {t('Sign In', lang)}
           </Button>
         </Link>
-        <Link to="/auth/?signup=true">
+        {/* Dec 2026 audit: on phones the header wrapped to two rows (~110px); "Join Free"
+            stays on wider screens, Sign In (which also offers sign-up) stays everywhere. */}
+        <Link to="/auth/?signup=true" className="hidden sm:inline-flex">
           <Button size="sm" className="gap-1">
             {t('Join Free', lang)}
             <ArrowRight className="w-3 h-3" />

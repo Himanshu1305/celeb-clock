@@ -371,7 +371,10 @@ export function buildTimingFacts(chart: BirthChartResult, now: Date = new Date()
   const surfacePlain = (sig: string[]): TimingFactWindow[] => {
     const wins = windowsForSignificators(chart.dashaTimeline, sig, now);
     const rel = wins.filter(w => w.status === 'current' || w.status === 'upcoming');
-    return (rel.length ? rel : wins).slice(0, 3).map(w => toFactWindow(w, now));
+    const out = (rel.length ? rel : wins).map(w => toFactWindow(w, now));
+    const near = out.filter(w => !w.far);
+    // Like surfaceWindows: windows beyond the 10-year horizon add nothing when a nearer one exists.
+    return (near.length ? near : out.slice(0, 1)).slice(0, 3);
   };
   if (chart.doshas.mangalDosha.hasDosha) {
     doshaTiming.push({ name: 'Mangal Dosha', structural: false, significators: ['Mars'], windows: surfacePlain(['Mars']),

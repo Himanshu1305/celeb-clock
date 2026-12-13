@@ -14,6 +14,8 @@ const CHART = '/kundali/?dob=1978-05-13&time=19:30&place=Jammu&lat=32.7266&lon=7
 
 test('K1 — Avkahada + Ghatak, Prastara, East chart and ayanamsa on /kundali', async ({ page }) => {
   await page.goto(CHART);
+  // Dec 2026: the expert layers live in one collapsed "For astrologers" panel.
+  await page.getByTestId('kundali-advanced-toggle').click({ timeout: 30_000 });
   const avk = page.getByTestId('kundali-avakahada');
   await expect(avk).toBeVisible({ timeout: 30_000 });
   if (!(await page.getByTestId('avk-table').isVisible())) await avk.locator('summary, button').first().click();
