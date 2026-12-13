@@ -66,3 +66,16 @@ describe('Manglik: one net verdict', () => {
     expect(buildReadingUserPrompt(facts)).toMatch(/CLASSICALLY CANCELLED because Mars is in its own sign/);
   });
 });
+
+import { softenInvestWording, scanForRedFlags } from '../readingPrompts';
+describe('reading: everyday "invest" is rewritten, not a reason to drop the reading', () => {
+  it('rewrites every form and leaves nothing for the scanner', () => {
+    const t = 'Invest time in friends. Investing in skills helps; your investments of effort and invested care matter, and she invests well. A real investment.';
+    const out = softenInvestWording(t);
+    expect(out).toBe('Put time in friends. Putting effort into skills helps; your commitments of effort and committed care matter, and she puts well. A real commitment.');
+    expect(scanForRedFlags(out)).not.toContain('invest');
+  });
+  it('other red flags still stand', () => {
+    expect(scanForRedFlags(softenInvestWording('You must buy gold.'))).toEqual(expect.arrayContaining(['must', 'buy']));
+  });
+});

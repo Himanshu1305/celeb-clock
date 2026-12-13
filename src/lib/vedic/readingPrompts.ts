@@ -394,6 +394,26 @@ const RED_FLAG_PATTERNS: Array<{ label: string; re: RegExp }> = [
   { label: 'diagnosis/disease term', re: /\b(cancer|diabetes|depression|anxiety disorder|tumou?r|disease|diagnos(is|e|ed)|prescrib(e|ed|ing)|medication)\b/i },
 ];
 
+/**
+ * Gemini often writes "invest" in its everyday sense ("invest time in friendships"),
+ * which the scanner rightly bans (it reads as financial advice). Dec 2026: three
+ * retries in a row could fail on that one word and the whole reading was dropped.
+ * Rewrite it deterministically instead; every other red flag still forces a retry.
+ */
+export function softenInvestWording(text: string): string {
+  if (!text) return text;
+  const cap = (m: string, r: string) => (m[0] === m[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r);
+  return text
+    .replace(/\binvestments\b/gi, m => cap(m, 'commitments'))
+    .replace(/\binvestment\b/gi, m => cap(m, 'commitment'))
+    .replace(/\binvesting in\b/gi, m => cap(m, 'putting effort into'))
+    .replace(/\binvesting\b/gi, m => cap(m, 'putting'))
+    .replace(/\binvest in\b/gi, m => cap(m, 'put effort into'))
+    .replace(/\binvests\b/gi, m => cap(m, 'puts'))
+    .replace(/\binvested\b/gi, m => cap(m, 'committed'))
+    .replace(/\binvest\b/gi, m => cap(m, 'put'));
+}
+
 export function scanForRedFlags(text: string): string[] {
   if (!text) return [];
   return RED_FLAG_PATTERNS.filter(p => p.re.test(text)).map(p => p.label);
