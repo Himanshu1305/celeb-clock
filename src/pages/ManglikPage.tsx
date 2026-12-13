@@ -161,11 +161,14 @@ export default function ManglikPage() {
         {dosha && (
           <div data-testid="manglik-result" className="mt-6 space-y-4">
             {/* Verdict block */}
-            <div className={`rounded-xl border p-5 text-center ${dosha.hasDosha ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50'}`}>
-              <div className={`text-2xl font-black ${dosha.hasDosha ? 'text-amber-700' : 'text-emerald-700'}`}>
-                {dosha.hasDosha
-                  ? 'Your chart shows Mangal Dosha (Manglik)'
-                  : 'Your chart does not show Mangal Dosha'}
+            {/* One net verdict (Dec 2026 audit): a cancelled dosha must not headline as plain "Manglik". */}
+            <div className={`rounded-xl border p-5 text-center ${dosha.hasDosha && !dosha.cancelled ? 'border-amber-300 bg-amber-50' : 'border-emerald-200 bg-emerald-50'}`}>
+              <div data-testid="manglik-verdict" className={`text-2xl font-black ${dosha.hasDosha && !dosha.cancelled ? 'text-amber-700' : 'text-emerald-700'}`}>
+                {!dosha.hasDosha
+                  ? 'Your chart does not show Mangal Dosha'
+                  : dosha.cancelled
+                    ? 'Manglik by the rule, but cancelled in your chart'
+                    : 'Your chart shows Mangal Dosha (Manglik)'}
               </div>
               {dosha.hasDosha && (
                 <div className="mt-2 space-y-1">

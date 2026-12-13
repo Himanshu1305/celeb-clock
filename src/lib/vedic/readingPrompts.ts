@@ -16,7 +16,7 @@ import type { BirthChartResult } from './calculateBirthChart';
 import { RASHI_NAMES } from './engine/vedicEngine';
 import { SIGN_LORDS } from './engine/sthanaBala';
 import { getNakshatraMeaning, nakshatraMeaningLine } from './nakshatraMeanings';
-import { buildTimingFacts, type TimingFacts } from './yogaTiming';
+import { buildTimingFacts, TIMING_HORIZON_YEARS, type TimingFacts } from './yogaTiming';
 import { shadbalaCategory, REQUIRED_SHADBALA } from './strengthScale';
 
 export interface PlanetFact {
@@ -51,7 +51,7 @@ export interface ReadingFacts {
   /** The current Mahadasha lord's own placement + strength in THIS chart. */
   dashaLord: { planet: string; sign: string; house: number; shadbalaCategory?: string } | null;
   doshas: {
-    mangal: { present: boolean; severityLabel: string; cause: string | null };
+    mangal: { present: boolean; severityLabel: string; cause: string | null; cancellations?: string[]; cancelled?: boolean };
     kaalSarp: { present: boolean; isPartial: boolean; type: string | null };
     sadeSati: { active: boolean; phase: string | null };
   };
@@ -143,7 +143,8 @@ export function extractReadingFacts(chart: BirthChartResult, now: Date = new Dat
     houseLords,
     dashaLord,
     doshas: {
-      mangal: { present: chart.doshas.mangalDosha.hasDosha, severityLabel: chart.doshas.mangalDosha.severityLabel, cause: mangalCause },
+      mangal: { present: chart.doshas.mangalDosha.hasDosha, severityLabel: chart.doshas.mangalDosha.severityLabel, cause: mangalCause,
+        cancellations: chart.doshas.mangalDosha.cancellations ?? [], cancelled: !!chart.doshas.mangalDosha.cancelled },
       kaalSarp: { present: chart.doshas.kaalSarp.present, isPartial: chart.doshas.kaalSarp.isPartial, type: chart.doshas.kaalSarp.type },
       sadeSati: { active: chart.doshas.sadeSati.active, phase: chart.doshas.sadeSati.phase },
     },
@@ -249,7 +250,7 @@ export function buildReadingUserPrompt(f: ReadingFacts): string {
     : 'not available (birth time needed)';
 
   const doshaLines = [
-    `Mangal Dosha: ${f.doshas.mangal.present ? `present (${f.doshas.mangal.severityLabel})${f.doshas.mangal.cause ? `, caused by ${f.doshas.mangal.cause}` : ''}` : 'not present'}`,
+    `Mangal Dosha: ${f.doshas.mangal.present ? `present by the rule (${f.doshas.mangal.severityLabel})${f.doshas.mangal.cause ? `, caused by ${f.doshas.mangal.cause}` : ''}${f.doshas.mangal.cancelled ? ` — BUT CLASSICALLY CANCELLED because ${(f.doshas.mangal.cancellations ?? []).join(' and ')}. Net verdict: Manglik by the rule, cancelled in effect. Wherever you mention it, give that net verdict and the reason in the same sentence; never call it simply "present" or advise caution about it` : ''}` : 'not present'}`,
     `Kaal Sarp: ${f.doshas.kaalSarp.present ? `${f.doshas.kaalSarp.isPartial ? 'partial' : 'full'} (${f.doshas.kaalSarp.type})` : 'not present'}`,
     `Sade Sati: ${f.doshas.sadeSati.active ? `active — ${f.doshas.sadeSati.phase}` : 'not active'}`,
   ].join('; ');
@@ -266,8 +267,9 @@ export function buildReadingUserPrompt(f: ReadingFacts): string {
   const fmtWin = (w: TimingFacts['categories'][number]['upcoming'][number]) => {
     const kind = w.level === 'maha' ? 'Mahadasha (main period)' : 'Antardasha (sub-period)';
     const when = w.status === 'current' ? ' (currently running)' : w.status === 'past' ? ' (already past)' : '';
-    const strongest = w.doubleActivation ? ' — STRONGEST (an activating sub-period inside a supporting main period)' : '';
-    return `${w.planet} ${kind} ${w.range}${when}${strongest}`;
+    const strongest = w.doubleActivation && !w.far ? ' — STRONGEST (an activating sub-period inside a supporting main period)' : '';
+    const far = w.far ? ` — MORE THAN ${TIMING_HORIZON_YEARS} YEARS AWAY: there is no standout window in the next ${TIMING_HORIZON_YEARS} years; say that plainly and mention this only as a distant note, never as "your strongest window"` : '';
+    return `${w.planet} ${kind} ${w.range}${when}${strongest}${far}`;
   };
   const married = f.maritalStatus === 'married';
   const catTimingLine = f.timing.categories.map(c => {

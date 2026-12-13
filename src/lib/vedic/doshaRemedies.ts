@@ -36,7 +36,7 @@ export const MANGAL_DETAIL: DoshaDetail = {
   impact:
     'This mainly matters for marriage timing and matching — it tends to add intensity and impatience to close partnerships, especially early on. It is not a defect in you and does not doom a relationship.',
   why:
-    'It is flagged when Mars sits in certain houses from the Ascendant, Moon or Venus. Classically Mars brings drive and heat, which can show up as friction if two charts are mismatched on this point — which is exactly why it is checked during compatibility, and why two Manglik partners are traditionally considered well-matched.',
+    'It is flagged when Mars sits in the 1st, 4th, 7th, 8th or 12th house counted from the Ascendant (Lagna) or from the Moon. Classically Mars brings drive and heat, which can show up as friction if two charts are mismatched on this point — which is exactly why it is checked during compatibility, and why two Manglik partners are traditionally considered well-matched.',
   remedies: [
     'Channel Mars constructively — regular physical activity, sport or disciplined work genuinely takes the edge off its restlessness.',
     'In matching, the simplest classical remedy is pairing with a partner who shares the same placement, which is said to cancel the effect.',

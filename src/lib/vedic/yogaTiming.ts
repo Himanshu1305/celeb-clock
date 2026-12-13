@@ -217,7 +217,8 @@ export function formatMonthYear(iso: string): string {
   return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 export function formatWindowRange(w: ActivationWindow): string {
-  return `${formatMonthYear(w.start)} to ${formatMonthYear(w.end)}`;
+  const a = formatMonthYear(w.start), b = formatMonthYear(w.end);
+  return a === b ? a : `${a} to ${b}`; // never "June 2029 to June 2029
 }
 /** A one-line, honest description of a window for prose ("your Jupiter Antardasha from March 2027 to August 2028"). */
 export function describeWindow(w: ActivationWindow): string {
@@ -250,7 +251,12 @@ export function currentDashaTag(chart: BirthChartResult, now: Date = new Date())
 export interface TimingFactWindow {
   planet: string; level: WindowLevel; start: string; end: string;
   range: string; status: WindowStatus; doubleActivation?: boolean;
+  /** Starts more than TIMING_HORIZON_YEARS from now — a distant note, never the main window. */
+  far?: boolean;
 }
+
+/** Upcoming windows further out than this are not offered as "your window" (audit Dec 2026: a 2053 career window for a 36-year-old). */
+export const TIMING_HORIZON_YEARS = 10;
 export interface TimingFactCategory {
   key: string; label: string; significators: string[];
   next: TimingFactWindow | null; upcoming: TimingFactWindow[];
@@ -298,25 +304,32 @@ export interface TimingFacts {
   validMonths: string[];
 }
 
-function toFactWindow(w: ActivationWindow): TimingFactWindow {
-  return { planet: w.planet, level: w.level, start: w.start, end: w.end, range: formatWindowRange(w), status: w.status, doubleActivation: w.doubleActivation };
+function toFactWindow(w: ActivationWindow, now?: Date): TimingFactWindow {
+  const far = !!now && w.status === 'upcoming'
+    && new Date(w.start).getTime() - now.getTime() > TIMING_HORIZON_YEARS * 365.2425 * 864e5;
+  return { planet: w.planet, level: w.level, start: w.start, end: w.end, range: formatWindowRange(w), status: w.status, doubleActivation: w.doubleActivation, ...(far ? { far: true } : {}) };
 }
-/** Up to `n` windows to surface: prefer current + soonest upcoming (precise antar windows first). */
-function surfaceWindows(t: TimingResult, n = 3): TimingFactWindow[] {
-  const relevant = t.windows.filter(w => w.status === 'current' || w.status === 'upcoming');
-  const chosen = relevant.length ? relevant : t.windows.slice(0, n); // all-past → show the most recent past ones honestly
-  return chosen.slice(0, n).map(toFactWindow);
+/**
+ * Up to `n` windows to surface: current + soonest upcoming within the next
+ * TIMING_HORIZON_YEARS. If nothing falls inside that horizon, the single nearest
+ * later window is kept, flagged `far`, so the reading can say so honestly.
+ */
+function surfaceWindows(t: TimingResult, n = 3, now?: Date): TimingFactWindow[] {
+  const relevant = t.windows.filter(w => w.status === 'current' || w.status === 'upcoming').map(w => toFactWindow(w, now));
+  if (!relevant.length) return t.windows.slice(0, n).map(w => toFactWindow(w, now)); // all-past → show the most recent past ones honestly
+  const near = relevant.filter(w => !w.far);
+  return near.length ? near.slice(0, n) : relevant.slice(0, 1);
 }
 /** Part AC: the ENDED windows only, most-recent-first (windows are already ordered so
  * past ones come last, most-recent-first). The answer set for a past-tense question. */
 function surfacePast(t: TimingResult, n = 3): TimingFactWindow[] {
-  return t.windows.filter(w => w.status === 'past').slice(0, n).map(toFactWindow);
+  return t.windows.filter(w => w.status === 'past').slice(0, n).map(w => toFactWindow(w));
 }
 /** Audit K6: all ended windows that reach into adulthood (end after the 18th birthday
  * when the birth instant is known), most-recent-first. */
 function allPastWindows(t: TimingResult, birth?: Date): TimingFactWindow[] {
   const adultMs = birth ? birth.getTime() + ADULT_TIMING_AGE * 365.2425 * 864e5 : -Infinity;
-  return t.windows.filter(w => w.status === 'past' && new Date(w.end).getTime() > adultMs).map(toFactWindow);
+  return t.windows.filter(w => w.status === 'past' && new Date(w.end).getTime() > adultMs).map(w => toFactWindow(w));
 }
 
 /** Age below which marriage and career timing is never given (audit K3). */
@@ -343,10 +356,10 @@ export function buildTimingFacts(chart: BirthChartResult, now: Date = new Date()
       return { key: t.key, label: t.label, significators: t.significators, next: null, upcoming: [], past: [], allPast: [], suppressedForMinor: true,
         note: `Not given: this person is ${opts.ageYears} years old — ${k} timing is never given for anyone under ${ADULT_TIMING_AGE}.` };
     }
-    return { key: t.key, label: t.label, significators: t.significators, next: t.next ? toFactWindow(t.next) : null, upcoming: surfaceWindows(t), past: surfacePast(t), allPast: allPastWindows(t, opts.birth), note: t.note };
+    return { key: t.key, label: t.label, significators: t.significators, next: t.next ? toFactWindow(t.next, now) : null, upcoming: surfaceWindows(t, 3, now), past: surfacePast(t), allPast: allPastWindows(t, opts.birth), note: t.note };
   });
   const yogas = yogaTimings(chart, now).map(t => ({
-    name: t.key, significators: t.significators, next: t.next ? toFactWindow(t.next) : null, upcoming: surfaceWindows(t),
+    name: t.key, significators: t.significators, next: t.next ? toFactWindow(t.next, now) : null, upcoming: surfaceWindows(t, 3, now),
   }));
 
   // Dosha expression timing (Part S) — reuse the activation-window engine. Presence is
@@ -358,7 +371,7 @@ export function buildTimingFacts(chart: BirthChartResult, now: Date = new Date()
   const surfacePlain = (sig: string[]): TimingFactWindow[] => {
     const wins = windowsForSignificators(chart.dashaTimeline, sig, now);
     const rel = wins.filter(w => w.status === 'current' || w.status === 'upcoming');
-    return (rel.length ? rel : wins).slice(0, 3).map(toFactWindow);
+    return (rel.length ? rel : wins).slice(0, 3).map(w => toFactWindow(w, now));
   };
   if (chart.doshas.mangalDosha.hasDosha) {
     doshaTiming.push({ name: 'Mangal Dosha', structural: false, significators: ['Mars'], windows: surfacePlain(['Mars']),

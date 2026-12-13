@@ -59,7 +59,8 @@ function overlaps(aw: ActivationWindow[], bw: ActivationWindow[]) {
     for (const b of bw) {
       const s = Math.max(new Date(a.start).getTime(), new Date(b.start).getTime());
       const e = Math.min(new Date(a.end).getTime(), new Date(b.end).getTime());
-      if (s < e) {
+      // A shared window under ~2 months is noise, not a "window" (audit: "June 2029 to June 2029").
+      if (e - s >= 60 * 864e5) {
         const start = new Date(s).toISOString(), end = new Date(e).toISOString();
         out.push({ start, end, range: formatWindowRange({ start, end } as ActivationWindow), aPlanet: a.planet, bPlanet: b.planet });
       }
