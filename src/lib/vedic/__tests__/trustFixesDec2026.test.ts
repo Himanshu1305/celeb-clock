@@ -79,3 +79,13 @@ describe('reading: everyday "invest" is rewritten, not a reason to drop the read
     expect(scanForRedFlags(softenInvestWording('You must buy gold.'))).toEqual(expect.arrayContaining(['must', 'buy']));
   });
 });
+
+describe('dosha timing: no far windows when a near one exists', () => {
+  it('audit chart Mangal timing lists only windows inside 10 years', async () => {
+    const c = await auditChart();
+    const t = buildTimingFacts(c, NOW);
+    for (const d of t.doshaTiming) {
+      if (d.windows.some(w => !w.far)) expect(d.windows.every(w => !w.far)).toBe(true);
+    }
+  });
+});

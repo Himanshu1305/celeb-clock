@@ -14,7 +14,12 @@ for (const [path, lang] of [['/hi/rashifal/', 'hi'], ['/ta/', 'ta'], ['/hi/rashi
     const nav = page.locator('nav.hidden.md\\:flex').first();
     const triggers = (await nav.locator('[data-testid^="nav-cat-"]').allInnerTexts()).join(' ');
     expect(latinWords(triggers), triggers).toEqual([]);
-    const footer = (await page.locator('footer').last().innerText()).replace(/\s+/g, ' ');
+    // Directory names in the "Featured on" row are brand names, not untranslated chrome.
+    const footer = (await page.locator('footer').last().evaluate(el => {
+      const c = el.cloneNode(true) as HTMLElement;
+      c.querySelectorAll('[data-testid="footer-featured-on"] a').forEach(a => a.remove());
+      document.body.appendChild(c); const t = c.innerText; c.remove(); return t;
+    })).replace(/\s+/g, ' ');
     expect(latinWords(footer), footer).toEqual([]);
     await expect(page.getByRole('button', { name: /Sign In|Join Free/ })).toHaveCount(0);
   });

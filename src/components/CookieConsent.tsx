@@ -82,56 +82,29 @@ export const CookieConsent = () => {
   return (
     <div key="cookie-consent-safeguard-root">
       {isVisible && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 p-4 animate-slide-up">
-          <Card className="max-w-4xl mx-auto p-6 bg-card/95 backdrop-blur-md border-border shadow-2xl">
-            <div className="flex items-start gap-4">
-              <div className="p-3 bg-accent/10 rounded-full shrink-0">
+        // Dec 2026 audit: on phones the old card covered ~90% of the first screen and hid the
+        // Kundli form. Now a compact bottom strip: one short line + three small buttons.
+        <div data-testid="cookie-banner" className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-4 animate-slide-up">
+          <Card className="max-w-4xl mx-auto px-3 py-2.5 sm:p-5 bg-card/95 backdrop-blur-md border-border shadow-2xl">
+            <div className="flex items-start gap-3">
+              <div className="hidden sm:block p-3 bg-accent/10 rounded-full shrink-0">
                 <Cookie className="h-6 w-6 text-accent" />
               </div>
-              
-              <div className="flex-1 space-y-4">
-                <div>
-                  <h3 className="font-heading font-semibold text-lg text-foreground mb-1">
-                    We value your privacy 🍪
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    We use cookies to enhance your browsing experience, serve personalized content, and analyze our traffic. 
-                    By clicking "Accept All", you consent to our use of cookies. You can customize your preferences or reject non-essential cookies.
-                  </p>
-                </div>
-                
-                <div className="flex flex-wrap gap-3">
-                  <Button onClick={handleAcceptAll}>
-                    Accept All
-                  </Button>
-                  <Button variant="outline" onClick={handleRejectAll}>
-                    Reject All
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    onClick={() => setShowPreferences(true)}
-                    className="gap-2"
-                  >
-                    <Settings className="h-4 w-4" />
+              <div className="flex-1 space-y-2 sm:space-y-3">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-snug">
+                  <span className="font-semibold text-foreground">Cookies:</span> we use essential cookies, plus optional analytics and marketing cookies only if you accept.{' '}
+                  <a href="/privacy/#cookies" className="underline underline-offset-2">Privacy Policy</a>
+                </p>
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <Button size="sm" onClick={handleAcceptAll}>Accept All</Button>
+                  <Button size="sm" variant="outline" onClick={handleRejectAll}>Reject All</Button>
+                  <Button size="sm" variant="ghost" onClick={() => setShowPreferences(true)} className="gap-1.5 px-2">
+                    <Settings className="h-3.5 w-3.5" />
                     Customize
                   </Button>
                 </div>
-                
-                <p className="text-xs text-muted-foreground">
-                  By continuing to use this site, you agree to our{' '}
-                  <a href="/privacy/" className="font-medium text-foreground underline underline-offset-2 hover:opacity-80">Privacy Policy</a>
-                  {' '}and{' '}
-                  <a href="/terms/" className="font-medium text-foreground underline underline-offset-2 hover:opacity-80">Terms of Service</a>.
-                </p>
               </div>
-              
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                onClick={handleRejectAll}
-                className="shrink-0"
-                aria-label="Close cookie banner"
-              >
+              <Button variant="ghost" size="icon" onClick={handleRejectAll} className="shrink-0 h-8 w-8" aria-label="Close cookie banner">
                 <X className="h-4 w-4" />
               </Button>
             </div>

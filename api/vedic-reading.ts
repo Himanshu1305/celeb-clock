@@ -56,7 +56,8 @@ async function getSupabase(env) {
 // v12 = Dec 2026 trust fixes: Manglik net verdict (cancellations passed in), timing
 // windows capped to the next 10 years (far ones flagged). Bumped so v11 readings that
 // said "Mangal Dosha is present" without its cancellation, or cited 2050s windows, regenerate.
-const READING_VERSION = 'v12';
+// v13 = far (10y+) dosha windows no longer passed when nearer ones exist.
+const READING_VERSION = 'v13';
 // `dashaTag` (Part D-Fix3) makes the key TIME-AWARE: it encodes the current
 // Maha/Antar sub-period, so a cached reading is invalidated the moment real time
 // crosses into a new period and the "current / next window" framing would go
