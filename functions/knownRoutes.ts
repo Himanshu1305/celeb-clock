@@ -303,6 +303,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/weight-on-planets/?$",
  "^/western-birth-chart/?$",
  "^/why-am-i-tired-some-days/?$",
+ "^/why-bornclock/?$",
  "^/widget/age-calculator/?$",
  "^/wish/?$",
  "^/yoga/?$",

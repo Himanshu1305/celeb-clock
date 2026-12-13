@@ -269,6 +269,7 @@ export const STATIC_ROUTES = [
   '/contact',
   '/how-it-works',
   '/accuracy',
+  '/why-bornclock',
   '/editorial-policy',
   '/leaderboard',
   '/biological-age',

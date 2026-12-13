@@ -141,7 +141,7 @@ export default function ManglikPage() {
           <div><span className="eyebrow">Mangal · Mars placement</span><h1>{META.h1}</h1></div>
           <p>Find out whether your birth chart carries Mangal Dosha (Manglik), how strong it is, which reference points flag it, and — crucially — what the classical cancellations are. Calm, honest, non-fear-based.</p>
         </div>
-        <TrustStrip claim="Your Mars placement is worked out from your real birth chart, not guessed from your star sign — checked from the Lagna and from the Moon, each shown separately." href="/how-it-works/#vedic" />
+        <TrustStrip claim="Accurate to a tiny fraction of a degree. Your Mars placement comes from your real birth chart, checked from the Lagna and from the Moon. In our tests it matched AstroSage for all 10 test charts." href="/why-bornclock/" linkLabel="See how we test" />
         <div className="form-band" style={{ marginTop: 16 }}>
           <div><h3>Your birth details</h3><p className="small muted">We check Mars's house from your Lagna and from your Moon.</p></div>
           <BirthDetailsForm
