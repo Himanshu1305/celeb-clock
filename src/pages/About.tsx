@@ -45,7 +45,7 @@ export default function About() {
               BornClock gives you a handful of simple, beautiful tools built around one input: your date of birth. From that single number, you can find out your exact age to the second, how old you are on every planet in the solar system, which celebrities share your birthday, what your zodiac sign and birthstone are, your numerology life path number, and a science-grounded estimate of how long you might live — and what you can do to change it.
             </p>
             <p>
-              Everything runs instantly, in your browser, without requiring an account. The data we need stays on your device. The result you get is yours to keep, share, or explore.
+              No account is needed. The birthday and longevity calculators run in your browser, so that data stays on your device. Vedic astrology tools (Kundli, matching, readings) are calculated on our servers; our Privacy Policy explains exactly what is kept. The result you get is yours to keep, share, or explore.
             </p>
           </div>
         </section>

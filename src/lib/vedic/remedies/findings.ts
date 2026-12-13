@@ -31,7 +31,7 @@ export interface KundaliLike {
   nakshatra?: { nakshatra: string; pada: number };
   dasha?: { mahadasha: string; antardasha?: string } | null;
   doshas?: {
-    mangalDosha?: { hasDosha: boolean; severityLabel?: string; cancelled?: boolean };
+    mangalDosha?: { hasDosha: boolean; severityLabel?: string; cancelled?: boolean; cancellations?: string[] };
     kaalSarp?: { present: boolean; isPartial?: boolean };
     sadeSati?: { active: boolean; houseOfSaturnFromMoon?: number };
   };
@@ -43,7 +43,10 @@ export function findingsFromKundali(data: KundaliLike): Finding[] {
   const md = data.doshas?.mangalDosha;
   if (md?.hasDosha) {
     out.push({ key: 'manglik', label: {
-      en: `Mangal Dosha (${md.severityLabel ?? 'present'})${md.cancelled ? ' — classically cancelled in your chart' : ''}`,
+      // One net verdict, with its reason, so the card can't read as both "present" and "cancelled".
+      en: md.cancelled
+        ? `Manglik by the rule (${md.severityLabel ?? 'present'}), but cancelled in your chart${md.cancellations?.length ? `: ${md.cancellations.join('; ')}` : ''}`
+        : `Mangal Dosha (${md.severityLabel ?? 'present'})`,
       hi: `मंगल दोष (${md.severityLabel === 'High' ? 'उच्च' : md.severityLabel === 'Low' ? 'निम्न' : 'उपस्थित'})${md.cancelled ? ' — आपकी कुंडली में शास्त्रीय परिहार लागू' : ''}`,
     } });
   }
@@ -72,7 +75,8 @@ export function findingsFromKundali(data: KundaliLike): Finding[] {
 
   const lord = data.dasha?.mahadasha;
   if (lord && isPlanet(lord)) {
-    out.push({ key: planetRemedyKey(lord), label: { en: `${PLANET_BASE[lord].name.en} Mahadasha is running`, hi: `${PLANET_BASE[lord].name.hi} की महादशा चल रही है` } });
+    // Not a problem — a running period with optional practices to work with it (audit: a Jupiter Mahadasha read as a "finding").
+    out.push({ key: planetRemedyKey(lord), label: { en: `${PLANET_BASE[lord].name.en} Mahadasha is running (optional practices for this period)`, hi: `${PLANET_BASE[lord].name.hi} की महादशा चल रही है (इस अवधि के लिए वैकल्पिक उपाय)` } });
   }
   for (const p of data.planets ?? []) {
     if (!isPlanet(p.name)) continue;

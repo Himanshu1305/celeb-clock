@@ -58,10 +58,10 @@ describe('F4: Nadi / Gana cancelled only by strict rules or mutual friendship', 
     // Ardra and Punarvasu 1-3 are both Adi Nadi and both in Gemini.
     expect(dosha(P('Ardra', 1, 2), P('Punarvasu', 1, 2), 'Nadi Dosha').cancelled).toBe(true);
   });
-  it('Nadi: mutual-friend sign lords still cancel (Ashwini/Aries × Mula/Sagittarius, Mars–Jupiter)', () => {
+  it('Nadi: mutual-friend sign lords only SOFTEN it — a minority rule (audit Dec 2026)', () => {
     const d = dosha(P('Ashwini', 1, 0), P('Mula', 2, 8), 'Nadi Dosha');
-    expect([d.present, d.cancelled]).toEqual([true, true]);
-    expect(d.reason).toMatch(/mutual friends \(Mars\/Jupiter\)/);
+    expect([d.present, d.cancelled]).toEqual([true, false]);
+    expect(d.reason).toMatch(/Some traditions soften it.*mutual friends \(Mars\/Jupiter\)/);
   });
   it('Gana: Ardra (Manushya, Gemini) × Ashlesha (Rakshasa, Cancer) — one-way lords → NOT cancelled', () => {
     const d = dosha(P('Ardra', 1, 2), P('Ashlesha', 1, 3), 'Gana Dosha');

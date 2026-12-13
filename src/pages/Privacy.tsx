@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 
 const TOC_ITEMS = [
   { id: 'data-model', label: 'Data Model by User Type' },
+  { id: 'vedic-astrology', label: 'Vedic Astrology (Kundli, Matching)' },
   { id: 'ai-coach', label: 'AI Longevity Coach' },
   { id: 'what-we-collect', label: 'What We Collect' },
   { id: 'what-we-dont-store', label: 'What We Do NOT Store' },
@@ -89,7 +90,7 @@ export default function Privacy() {
     >
       <div className="container mx-auto px-4 py-8 max-w-6xl">
         <div className="max-w-5xl mx-auto">
-          <p className="text-sm text-muted-foreground mb-8">Last updated: July 2026</p>
+          <p className="text-sm text-muted-foreground mb-8">Last updated: December 2026</p>
 
           {/* Blue info box */}
           <div className="bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl p-5 mb-10 text-blue-900 dark:text-blue-200 text-sm leading-relaxed">
@@ -134,7 +135,10 @@ export default function Privacy() {
                   <div className="bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl p-4">
                     <h3 className="font-semibold text-green-800 dark:text-green-300 mb-2">👤 Anonymous users (no account)</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">
-                      All calculations — life expectancy, biological age, planetary age, birthday personality — happen entirely in your browser. We do not store your health inputs, date of birth, or calculation results on our servers. No account is required to use our calculators.
+                      The longevity and birthday calculators — life expectancy, biological age, planetary age, birthday personality — run entirely in your browser. We do not store your health inputs, date of birth, or calculation results from these tools on our servers. No account is required.
+                    </p>
+                    <p className="text-sm text-muted-foreground leading-relaxed mt-2">
+                      <strong className="text-foreground">Exception — Vedic astrology tools:</strong> a Kundli, Kundli matching, Manglik, Sade Sati or Vedic reading is calculated on our servers, so the birth date, time and place you enter are sent to us. See <em>Vedic Astrology</em> below for exactly what is kept.
                     </p>
                     <p className="text-sm text-muted-foreground leading-relaxed mt-2">
                       <strong className="text-foreground">Exception — Birthday Blueprint gift reports:</strong> if you create a Birthday Blueprint as a guest (without an account), the recipient's name, date of birth, and generated report content are stored on our servers to make the shareable link work — exactly as they are for registered users. See <em>Gift Recipients' Data</em> below.
@@ -155,10 +159,20 @@ export default function Privacy() {
                 </div>
               </section>
 
+              <section id="vedic-astrology" className="mb-12 scroll-mt-8">
+                <h2 className="text-2xl font-bold text-foreground mb-4 pb-2 border-b border-border">Vedic Astrology (Kundli, Matching, Readings)</h2>
+                <ul className="space-y-3 text-muted-foreground leading-relaxed">
+                  <li><strong className="text-foreground">Calculated on our servers.</strong> When you create a Kundli, match two charts, or check Manglik or Sade Sati, the birth date, time and place you enter are sent to our servers to calculate the chart. Names are optional and are not sent for the calculation.</li>
+                  <li><strong className="text-foreground">Chart cache.</strong> To make repeat requests fast, we keep a copy of each calculated chart in our database (Supabase, AWS Mumbai), looked up by the birth date, time and place. It holds no name, email address, IP address or account link, so it does not record who asked. You can ask us to delete the cached chart for a birth date, time and place at any time (see <em>Contact Us</em>).</li>
+                  <li><strong className="text-foreground">Readings and the AI astrologer use Google Gemini.</strong> The plain-language reading and the AI astrologer chat send your calculated chart (planet positions, dashas, doshas) and, for chat, your question to Google's Gemini API to write the answer. The written reading is cached with the chart so the same chart gets the same reading. Chat questions and answers are not stored by us. Google processes this data under its Gemini API terms.</li>
+                  <li><strong className="text-foreground">Saved profile.</strong> If you have an account and save your birth details to your profile, they are stored with your account until you delete them or the account.</li>
+                </ul>
+              </section>
+
               <section id="ai-coach" className="mb-12 scroll-mt-8">
                 <h2 className="text-2xl font-bold text-foreground mb-4 pb-2 border-b border-border">AI Longevity Coach</h2>
                 <p className="text-muted-foreground leading-relaxed">
-                  When you send a message to the AI Longevity Coach, two things are transmitted through our servers to Anthropic (the AI provider) to generate a response: the text of your message, and a summary of your computed longevity results (your forecast, factor impacts, and scores — not your raw health inputs, which never leave your browser). This happens only when you send a coach message, is processed transiently, is never stored on our servers, and is never logged. Conversation history exists only in your browser session and is never sent to us. Anthropic processes this data to generate the response and does not use it to train models, per our API agreement.
+                  When you send a message to the AI Longevity Coach, two things are transmitted through our servers to Google's Gemini API (the AI provider) to generate a response: the text of your message, and a summary of your computed longevity results (your forecast, factor impacts, and scores — not your raw health inputs, which never leave your browser). This happens only when you send a coach message, is processed transiently, is never stored on our servers, and is never logged. Conversation history exists only in your browser session and is never sent to us. Google processes this data to generate the response under its Gemini API terms.
                 </p>
               </section>
 
@@ -267,9 +281,9 @@ export default function Privacy() {
                         <td className="px-4 py-3">IP address (not stored by us), request logs (retained 7 days)</td>
                       </tr>
                       <tr>
-                        <td className="px-4 py-3 font-medium text-foreground">Anthropic</td>
-                        <td className="px-4 py-3">AI coach responses</td>
-                        <td className="px-4 py-3">Your coach message + computed longevity summary (transient, never stored)</td>
+                        <td className="px-4 py-3 font-medium text-foreground">Google (Gemini API)</td>
+                        <td className="px-4 py-3">AI coach replies, Vedic readings and AI astrologer chat</td>
+                        <td className="px-4 py-3">Your coach message + computed longevity summary; your calculated birth chart and, for chat, your question (not stored by us, except the written reading cached with the chart)</td>
                       </tr>
                       <tr>
                         <td className="px-4 py-3 font-medium text-foreground">Internal analytics</td>

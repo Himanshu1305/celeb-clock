@@ -63,9 +63,9 @@ export type NodePlacements = Partial<Record<'Rahu' | 'Ketu', NodePlacement>>;
 const SIGN_NAMES = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
 
-interface LordReading { grade: ForecastGrade; area: string; houses: number[]; why: string }
+interface LordReading { grade: ForecastGrade; score: number; area: string; houses: number[]; why: string }
 
-function gradeHouses(houses: number[], benefic: boolean): ForecastGrade {
+function scoreHouses(houses: number[], benefic: boolean): number {
   let score = 0;
   for (const h of houses) {
     if (h === 1 || h === 5 || h === 9) score += 2;         // trikona
@@ -74,35 +74,39 @@ function gradeHouses(houses: number[], benefic: boolean): ForecastGrade {
     else if (h === 6 || h === 8 || h === 12) score -= 1;   // dusthana
   }
   score += benefic ? 0.5 : -0.25;
-  return score >= 2.5 ? 'strong' : score >= 0.5 ? 'moderate' : 'mild';
+  return score;
 }
+const gradeOf = (score: number): ForecastGrade => (score >= 2.5 ? 'strong' : score >= 0.5 ? 'moderate' : 'mild');
 
 function gradeLord(lord: string | null, lagnaSignIndex: number, nodes: NodePlacements = {}): LordReading {
-  if (!lord) return { grade: 'mild', area: 'a quiet, transitional', houses: [], why: '' };
+  if (!lord) return { grade: 'mild', score: 0, area: 'a quiet, transitional', houses: [], why: '' };
   if (lord === 'Rahu' || lord === 'Ketu') {
     // Audit K5: the nodes rule no sign, so "houses ruled" was empty and the text read
     // "rules matters of general". Classically a node gives the results of the house it
     // occupies and of its dispositor (the lord of the sign it sits in).
     const at = nodes[lord];
     if (!at) {
-      return { grade: 'mild', area: 'the house it occupies in your chart', houses: [],
+      return { grade: 'mild', score: 0, area: 'the matters of the house it occupies', houses: [],
         why: ` — ${lord} owns no sign of its own, so it acts through the house it occupies and the lord of that sign` };
     }
     const dispositor = SIGN_LORDS[((at.signIndex % 12) + 12) % 12];
     const houses = [at.house, ...housesRuled(dispositor, lagnaSignIndex)];
     const area = AREA_BY_HOUSE[at.house];
-    return { grade: gradeHouses(houses, false), area, houses,
+    const score = scoreHouses(houses, false);
+    return { grade: gradeOf(score), score, area, houses,
       why: ` — the governing period lord ${lord} sits in your ${ORD[at.house]} house (${area}) in ${SIGN_NAMES[at.signIndex]}, so it acts through those matters and through ${dispositor}, the lord of that sign` };
   }
   const houses = housesRuled(lord, lagnaSignIndex);
-  const grade = gradeHouses(houses, NATURAL_BENEFIC.has(lord));
+  const score = scoreHouses(houses, NATURAL_BENEFIC.has(lord));
+  const grade = gradeOf(score);
   // Primary area = the most auspicious house the lord rules (else its first house).
   const priority = [10, 9, 5, 1, 7, 4, 11, 2, 3, 6, 8, 12];
   const primary = priority.find(h => houses.includes(h)) ?? houses[0];
   const area = primary ? AREA_BY_HOUSE[primary] : 'general';
-  return { grade, area, houses, why: ` — the governing period lord ${lord} rules matters of ${area} in your chart` };
+  return { grade, score, area, houses, why: ` — the governing period lord ${lord} rules matters of ${area} in your chart` };
 }
 
+const DAY = 86_400_000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 function fmt(ms: number): string { const d = new Date(ms); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
 
@@ -110,19 +114,80 @@ function gradePhrase(g: ForecastGrade): string {
   return g === 'strong' ? 'a strongly supportive' : g === 'moderate' ? 'a moderately supportive' : 'a gentler, consolidating';
 }
 
-function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, startMs: number, endMs: number, nodes: NodePlacements): ForecastPeriod {
-  const midMs = Math.floor((startMs + endMs) / 2);
-  const chain = activeChainAt(timeline, midMs);
-  // Governing lord for the grade: the finest active level that exists (antar preferred).
-  const governing = chain.antar || chain.maha;
-  const { grade, area, why } = gradeLord(governing, lagnaSignIndex, nodes);
-  const lead = `${label}: ${gradePhrase(grade)} period, most active in ${area}.`;
-  const chainStr = [chain.maha, chain.antar, chain.pratyantar].filter(Boolean).join(' → ');
-  const reason = `Vedic astrology reads this from your running Dasha${chainStr ? ` (${chainStr})` : ''}${why}. Treat it as the prevailing theme and energy, not a fixed event.`;
-  return { label, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), maha: chain.maha, antar: chain.antar, pratyantar: chain.pratyantar, grade, area, lead, reason };
+interface Segment { antar: string | null; pratyantar: string | null; maha: string | null; from: number; to: number }
+
+/** The Dasha chain across [startMs, endMs), sampled every few days and merged into runs. */
+function chainSegments(timeline: MahaPeriod[], startMs: number, endMs: number): Segment[] {
+  const step = Math.max(DAY, Math.floor((endMs - startMs) / 120));
+  const out: Segment[] = [];
+  for (let t = startMs; t < endMs; t += step) {
+    const c = activeChainAt(timeline, t);
+    const last = out[out.length - 1];
+    if (last && last.antar === c.antar && last.pratyantar === c.pratyantar && last.maha === c.maha) last.to = Math.min(t + step, endMs);
+    else out.push({ maha: c.maha, antar: c.antar, pratyantar: c.pratyantar, from: t, to: Math.min(t + step, endMs) });
+  }
+  return out;
 }
 
-const DAY = 86_400_000;
+const dur = (x: { from: number; to: number }) => x.to - x.from;
+
+/**
+ * Grade a period from EVERY sub-period running through it, not just the one at its
+ * midpoint (audit Dec 2026: a 32-month Antardasha made three years read identically).
+ * Score = time-weighted mix of the Antardasha lord (65%) and the Pratyantar lord (35%);
+ * the lead names the main theme, and either the shift to a new Antardasha inside the
+ * period or the Pratyantar stretch that brings a different area forward.
+ */
+function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, startMs: number, endMs: number, nodes: NodePlacements): ForecastPeriod {
+  const segs = chainSegments(timeline, startMs, endMs);
+  const total = Math.max(1, endMs - startMs);
+  const cache = new Map<string, LordReading>();
+  const read = (lord: string | null) => { const k = lord ?? ''; if (!cache.has(k)) cache.set(k, gradeLord(lord, lagnaSignIndex, nodes)); return cache.get(k)!; };
+
+  // Antardasha runs within the period (merging pratyantar splits), longest first.
+  const antarRuns: Array<{ lord: string | null; maha: string | null; from: number; to: number }> = [];
+  for (const sg of segs) {
+    const last = antarRuns[antarRuns.length - 1];
+    if (last && last.lord === sg.antar && last.maha === sg.maha) last.to = sg.to;
+    else antarRuns.push({ lord: sg.antar ?? sg.maha, maha: sg.maha, from: sg.from, to: sg.to });
+  }
+  const primaryRun = [...antarRuns].sort((a, b) => dur(b) - dur(a))[0];
+  const primary = read(primaryRun?.lord ?? null);
+
+  let score = 0;
+  for (const sg of segs) {
+    const a = read(sg.antar ?? sg.maha).score;
+    const pr = sg.pratyantar ? read(sg.pratyantar).score : a;
+    score += (dur(sg) / total) * (0.65 * a + 0.35 * pr);
+  }
+  const grade = gradeOf(score);
+  const area = primary.area;
+
+  let extra = '';
+  const laterRun = antarRuns.find(r => r !== primaryRun && r.from > (primaryRun?.from ?? 0) && dur(r) >= 20 * DAY);
+  const earlierRun = antarRuns.find(r => r !== primaryRun && r.from < (primaryRun?.from ?? 0) && dur(r) >= 20 * DAY);
+  if (laterRun && read(laterRun.lord).area !== area) {
+    extra = ` From ${fmt(laterRun.from)} the ${laterRun.lord} sub-period turns the focus to ${read(laterRun.lord).area}.`;
+  } else if (earlierRun && read(earlierRun.lord).area !== area) {
+    extra = ` Until ${fmt(earlierRun.to)} the ${earlierRun.lord} sub-period keeps ${read(earlierRun.lord).area} in view.`;
+  } else {
+    // Pratyantar runs whose area differs from the main theme; name the longest.
+    const prRuns = segs.filter(sg => sg.pratyantar && read(sg.pratyantar).area !== area && dur(sg) >= 10 * DAY);
+    const best = prRuns.sort((a, b) => dur(b) - dur(a))[0];
+    if (best) {
+      const short = total <= 35 * DAY;
+      const span = short ? '' : fmt(best.from) === fmt(best.to - DAY) ? `In ${fmt(best.from)}, ` : `${fmt(best.from)}–${fmt(best.to - DAY)}, `;
+      const sentence = `${best.pratyantar}'s shorter period also brings ${read(best.pratyantar).area} forward.`;
+      extra = ` ${span}${span ? sentence : sentence.charAt(0).toUpperCase() + sentence.slice(1)}`;
+    }
+  }
+
+  const mid = activeChainAt(timeline, Math.floor((startMs + endMs) / 2));
+  const lead = `${label}: ${gradePhrase(grade)} period, most active in ${area}.${extra}`;
+  const chainStr = [primaryRun?.maha ?? mid.maha, primaryRun?.lord ?? mid.antar].filter(Boolean).join(' → ');
+  const reason = `Vedic astrology reads this from your running Dasha${chainStr ? ` (${chainStr})` : ''}${primary.why}, weighed with the shorter sub-periods inside it. Treat it as the prevailing theme and energy, not a fixed event.`;
+  return { label, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), maha: primaryRun?.maha ?? mid.maha, antar: primaryRun?.lord ?? mid.antar, pratyantar: mid.pratyantar, grade, area, lead, reason };
+}
 
 export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: number, nowMs: number, nodes: NodePlacements = {}): PeriodForecast {
   // Yearly: this year + next two (calendar years from now).

@@ -17,6 +17,7 @@ import {
   READING_RESPONSE_SCHEMA,
   READING_SECTION_KEYS,
   scanReadingForRedFlags,
+  softenInvestWording,
 } from '../src/lib/vedic/readingPrompts.js';
 import { verifyReadingClaims, scoreReadingSpecificity } from '../src/lib/vedic/readingSpecificity.js';
 import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/yogaTiming.js';
@@ -52,7 +53,10 @@ async function getSupabase(env) {
 // forward-looking close) applied to every section. Bumped so structurally-old v10
 // readings regenerate fresh rather than being compared/served against the new shape
 // (also keeps Part P "what's changed" history comparisons structure-consistent).
-const READING_VERSION = 'v11';
+// v12 = Dec 2026 trust fixes: Manglik net verdict (cancellations passed in), timing
+// windows capped to the next 10 years (far ones flagged). Bumped so v11 readings that
+// said "Mangal Dosha is present" without its cancellation, or cited 2050s windows, regenerate.
+const READING_VERSION = 'v12';
 // `dashaTag` (Part D-Fix3) makes the key TIME-AWARE: it encodes the current
 // Maha/Antar sub-period, so a cached reading is invalidated the moment real time
 // crosses into a new period and the "current / next window" framing would go
@@ -173,7 +177,7 @@ export async function buildReadingPayload(facts, generate): Promise<ReadingResul
       // Audit K8 (founder decision): a death/accident/illness/certainty statement is
       // rephrased into caring, practical caution (same language, window kept) — not dropped.
       if (reading && typeof reading === 'object') {
-        for (const k of READING_SECTION_KEYS) if (typeof reading[k] === 'string') reading[k] = rephraseHarmfulPredictions(reading[k]).text;
+        for (const k of READING_SECTION_KEYS) if (typeof reading[k] === 'string') reading[k] = softenInvestWording(rephraseHarmfulPredictions(reading[k]).text);
       }
     } catch (e) {
       if (best) break; // we already have something shippable

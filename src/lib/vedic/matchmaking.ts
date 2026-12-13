@@ -230,9 +230,17 @@ function nadiCancellation(a: PersonInput, b: PersonInput): DoshaDetail {
   if (sameNakDiffPada) reasons.push('same Nakshatra but different padas');
   if (sameRashiDiffNak) reasons.push('same Moon sign but different Nakshatras');
   if (friendlyOrSameLord) reasons.push(`Moon-sign lords are ${la === lb ? 'identical' : 'mutual friends'} (${la}/${lb})`);
-  const cancelled = reasons.length > 0;
+  // Audit Dec 2026: the widely accepted Nadi exceptions are same Nakshatra/different pada
+  // and same sign/different Nakshatra (and identical sign lords). Mutual friendship of the
+  // Moon-sign lords is a minority rule, so on its own it only SOFTENS the dosha.
+  const strong = sameNakDiffPada || sameRashiDiffNak || la === lb;
+  const cancelled = strong;
+  if (!strong && friendlyOrSameLord) {
+    return { name: 'Nadi Dosha', present: true, cancelled: false,
+      reason: `Present. Some traditions soften it because the Moon-sign lords are mutual friends (${la}/${lb}), but many astrologers do not accept that exception — worth discussing rather than ignoring.` };
+  }
   return { name: 'Nadi Dosha', present: true, cancelled,
-    reason: cancelled ? `Present, but classically cancelled: ${reasons.join('; ')}.` : 'Present and not cancelled by the standard exceptions (different padas, same-sign, or sign-lords that are the same planet or mutual friends) — treat as significant.' };
+    reason: cancelled ? `Present, but classically cancelled: ${reasons.join('; ')}.` : 'Present and not cancelled by the standard exceptions (same Nakshatra with different padas, or same Moon sign with different Nakshatras) — treat as significant.' };
 }
 function ganaCancellation(a: PersonInput, b: PersonInput): DoshaDetail {
   const ga = GANA[a.nakshatra] || 'Manushya', gb = GANA[b.nakshatra] || 'Manushya';
