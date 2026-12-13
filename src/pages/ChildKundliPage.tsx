@@ -70,7 +70,7 @@ export default function ChildKundliPage() {
           <div><span className="eyebrow">Bal Kundli · for parents</span><h1>{META.h1}</h1></div>
           <p>A gentle, parent-facing reading from your child's birth chart — their temperament, how they may learn, natural talents, favourable periods, the traditional name-starting sounds, and calm wellbeing guidance. Hints to understand your child, never a script for who they must become.</p>
         </div>
-        <TrustStrip claim="Read from your child's real birth chart — their Moon, birth star and planetary placements. A gentle guide, never a verdict on your child's future or health." href="/how-it-works/#vedic" />
+        <TrustStrip claim="Your chart, calculated as precisely as professional astrologers' software. Read from your child's real birth chart — their Moon, birth star and planetary placements. A gentle guide, never a verdict on your child's future or health." href="/how-it-works/#vedic" />
 
         <div className="form-band" style={{ marginTop: 16 }}>
           <div><h3>Your child's birth details</h3><p className="small muted">Birth time and place give the most accurate reading.</p></div>

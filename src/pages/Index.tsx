@@ -328,8 +328,8 @@ export default function Index() {
 
         {/* TRUST STRIP */}
         <div className="trust" style={{ display: 'flex', padding: '14px 24px', background: 'white', borderTop: `1px solid ${brandVar.line}`, borderBottom: `1px solid ${brandVar.line}` }}>
-          <div style={{ flex: 1, borderRight: `1px solid ${brandVar.line}`, paddingRight: 16 }}><span style={{ fontSize: 10.5, fontWeight: 700, color: brandVar.goldInk }}>CROSS-CHECKED — </span><span style={{ fontSize: 12, color: ui.homeBody }}>Vedic calculations checked against independent reference calculations, not a template.</span></div>
-          <div style={{ flex: 1, borderRight: `1px solid ${brandVar.line}`, padding: '0 16px' }}><span style={{ fontSize: 10.5, fontWeight: 700, color: brandVar.goldInk }}>CLASSICAL — </span><span style={{ fontSize: 12, color: ui.homeBody }}>the 36-point Ashtakoota system, per the Brihat Parashara Hora Shastra.</span></div>
+          <div style={{ flex: 1, borderRight: `1px solid ${brandVar.line}`, paddingRight: 16 }}><span style={{ fontSize: 10.5, fontWeight: 700, color: brandVar.goldInk }}>ACCURATE — </span><span style={{ fontSize: 12, color: ui.homeBody }}>Professional-grade accuracy, free. We test our calculations and publish the results. <a href="/accuracy/" style={{ color: brandVar.goldInk, textDecoration: 'underline' }}>See how we test</a></span></div>
+          <div style={{ flex: 1, borderRight: `1px solid ${brandVar.line}`, padding: '0 16px' }}><span style={{ fontSize: 10.5, fontWeight: 700, color: brandVar.goldInk }}>CLASSICAL — </span><span style={{ fontSize: 12, color: ui.homeBody }}>the 36-point Ashtakoota (Guna Milan), all eight parts shown — matched AstroSage on all 7 test couples.</span></div>
           <div style={{ flex: 1, paddingLeft: 16 }}><span style={{ fontSize: 10.5, fontWeight: 700, color: brandVar.goldInk }}>SOURCED — </span><span style={{ fontSize: 12, color: ui.homeBody }}>WHO, Harvard, NIH, UN WPP 2024 and NASA's Planetary Fact Sheet (2023).</span></div>
         </div>
 

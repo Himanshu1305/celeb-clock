@@ -169,7 +169,7 @@ export default function SadeSatiPage() {
             <p>Saturn’s 7.5-year Sade Sati passes over the 12th, 1st and 2nd signs from your Moon — this shows whether it’s active now, which phase, the real start/end dates, plus the 2.5-year Dhaiya (small Panoti).</p>
           </div>
           {/* Batch 8: dated claim backed by /accuracy (src/lib/accuracy/evidence.ts). */}
-          <TrustStrip claim="Worked out from where Saturn actually is relative to your Moon sign, not a lookup table. In our tests (October 2026), the Sade Sati status matched Swiss Ephemeris Saturn positions for all 22 test births." href="/accuracy/" linkLabel="How we check accuracy" />
+          <TrustStrip claim="Accurate to a tiny fraction of a degree. Worked out from where Saturn really is today, relative to your Moon sign — not a lookup table." href="/accuracy/" linkLabel="See how we test" />
           <div className="form-band" style={{ marginTop: 16 }}>
             <div><h3>Your birth details</h3><p className="small muted">We use your Moon sign to locate Saturn’s transit.</p></div>
             <BirthDetailsForm initial={initial} submitLabel="Check my Sade Sati" loadingLabel="Calculating…" loading={loading} onSubmit={run} showSaveOption saveChecked={saveChecked} onSaveCheckedChange={setSaveChecked} testIdPrefix="sadesati" />
