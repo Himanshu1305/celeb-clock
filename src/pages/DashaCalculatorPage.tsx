@@ -169,7 +169,7 @@ export default function DashaCalculatorPage() {
           </p>
         </div>
 
-        <TrustStrip claim="Your chart, calculated as precisely as professional astrologers' software. Worked out from your real Moon position — the same engine as the full Kundali." href="/accuracy/" linkLabel="See how we test" />
+        <TrustStrip claim="Your chart, calculated as precisely as professional astrologers' software. Worked out from your real Moon position — the same engine as the full Kundali." href="/why-bornclock/" linkLabel="See how we test" />
 
         <div className="form-band" style={{ marginTop: 16 }}>
           <div>

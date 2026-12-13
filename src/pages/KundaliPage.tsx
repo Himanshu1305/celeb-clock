@@ -363,7 +363,7 @@ export default function KundaliPage() {
           )}
           {/* Batch 8: dated claim backed by /accuracy. Dec 2026: moved under the form so the form is on the first phone screen. */}
           <div style={{ marginTop: 16 }}>
-            <TrustStrip claim="Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template." href="/accuracy/" linkLabel="See how we test" />
+            <TrustStrip claim="Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template." href="/why-bornclock/" linkLabel="See how we test" />
           </div>
         </section>
 

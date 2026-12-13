@@ -123,7 +123,7 @@ function RealExample() {
         <div><span className="eyebrow">Show, then explain</span><h2>The calculation behind the reading.</h2></div>
         <p>A real computed chart, with its inputs and method visible — not generated from a template.</p>
       </div>
-      <TrustStrip claim="Professional-grade accuracy, free. We test our calculations and publish the results. The example chart below is computed live by the same engine." href="/accuracy/" linkLabel="See how we test" />
+      <TrustStrip claim="Professional-grade accuracy, free. We test our calculations and publish the results. The example chart below is computed live by the same engine." href="/why-bornclock/" linkLabel="See how we test" />
 
       <div className="tabs" role="tablist" aria-label="Explore the output">
         {tabs.map(([id, label]) => (

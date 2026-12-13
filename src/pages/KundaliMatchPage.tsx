@@ -179,7 +179,7 @@ export default function KundaliMatchPage() {
           </div>
 
           {/* Batch 8: dated claim backed by /accuracy (src/lib/accuracy/evidence.ts; AstroSage values entered 17 Oct 2026). */}
-          <TrustStrip claim="Professional-grade accuracy, free. The 36-point score with all eight parts shown — and in our tests the total matched AstroSage for all 7 test couples." href="/accuracy/" linkLabel="See how we test" />
+          <TrustStrip claim="Professional-grade accuracy, free. The 36-point score with all eight parts shown — and in our tests the total matched AstroSage for all 7 test couples." href="/why-bornclock/" linkLabel="See how we test" />
           <KundaliTabs active="match" />
           <OtherLanguages path="/kundali-match" />
           {/* Batch 9b: the name-only (approximate) matcher and the Hindi version. */}
