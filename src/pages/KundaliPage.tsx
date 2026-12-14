@@ -345,6 +345,10 @@ export default function KundaliPage() {
               saveChecked={saveChecked}
               onSaveCheckedChange={setSaveChecked}
             />
+            {/* Dec 2026: the trust line where people decide whether to enter their birth details. */}
+            <p data-testid="kundali-why-trust" className="small" style={{ marginTop: 8 }}>
+              ✓ Tested accuracy · free · no ads · no login — <a href="/why-bornclock/" className="underline">why trust us</a>
+            </p>
             <label data-testid="kundali-marital-status" className="small" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
               <span>Marital status <span className="muted">(optional)</span></span>
               <select value={maritalStatus} onChange={e => void changeMaritalStatus(e.target.value as MaritalStatusChoice)}

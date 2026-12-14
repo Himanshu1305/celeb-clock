@@ -55,6 +55,7 @@ export const NAV_CATEGORIES: NavCategory[] = [
     key: 'vedic', trigger: 'Vedic Astrology', heading: 'Vedic Astrology', icon: Sparkles,
     items: [
       { path: '/vedic-astrology/', label: 'Vedic Astrology — overview', emoji: '🕉️' },
+      { path: '/why-bornclock/', label: 'Why trust us', emoji: '✅' },
       { path: '/rashifal-2027/', label: 'Rashifal 2027 (Yearly)', emoji: '✨' },
       { path: '/varshphal/', label: 'Varshphal (Annual Horoscope)', emoji: '🌅' },
       { path: '/rashifal/', label: 'Daily Rashifal', emoji: '☀️' },
@@ -289,6 +290,11 @@ export const Navigation = () => {
                   {t('Home', lang)}
                 </Link>
               )}
+              {/* Dec 2026: trust page reachable in one tap on phones. */}
+              <Link to="/why-bornclock/" onClick={closeMobile} className={mobileLinkClass('/why-bornclock')} data-testid="mobile-why-trust">
+                <span className="w-4 text-center text-base leading-none flex-shrink-0">✅</span>
+                <span className="flex-1">{t('Why trust us', lang)}</span>
+              </Link>
 
               {NAV_CATEGORIES.map((cat) => (
                 <div key={cat.key} data-testid={`mobile-cat-${cat.key}`}>
