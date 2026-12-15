@@ -798,7 +798,9 @@ export function recalcWithOverrides(
   const userHabits = overrides.selectedHabits ?? result.userEpigeneticHabits;
   // Pass representative birthDate so getConditionalBase uses the same age bracket as the quiz result
   const representativeBirthDate = result.currentAge > 0
-    ? new Date(Date.now() - result.currentAge * 365.25 * 24 * 3600 * 1000)
+    // Same calendar date `currentAge` years ago, minus a day: 365.25-day years drifted to the
+    // wrong side of the birthday on some dates, so the re-run read one year younger.
+    ? (() => { const d = new Date(); d.setFullYear(d.getFullYear() - result.currentAge); d.setDate(d.getDate() - 1); return d; })()
     : undefined;
   const r = calculateLongevity(quiz, result.pillar1Snapshot, result.pillar2Snapshot, representativeBirthDate, userHabits);
   const extra = extraAdjustment(overrides);
