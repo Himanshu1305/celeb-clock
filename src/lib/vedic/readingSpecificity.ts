@@ -65,6 +65,12 @@ export function verifyReadingClaims(reading: Partial<GeneratedReading>, facts: R
     // (1) Planet → house:  "<Planet> ... <ordinal> house"  (no other planet between)
     const rePlanetHouse = new RegExp(`\\b(${PLANET_ALT})\\b${NO_PLANET}{0,28}?\\b(${ORD_ALT})\\s+house\\b`, 'gi');
     for (const m of text.matchAll(rePlanetHouse)) {
+      // Dec 2026: "Mars in the 1st house from your Moon" counts from the Moon (Chandra Lagna,
+      // as Manglik does), not from the Lagna — not a whole-sign claim we can check against D1.
+      const after = text.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 40);
+      const before = text.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0);
+      if (/^\s*(?:\(|,)?\s*(?:counted\s+|as\s+counted\s+|when\s+counted\s+)?from\s+(?:your\s+|the\s+)?(?:Moon|Chandra|Venus|Sun|Moon\s+sign)\b/i.test(after)
+        || /\bfrom\s+(?:your\s+|the\s+)?(?:Moon|Chandra|Venus)(?:\s+sign)?\s*,?\s*$/i.test(before)) continue;
       const planet = cap(m[1]); const h = ORD[m[2].toLowerCase()];
       const real = byName[planet]?.house;
       if (real) all.push({ section, type: 'planet→house', text: m[0], claimed: `${planet} in ${ord(h)} house`, actual: `${planet} in ${ord(real)} house`, ok: real === h });

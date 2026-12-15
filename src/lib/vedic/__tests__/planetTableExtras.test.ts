@@ -31,3 +31,20 @@ describe('degree-aware dignity (BPHS ranges)', () => {
     expect(isCombust('Sun', 0, 0)).toBe(false);
   });
 });
+
+import { verifyReadingClaims } from '../readingSpecificity';
+import { calculateBirthChart } from '../calculateBirthChart';
+import { extractReadingFacts } from '../readingPrompts';
+describe('accuracy checker: houses counted from the Moon', () => {
+  it('does not flag "Mars in the 1st house from your Moon"', async () => {
+    const NOW = new Date(Date.UTC(2026, 11, 15));
+    const chart = await calculateBirthChart({ year: 1978, month: 5, day: 13, hour: 19, minute: 30, latitude: 32.73, longitude: 74.87, timezoneOffset: 5.5 }, { includeShadbala: true, refDate: NOW });
+    const facts = extractReadingFacts(chart, NOW, {});
+    const ok = verifyReadingClaims({ doshas: 'Mars sits in the 1st house from your Moon, which is why the Moon-based Manglik check applies.' } as any, facts);
+    expect(ok.wrong).toEqual([]);
+    const ok2 = verifyReadingClaims({ doshas: 'Counted from the Moon, Mars is in the 1st house.' } as any, facts);
+    expect(ok2.wrong).toEqual([]);
+    const bad = verifyReadingClaims({ doshas: 'Mars sits in your 1st house, shaping your personality.' } as any, facts);
+    expect(bad.wrong.length).toBe(1);
+  });
+});
