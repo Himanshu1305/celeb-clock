@@ -438,8 +438,8 @@ const FITNESS = {
 export function getTitleForRoute(route) {
   if (route === '/') return {
     // Part AN: title keeps the proven ranking key terms (≤70); the new positioning leads the H1 + description.
-    title: 'Free Birthday, Zodiac & Longevity Calculator | BornClock',
-    description: 'Everything your birth date reveals: your Vedic birth chart, celebrity birthday twins, numerology and zodiac, and longevity science — all from one date. Free at BornClock.',
+    title: 'Free Kundli, Birthday, Zodiac & Longevity Tools | BornClock',
+    description: 'Everything your birth date reveals: your free Vedic Kundli, celebrity birthday twins, numerology and zodiac, and longevity science — free birthday, zodiac & longevity calculators.',
   };
   if (FITNESS[route]) return FITNESS[route];
   {
@@ -986,6 +986,10 @@ export function getTitleForRoute(route) {
   if (route === '/nadi-dosha') return {
     title: 'Nadi Dosha — Your Nadi & What It Means in Matching | BornClock',
     description: 'Find your own Nadi (Adi/Madhya/Antya) from your birth star and understand Nadi dosha in marriage matching — honestly framed, never an affliction you carry alone.',
+  };
+  if (route === '/kundli-report') return {
+    title: 'Complete Kundli Report — Sample & Price | BornClock',
+    description: 'A full sample of the Complete Kundli Report: each life area from your chart, your next 10 years and the coming year month by month. One-time price.',
   };
   if (route === '/life-report') return {
     title: 'Life Report (Vedic) — Wealth, Education, Foreign & Health | BornClock',

@@ -62,6 +62,8 @@ export interface ReadingPayload {
   reflections?: ReflectionQuestionClient[];
   source: string;
   _cache?: string;
+  /** Dec 2026: "Based on" chips per section (server-built from verified claims + anchors). */
+  sources?: Record<string, Array<{ label: string; href?: string }>>;
 }
 
 export async function fetchReading(

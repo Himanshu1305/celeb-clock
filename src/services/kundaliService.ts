@@ -18,7 +18,7 @@ export const AYANAMSA_OPTIONS: Array<{ id: AyanamsaId; label: string }> = [
   { id: 'kp', label: 'Krishnamurti (KP)' },
   { id: 'tropical', label: 'Sayana (tropical, Western zodiac)' },
 ];
-export interface KundaliPlanet { name: string; sign: string; signIndex: number; house: number; longitude: number; retrograde: boolean }
+export interface KundaliPlanet { name: string; sign: string; signIndex: number; house: number; longitude: number; retrograde: boolean; combust?: boolean }
 export interface KundaliData {
   lagna: { sign: string; signIndex: number; degrees: number };
   planets: KundaliPlanet[];

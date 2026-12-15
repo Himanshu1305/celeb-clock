@@ -89,6 +89,7 @@ export async function invoiceAndEmailPaidOrder(db: any, order: any, payment: any
     product: 'birthday_report',
     paymentId,
     orderId: order.id,
+    slug: notes.report_slug,
     userId,
     amountPaise,
     currency,

@@ -6,6 +6,18 @@ import { uiLangOf, equivalentPath, landingPath, isUiLang, type UiLang } from '@/
 
 const here = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
 
+/**
+ * Dec 2026: the switch keeps the page's query string (birth details on /kundali, /varshphal,
+ * /lal-kitab …) when it lands on the SAME page in the other language, so the chart is kept.
+ * A fallback to the language's home page drops it.
+ */
+export function withQuery(target: string, lang: string): string {
+  const href = canonicalHref(target);
+  const search = typeof window !== 'undefined' ? window.location.search : '';
+  if (!search || !isUiLang(lang) || target === landingPath(lang as UiLang)) return href;
+  return href + search;
+}
+
 /** The same page in `lang` (the page's declared translations included), else that language's home. */
 export function switchTo(pathname: string, lang: string): string {
   if (!isUiLang(lang)) return '/';
@@ -29,7 +41,7 @@ export function LanguageToggle() {
   const set = (lng: 'en' | 'hi') => {
     i18n.changeLanguage(lng); // remembered preference
     const target = switchTo(here(), lng);
-    if (target !== here()) window.location.assign(canonicalHref(target));
+    if (target !== here()) window.location.assign(withQuery(target, lng));
   };
 
   const btn = (active: boolean) =>
@@ -48,11 +60,11 @@ export function LanguageToggle() {
           {ALL_LANGS.map(l => (
             <li key={l.code}>
               <a
-                href={canonicalHref(switchTo(here(), l.code))}
+                href={withQuery(switchTo(here(), l.code), l.code)}
                 lang={l.code}
                 hrefLang={l.code}
                 data-lang={l.code}
-                onClick={e => { e.preventDefault(); window.location.assign(canonicalHref(switchTo(here(), l.code))); }}
+                onClick={e => { e.preventDefault(); window.location.assign(withQuery(switchTo(here(), l.code), l.code)); }}
                 className="block rounded px-2 py-1.5 text-sm text-brand-ink hover:bg-brand-gold/10"
               >
                 {l.native}

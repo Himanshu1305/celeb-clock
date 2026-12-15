@@ -200,6 +200,7 @@ export const CHROME_LANG_ORDER = ORDER;
  * Directional where the Hindi page is an article rather than the same tool (hi → en only).
  */
 const EN_TO_HI: Record<string, string> = {
+  '/kundali': '/hi/kundali',
   '/varshphal': '/hi/varshphal',
   '/lal-kitab': '/hi/lal-kitab',
   '/kundli-milan-by-name': '/hi/naam-se-kundli-milan',

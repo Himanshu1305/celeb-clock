@@ -12,10 +12,10 @@ import { CityPicker } from '@/components/CityPicker';
 import { type SavedCity, sanitizeName, NAME_MAX } from '@/services/savedProfile';
 import { resolveForPlace } from '@/lib/timezone/clientBirth';
 
-export interface BirthDetails { dob: string; time: string; city: SavedCity; name?: string }
+export interface BirthDetails { dob: string; time: string; city: SavedCity; name?: string; /** Dec 2026: the person ticked "I don't know my birth time" (time is then 12:00, a placeholder). */ timeUnknown?: boolean }
 
 export interface BirthDetailsFormProps {
-  initial?: { dob?: string; time?: string; city?: SavedCity | null; name?: string };
+  initial?: { dob?: string; time?: string; city?: SavedCity | null; name?: string; timeUnknown?: boolean };
   submitLabel: string;
   loadingLabel?: string;
   loading?: boolean;
@@ -28,6 +28,8 @@ export interface BirthDetailsFormProps {
   testIdPrefix?: string;
   /** B18: label language (default English). Hindi pages pass 'hi'. */
   lang?: 'en' | 'hi';
+  /** Dec 2026: show the "I don't know my birth time" checkbox (Kundli page). */
+  allowUnknownTime?: boolean;
 }
 
 const LABELS = {
@@ -36,18 +38,20 @@ const LABELS = {
     dob: 'Date of birth', time: 'Birth time', city: 'Birth city', cityPh: 'e.g. Delhi',
     save: 'Save my birth details on this device so I don’t have to re-enter them',
     pickCity: 'Please pick your birth city from the suggestions list.', fillAll: 'Please enter your date of birth, birth time, and birth city.',
+    unknownTime: 'I don’t know my birth time', unknownNote: 'We’ll show your Moon chart (Chandra Kundli) — accurate without a time.',
   },
   hi: {
     name: 'आपका नाम', nameNote: '(वैकल्पिक — केवल शीर्षक में, गणना में कभी नहीं)', namePh: 'जैसे प्रिया',
     dob: 'जन्म तिथि', time: 'जन्म समय', city: 'जन्म स्थान (शहर)', cityPh: 'जैसे दिल्ली',
     save: 'मेरा जन्म विवरण इसी डिवाइस पर सहेजें, ताकि दोबारा न भरना पड़े',
     pickCity: 'कृपया सुझावों की सूची से अपना जन्म शहर चुनें।', fillAll: 'कृपया जन्म तिथि, जन्म समय और जन्म शहर भरें।',
+    unknownTime: 'मुझे जन्म समय नहीं पता', unknownNote: 'हम आपकी चंद्र कुंडली दिखाएँगे — जो समय के बिना भी सही रहती है।',
   },
 } as const;
 
 export function BirthDetailsForm({
   initial, submitLabel, loadingLabel = 'Generating…', loading = false, onSubmit,
-  showSaveOption = false, saveChecked = false, onSaveCheckedChange, testIdPrefix = 'birth', lang = 'en',
+  showSaveOption = false, saveChecked = false, onSaveCheckedChange, testIdPrefix = 'birth', lang = 'en', allowUnknownTime = false,
 }: BirthDetailsFormProps) {
   const p = testIdPrefix;
   const L = LABELS[lang];
@@ -55,6 +59,7 @@ export function BirthDetailsForm({
   const [dob, setDob] = useState(initial?.dob ?? '');
   const [time, setTime] = useState(initial?.time ?? '');
   const [city, setCity] = useState<SavedCity | null>(initial?.city ?? null);
+  const [timeUnknown, setTimeUnknown] = useState(!!initial?.timeUnknown);
 
   // Re-sync when the initial (e.g. a saved profile that loads async) arrives.
   useEffect(() => {
@@ -62,11 +67,12 @@ export function BirthDetailsForm({
     if (initial?.time !== undefined) setTime(initial.time);
     if (initial?.name !== undefined) setName(initial.name);
     if (initial?.city) setCity(initial.city);
+    if (initial?.timeUnknown !== undefined) setTimeUnknown(initial.timeUnknown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initial?.dob, initial?.time, initial?.city?.name, initial?.city?.lat, initial?.name]);
+  }, [initial?.dob, initial?.time, initial?.city?.name, initial?.city?.lat, initial?.name, initial?.timeUnknown]);
 
   const validDob = /^\d{4}-\d{2}-\d{2}$/.test(dob);
-  const validTime = /^\d{2}:\d{2}$/.test(time);
+  const validTime = timeUnknown || /^\d{2}:\d{2}$/.test(time);
   const canSubmit = validDob && validTime && !!city && !loading;
 
 
@@ -76,11 +82,12 @@ export function BirthDetailsForm({
   const submit = () => {
     if (!canSubmit || !city) return;
     let picked: SavedCity = city;
+    const t = timeUnknown ? '12:00' : time;
     try {
-      const r = resolveForPlace(dob, time, city);
+      const r = resolveForPlace(dob, t, city);
       picked = { ...city, tz: r.utcOffsetHours, timezone: r.timezone };
     } catch { /* keep as picked */ }
-    onSubmit({ dob, time, city: picked, name: sanitizeName(name) || undefined });
+    onSubmit({ dob, time: t, city: picked, name: sanitizeName(name) || undefined, ...(timeUnknown ? { timeUnknown: true } : {}) });
   };
 
   return (
@@ -102,15 +109,26 @@ export function BirthDetailsForm({
         </div>
         <div>
           <label className="block text-xs text-muted-foreground mb-1" htmlFor={`${p}-time`}>{L.time}</label>
-          <input id={`${p}-time`} data-testid={`${p}-time`} type="time" value={time}
+          <input id={`${p}-time`} data-testid={`${p}-time`} type="time" value={timeUnknown ? '' : time}
+                 disabled={timeUnknown}
                  onChange={e => setTime(e.target.value)}
-                 className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground" />
+                 className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground disabled:opacity-50" />
+          {allowUnknownTime && (
+            <label data-testid={`${p}-time-unknown`} className="flex items-center gap-2 text-xs text-muted-foreground mt-1 cursor-pointer">
+              <input type="checkbox" checked={timeUnknown} onChange={e => setTimeUnknown(e.target.checked)} className="h-3.5 w-3.5" />
+              {L.unknownTime}
+            </label>
+          )}
         </div>
         <div className="relative">
           <label className="block text-xs text-muted-foreground mb-1" htmlFor={`${p}-city`}>{L.city}</label>
           <CityPicker id={`${p}-city`} testid={`${p}-city`} value={city} onPick={setCity} dob={dob} time={time} placeholder={L.cityPh} />
         </div>
       </div>
+
+      {allowUnknownTime && timeUnknown && (
+        <p data-testid={`${p}-time-unknown-note`} className="text-xs text-muted-foreground">{L.unknownNote}</p>
+      )}
 
       {showSaveOption && (
         <label data-testid={`${p}-save-optin`} className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">

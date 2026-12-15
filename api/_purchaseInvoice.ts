@@ -10,6 +10,7 @@
 //     A failed send puts emailed_at back to NULL so a retry can send.
 import { generateInvoiceHTML, splitGstInclusive } from '../src/lib/invoice-generator.js';
 import { sendPurchaseEmail } from './_invoice-email.js';
+import { isKundliReportSlug } from '../src/lib/kundliReportPrice.js';
 
 export type Product = 'birthday_report' | 'subscription';
 
@@ -25,6 +26,8 @@ export interface PurchaseInvoiceInput {
   region: { buyer_state?: string | null; buyer_state_code?: string | null; buyer_country?: string | null; tax_mode?: string | null; billing?: string | null };
   /** Used only when the auth user has no email (should not happen; webhook fallback). */
   fallbackEmail?: string | null;
+  /** Dec 2026: report slug — a "kr…" slug is the Complete Kundli Report. */
+  slug?: string | null;
 }
 
 export const isRazorpayTestMode = () =>
@@ -79,7 +82,7 @@ export async function issuePurchaseInvoice(db: any, i: PurchaseInvoiceInput): Pr
   const billing = (i.region.billing || '').toString().toLowerCase();
   const subCadence = billing === 'annual' ? 'Annual' : 'Monthly';
   const lineDesc = i.product === 'birthday_report'
-    ? 'BornClock — Birthday Blueprint Report'
+    ? (isKundliReportSlug(i.slug) ? 'BornClock — Complete Kundli Report' : 'BornClock — Birthday Blueprint Report')
     : `BornClock Premium — ${subCadence} subscription`;
   const lineNote = i.product === 'birthday_report'
     ? 'Digital report, one-time purchase. Delivered electronically.'
@@ -135,7 +138,7 @@ export function receiptFields(amountPaise: number, currency: string, product: Pr
     product,
     amountFormatted: `${currencySymbol}${(amountPaise / 100).toLocaleString('en-IN')}`,
     date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
-    reportLink: slug ? `${base}/report/${slug}` : undefined,
+    reportLink: slug ? (isKundliReportSlug(slug) ? `${base}/kundli-report/${slug}/` : `${base}/report/${slug}`) : undefined,
   };
 }
 

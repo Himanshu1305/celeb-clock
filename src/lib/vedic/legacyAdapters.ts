@@ -58,6 +58,8 @@ export function toKundaliLegacy(r: BirthChartResult) {
       house: p.house,
       longitude: round2(p.longitude),
       retrograde: p.retrograde,
+      // Dec 2026: the engine's own combust flag (Sun/Rahu/Ketu never combust).
+      combust: !!p.combust,
     })),
     nakshatra: {
       nakshatra: r.nakshatra.nakshatra,

@@ -194,3 +194,28 @@ function signExpression(sign: SignInfo): string {
 }
 function ordinal(n: number): string { return ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'][n]; }
 function sensitiveHouse(n: number): boolean { return n === 6 || n === 8 || n === 12 || n === 2 || n === 7; }
+
+// ── Degree-aware dignity (Dec 2026) ──────────────────────────────────────────
+// dignityOf() is sign-only, so a planet late in its Moolatrikona sign was always shown
+// as Moolatrikona, and the Moon anywhere in Taurus as exalted. BPHS degree ranges:
+//   Sun   Leo 0–20 MT, rest own        Moon Taurus 0–3 exalted, 3–30 MT
+//   Mars  Aries 0–12 MT, rest own      Mercury Virgo 0–15 exalted, 15–20 MT, 20–30 own
+//   Jupiter Sagittarius 0–10 MT, rest own   Venus Libra 0–15 MT, rest own
+//   Saturn Aquarius 0–20 MT, rest own
+const MT_RANGE: Partial<Record<PlanetSlug, { sign: string; from: number; to: number }>> = {
+  sun: { sign: 'leo', from: 0, to: 20 }, moon: { sign: 'taurus', from: 3, to: 30 },
+  mars: { sign: 'aries', from: 0, to: 12 }, mercury: { sign: 'virgo', from: 15, to: 20 },
+  jupiter: { sign: 'sagittarius', from: 0, to: 10 }, venus: { sign: 'libra', from: 0, to: 15 },
+  saturn: { sign: 'aquarius', from: 0, to: 20 },
+};
+/** Dignity at an exact degree within the sign (0 ≤ deg < 30). */
+export function dignityAt(planet: PlanetSlug, signSlug: string, degInSign: number): Dignity {
+  const mt = MT_RANGE[planet];
+  if (mt && mt.sign === signSlug) {
+    if (planet === 'moon' && degInSign < 3) return 'exalted';
+    if (planet === 'mercury' && degInSign < 15) return 'exalted';
+    if (degInSign >= mt.from && degInSign < mt.to) return 'moolatrikona';
+    return 'own';
+  }
+  return dignityOf(planet, signSlug);
+}
