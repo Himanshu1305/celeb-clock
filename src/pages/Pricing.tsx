@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Check, X, Gift, Shield, ArrowRight, Repeat } from 'lucide-react';
 import { detectCountry, formatPrice, type CountryInfo } from '@/services/CountryDetectionService';
 import { REPORT_SECTION_COUNT } from '@/lib/reportFacts';
+import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL } from '@/lib/kundliReportPrice';
 import { reportPrice as reportPriceFor, resolveCurrency, subscriptionPrice, annualSaving, formatMoney } from '@/lib/pricing';
 
 // Indexable pricing/comparison page (distinct from the login-gated /upgrade
@@ -125,6 +126,16 @@ export default function Pricing() {
             </ul>
             <Button asChild variant="outline" className="w-full border-amber-300"><Link to="/birthday-report/">Create a report</Link></Button>
           </div>
+        </div>
+
+        {/* Dec 2026: the Complete Kundli Report (one-time, per chart). */}
+        <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, margin: '0 auto 48px' }}>
+          <div className="text-lg font-bold text-gray-900 mb-1">Complete Kundli Report</div>
+          <div className="flex items-baseline gap-2 mb-1 flex-wrap">
+            <span className="text-3xl font-black text-gray-900">{krPriceLabel(currency)}</span>
+            <span className="text-xs text-gray-600">one-time, per chart{krIsLaunch() ? ` · launch price until ${KR_LAUNCH_ENDS_LABEL.en}, then ${currency === 'INR' ? '₹299' : '$9.99'}` : ''} · or 1 Premium credit</span>
+          </div>
+          <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your coming year month by month and your next 10 years year by year, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
         </div>
 
         {/* Full comparison table */}
