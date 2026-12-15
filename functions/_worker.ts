@@ -169,6 +169,16 @@ const worker = {
       // so 301 to the closest genuinely-useful page rather than waste the crawl on a 404.
       '/rising-sign-calculator': '/moon-sign/',
       '/rising-sign-calculator/': '/moon-sign/',
+      // 15 Dec 2026: the most-searched spellings 404'd (audit). One hop to the real page.
+      '/kundli': '/kundali/', '/kundli/': '/kundali/',
+      '/free-kundli': '/kundali/', '/free-kundli/': '/kundali/',
+      '/kundli-match': '/kundali-match/', '/kundli-match/': '/kundali-match/',
+      '/kundli-matching': '/kundali-match/', '/kundli-matching/': '/kundali-match/',
+      '/kundali-matching': '/kundali-match/', '/kundali-matching/': '/kundali-match/',
+      '/kundli-milan': '/kundali-match/', '/kundli-milan/': '/kundali-match/',
+      '/kundali-milan': '/kundali-match/', '/kundali-milan/': '/kundali-match/',
+      // The Hindi section's front door is the Hindi Kundli.
+      '/hi': '/hi/kundali/', '/hi/': '/hi/kundali/',
     };
     if (REDIRECTS[pathname]) {
       return Response.redirect(new URL(REDIRECTS[pathname], request.url).toString(), 301);
