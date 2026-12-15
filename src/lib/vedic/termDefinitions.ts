@@ -1195,6 +1195,21 @@ export const VEDIC_TERMS: Record<string, TermDef> = {
     hi: 'आज ग्रह कहाँ हैं और आपकी कुंडली पर उनका क्या असर है — हर राशिफल का आधार।',
     aliases: ['transit', 'transits'], link: '/transit/',
   },
+  basedOn: {
+    term: 'Based on', category: 'basics', hiTerm: 'आधार',
+    impact: 'The exact placements and periods in YOUR chart that this part of the reading was written from.',
+    why: 'Each chip is either a placement the text names that our checker confirmed against your real chart, or the classical anchor for that life area (for example the 10th house and its lord for career). They are generated from your chart, not written by the AI.',
+    hi: 'आपकी कुंडली की वे स्थितियाँ और दशाएँ जिनसे यह फल लिखा गया — हर एक आपकी असली कुंडली से जाँची गई।',
+    aliases: ['sources', 'chart basis'],
+  },
+  dignity: {
+    term: 'Dignity (planet status)', category: 'basics', hiTerm: 'ग्रह की स्थिति (उच्च / नीच / स्वराशि)',
+    impact: 'How comfortable a planet is in its sign — exalted and own-sign planets give their results easily; a debilitated one asks for more effort.',
+    why: 'Classical texts (BPHS) give each planet an exaltation sign, a debilitation sign, a Moolatrikona range and the signs it owns, plus natural friends and enemies. We check the exact degree, so a planet late in its Moolatrikona sign shows as "own sign".',
+    guidance: 'A debilitated planet is not a curse — it is often cancelled (Neecha Bhanga) and improves with effort. Read it as where you work harder, not where you fail.',
+    hi: 'ग्रह अपनी राशि में कितना सहज है — उच्च या स्वराशि का ग्रह आसानी से फल देता है; नीच का ग्रह अधिक मेहनत माँगता है, पर यह कोई दोष नहीं।',
+    aliases: ['exalted', 'debilitated', 'uccha', 'neecha', 'swakshetra', 'own sign', 'moolatrikona'],
+  },
   combust: {
     term: 'Combust (Asta)', category: 'transit', hiTerm: 'अस्त',
     impact: 'A planet so close to the Sun that it is lost in its glare; tradition reads its themes as quieter for a while.',

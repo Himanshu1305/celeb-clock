@@ -20,6 +20,7 @@ import {
   softenInvestWording,
 } from '../src/lib/vedic/readingPrompts.js';
 import { verifyReadingClaims, scoreReadingSpecificity } from '../src/lib/vedic/readingSpecificity.js';
+import { buildReadingBasis } from '../src/lib/vedic/readingBasis.js';
 import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/yogaTiming.js';
 import { selectReflectionQuestions } from '../src/lib/vedic/reflection.js';
 import { rephraseHarmfulPredictions } from '../src/lib/vedic/harmfulPredictions.js';
@@ -260,7 +261,9 @@ async function handler(request, env?) {
     const msTag = maritalStatus === 'married' ? ':married' : '';
     const cacheKey = buildCacheKey(y, m, d, h, min, lat, lon, tz, currentDashaTag(chart, now) + minorTag + msTag, birthTimezone.timezone);
     const cached = await getCached(sb, cacheKey);
-    if (cached) return json({ ...cached, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), _cache: 'hit' });
+    // Dec 2026: "Based on" chips — computed per response from the (verified) text + facts, never cached.
+    const sourcesOf = (p: any) => { try { return buildReadingBasis(p?.reading, p?.facts); } catch { return {}; } };
+    if (cached) return json({ ...cached, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(cached), _cache: 'hit' });
 
     const facts = extractReadingFacts(chart, now, { ageYears, birth: birthUTC, maritalStatus });
     const payload = await buildReadingPayload(facts, generateReading);
@@ -270,7 +273,7 @@ async function handler(request, env?) {
     // are added AFTER caching so a cache hit still gets a freshly-computed set.
     if (!payload.degraded) await setCached(sb, cacheKey, payload);
 
-    return json({ ...payload, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), _cache: 'miss' });
+    return json({ ...payload, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(payload), _cache: 'miss' });
   } catch (e) {
     return json({ error: 'reading-failed', detail: String(e?.message || e) }, 500);
   }

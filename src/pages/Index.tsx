@@ -29,6 +29,11 @@ import '@/styles/homepage.css';
 import '@/styles/central/themes.css';
 import { palette, brandVar, ui } from '../theme/palette';
 import { FeaturedOnLinks } from '@/components/FeaturedOnLinks';
+import { lazy, Suspense } from 'react';
+import type { BirthDetails } from '@/components/BirthDetailsForm';
+// Dec 2026 (item 7): the Kundli form is the homepage's front door. Its own chunk so the
+// date-only tools and the live clock keep loading as fast as before.
+const BirthDetailsForm = lazy(() => import('@/components/BirthDetailsForm').then(m => ({ default: m.BirthDetailsForm })));
 
 const EXAMPLE_ISO = '1998-03-14';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -145,6 +150,15 @@ function ToolList({ tools }: { tools: Tool[] }) {
 
 export default function Index() {
   const navigate = useNavigate();
+  const [startTab, setStartTab] = useState<'kundli' | 'date'>('kundli');
+  // Hand the birth details to /kundali/, which computes straight away from the URL.
+  const goKundli = (d: BirthDetails) => {
+    const q = new URLSearchParams({ dob: d.dob, place: d.city.name, lat: String(d.city.lat), lon: String(d.city.lon), tz: String(d.city.tz) });
+    if (d.timeUnknown) q.set('tu', '1'); else q.set('time', d.time);
+    if (d.city.manualTimezone && d.city.timezone) q.set('tzid', d.city.timezone);
+    if (d.name) q.set('name', d.name);
+    navigate(`/kundali/?${q.toString()}`);
+  };
   const { setBirthDate } = useBirthDate();
   const { profile } = useSavedProfile();
 
@@ -220,8 +234,8 @@ export default function Index() {
   return (
     <div className="hp" data-theme="neutral" data-category="neutral">
       <SEO
-        title="Free Birthday, Zodiac & Longevity Calculator | BornClock"
-        description="Everything your birth date reveals: your Vedic birth chart, celebrity birthday twins, numerology and zodiac, and longevity science — all from one date. Free birthday, zodiac & longevity calculators."
+        title="Free Kundli, Birthday, Zodiac & Longevity Tools | BornClock"
+        description="Everything your birth date reveals: your free Vedic Kundli, celebrity birthday twins, numerology and zodiac, and longevity science — free birthday, zodiac & longevity calculators."
         keywords="birthday calculator, zodiac calculator, longevity calculator, numerology, life path, vedic birth chart, kundli, celebrity birthdays, biological age"
         canonicalUrl="/"
       />
@@ -229,7 +243,7 @@ export default function Index() {
           preconnect (Part AN perf fix) — no per-page Helmet font link needed here. */}
       {/* Structured data — body-rendered (Part AM JsonLd), never Helmet */}
       <JsonLd id="org" data={{ '@context': 'https://schema.org', '@type': 'Organization', name: 'BornClock', url: 'https://bornclock.com/', logo: 'https://bornclock.com/og/default.png' }} />
-      <JsonLd id="website" data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'BornClock', url: 'https://bornclock.com/' }} />
+      <JsonLd id="website" data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'BornClock', url: 'https://bornclock.com/', potentialAction: { '@type': 'Action', name: 'Make a free Kundli', target: 'https://bornclock.com/kundali/' } }} />
       <JsonLd id="webpage" data={{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'BornClock — Birthday, Zodiac & Longevity Calculator', description: 'Everything your birth date reveals — Vedic chart, celebrity twins, numerology, zodiac and longevity science from one date.', url: 'https://bornclock.com/' }} />
 
       {/* Polite, one-time announcement (NOT the ticking clock) */}
@@ -246,17 +260,35 @@ export default function Index() {
         {/* HERO */}
         <div className="hero" style={{ display: 'flex', gap: 28, padding: '30px 24px', borderBottom: `1px solid ${brandVar.line}` }}>
           <div style={{ flex: 1.05, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '1.4px', color: brandVar.goldInk }}>RIGOROUSLY CALCULATED BIRTH INTELLIGENCE</div>
-            <h1 style={{ fontSize: 42, lineHeight: 1.08, color: brandVar.navy, fontWeight: 700 }}>Everything your birth date reveals.</h1>
-            <p style={{ fontSize: 15, lineHeight: 1.55, color: ui.homeBody, margin: 0, maxWidth: 540 }}>Your Vedic birth chart, the celebrities who share your birthday, your numerology and zodiac, and what longevity science says — all from one date.</p>
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '1.4px', color: brandVar.goldInk }}>FREE VEDIC KUNDLI · RIGOROUSLY CALCULATED</div>
+            <h1 style={{ fontSize: 42, lineHeight: 1.08, color: brandVar.navy, fontWeight: 700 }}>Your free Kundli — and everything your birth date reveals.</h1>
+            <p style={{ fontSize: 15, lineHeight: 1.55, color: ui.homeBody, margin: 0, maxWidth: 540 }}>Lagna and Moon chart, Dasha, Manglik, Sade Sati and a written reading from your real chart — remedies always free. Plus the celebrities who share your birthday, your numerology and zodiac, and what longevity science says.</p>
+            <div role="tablist" aria-label="Start with" data-testid="home-start-tabs" style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+              <button type="button" role="tab" aria-selected={startTab === 'kundli'} data-testid="home-tab-kundli" onClick={() => setStartTab('kundli')}
+                style={{ height: 34, borderRadius: 999, padding: '0 14px', fontSize: 13, fontWeight: 700, border: `1px solid ${brandVar.navy}`, background: startTab === 'kundli' ? brandVar.navy : 'white', color: startTab === 'kundli' ? 'white' : brandVar.navy }}>My Kundli (date + time + place)</button>
+              <button type="button" role="tab" aria-selected={startTab === 'date'} data-testid="home-tab-date" onClick={() => setStartTab('date')}
+                style={{ height: 34, borderRadius: 999, padding: '0 14px', fontSize: 13, fontWeight: 700, border: `1px solid ${brandVar.navy}`, background: startTab === 'date' ? brandVar.navy : 'white', color: startTab === 'date' ? 'white' : brandVar.navy }}>Just my date</button>
+            </div>
+            {startTab === 'kundli' && (
+              <div data-testid="home-kundli-panel" style={{ maxWidth: 620 }}>
+                <Suspense fallback={<div style={{ height: 210 }} aria-hidden="true" />}>
+                  <BirthDetailsForm testIdPrefix="home-kundli" submitLabel="Make my free Kundli →" allowUnknownTime onSubmit={goKundli} />
+                </Suspense>
+                <div style={{ fontSize: 12.5, marginTop: 6, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                  <Link to="/hi/kundali/" style={{ fontWeight: 700, color: brandVar.navy }}>हिंदी में कुंडली →</Link>
+                  <Link to="/kundali-match/" style={{ color: brandVar.navy }}>Kundli matching →</Link>
+                  <Link to="/why-bornclock/" style={{ color: brandVar.navy }}>Why trust us →</Link>
+                </div>
+              </div>
+            )}
+            {startTab === 'date' && <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6, flexWrap: 'wrap' }}>
               <label htmlFor="dob" style={{ fontSize: 12, fontWeight: 700, color: brandVar.navy }}>Your birth date</label>
               <input id="dob" type="date" defaultValue={activeIso} max={new Date().toISOString().slice(0, 10)}
                 onInput={e => onDate((e.target as HTMLInputElement).value)}
                 style={{ height: 40, border: `1px solid ${ui.homeInputBorder}`, borderRadius: 6, padding: '0 12px', fontSize: 14, background: 'white' }} />
               <button type="button" onClick={() => { const el = document.getElementById('dob') as HTMLInputElement | null; if (el) onDate(el.value); }}
                 style={{ height: 40, background: brandVar.navy, color: 'white', border: 'none', borderRadius: 6, fontSize: 13.5, fontWeight: 700, padding: '0 18px' }}>Decode my date</button>
-            </div>
+            </div>}
             {exampleLabel && <div style={{ fontSize: 11.5, fontWeight: 600, color: brandVar.coralInk }}>{exampleLabel}</div>}
             <div className="doors" data-testid="choose-your-path">
               <Link className="door" to="/vedic-astrology/" style={{ ['--ac' as string]: brandVar.gold }}><b>Vedic Astrology</b><span>Kundli · Matching · Sade Sati</span></Link>

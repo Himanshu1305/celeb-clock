@@ -1,4 +1,5 @@
 import { serviceClient, getAuthedUser } from './_userAuth.js';
+import { krAmount, isKundliReportSlug } from '../src/lib/kundliReportPrice.js';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -13,6 +14,10 @@ function json(body: unknown, status = 200): Response {
 // (auto-redeemed in the app); if they have no credits they pay the same amount.
 const PRODUCT_AMOUNTS: Record<string, Partial<Record<'INR' | 'USD', number>>> = {
   birthday_report: { INR: 19900, USD: 699 },
+  // Dec 2026: Complete Kundli Report. Stored as a birthday_reports row (slug "kr…",
+  // report_data.kind = 'kundli_report') so payment, webhook, invoice and credits all
+  // reuse the audited report path. Amount comes from krAmount() (launch price by date).
+  kundli_report: { INR: 0, USD: 0 },
 };
 
 async function handler(request: Request): Promise<Response> {
@@ -51,7 +56,7 @@ async function handler(request: Request): Promise<Response> {
   // Double-purchase guard: reject if this slug was already paid for
   const { data: report, error: reportErr } = await db
     .from('birthday_reports')
-    .select('is_paid')
+    .select('is_paid, report_data')
     .eq('slug', report_slug)
     .single();
 
@@ -69,8 +74,12 @@ async function handler(request: Request): Promise<Response> {
     return json({ error: 'Payment not configured' }, 500);
   }
 
+  // The Kundli report product and its row must agree (no buying a Blueprint at the Kundli price or vice versa).
+  const isKr = isKundliReportSlug(report_slug) && (report as any).report_data?.kind === 'kundli_report';
+  if ((product === 'kundli_report') !== isKr) return json({ error: 'Product does not match this report' }, 400);
+
   // Single price for everyone (no member cash rate).
-  const amount = PRODUCT_AMOUNTS[product][currency as 'INR' | 'USD']!;
+  const amount = isKr ? krAmount(currency as 'INR' | 'USD') : PRODUCT_AMOUNTS[product][currency as 'INR' | 'USD']!;
 
   const auth = btoa(`${keyId}:${keySecret}`);
   let order: any;
@@ -85,7 +94,8 @@ async function handler(request: Request): Promise<Response> {
         // buyer_* carry the GST place-of-supply declared at checkout (used to issue
         // the tax invoice in verify-payment). Razorpay note values must be strings.
         notes: {
-          report_slug, userId, product,
+          // The webhook / verify-payment path is the audited report path; the kind rides along.
+          report_slug, userId, product: 'birthday_report', kind: isKr ? 'kundli_report' : 'birthday_report',
           buyer_country: buyer_country ?? '',
           buyer_state: buyer_state ?? '',
           buyer_state_code: buyer_state_code ?? '',

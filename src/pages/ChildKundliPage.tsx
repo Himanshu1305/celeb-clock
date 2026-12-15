@@ -42,7 +42,7 @@ export default function ChildKundliPage() {
   };
 
   const initial = profile ? { dob: profile.dob, time: profile.time, city: profile.city } : undefined;
-  const sections = result ? [result.temperament, result.learning, result.talents, result.favourablePeriods, result.doshas, result.health, result.support] : [];
+  const sections = result ? [result.temperament, result.calming, result.learning, result.learningStyle, result.talents, result.strengths, result.favourablePeriods, result.doshas, result.health, result.support, result.milestones, result.notForChildren] : [];
 
   return (
     <PajPage
@@ -96,6 +96,18 @@ export default function ChildKundliPage() {
                 <p className="text-sm text-foreground leading-relaxed">{s.body}</p>
               </div>
             ))}
+
+            {result.ageBands.bands.length > 0 && (
+              <div data-testid="child-kundli-age-bands" className="rounded-xl border border-border p-5">
+                <div className="font-semibold text-foreground mb-1">{result.ageBands.title}</div>
+                <p className="text-sm text-muted-foreground mb-2">{result.ageBands.intro}</p>
+                <div className="table-scroll"><table className="data-table" style={{ width: '100%' }}>
+                  <thead><tr><th>Ages</th><th>Period</th><th>Theme to lean into</th></tr></thead>
+                  <tbody>{result.ageBands.bands.map((b, i) => <tr key={i}><td>{b.ages}</td><td>{b.period}</td><td>{b.theme}</td></tr>)}</tbody>
+                </table></div>
+                <p className="text-sm" style={{ marginTop: 8 }}><Link to="/muhurat/" className="text-primary hover:underline">Find a muhurat for Naamkaran, Annaprashan or Mundan →</Link></p>
+              </div>
+            )}
 
             <div className="rounded-xl border border-brand-purple/30 p-5">
               <div className="font-semibold text-foreground mb-1">{result.nameLetters.title}</div>

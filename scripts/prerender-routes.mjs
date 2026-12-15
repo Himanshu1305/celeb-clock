@@ -427,6 +427,8 @@ export const STATIC_ROUTES = [
   '/birthday-fun',
   '/mystic-corner',
   '/kundali',
+  '/hi/kundali',
+  '/kundli-report',
   '/kundali-match',
   // B18: Varshphal (Tajik annual chart) — English + Hindi tool pages.
   '/varshphal',

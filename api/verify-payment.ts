@@ -321,6 +321,7 @@ async function handler(request: Request): Promise<Response> {
       amountPaise: paymentAmount,
       currency: paymentCurrency,
       region,
+      slug: authoritativeSlug,
     });
   } catch (invoiceErr) {
     console.error('[invoice] non-fatal error:', invoiceErr);

@@ -36,6 +36,7 @@ import { GET  as varshphal }            from '../api/varshphal.js';
 import { GET  as muhurat }             from '../api/muhurat.js';
 import { GET  as careerReport }        from '../api/career-report.js';
 import { GET  as lifeReport }          from '../api/life-report.js';
+import { handler as kundliReport }    from '../api/kundli-report.js';
 import { GET  as gemstones }           from '../api/gemstones.js';
 import { GET  as geocode }             from '../api/geocode.js';
 import { GET  as bornTodayPhoto }      from '../api/born-today-photo.js';
@@ -121,6 +122,7 @@ const apiRoutes: Record<string, (r: Request) => Promise<Response>> = {
   '/api/muhurat':            muhurat,
   '/api/career-report':      careerReport,
   '/api/life-report':        lifeReport,
+  '/api/kundli-report':      kundliReport,
   '/api/gemstones':          gemstones,
   '/api/geocode':            geocode,
   '/api/born-today-photo':   bornTodayPhoto,
@@ -169,9 +171,21 @@ const worker = {
       // so 301 to the closest genuinely-useful page rather than waste the crawl on a 404.
       '/rising-sign-calculator': '/moon-sign/',
       '/rising-sign-calculator/': '/moon-sign/',
+      // 15 Dec 2026: the most-searched spellings 404'd (audit). One hop to the real page.
+      '/kundli': '/kundali/', '/kundli/': '/kundali/',
+      '/free-kundli': '/kundali/', '/free-kundli/': '/kundali/',
+      '/kundli-match': '/kundali-match/', '/kundli-match/': '/kundali-match/',
+      '/kundli-matching': '/kundali-match/', '/kundli-matching/': '/kundali-match/',
+      '/kundali-matching': '/kundali-match/', '/kundali-matching/': '/kundali-match/',
+      '/kundli-milan': '/kundali-match/', '/kundli-milan/': '/kundali-match/',
+      '/kundali-milan': '/kundali-match/', '/kundali-milan/': '/kundali-match/',
+      // The Hindi section's front door is the Hindi Kundli.
+      '/hi': '/hi/kundali/', '/hi/': '/hi/kundali/',
+      '/hi/kundli': '/hi/kundali/', '/hi/kundli/': '/hi/kundali/', '/janam-kundli': '/kundali/', '/janam-kundli/': '/kundali/',
     };
     if (REDIRECTS[pathname]) {
-      return Response.redirect(new URL(REDIRECTS[pathname], request.url).toString(), 301);
+      const to = new URL(REDIRECTS[pathname], request.url); to.search = new URL(request.url).search; // keep ?dob=… etc.
+      return Response.redirect(to.toString(), 301);
     }
 
     // Batch 6 (SEO): retired DUPLICATE pages → 301 to the one kept URL for the same intent

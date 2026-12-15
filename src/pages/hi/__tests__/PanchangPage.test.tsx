@@ -34,11 +34,9 @@ describe('P4-LANG Hindi Panchang', () => {
     expect(body).not.toContain('undefined');
   }, 20000);
 
-  it('TC-HIP-02: machine-assisted translation is flagged for human review', () => {
+  it('TC-HIP-02: no "machine-assisted translation" banner (removed 15 Dec 2026)', () => {
     renderAt('/hi/panchang');
-    const notice = q('auto-translated-notice');
-    expect(notice).toBeTruthy();
-    expect(notice?.textContent?.toLowerCase()).toContain('machine-assisted');
+    expect(q('auto-translated-notice')).toBeNull();
   });
 
   it('TC-HIP-03: a city param renders that city in Hindi, no crash', () => {

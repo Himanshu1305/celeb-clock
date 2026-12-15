@@ -11,12 +11,13 @@
 import { GANA, NADI } from './nakshatraAttributes';
 import { NAKSHATRA_AKSHARAS, aksharaForPada } from '@/data/nakshatraAksharas';
 import { computeMoolDosha, type DoshaChartInput } from './moreDoshas';
+import { planetDignity } from './planetTableExtras';
 
 interface KundaliLike {
   rashi?: string;
   nakshatra?: { nakshatra: string; pada: number };
   planets?: Array<{ name: string; signIndex: number; house: number; longitude: number }>;
-  dashaTimeline?: Array<{ lord: string; start: string; end: string }>;
+  dashaTimeline?: Array<{ lord: string; start: string; end: string; antardashas?: Array<{ lord: string; start: string; end: string }> }>;
 }
 
 export interface ChildSection { title: string; body: string }
@@ -29,6 +30,13 @@ export interface ChildKundli {
   nameLetters: { title: string; aksharas: string[]; note: string };
   doshas: ChildSection;
   support: ChildSection;      // how to support your child
+  /** Dec 2026 additions (item 6). */
+  calming: ChildSection;
+  learningStyle: ChildSection;
+  strengths: ChildSection;
+  ageBands: { title: string; intro: string; bands: Array<{ ages: string; period: string; theme: string }> };
+  milestones: ChildSection;
+  notForChildren: ChildSection;
   disclaimer: string;
 }
 
@@ -49,6 +57,34 @@ const LEARNING_NOTE: Record<string, string> = {
   Saturn: 'patience, depth and a methodical, persevering style',
   Rahu: 'originality and an unconventional, curious streak',
   Ketu: 'intuition and a reflective, inward way of learning',
+};
+
+// Moon sign element → what tends to settle the child (Moon = mind and comfort).
+const ELEMENT_OF = ['fire', 'earth', 'air', 'water', 'fire', 'earth', 'air', 'water', 'fire', 'earth', 'air', 'water'];
+const CALM: Record<string, string> = {
+  fire: 'a chance to burn off energy first — running, dancing, a quick game — and then a short, warm wind-down. Praise for effort lands well.',
+  earth: 'routine and predictability: the same bedtime steps, food they know, a calm corner of their own. Sudden changes unsettle more than they show.',
+  air: 'talking it through — naming the feeling, a story, a song. Being heard settles them faster than being told to calm down.',
+  water: 'closeness and quiet: a cuddle, a soft voice, dim light, a favourite toy. They pick up the mood of the room, so a calm adult calms them.',
+};
+// Mercury's sign element → learning style.
+const STYLE: Record<string, string> = {
+  fire: 'hands-on and active — learning by doing, short bursts, a bit of challenge or a race against the clock',
+  earth: 'step by step and practical — clear examples, real objects, repetition and a visible plan',
+  air: 'through talking and questions — explaining it back, discussion, word games and reading aloud',
+  water: 'through pictures, stories and feeling — drawings, mind-maps, and learning beside someone they trust',
+};
+const PLANET_ACTIVITY: Record<string, string> = {
+  Sun: 'drama, public speaking, leading a small team', Moon: 'music, caring for plants or pets, storytelling',
+  Mars: 'sport, martial arts, building and fixing things', Mercury: 'puzzles, languages, chess, writing',
+  Jupiter: 'reading, quiz clubs, learning from elders', Venus: 'drawing, dance, music, crafts',
+  Saturn: 'long projects — models, a garden, a collection',
+};
+const PERIOD_THEME: Record<string, string> = {
+  Sun: 'confidence and finding their own voice', Moon: 'feelings, family closeness and imagination',
+  Mars: 'energy, sport and courage', Mercury: 'language, numbers and curiosity', Jupiter: 'learning, values and good teachers',
+  Venus: 'creativity, friendships and the arts', Saturn: 'discipline, patience and steady effort',
+  Rahu: 'new interests, technology and change', Ketu: 'inner focus, quiet hobbies and depth',
 };
 
 const PLANET_TALENT: Record<string, string> = {
@@ -110,6 +146,26 @@ export function buildChildKundli(data: KundaliLike, birthDate?: string): ChildKu
     : 'The early Dasha periods set a steady tone; focus on consistency and warmth rather than any single "best" window.';
 
   const padaAkshara = aksharaForPada(nak, Number(data.nakshatra?.pada));
+
+  // Dec 2026 (item 6) — richer, calm sections.
+  const moonP = data.planets.find(p => p.name === 'Moon');
+  const mercP = data.planets.find(p => p.name === 'Mercury');
+  const moonEl = moonP ? ELEMENT_OF[(moonP.signIndex - 1 + 12) % 12] : 'water';
+  const mercEl = mercP ? ELEMENT_OF[(mercP.signIndex - 1 + 12) % 12] : 'air';
+  const strong = data.planets.filter(p => PLANET_ACTIVITY[p.name] && ['exalted', 'own', 'moolatrikona'].includes(planetDignity(p.name, p.longitude) ?? '')).map(p => p.name);
+  const strengthPlanets = strong.length ? strong : talentPlanets.filter(p => PLANET_ACTIVITY[p]);
+  const bands: Array<{ ages: string; period: string; theme: string }> = [];
+  if (!Number.isNaN(birthMs)) {
+    const yrs = (ms: number) => Math.max(0, Math.floor((ms - birthMs) / (365.25 * 86400_000)));
+    for (const m of timeline) {
+      for (const a of (m.antardashas ?? [{ lord: m.lord, start: m.start, end: m.end }])) {
+        const s = Math.max(Date.parse(a.start), birthMs), e = Math.min(Date.parse(a.end), adultMs);
+        if (e <= s || e - s < 200 * 86400_000) continue; // skip slivers under ~6 months
+        bands.push({ ages: `${yrs(s)}–${Math.min(18, Math.max(yrs(s) + 1, Math.round((e - birthMs) / (365.25 * 86400_000))))}`, period: a.lord === m.lord ? `${m.lord}` : `${m.lord}–${a.lord}`, theme: PERIOD_THEME[a.lord] ?? 'steady growth' });
+      }
+    }
+  }
+
   return {
     temperament: { title: 'Temperament', body: `Your child\'s Moon sits in ${data.rashi || 'their Moon sign'}, in the ${nak} birth star — a ${gana} (${gana === 'Deva' ? 'divine' : gana === 'Manushya' ? 'human' : 'intense'}) nature. This suggests ${GANA_TEMPERAMENT[gana]}` },
     learning: { title: 'Learning & education', body: learningBody },
@@ -121,6 +177,12 @@ export function buildChildKundli(data: KundaliLike, birthDate?: string): ChildKu
       ? { title: 'Auspicious name-starting sound', aksharas: [`${padaAkshara.en} (${padaAkshara.hi})`], note: `Your child was born in pada ${data.nakshatra!.pada} of ${nak}, so the traditional name-starting syllable is "${padaAkshara.en}" (${padaAkshara.hi}). It is a lovely custom, entirely optional.` }
       : { title: 'Auspicious name-starting sounds', aksharas: NAKSHATRA_AKSHARAS[nak] || [], note: `Traditionally a child born in ${nak} is given a name beginning with the sound of their birth pada (one of these four). It is a lovely custom, entirely optional.` },
     doshas: { title: 'Doshas — calmly', body: doshaBody },
+    calming: { title: 'What helps them feel calm', body: `With the Moon — the mind and sense of comfort — in a ${moonEl} sign (${data.rashi || 'their Moon sign'}), what usually settles your child is ${CALM[moonEl]}` },
+    learningStyle: { title: 'How they learn best', body: `Mercury, the planet of learning and speech, is in a ${mercEl} sign, which classically suggests a child who learns ${STYLE[mercEl]}. Try that way first when something isn't sticking. This is about style, never about marks or ability.` },
+    strengths: { title: 'Strengths to nurture', body: strengthPlanets.length ? `${strengthPlanets.join(' and ')} ${strengthPlanets.length > 1 ? 'are' : 'is'} well placed in your child's chart. Activities that suit ${strengthPlanets.length > 1 ? 'them' : 'it'}: ${strengthPlanets.map(p => PLANET_ACTIVITY[p]).join('; ')}. Offer a taste of each and follow their joy.` : 'No single planet dominates — a well-rounded chart. Offer variety (sport, music, reading, making things) and let their enthusiasm choose.' },
+    ageBands: { title: 'Childhood stretches, age by age', intro: 'The Dasha periods through childhood, each with the theme it classically brings forward. Gentle themes to lean into — never warnings, never fixed events.', bands: bands.slice(0, 12) },
+    milestones: { title: 'Traditional milestones', body: 'Many families pick a good day (muhurat) for the Naamkaran (naming, often on the 11th or 12th day), Annaprashan (first rice, around 6 months) and Mundan (first haircut, often in the 1st or 3rd year). It is a lovely, optional custom — our free Muhurat finder lists suitable days near you.' },
+    notForChildren: { title: 'What we deliberately leave out', body: 'We do not show Manglik dosha for children — it is only a marriage-matching factor and has no meaning for a child. We never predict illness or "difficult" childhood periods, and we do not recommend gemstones for children; tradition itself advises against them at this age.' },
     support: { title: 'How to support your child', body: `${gana === 'Deva' ? 'Lead with warmth and encouragement; this nature responds to gentleness far more than pressure, and needs reassurance that it is safe to be sensitive.' : gana === 'Rakshasa' ? 'Give clear, loving boundaries and real outlets for their big energy and strong will — channelled well, that intensity becomes drive and leadership.' : 'Balance encouragement with responsibility; this nature grows when trusted with real tasks and treated as capable.'} Above all, let their own enthusiasm lead — the chart is a starting hint, never a script for who your child must become.` },
     disclaimer: 'A Child (Bal) Kundli is a gentle, traditional lens on tendencies — never a fixed verdict on your child\'s future, abilities or health. It must never influence a medical, educational or parenting decision against your own judgement or your paediatrician\'s advice.',
   };

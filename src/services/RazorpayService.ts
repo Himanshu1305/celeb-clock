@@ -5,7 +5,7 @@ import { palette } from '../theme/palette';
 
 // Payment endpoints identify the buyer from the Supabase access token, never from
 // a userId in the body (one payment must only ever unlock the account that paid).
-async function authJsonHeaders(): Promise<Record<string, string>> {
+export async function authJsonHeaders(): Promise<Record<string, string>> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   try {
     const { data: { session } } = await supabase.auth.getSession();
@@ -190,7 +190,7 @@ export async function initiateSubscription(options: SubscriptionOptions): Promis
 }
 
 export interface OrderPaymentOptions {
-  product: 'birthday_report';
+  product: 'birthday_report' | 'kundli_report';
   reportSlug: string;
   currency: 'INR' | 'USD';
   userId: string;
@@ -261,7 +261,7 @@ export async function initiateOrderPayment(options: OrderPaymentOptions): Promis
     amount: orderAmount,
     currency: orderCurrency,
     name: 'BornClock',
-    description: 'Birthday Report',
+    description: product === 'kundli_report' ? 'Complete Kundli Report' : 'Birthday Report',
     image: 'https://bornclock.com/favicon.png',
     prefill: { email: userEmail, name: userName || '' },
     notes: { email: userEmail, userId, product },
@@ -277,7 +277,8 @@ export async function initiateOrderPayment(options: OrderPaymentOptions): Promis
             razorpay_order_id: response.razorpay_order_id,
             razorpay_signature: response.razorpay_signature,
             user_id: userId,
-            product,
+            // Both one-time reports settle through the audited report path.
+            product: 'birthday_report',
             report_slug: reportSlug,
             amount: orderAmount,
             currency: orderCurrency,

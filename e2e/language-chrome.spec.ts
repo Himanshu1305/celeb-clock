@@ -33,7 +33,10 @@ test('Hindi menus link to Hindi pages where they exist, English ones are marked 
   const menu = page.locator('[role="menu"]').last();
   await expect(menu.locator('a[href="/hi/kundli-milan/"]')).toHaveCount(1);
   await expect(menu.locator('a[href="/hi/panchang/"]')).toHaveCount(1);
-  await expect(menu.locator('a[href="/kundali/"]')).toContainText('EN');
+  // Dec 2026: the Kundli now has a native Hindi page.
+  await expect(menu.locator('a[href="/hi/kundali/"]')).toHaveCount(1);
+  // A page with no Hindi version is still marked EN (Lal Kitab has one; Muhurat does not).
+  await expect(menu.locator('a[href="/muhurat/"]')).toContainText('EN');
 });
 
 for (const [from, btn, to] of [
@@ -41,6 +44,7 @@ for (const [from, btn, to] of [
   ['/sade-sati/dhanu/', 'हि', '/hi/sade-sati/dhanu/'],
   ['/gift/', 'हि', '/hi/rashifal/'],
   ['/hi/varshphal/', 'EN', '/varshphal/'],
+  ['/kundali/', 'हि', '/hi/kundali/'],
 ] as const) {
   test(`the ${btn} switch on ${from} goes to ${to}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -50,3 +54,13 @@ for (const [from, btn, to] of [
     await expect(page).toHaveURL(new RegExp(`${to.replace(/\//g, '\\/')}$`));
   });
 }
+
+test('the हि switch keeps the Kundli chart (birth details carried in the address)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/kundali/?dob=1978-05-13&time=19:30&place=Jammu&lat=32.73&lon=74.87&tz=5.5');
+  await page.waitForSelector('[data-testid="planet-table"]', { timeout: 30000 });
+  await page.locator('[data-testid="language-toggle"] button', { hasText: 'हि' }).click();
+  await expect(page).toHaveURL(/\/hi\/kundali\/\?dob=1978-05-13/);
+  await page.waitForSelector('[data-testid="planet-table"]', { timeout: 30000 });
+  await expect(page.locator('[data-testid="kundali-lagna"] strong')).toHaveText('वृश्चिक');
+});

@@ -221,3 +221,12 @@ export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: numb
     note: 'Each period names your running Vimshottari Dasha (planetary period) and grades how supportive it is, from your chart. A "mild" grade means a gentler, consolidating phase — never a bad one. These are themes and timing, never specific dated events; marriage, health and similar sensitive matters are only ever described as favourable windows, never as fixed dates.',
   };
 }
+
+/** Dec 2026 (Complete Kundli Report): one forecast per calendar year / per month of a year. */
+export function calendarYearForecast(timeline: MahaPeriod[], lagnaSignIndex: number, years: number[], nodes: NodePlacements = {}): ForecastPeriod[] {
+  return years.map(y => build(timeline, lagnaSignIndex, String(y), Date.UTC(y, 0, 1), Date.UTC(y + 1, 0, 1), nodes));
+}
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function monthForecast(timeline: MahaPeriod[], lagnaSignIndex: number, year: number, nodes: NodePlacements = {}): ForecastPeriod[] {
+  return MON.map((m, i) => build(timeline, lagnaSignIndex, `${m} ${year}`, Date.UTC(year, i, 1), Date.UTC(year, i + 1, 1), nodes));
+}

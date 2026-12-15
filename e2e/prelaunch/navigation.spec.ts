@@ -35,7 +35,7 @@ const norm = (h: string) => (h.length > 1 ? h.replace(/\/$/, '') : h);
 // the four, then Resources/More) per the serial-position effect.
 const EXPECTED: Record<string, string[]> = {
   birthday: ['/birthday-fun', '/age-calculator', '/todays-birthdays', '/celebrity-birthday', '/birthday-report', '/planetary-age', '/age-in-days', '/age-in-seconds', '/birthday-countdown', '/celebrity', '/born-in', '/born-on/india', '/weight-on-planets', '/gift', '/birthstone', '/born-on'],
-  vedic: ['/vedic-astrology', '/rashifal-2027', '/varshphal', '/rashifal', '/panchang', '/hindu-calendar-2027', '/kundali', '/kundali-match', '/lal-kitab', '/astrologer', '/sade-sati', '/muhurat', '/career-report', '/gemstones', '/zodiac', '/horoscope-2027', '/chinese-zodiac', '/chinese-horoscope-2027', '/vedic-zodiac', '/moon-sign', '/compatibility', '/rashi-ratna', '/sun-vs-moon-sign'],
+  vedic: ['/vedic-astrology', '/rashifal-2027', '/varshphal', '/rashifal', '/panchang', '/hindu-calendar-2027', '/kundali', '/kundali-match', '/lal-kitab', '/astrologer', '/sade-sati', '/muhurat', '/career-report', '/gemstones', '/zodiac', '/horoscope-2027', '/chinese-zodiac', '/chinese-horoscope-2027', '/vedic-zodiac', '/moon-sign', '/compatibility', '/rashi-ratna', '/sun-vs-moon-sign', '/why-bornclock'],
   mystic: ['/mystic-corner', '/numerology', '/numerology-2027', '/name-numerology', '/tarot-card-by-birthday'],
   science: ['/science-longevity', '/life-expectancy', '/biological-age', '/biological-age-vs-chronological-age', '/coach', '/country-comparison', '/biorhythm', '/biorhythm-workout-calculator', '/energy-forecast'],
   more: ['/articles', '/answers', '/blog', '/leaderboard', '/pricing', '/embed'],

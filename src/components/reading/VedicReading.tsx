@@ -15,6 +15,19 @@ import { activeDoshaDetails } from '@/lib/vedic/doshaRemedies';
 import { SHADBALA_COMPONENT_EXPLANATIONS } from '@/lib/vedic/strengthScale';
 import { canonicalPath } from '@/lib/seo/canonicalPath'; // Batch 11: trailing-slash internal links
 
+/** Dec 2026 (item 1): which placements / periods a section was read from. */
+function BasedOn({ chips, section }: { chips?: Array<{ label: string; href?: string }>; section: string }) {
+  if (!chips || !chips.length) return null;
+  return (
+    <p data-testid={`reading-based-on-${section}`} className="text-xs text-muted-foreground" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+      <span><TermTip id="basedOn">Based on</TermTip>:</span>
+      {chips.map(c => c.href
+        ? <a key={c.label} href={c.href} className="rounded-full border border-border px-2 py-0.5 hover:bg-muted/40" style={{ textDecoration: 'none' }}>{c.label}</a>
+        : <span key={c.label} className="rounded-full border border-border px-2 py-0.5">{c.label}</span>)}
+    </p>
+  );
+}
+
 const LIFE_AREAS: Array<{ key: 'career' | 'relationships' | 'health' | 'money' | 'family'; label: string }> = [
   { key: 'career', label: 'Career' },
   { key: 'relationships', label: 'Relationships' },
@@ -268,13 +281,14 @@ export function VedicReading({ payload }: { payload: ReadingPayload }) {
 
       <Section testid="reading-snapshot" title="Your snapshot">
         <p>{reading ? reading.snapshot : fb.snapshot}</p>
+        {reading && <BasedOn chips={payload.sources?.snapshot} section="snapshot" />}
       </Section>
 
       <div data-testid="reading-life-areas" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {LIFE_AREAS.map(area => (
           <Section key={area.key} testid={`reading-area-${area.key}`} title={area.label}>
             {reading ? (
-              <CollapsibleText text={reading[area.key]} section={area.key} />
+              <><CollapsibleText text={reading[area.key]} section={area.key} /><BasedOn chips={payload.sources?.[area.key]} section={area.key} /></>
             ) : (
               <p className="text-muted-foreground">
                 {area.label} guidance returns with the narrated reading. Your relevant placements are in the
@@ -286,16 +300,16 @@ export function VedicReading({ payload }: { payload: ReadingPayload }) {
       </div>
 
       <Section testid="reading-right-now" title="Right now for you">
-        {reading ? <CollapsibleText text={reading.rightNow} section="rightNow" /> : <p>{fb.rightNow}</p>}
+        {reading ? <><CollapsibleText text={reading.rightNow} section="rightNow" /><BasedOn chips={payload.sources?.rightNow} section="rightNow" /></> : <p>{fb.rightNow}</p>}
       </Section>
 
       <Section testid="reading-doshas" title="Doshas — areas to be mindful of">
-        {reading ? <CollapsibleText text={reading.doshas} section="doshas" /> : <p>{fb.doshas}</p>}
+        {reading ? <><CollapsibleText text={reading.doshas} section="doshas" /><BasedOn chips={payload.sources?.doshas} section="doshas" /></> : <p>{fb.doshas}</p>}
         <DoshaDetails facts={facts} />
       </Section>
 
       <Section testid="reading-divisional" title="Deeper chart layers">
-        {reading ? <CollapsibleText text={reading.divisional} section="divisional" /> : <p>{fb.divisional}</p>}
+        {reading ? <><CollapsibleText text={reading.divisional} section="divisional" /><BasedOn chips={payload.sources?.divisional} section="divisional" /></> : <p>{fb.divisional}</p>}
         <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">
           {facts.divisional.d60Disclaimer}
         </p>
