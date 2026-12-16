@@ -103,37 +103,39 @@ function welcomeEmail(name: string, trialDays: number = 7): { subject: string; h
 
 <div style="background:#f0fdf4;border-left:3px solid #16a34a;border-radius:0 6px 6px 0;padding:12px 16px;margin-bottom:20px;">
   <p style="margin:0;font-size:13px;color:#166534;line-height:1.5;">
-    Built on peer-reviewed longevity research and real celebrity birth records — not horoscopes pretending to be science.
+    Your Kundli is calculated as precisely as professional astrologers' software — and our longevity tools rest on peer-reviewed research. Each is held to its own standard.
   </p>
 </div>
 
 <p style="font-size:15px;font-weight:600;color:#111827;margin:0 0 12px;">
-  Your ${trialDays}-day premium trial is live. Start here:
+  Your first ${trialDays} days are Premium — free. Start here:
 </p>
 
 <table width="100%" cellpadding="0" cellspacing="0">
+  ${featureItem('🪔', '<strong>Your free Kundli</strong> — Lagna, Dasha, Manglik, Sade Sati and a written reading, with free remedies')}
+  ${featureItem('💬', '<strong>AI astrologer</strong> — 15 questions a day during your free week (3 a day after)')}
+  ${featureItem('🎁', '<strong>One Birthday Blueprint free</strong> — confirm your email and unlock one report this week')}
   ${featureItem('🔬', '<strong>Life Expectancy Calculator</strong> — your personalized forecast in 8 steps')}
   ${featureItem('🧬', '<strong>Biological Age Test</strong> — are you aging faster or slower than your birthday says?')}
   ${featureItem('🤖', '<strong>AI Longevity Coach</strong> — ask it anything about your longevity results.')}
   ${featureItem('🪐', '<strong>Planetary Age</strong> — you\'re only 15 on Mars. Probably.')}
   ${featureItem('🌟', '<strong>Celebrity Birthday Twins</strong> — who shares your exact birthday?')}
-  ${featureItem('🎁', '<strong>Birthday Blueprint</strong> — gift a personalised 11-section report to anyone.')}
 </table>
 
 ${divider()}
 
 <div style="background:#faf5ff;border-radius:10px;padding:16px 20px;margin-bottom:8px;">
   <p style="margin:0;font-size:13px;color:#7c3aed;line-height:1.6;">
-    💡 <strong>Start with the Life Expectancy Calculator.</strong> It takes 3 minutes and the result will surprise you.
+    💡 <strong>Start with your Kundli.</strong> Date, time and place — it takes a minute, and everything on it is free.
   </p>
 </div>
 
 <div style="text-align:center;">
-  ${primaryButton('Start My Life Expectancy →', `${BASE_URL}/life-expectancy`)}
+  ${primaryButton('Make my free Kundli →', `${BASE_URL}/kundali/`)}
 </div>
 
 <p style="margin:16px 0 0;font-size:13px;color:#9ca3af;text-align:center;">
-  ${trialDays}-day premium trial · No credit card needed yet · Cancel anytime
+  ${trialDays} days of Premium free · No card · Nothing to cancel — it simply ends
 </p>
 `);
   return { subject, html };

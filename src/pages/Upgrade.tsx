@@ -93,13 +93,15 @@ export default function Upgrade() {
   const annualPrice = countryInfo ? formatPrice(countryInfo, 'annual') : null;
 
   const premiumFeatures = [
+    'AI astrologer: 15 questions a day (free: 3)',
+    '3 report credits a month — use on the Kundli, Matching or Birthday report',
     'Full 8-step longevity calculator',
     'What-If Simulator (25+ factors)',
     'AI Longevity Coach chat',
     'Biological Blueprint report',
     'Cultural Horizon',
     'Family dashboard (10 members)',
-    'Birthday report credits (3/month · rollover · cap 9)',
+    'Unused credits roll over (up to 9)',
     'Longevity leaderboard',
     'Country comparison (57 countries)',
     'Downloadable PDF reports',

@@ -14,6 +14,7 @@ import { Sparkles, ArrowLeft, MapPin } from 'lucide-react';
 import { countries } from '@/data/countries';
 import { useResolvedCurrency } from '@/hooks/useCurrency';
 import { subscriptionPrice } from '@/lib/pricing';
+import { FreeWeekPanel } from '@/components/FreeWeekPanel';
 
 export default function Auth() {
   const [searchParams] = useSearchParams();
@@ -229,6 +230,9 @@ export default function Auth() {
         </CardContent>
       </Card>
 
+      {/* Dec 2026: what the free week includes — the same panel as /pricing#free-week. */}
+      {isSignUp && <div className="w-full max-w-md mt-6"><FreeWeekPanel compact showCta={false} /></div>}
+
       {/* Premium Features Preview */}
       <Card className="w-full max-w-md mt-6 backdrop-blur-sm bg-background/50 border-accent/30">
         <CardContent className="pt-6">
@@ -252,7 +256,7 @@ export default function Auth() {
             </div>
           </div>
           <p className="text-center text-xs text-muted-foreground mt-4">
-            7-day free trial · then from {subscriptionPrice('monthly', currency)}/mo · cancel anytime
+            Free for your first 7 days · no card, no auto-charge · then Premium is {subscriptionPrice('monthly', currency)}/mo only if you choose it
           </p>
         </CardContent>
       </Card>
