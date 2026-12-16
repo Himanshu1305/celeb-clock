@@ -353,12 +353,19 @@ export const Navigation = () => {
       )}
 
       {/* ── Trial banner ─────────────────────────────────────────────── */}
-      {showTrialBanner && (
+      {showTrialBanner && trialDaysRemaining > 1 && (
         <div className="bg-amber-50 border-b border-amber-200 py-1.5 px-4 text-center text-sm text-amber-800 rounded-lg mt-1">
-          🎁 Free trial — {trialDaysRemaining} day{trialDaysRemaining !== 1 ? 's' : ''} remaining ·{' '}
-          <Link to="/upgrade/" className="font-medium underline ml-1">
-            Upgrade to keep access →
-          </Link>
+          🎁 Free Premium week — {trialDaysRemaining} days left ·{' '}
+          <Link to="/pricing/#free-week" className="font-medium underline ml-1">What’s included</Link>
+        </div>
+      )}
+      {/* Dec 2026: the last day — say what changes tomorrow and the two ways to keep going. */}
+      {showTrialBanner && trialDaysRemaining <= 1 && (
+        <div data-testid="trial-ending-banner" className="bg-amber-100 border border-amber-300 py-2 px-4 text-center text-sm text-amber-900 rounded-lg mt-1">
+          ⏳ Your free Premium week ends within a day. Tomorrow the AI astrologer goes back to 3 questions a day — everything else free stays free.{' '}
+          <Link to="/upgrade/" className="font-semibold underline">Keep Premium →</Link>
+          {' '}or{' '}
+          <Link to="/astrologer/" className="font-semibold underline">buy a 30-question pack when you need one</Link>
         </div>
       )}
     </div>

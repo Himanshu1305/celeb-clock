@@ -8,6 +8,7 @@ import { detectCountry, formatPrice, type CountryInfo } from '@/services/Country
 import { REPORT_SECTION_COUNT } from '@/lib/reportFacts';
 import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, CHAT_PACK_QUESTIONS } from '@/lib/kundliReportPrice';
 import { reportPrice as reportPriceFor, resolveCurrency, subscriptionPrice, annualSaving, formatMoney } from '@/lib/pricing';
+import { FreeWeekPanel } from '@/components/FreeWeekPanel';
 
 // Indexable pricing/comparison page (distinct from the login-gated /upgrade
 // conversion page). Every benefit below is drawn from the REAL feature set:
@@ -180,6 +181,9 @@ export default function Pricing() {
             </div>
           </div>
         </div>
+
+        {/* Dec 2026: the free first week, stated once, linked from sign-up and the trial banner. */}
+        <div className="mb-8"><FreeWeekPanel /></div>
 
         {/* Trust */}
         <div className="bg-green-50 border border-green-200 rounded-2xl p-5 mb-8 flex items-start gap-3">
