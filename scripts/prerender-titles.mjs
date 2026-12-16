@@ -987,6 +987,10 @@ export function getTitleForRoute(route) {
     title: 'Nadi Dosha — Your Nadi & What It Means in Matching | BornClock',
     description: 'Find your own Nadi (Adi/Madhya/Antya) from your birth star and understand Nadi dosha in marriage matching — honestly framed, never an affliction you carry alone.',
   };
+  if (route === '/kundli-match-report') return {
+    title: 'Kundli Matching Report — Sample & Price | BornClock',
+    description: 'A full sample of the Kundli Matching Report: both 7th houses and Navamsas, how two charts meet, and a shared year-by-year timeline. One-time price.',
+  };
   if (route === '/kundli-report') return {
     title: 'Complete Kundli Report — Sample & Price | BornClock',
     description: 'A full sample of the Complete Kundli Report: each life area from your chart, your next 10 years and the coming year month by month. One-time price.',

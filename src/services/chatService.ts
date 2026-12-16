@@ -16,6 +16,9 @@ export interface ChatResponse {
   degraded?: boolean;
   sanitized?: boolean;
   rateLimited?: boolean;
+  /** Dec 2026: server-authoritative counts. */
+  remaining?: number;
+  packRemaining?: number;
   grounding?: string[];
   error?: string;
 }

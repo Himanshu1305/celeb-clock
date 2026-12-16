@@ -105,6 +105,8 @@ const DOSHAS: RemedyEntry[] = [
       P.Mars.puja[0],
       { name: { en: 'Mangal-dosha Bhaat Puja at Mangalnath, Ujjain', hi: 'मंगलनाथ, उज्जैन में मंगल दोष भात पूजा' }, when: { en: 'Timing is set by the temple priests; Tuesdays are held especially auspicious for Mangal', hi: 'समय मंदिर के पुरोहित तय करते हैं; मंगलवार मंगल के लिए विशेष शुभ माना जाता है' }, where: 'priest', note: { en: 'Done at the temple by its priests — optional, never required.', hi: 'मंदिर में वहीं के पुरोहित करते हैं — वैकल्पिक, अनिवार्य नहीं।' }, source: SRC.temple },
       P.Mars.puja[1],
+      // Dec 2026: the custom most families ask about for a one-sided Manglik.
+      { name: { en: 'Kumbh Vivah (or Ark Vivah) before the wedding', hi: 'विवाह से पहले कुंभ विवाह (या अर्क विवाह)' }, when: { en: 'Before the wedding, on a day fixed by the family priest — usually only when one partner is Manglik and no cancellation applies', hi: 'विवाह से पहले, कुल-पुरोहित द्वारा तय दिन — प्रायः तभी जब एक ही पक्ष मांगलिक हो और कोई निरस्तीकरण लागू न हो' }, where: 'priest', note: { en: 'A symbolic marriage to a clay pot (Kumbh, with Lord Vishnu invoked) or an Ark (Madar) plant, done by a priest at home or at temples such as Trimbakeshwar. Optional, and not needed when both are Manglik or the dosha is cancelled.', hi: 'मिट्टी के कुंभ (भगवान विष्णु का आवाहन) या अर्क (मदार) के पौधे से प्रतीकात्मक विवाह, जो पुरोहित घर पर या त्र्यंबकेश्वर जैसे मंदिरों में कराते हैं। वैकल्पिक; दोनों मांगलिक हों या दोष निरस्त हो तो आवश्यक नहीं।' }, source: SRC.temple },
     ],
     temples: ['mangalnath', 'vaitheeswaran'],
     gemstone: { planet: 'Mars', note: planetGemNote('Mars', NOT_DEFAULT) },
@@ -324,7 +326,7 @@ const DOSHAS: RemedyEntry[] = [
       seva: P.Saturn.seva,
     },
     daan: [P.Saturn.daan],
-    puja: P.Saturn.puja,
+    puja: [...P.Saturn.puja, { name: { en: 'Shani Tailabhishekam (oil abhishek to Shani Dev)', hi: 'शनि तैलाभिषेक (शनि देव पर तेल अभिषेक)' }, when: { en: 'Saturdays, especially Shani Amavasya and Shani Jayanti', hi: 'शनिवार, विशेषकर शनि अमावस्या और शनि जयंती' }, where: 'home-or-priest', note: { en: 'Sesame oil offered at any Shani or Navagraha shrine; families also travel to Shani Shingnapur (Maharashtra) or Thirunallar (Tamil Nadu). Optional.', hi: 'किसी भी शनि या नवग्रह मंदिर में तिल का तेल अर्पित करें; परिवार शनि शिंगणापुर (महाराष्ट्र) या तिरुनल्लार (तमिलनाडु) भी जाते हैं। वैकल्पिक।' }, source: SRC.temple }],
     temples: ['thirunallar', 'shaniShingnapur'],
     gemstone: {
       planet: 'Saturn',
@@ -363,7 +365,7 @@ const DOSHAS: RemedyEntry[] = [
       seva: P.Saturn.seva,
     },
     daan: [P.Saturn.daan],
-    puja: P.Saturn.puja,
+    puja: [...P.Saturn.puja, { name: { en: 'Shani Tailabhishekam (oil abhishek to Shani Dev)', hi: 'शनि तैलाभिषेक (शनि देव पर तेल अभिषेक)' }, when: { en: 'Saturdays, especially Shani Amavasya and Shani Jayanti', hi: 'शनिवार, विशेषकर शनि अमावस्या और शनि जयंती' }, where: 'home-or-priest', note: { en: 'Sesame oil offered at any Shani or Navagraha shrine; families also travel to Shani Shingnapur (Maharashtra) or Thirunallar (Tamil Nadu). Optional.', hi: 'किसी भी शनि या नवग्रह मंदिर में तिल का तेल अर्पित करें; परिवार शनि शिंगणापुर (महाराष्ट्र) या तिरुनल्लार (तमिलनाडु) भी जाते हैं। वैकल्पिक।' }, source: SRC.temple }],
     temples: ['thirunallar', 'shaniShingnapur'],
     gemstone: {
       planet: 'Saturn',

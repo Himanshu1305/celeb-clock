@@ -17,6 +17,7 @@ import { birthQuery } from '@/lib/timezone/clientBirth';
 import { METHOD_LINE } from '@/lib/timezone/birthTimezone';
 import { type SavedCity, sanitizeName, NAME_MAX } from '@/services/savedProfile';
 import { RemediesForFindings } from '@/components/vedic/Remedies';
+import { MatchReportOffer, type MatchPerson as ReportPerson } from '@/components/vedic/MatchReportOffer';
 import { findingsFromMatch } from '@/lib/vedic/remedies';
 import { GUIDE_META } from '@/lib/seo/guideMeta.js';
 import { KundaliMatchGuide } from '@/content/guides/KundaliMatchGuide';
@@ -85,6 +86,8 @@ export default function KundaliMatchPage() {
   // M1: no future birth dates (local today, YYYY-MM-DD).
   const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
   const [result, setResult] = useState<MatchResponse | null>(null);
+  // Dec 2026: the inputs behind the shown result, for the paid report offer.
+  const [reportFor, setReportFor] = useState<{ a: ReportPerson; b: ReportPerson; groom: 'A' | 'B' } | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   // M12: a clear message for input the server rejects (e.g. 30 February), not "unavailable".
@@ -140,6 +143,7 @@ export default function KundaliMatchPage() {
       const data = await res.json();
       if (!data?.gunaMilan) throw new Error('unavailable');
       setResult(data as MatchResponse);
+      setReportFor({ a: { dob: effDobA, time: effTimeA, loc: coordsA, name: dispA === 'Person A' ? undefined : dispA }, b: { dob: dobB, time: timeB, loc: cityB, name: dispB === 'Person B' ? undefined : dispB }, groom });
     } catch { setFailed(true); }
     finally { setLoading(false); }
   };
@@ -467,6 +471,9 @@ export default function KundaliMatchPage() {
             </details>
 
             <Link to="/articles/kundali-compatibility/" className="text-brand-purple hover:underline text-sm print:hidden">Learn what each koota means →</Link>
+            {reportFor && !result.warnings?.minor && !result.warnings?.samePerson && (
+              <MatchReportOffer a={reportFor.a} b={reportFor.b} groom={reportFor.groom} />
+            )}
           </div>
         )}
 

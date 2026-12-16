@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Check, X, Gift, Shield, ArrowRight, Repeat } from 'lucide-react';
 import { detectCountry, formatPrice, type CountryInfo } from '@/services/CountryDetectionService';
 import { REPORT_SECTION_COUNT } from '@/lib/reportFacts';
-import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL } from '@/lib/kundliReportPrice';
+import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, CHAT_PACK_QUESTIONS } from '@/lib/kundliReportPrice';
 import { reportPrice as reportPriceFor, resolveCurrency, subscriptionPrice, annualSaving, formatMoney } from '@/lib/pricing';
 
 // Indexable pricing/comparison page (distinct from the login-gated /upgrade
@@ -136,6 +136,10 @@ export default function Pricing() {
             <span className="text-xs text-gray-600">one-time, per chart{krIsLaunch() ? ` · launch price until ${KR_LAUNCH_ENDS_LABEL.en}, then ${currency === 'INR' ? '₹299' : '$9.99'}` : ''} · or 1 Premium credit</span>
           </div>
           <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your coming year month by month and your next 10 years year by year, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
+          <div data-testid="pricing-match-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">Kundli Matching Report — {paidPriceLabel('match_report', currency)}</div>
+          <p className="text-sm text-gray-600 mb-3">One-time, per couple. Both 7th houses and Navamsas, how the two charts meet, and a shared year-by-year timeline. The 36-guna match, Manglik check and remedies stay free. <Link to="/kundli-match-report/" className="underline">See a full sample →</Link></p>
+          <div data-testid="pricing-chat-pack" className="text-lg font-bold text-gray-900 mb-1 mt-4">AI astrologer: {CHAT_PACK_QUESTIONS} more questions — {paidPriceLabel('chat_pack', currency)}</div>
+          <p className="text-sm text-gray-600">One-time and they never expire. 3 questions a day stay free; Premium includes 15 a day.</p>
         </div>
 
         {/* Full comparison table */}

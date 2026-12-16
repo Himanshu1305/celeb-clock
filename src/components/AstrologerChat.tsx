@@ -12,7 +12,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { SavedBirthProfile } from '@/services/savedProfile';
 import { sendChatMessage, type ChatTurn } from '@/services/chatService';
-import { getStatus, commitQuestion, limitReachedMessage, type Tier } from '@/lib/vedic/rateLimit';
+import { getStatus, commitQuestion, type Tier } from '@/lib/vedic/rateLimit';
+import { ChatPackOffer } from '@/components/vedic/ChatPackOffer';
 
 const SUGGESTIONS = [
   'What does my career look like this year?',
@@ -37,6 +38,17 @@ export function AstrologerChat(
   const [loading, setLoading] = useState(false);
   const [remaining, setRemaining] = useState<number>(() => getStatus(tier).remaining);
   const [limitMsg, setLimitMsg] = useState<string | null>(null);
+  // Dec 2026: the server's durable counts (today's allowance + paid pack questions).
+  const [packLeft, setPackLeft] = useState<number>(0);
+  const refreshQuota = () => {
+    if (isAdmin) return;
+    fetch('/api/chat-quota', { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (!d) return; if (typeof d.dailyLeft === 'number') setRemaining(d.dailyLeft); if (typeof d.packLeft === 'number') setPackLeft(d.packLeft); })
+      .catch(() => {});
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { refreshQuota(); }, [accessToken, isAdmin]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, loading]);
@@ -46,9 +58,8 @@ export function AstrologerChat(
     const q = text.trim();
     if (!q || loading) return;
 
-    // Rate-limit gate (client-authoritative this session).
+    // The SERVER decides (durable daily count + paid packs); the local count is only a hint.
     const status = getStatus(tier);
-    if (!status.allowed) { setLimitMsg(limitReachedMessage(tier)); return; }
 
     const history: ChatTurn[] = messages.map(m => ({ role: m.role, text: m.text }));
     setMessages(prev => [...prev, { role: 'user', text: q }]);
@@ -63,7 +74,9 @@ export function AstrologerChat(
     // Only a genuine astrology answer counts against the daily limit — crisis,
     // health redirects, rate-limit notices and failures never consume a question.
     if (!res.crisis && !res.healthRedirect && !res.rateLimited && !res.degraded && !res.error) {
-      setRemaining(commitQuestion(tier).remaining);
+      const local = commitQuestion(tier).remaining;
+      setRemaining(typeof res.remaining === 'number' ? res.remaining : local);
+      if (typeof res.packRemaining === 'number') setPackLeft(res.packRemaining);
     }
     if (res.rateLimited) setLimitMsg(res.reply);
     setLoading(false);
@@ -80,7 +93,7 @@ export function AstrologerChat(
           Ask about your life — grounded in your own birth chart ({profile.city.name}). Private to you.
         </p>
         <span data-testid="astrologer-remaining" className="inline-block text-xs text-brand-purple mt-1 bg-brand-purple/10 px-2 py-0.5 rounded-full">
-          {isAdmin ? '∞ Unlimited (admin / testing mode)' : `${remaining} question${remaining === 1 ? '' : 's'} left today`}
+          {isAdmin ? '∞ Unlimited (admin / testing mode)' : `${remaining} question${remaining === 1 ? '' : 's'} left today${packLeft > 0 ? ` · ${packLeft} in your pack` : ''}`}
         </span>
       </div>
 
@@ -127,6 +140,7 @@ export function AstrologerChat(
         )}
 
         {limitMsg && <p data-testid="astrologer-ratelimit" className="text-center text-sm text-amber-700">{limitMsg}</p>}
+        {limitMsg && !isAdmin && <ChatPackOffer onBought={() => { setLimitMsg(null); refreshQuota(); }} />}
         <div ref={bottomRef} />
       </div>
 
