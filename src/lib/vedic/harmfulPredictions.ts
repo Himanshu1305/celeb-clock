@@ -156,7 +156,7 @@ export function cautionFor(f: Pick<HarmFinding, 'domain' | 'subject' | 'lang'>, 
     }
     if (domain === 'divorce') return `Your relationship asks for extra patience and open, honest communication ${when}.`;
     if (subject === 'child') return `Keep an eye on your child's routine health care ${when}; regular check-ups are a good idea.`;
-    if (family) return `Elders or family members may need more of your time and support ${when} — stay close and keep an eye on their health.`;
+    if (family) return `Elders or family members may need more of your time and support ${when} — difficult or sad news in the family is possible, so stay close and keep an eye on their health.`;
     return `This is a sensitive period${w} — take good care of your health, avoid unnecessary risks, and don't skip check-ups.`;
   }
   if (lang === 'hinglish') {

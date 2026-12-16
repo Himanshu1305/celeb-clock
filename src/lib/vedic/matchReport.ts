@@ -13,7 +13,7 @@
 import type { BirthChartResult } from './calculateBirthChart';
 import { calculateGunaMilan, type PersonInput } from './matchmaking';
 import { FRIENDS, ENEMIES, SIGN_LORDS } from './engine/sthanaBala';
-import { calendarYearForecast, type MahaPeriod, type NodePlacements } from './periodForecast';
+import { calendarYearForecast, lordPlacements, type MahaPeriod, type NodePlacements } from './periodForecast';
 import type { KundliReport, ReportSection, ReportRow } from './kundliReport';
 
 const SIGNS = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
@@ -78,6 +78,7 @@ function personInput(c: BirthChartResult): PersonInput {
 function nodesOf(c: BirthChartResult): NodePlacements {
   const n: NodePlacements = {};
   for (const k of ['Rahu', 'Ketu'] as const) { const p = c.planets.find(x => x.name === k); if (p) n[k] = { signIndex: idx0(p.signIndex), house: p.house }; }
+  n._lords = lordPlacements(c.planets);
   return n;
 }
 

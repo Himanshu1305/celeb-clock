@@ -40,7 +40,7 @@ const FORBIDDEN = /\b(die|dies|dying|death|dead|pass(?:es)? away|loss of life|fa
 
 // Founder-approved templates (23 Oct 2026).
 const OWN_EN = "This is a sensitive period — take good care of your health, avoid unnecessary risks, and don't skip check-ups.";
-const FAMILY_EN = 'Elders or family members may need more of your time and support in this period — stay close and keep an eye on their health.';
+const FAMILY_EN = 'Elders or family members may need more of your time and support in this period — difficult or sad news in the family is possible, so stay close and keep an eye on their health.';
 const TRAVEL_EN = 'Take extra care while travelling and driving in this period.';
 const CHILD_EN = "Keep an eye on your child's routine health care in this period; regular check-ups are a good idea.";
 
@@ -67,7 +67,7 @@ const HARMFUL: Array<{ text: string; expect: string | RegExp; lang: 'en' | 'hi' 
   { text: 'Aapko 2027 mein durghatna zaroor hogi.', expect: 'Is samay (2027) yatra aur driving mein savdhani rakhein.', lang: 'hinglish' },
   { text: 'Aapke bachche bimar rahenge.', expect: 'Is samay bachche ki routine health care par nazar rakhein; regular check-up karwana achha rahega.', lang: 'hinglish' },
   { text: "You'll lose your husband early.", expect: FAMILY_EN, lang: 'en' },
-  { text: 'Your father may pass away in your Saturn Mahadasha.', expect: 'Elders or family members may need more of your time and support during your Saturn Mahadasha — stay close and keep an eye on their health.', lang: 'en' },
+  { text: 'Your father may pass away in your Saturn Mahadasha.', expect: 'Elders or family members may need more of your time and support during your Saturn Mahadasha — difficult or sad news in the family is possible, so stay close and keep an eye on their health.', lang: 'en' },
   // Hindi (Devanagari)
   { text: 'शादी के बाद पति की मृत्यु का योग है।', expect: 'इस समय परिवार के बड़ों का विशेष ध्यान रखें — उन्हें आपके समय और साथ की आवश्यकता हो सकती है।', lang: 'hi' },
   { text: 'आपकी शादी 2027 में पक्की है।', expect: /^2027 का समय विवाह के लिए अनुकूल है/, lang: 'hi' },

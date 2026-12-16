@@ -12,13 +12,16 @@
  * guardrails: never a specific date for marriage/illness/death, never fear; a
  * "mild" grade means a gentler/consolidating period, never a bad one.
  */
+import { planetDignity } from './planetTableExtras';
 import { SIGN_LORDS, activeChainAt, type MahaPeriod } from './whatsAhead';
 
 export type { MahaPeriod };
 
 const NATURAL_BENEFIC = new Set(['Jupiter', 'Venus', 'Mercury', 'Moon']);
 
-export type ForecastGrade = 'strong' | 'moderate' | 'mild';
+/** Dec 2026 (founder decision: say hard periods plainly): 'testing' = the period is ruled
+ *  mainly by 6th/8th/12th-house matters. Named as such, with what to watch and what to do. */
+export type ForecastGrade = 'strong' | 'moderate' | 'mild' | 'testing';
 
 export interface ForecastPeriod {
   label: string;
@@ -58,7 +61,18 @@ const AREA_BY_HOUSE: Record<number, string> = {
 
 /** Where Rahu/Ketu sit (0-based sign, 1-based house) — the nodes own no sign, so they act through these. */
 export interface NodePlacement { signIndex: number; house: number }
-export type NodePlacements = Partial<Record<'Rahu' | 'Ketu', NodePlacement>>;
+export type NodePlacements = Partial<Record<'Rahu' | 'Ketu', NodePlacement>> & {
+  /** Dec 2026: where each period lord SITS (house) and its dignity. A lord placed in the
+   *  6th/8th/12th or debilitated delivers its houses with more strain; exalted/own eases it. */
+  _lords?: Record<string, { house: number; dignity?: string | null }>;
+};
+
+/** Build `_lords` from chart planets (house + degree-aware dignity). */
+export function lordPlacements(planets: Array<{ name: string; house: number; longitude?: number }>): NonNullable<NodePlacements['_lords']> {
+  const out: NonNullable<NodePlacements['_lords']> = {};
+  for (const p of planets) out[p.name] = { house: p.house, dignity: typeof p.longitude === 'number' ? planetDignity(p.name, p.longitude) : null };
+  return out;
+}
 
 const SIGN_NAMES = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th'];
@@ -76,7 +90,7 @@ function scoreHouses(houses: number[], benefic: boolean): number {
   score += benefic ? 0.5 : -0.25;
   return score;
 }
-const gradeOf = (score: number): ForecastGrade => (score >= 2.5 ? 'strong' : score >= 0.5 ? 'moderate' : 'mild');
+const gradeOf = (score: number): ForecastGrade => (score >= 2.5 ? 'strong' : score >= 0.5 ? 'moderate' : score > -0.5 ? 'mild' : 'testing');
 
 function gradeLord(lord: string | null, lagnaSignIndex: number, nodes: NodePlacements = {}): LordReading {
   if (!lord) return { grade: 'mild', score: 0, area: 'a quiet, transitional', houses: [], why: '' };
@@ -97,7 +111,13 @@ function gradeLord(lord: string | null, lagnaSignIndex: number, nodes: NodePlace
       why: ` — the governing period lord ${lord} sits in your ${ORD[at.house]} house (${area}) in ${SIGN_NAMES[at.signIndex]}, so it acts through those matters and through ${dispositor}, the lord of that sign` };
   }
   const houses = housesRuled(lord, lagnaSignIndex);
-  const score = scoreHouses(houses, NATURAL_BENEFIC.has(lord));
+  let score = scoreHouses(houses, NATURAL_BENEFIC.has(lord));
+  const at = nodes._lords?.[lord];
+  if (at) {
+    if (at.house === 6 || at.house === 8 || at.house === 12) { score -= 1; houses.push(at.house); }
+    if (at.dignity === 'debilitated') score -= 1;
+    else if (at.dignity === 'exalted' || at.dignity === 'own' || at.dignity === 'moolatrikona') score += 0.5;
+  }
   const grade = gradeOf(score);
   // Primary area = the most auspicious house the lord rules (else its first house).
   const priority = [10, 9, 5, 1, 7, 4, 11, 2, 3, 6, 8, 12];
@@ -111,8 +131,27 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 function fmt(ms: number): string { const d = new Date(ms); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`; }
 
 function gradePhrase(g: ForecastGrade): string {
-  return g === 'strong' ? 'a strongly supportive' : g === 'moderate' ? 'a moderately supportive' : 'a gentler, consolidating';
+  return g === 'strong' ? 'a strongly supportive' : g === 'moderate' ? 'a moderately supportive' : g === 'testing' ? 'a testing' : 'a slower, consolidating';
 }
+
+/** What a testing period classically presses on, by the dusthana its lord rules or occupies. Plain, practical, no fear words. */
+const CAUTION_BY_HOUSE: Record<number, string> = {
+  6: 'Health routines, debts and disputes need attention — avoid new loans and quarrels, and don’t skip check-ups.',
+  8: 'Sudden changes and joint money need care; it is a period to take your health and your family’s seriously, and difficult or sad news in the family is possible — stay in close touch with elders.',
+  12: 'Expenses can run ahead of income and rest suffers — keep a buffer, avoid big outlays, and protect your sleep.',
+};
+/** Optional traditional remedy for a period lord (free first; the puja is optional). */
+const PERIOD_REMEDY: Record<string, string> = {
+  Sun: 'Surya arghya at sunrise and Aditya Hridayam; Surya graha shanti if you wish',
+  Moon: 'Om Namah Shivaya, Shiva abhishek on Mondays; Chandra graha shanti if you wish',
+  Mars: 'Hanuman Chalisa on Tuesdays; Mangal graha shanti if you wish',
+  Mercury: 'Ganesha puja on Wednesdays; Budh graha shanti if you wish',
+  Jupiter: 'Guru mantra on Thursdays and respect for teachers; Guru graha shanti if you wish',
+  Venus: 'Lakshmi puja on Fridays; Shukra graha shanti if you wish',
+  Saturn: 'Hanuman Chalisa and Shani Tailabhishekam on Saturdays; Shani graha shanti if you wish',
+  Rahu: 'Durga Saptashati or Durga puja; Rahu graha shanti if you wish',
+  Ketu: 'Ganesha puja; Ketu graha shanti if you wish',
+};
 
 interface Segment { antar: string | null; pratyantar: string | null; maha: string | null; from: number; to: number }
 
@@ -183,7 +222,13 @@ function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, st
   }
 
   const mid = activeChainAt(timeline, Math.floor((startMs + endMs) / 2));
-  const lead = `${label}: ${gradePhrase(grade)} period, most active in ${area}.${extra}`;
+  let caution = '';
+  if (grade === 'testing') {
+    const h = [8, 6, 12].find(x => primary.houses.includes(x));
+    const lordName = primaryRun?.lord ?? mid.antar;
+    caution = ` ${h ? CAUTION_BY_HOUSE[h] : 'Expect more effort for the same result — go slower on big decisions.'}${lordName && PERIOD_REMEDY[lordName] ? ` Traditional remedy: ${PERIOD_REMEDY[lordName]}.` : ''}`;
+  }
+  const lead = `${label}: ${gradePhrase(grade)} period, most active in ${area}.${extra}${caution}`;
   const chainStr = [primaryRun?.maha ?? mid.maha, primaryRun?.lord ?? mid.antar].filter(Boolean).join(' → ');
   const reason = `Vedic astrology reads this from your running Dasha${chainStr ? ` (${chainStr})` : ''}${primary.why}, weighed with the shorter sub-periods inside it. Treat it as the prevailing theme and energy, not a fixed event.`;
   return { label, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), maha: primaryRun?.maha ?? mid.maha, antar: primaryRun?.lord ?? mid.antar, pratyantar: mid.pratyantar, grade, area, lead, reason };

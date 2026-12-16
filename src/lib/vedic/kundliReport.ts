@@ -7,14 +7,16 @@
  * chapter, only its title + one-line teaser. Locked text is never sent to a browser that
  * has not paid (the API calls previewOf on the server).
  *
- * Rules kept: no fear wording, no death/disease/certainty, health = wellbeing only,
+ * Rules kept: honest, not sugar-coated (testing periods named with dates); no death/disease/certainty words,
  * remedies are free (linked, never locked), under-18s get no career/marriage timing.
  */
 import type { BirthChartResult } from './calculateBirthChart';
 import { buildLifeAreas } from './lifeAreas';
 import { buildCareerReport } from './careerReport';
 import { categoryTiming, yogaTimings, formatWindowRange, ageInYears, ADULT_TIMING_AGE, type ActivationWindow } from './yogaTiming';
-import { calendarYearForecast, monthForecast, type NodePlacements, type MahaPeriod } from './periodForecast';
+import { computeSadeSati } from './sadeSati';
+import { getSaturnSignIndex } from './engine/vedicEngine';
+import { calendarYearForecast, monthForecast, lordPlacements, type NodePlacements, type MahaPeriod } from './periodForecast';
 
 export interface ReportRow { label: string; value: string }
 export interface ReportSection {
@@ -61,6 +63,7 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
     const p = chart.planets.find(x => x.name === n);
     if (p) nodes[n] = { signIndex: p.signIndex - 1, house: p.house };
   }
+  nodes._lords = lordPlacements(chart.planets);
   const timeline = (chart.dashaTimeline ?? []) as unknown as MahaPeriod[];
 
   // 1 — Who you are (free).
@@ -139,11 +142,12 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
     sections.push({
       id: 'months', title: `Chapter 10 · ${y1} month by month`, free: false,
       teaser: `Twelve months of ${y1}, each with its running period and the life area it activates.`,
-      rows: months.map(m => ({ label: m.label, value: `${m.antar ? `${m.maha}–${m.antar}` : m.maha ?? ''}${m.pratyantar ? `–${m.pratyantar}` : ''} · ${m.area} · ${m.grade === 'strong' ? 'strong support' : m.grade === 'moderate' ? 'steady' : 'go gently'}` })),
+      rows: months.map(m => ({ label: m.label, value: `${m.antar ? `${m.maha}–${m.antar}` : m.maha ?? ''}${m.pratyantar ? `–${m.pratyantar}` : ''} · ${m.area} · ${m.grade === 'strong' ? 'strong support' : m.grade === 'moderate' ? 'steady' : m.grade === 'testing' ? 'testing — take care' : 'slower'}` })),
     });
   }
 
   // 11 — Ten-year timeline (years shown on the teaser; detail locked).
+  let careful: ReportRow[] = [];
   if (timeline.length) {
     const years = Array.from({ length: 9 }, (_, i) => y1 + 1 + i);
     const ys = calendarYearForecast(timeline, lagnaIdx0, years, nodes);
@@ -152,19 +156,50 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
       teaser: ys.slice(0, 3).map(y => `${y.label}: ${y.area}`).join(' · ') + ' …',
       rows: ys.map(y => ({ label: y.label, value: `${y.maha ?? ''}${y.antar ? `–${y.antar}` : ''} · ${y.area} — ${y.lead}` })),
     });
+    // Dec 2026 (founder decision: no sugar-coating): every testing month of the coming year
+    // and testing year of the decade, said plainly, each with what to do.
+    const tMonths = monthForecast(timeline, lagnaIdx0, y1, nodes).filter(m => m.grade === 'testing');
+    careful = [
+      ...tMonths.map(m => ({ label: m.label, value: m.lead.replace(/^[^:]+:\s*/, '') })),
+      ...ys.filter(y => y.grade === 'testing').map(y => ({ label: y.label, value: y.lead.replace(/^[^:]+:\s*/, '') })),
+    ];
   }
+
+  // Sade Sati (current or next cycle) inside the ten-year horizon.
+  try {
+    const moonP = chart.planets.find(p => p.name === 'Moon');
+    if (moonP) {
+      const ss = computeSadeSati(moonP.signIndex - 1, now, getSaturnSignIndex, opts.birth);
+      const lim = now.getTime() + HORIZON_MS;
+      const mon = (iso: string) => { const d = new Date(iso); return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+      for (const c of [ss.currentCycle, ss.nextCycle]) {
+        if (!c || Date.parse(c.start) > lim || Date.parse(c.end) < now.getTime()) continue;
+        careful.push({ label: `Sade Sati ${mon(c.start)} – ${mon(c.end)}`, value: 'Saturn’s 7½-year transit over your Moon: heavier responsibilities, slower results and more tiredness, most of all in the middle phase. It also builds patience and lasting results — keep routines steady and don’t take shortcuts. Traditional remedy: Hanuman Chalisa and Shani Tailabhishekam on Saturdays.' });
+      }
+    }
+  } catch { /* Sade Sati is optional here */ }
+
+  // 12 — Periods to be careful.
+  sections.push({
+    id: 'careful', title: 'Chapter 12 · Periods to be careful', free: false,
+    teaser: careful.length ? `${careful.length} period${careful.length > 1 ? 's' : ''} in the next ten years need extra care — with dates and what to do.` : 'No testing period stands out in the next ten years; the chapter explains what to watch anyway.',
+    paragraphs: careful.length
+      ? ['These are the stretches your Dasha marks as testing — ruled mainly by your 6th, 8th or 12th house. They are said plainly so you can prepare: what tends to come under pressure, and a traditional remedy for each. Free remedies first; any puja is optional.']
+      : ['None of the coming ten years is ruled mainly by your 6th, 8th or 12th house, so no period stands out as testing. Slower stretches in the month-by-month chapter are still good times to avoid big risks.'],
+    rows: careful,
+  });
 
   // 12 — Yogas and when they come alive.
   const yt = yogaTimings(chart, now).filter(t => t.next || t.current).slice(0, 8);
   sections.push({
-    id: 'yogas', title: 'Chapter 12 · Your yogas and when they activate', free: false,
+    id: 'yogas', title: 'Chapter 13 · Your yogas and when they activate', free: false,
     teaser: yt.length ? `${yt.length} yoga${yt.length === 1 ? '' : 's'} in your chart, each with the period that brings it forward.` : 'How the yogas in your chart are timed.',
     rows: yt.map(t => ({ label: t.label, value: t.current ? `active now · ${formatWindowRange(t.current)}` : t.next ? `next: ${t.next.planet} ${t.next.level === 'maha' ? 'Mahadasha' : 'Antardasha'}, ${formatWindowRange(t.next)}` : '—' })),
   });
 
   // 13 — Remedies: always free.
   sections.push({
-    id: 'remedies', title: 'Chapter 13 · Remedies', free: true,
+    id: 'remedies', title: 'Chapter 14 · Remedies', free: true,
     teaser: 'Every remedy stays free on your Kundli page.',
     paragraphs: ['Remedies are never part of what you pay for. Your free Kundli page lists every finding in your chart with optional traditional remedies — simple, free ones first (mantra, daan, routine). Nothing is required, and we never sell pujas or gemstones.'],
   });

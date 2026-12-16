@@ -58,7 +58,7 @@ async function getSupabase(env) {
 // windows capped to the next 10 years (far ones flagged). Bumped so v11 readings that
 // said "Mangal Dosha is present" without its cancellation, or cited 2050s windows, regenerate.
 // v13 = far (10y+) dosha windows no longer passed when nearer ones exist.
-const READING_VERSION = 'v13';
+const READING_VERSION = 'v14'; // Dec 2026: honest-not-sugar-coated tone, body systems, named pujas
 // `dashaTag` (Part D-Fix3) makes the key TIME-AWARE: it encodes the current
 // Maha/Antar sub-period, so a cached reading is invalidated the moment real time
 // crosses into a new period and the "current / next window" framing would go
