@@ -12,7 +12,7 @@ describe('Complete Kundli Report', () => {
   it('builds every chapter from the chart, with dated windows', async () => {
     const r = buildKundliReport(await chart(), NOW, { birth: new Date(Date.UTC(1978, 4, 13, 14)), tzHours: 5.5 });
     const ids = r.sections.map(s => s.id);
-    expect(ids).toEqual(expect.arrayContaining(['who', 'career', 'wealth', 'education', 'foreign', 'health', 'partnership', 'family', 'year', 'months', 'decade', 'yogas', 'remedies']));
+    expect(ids).toEqual(expect.arrayContaining(['who', 'career', 'wealth', 'education', 'foreign', 'health', 'partnership', 'family', 'year', 'months', 'decade', 'careful', 'yogas', 'remedies']));
     expect(r.sections.find(s => s.id === 'months')!.rows).toHaveLength(12);
     expect(r.sections.find(s => s.id === 'decade')!.rows!.length).toBe(9);
     expect(r.sections.find(s => s.id === 'year')!.title).toContain('2027');

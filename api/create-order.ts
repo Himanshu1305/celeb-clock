@@ -1,5 +1,5 @@
 import { serviceClient, getAuthedUser } from './_userAuth.js';
-import { krAmount, isKundliReportSlug } from '../src/lib/kundliReportPrice.js';
+import { paidAmount, kindOfSlug, type PaidKind } from '../src/lib/kundliReportPrice.js';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -18,6 +18,8 @@ const PRODUCT_AMOUNTS: Record<string, Partial<Record<'INR' | 'USD', number>>> = 
   // report_data.kind = 'kundli_report') so payment, webhook, invoice and credits all
   // reuse the audited report path. Amount comes from krAmount() (launch price by date).
   kundli_report: { INR: 0, USD: 0 },
+  match_report: { INR: 0, USD: 0 },
+  chat_pack: { INR: 0, USD: 0 },
 };
 
 async function handler(request: Request): Promise<Response> {
@@ -75,11 +77,16 @@ async function handler(request: Request): Promise<Response> {
   }
 
   // The Kundli report product and its row must agree (no buying a Blueprint at the Kundli price or vice versa).
-  const isKr = isKundliReportSlug(report_slug) && (report as any).report_data?.kind === 'kundli_report';
-  if ((product === 'kundli_report') !== isKr) return json({ error: 'Product does not match this report' }, 400);
+  // Dec 2026: Kundli report / Matching report / chat pack rows — the slug prefix, the row's
+  // kind and the requested product must all agree.
+  const slugKind = kindOfSlug(report_slug);
+  const rowKind = (report as any).report_data?.kind as PaidKind | undefined;
+  const paidKind: PaidKind | null = slugKind && rowKind === slugKind ? slugKind : null;
+  if ((product === 'birthday_report') !== !paidKind || (paidKind && product !== paidKind)) return json({ error: 'Product does not match this report' }, 400);
+  const isKr = !!paidKind;
 
   // Single price for everyone (no member cash rate).
-  const amount = isKr ? krAmount(currency as 'INR' | 'USD') : PRODUCT_AMOUNTS[product][currency as 'INR' | 'USD']!;
+  const amount = paidKind ? paidAmount(paidKind, currency as 'INR' | 'USD') : PRODUCT_AMOUNTS[product][currency as 'INR' | 'USD']!;
 
   const auth = btoa(`${keyId}:${keySecret}`);
   let order: any;
@@ -95,7 +102,7 @@ async function handler(request: Request): Promise<Response> {
         // the tax invoice in verify-payment). Razorpay note values must be strings.
         notes: {
           // The webhook / verify-payment path is the audited report path; the kind rides along.
-          report_slug, userId, product: 'birthday_report', kind: isKr ? 'kundli_report' : 'birthday_report',
+          report_slug, userId, product: 'birthday_report', kind: paidKind ?? 'birthday_report',
           buyer_country: buyer_country ?? '',
           buyer_state: buyer_state ?? '',
           buyer_state_code: buyer_state_code ?? '',

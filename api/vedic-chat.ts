@@ -25,6 +25,7 @@ import { formatMonthYear } from '../src/lib/vedic/yogaTiming.js';
 import { verifyTimingClaims, verifyYogaClaims } from '../src/lib/vedic/readingSpecificity.js';
 import { limitReachedMessage } from '../src/lib/vedic/rateLimit.js';
 import { hashClientId, peekLimit, recordQuestionServer } from '../src/lib/vedic/serverRateLimit.js';
+import { checkQuota, recordUse, consumePack, type QuotaDecision } from './_chatQuota.js';
 import { verifyAdminRequest } from './_adminAuth.js';
 import { getAuthedUser, userIsPremium, serviceClient } from './_userAuth.js';
 import { resolveRequestBirthTz } from './_birthParams.js';
@@ -190,9 +191,10 @@ async function handler(request) {
   const admin = await verifyAdminRequest(request);
   void rawTier; // client claim — never trusted
   let paid = false;
+  let callerId: string | null = null;
   if (!admin.isAdmin) {
     const caller = await getAuthedUser(request);
-    if (caller) paid = await userIsPremium(serviceClient(), caller.id);
+    if (caller) { callerId = caller.id; paid = await userIsPremium(serviceClient(), caller.id); }
   }
   const tier = admin.isAdmin ? 'admin' : (paid ? 'paid' : 'free');
   if (admin.isAdmin) console.log('[vedic-chat] admin/testing bypass — excluded from usage analytics:', admin.email);
@@ -225,11 +227,15 @@ async function handler(request) {
   // never eats the visitor's quota (matching the previous client behaviour,
   // only now enforced on the server where it can't be bypassed).
   const clientIp = request.headers.get('CF-Connecting-IP') || request.headers.get('x-forwarded-for') || 'unknown';
-  const limitKey = admin.isAdmin ? '' : await hashClientId(clientIp, process.env.RATE_LIMIT_SALT || 'bornclock');
+  // Dec 2026: the count is DURABLE (Supabase, see _chatQuota) and follows the signed-in
+  // account when there is one; paid question packs extend it. In-memory is the fallback.
+  const limitKey = admin.isAdmin ? '' : await hashClientId(callerId ? `user:${callerId}` : clientIp, process.env.RATE_LIMIT_SALT || 'bornclock');
+  let quota: QuotaDecision | null = null;
   if (!admin.isAdmin) {
-    const status = peekLimit(limitKey, tier);
-    if (!status.allowed) {
-      return json({ reply: limitReachedMessage(tier), rateLimited: true, crisis: false, remaining: 0 }, 429);
+    quota = await (async () => checkQuota(serviceClient(), limitKey, callerId, tier))().catch(() => null);
+    const allowed = quota && quota.durable ? quota.allowed : peekLimit(limitKey, tier).allowed;
+    if (!allowed) {
+      return json({ reply: limitReachedMessage(tier), rateLimited: true, crisis: false, remaining: 0, packRemaining: 0, signedIn: !!callerId, canBuyPack: true }, 429);
     }
   }
 
@@ -270,14 +276,30 @@ async function handler(request) {
     // answer was delivered (not a degraded/error fallback) and only for non-admin
     // tiers. Attach the authoritative `remaining` so the client can display it.
     let remaining: number | undefined;
+    let packRemaining: number | undefined;
     if (!admin.isAdmin && !payload.degraded) {
-      remaining = recordQuestionServer(limitKey, tier).remaining;
+      const mem = recordQuestionServer(limitKey, tier).remaining;
+      if (quota && quota.durable) {
+        const db = serviceClient();
+        if (quota.via === 'pack' && callerId) {
+          const c = await consumePack(db, callerId).catch(() => ({ ok: false, remaining: quota!.packLeft }));
+          packRemaining = c.remaining;
+          remaining = 0;
+          await recordUse(db, limitKey, callerId, 'pack', tier);
+        } else {
+          remaining = Math.max(0, quota.dailyLeft - 1);
+          packRemaining = quota.packLeft;
+          await recordUse(db, limitKey, callerId, 'daily', tier);
+        }
+      } else {
+        remaining = mem;
+      }
     }
 
     // Tag admin/testing replies so this traffic is identifiable and can be excluded
     // from real usage analytics later (Part N design principle 4).
     if (admin.isAdmin) return json({ ...payload, admin: true });
-    return json(remaining !== undefined ? { ...payload, remaining } : payload);
+    return json(remaining !== undefined ? { ...payload, remaining, ...(packRemaining !== undefined ? { packRemaining } : {}) } : payload);
   } catch (e) {
     return json({ error: 'chat-failed', reply: 'Something went wrong on my side — please try again.', detail: String(e?.message || e) }, 500);
   }

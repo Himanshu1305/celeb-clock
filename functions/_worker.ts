@@ -37,6 +37,7 @@ import { GET  as muhurat }             from '../api/muhurat.js';
 import { GET  as careerReport }        from '../api/career-report.js';
 import { GET  as lifeReport }          from '../api/life-report.js';
 import { handler as kundliReport }    from '../api/kundli-report.js';
+import { GET  as chatQuota }           from '../api/chat-quota.js';
 import { GET  as gemstones }           from '../api/gemstones.js';
 import { GET  as geocode }             from '../api/geocode.js';
 import { GET  as bornTodayPhoto }      from '../api/born-today-photo.js';
@@ -123,6 +124,7 @@ const apiRoutes: Record<string, (r: Request) => Promise<Response>> = {
   '/api/career-report':      careerReport,
   '/api/life-report':        lifeReport,
   '/api/kundli-report':      kundliReport,
+  '/api/chat-quota':         chatQuota,
   '/api/gemstones':          gemstones,
   '/api/geocode':            geocode,
   '/api/born-today-photo':   bornTodayPhoto,

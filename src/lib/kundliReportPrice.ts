@@ -27,3 +27,33 @@ export function krPriceLabel(currency: KrCurrency, now: Date = new Date()): stri
 }
 /** Slugs of Kundli-report rows in birthday_reports start with "kr" (Blueprint slugs never do). */
 export const isKundliReportSlug = (slug: string | null | undefined) => !!slug && /^kr[a-z0-9]{10,}$/.test(slug);
+
+// ── Dec 2026: the other one-time products on the same report path ─────────────
+/** Product kinds stored in birthday_reports.report_data.kind, with their slug prefix. */
+export type PaidKind = 'kundli_report' | 'match_report' | 'chat_pack';
+export const SLUG_PREFIX: Record<PaidKind, string> = { kundli_report: 'kr', match_report: 'mr', chat_pack: 'cp' };
+/** Flat prices (minor units), no launch window. */
+export const FLAT_PRICE: Record<Exclude<PaidKind, 'kundli_report'>, { INR: number; USD: number }> = {
+  match_report: { INR: 19900, USD: 699 },
+  chat_pack: { INR: 9900, USD: 299 },
+};
+/** Questions in one chat pack. They never expire. */
+export const CHAT_PACK_QUESTIONS = 30;
+
+export function kindOfSlug(slug: string | null | undefined): PaidKind | null {
+  if (!slug) return null;
+  for (const k of Object.keys(SLUG_PREFIX) as PaidKind[]) if (new RegExp(`^${SLUG_PREFIX[k]}[a-z0-9]{10,}$`).test(slug)) return k;
+  return null;
+}
+export function paidAmount(kind: PaidKind, currency: KrCurrency, now: Date = new Date()): number {
+  return kind === 'kundli_report' ? krAmount(currency, now) : FLAT_PRICE[kind][currency];
+}
+export function paidPriceLabel(kind: PaidKind, currency: KrCurrency, now: Date = new Date()): string {
+  const a = paidAmount(kind, currency, now) / 100;
+  return currency === 'INR' ? `₹${a}` : `$${a.toFixed(2)}`;
+}
+export const PAID_LINE: Record<PaidKind, string> = {
+  kundli_report: 'BornClock — Complete Kundli Report',
+  match_report: 'BornClock — Kundli Matching Report',
+  chat_pack: `BornClock — AI chat pack (${30} questions)`,
+};

@@ -5,10 +5,10 @@
  */
 import { useMemo, useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
-import { buildPeriodForecast, type ForecastPeriod, type MahaPeriod, type NodePlacements } from '@/lib/vedic/periodForecast';
+import { buildPeriodForecast, lordPlacements, type ForecastPeriod, type MahaPeriod, type NodePlacements } from '@/lib/vedic/periodForecast';
 
 type Tab = 'yearly' | 'quarterly' | 'monthly';
-const gradeColor = (g: string) => g === 'strong' ? 'text-emerald-700' : g === 'moderate' ? 'text-brand-purple' : 'text-amber-600';
+const gradeColor = (g: string) => g === 'strong' ? 'text-emerald-700' : g === 'moderate' ? 'text-brand-purple' : g === 'testing' ? 'text-red-700' : 'text-amber-600';
 
 function PeriodCard({ p }: { p: ForecastPeriod }) {
   return (
@@ -27,7 +27,7 @@ export function PeriodForecast({ dashaTimeline, lagnaSignIndex, planets }: {
   dashaTimeline: MahaPeriod[];
   lagnaSignIndex: number;
   /** Chart planets as KundaliData carries them (signIndex 1-based) — used for Rahu/Ketu, which act through their placement. */
-  planets?: Array<{ name: string; signIndex: number; house: number }>;
+  planets?: Array<{ name: string; signIndex: number; house: number; longitude?: number }>;
 }) {
   const [tab, setTab] = useState<Tab>('yearly');
   // lagnaSignIndex (and planet signIndex) arrive 1-based from the API; the engine wants 0-based.
@@ -36,6 +36,7 @@ export function PeriodForecast({ dashaTimeline, lagnaSignIndex, planets }: {
     for (const p of planets ?? []) {
       if (p.name === 'Rahu' || p.name === 'Ketu') nodes[p.name] = { signIndex: p.signIndex - 1, house: p.house };
     }
+    if (planets?.length) nodes._lords = lordPlacements(planets);
     return buildPeriodForecast(dashaTimeline, lagnaSignIndex - 1, Date.now(), nodes);
   }, [dashaTimeline, lagnaSignIndex, planets]);
   const periods = forecast[tab];

@@ -501,6 +501,7 @@ const App = () => (
               <Route path="/hi/kundali" element={<KundaliPage lang="hi" />} />
               <Route path="/kundli-report" element={<KundliReportPage />} />
               <Route path="/kundli-report/:slug" element={<KundliReportPage />} />
+              <Route path="/kundli-match-report" element={<KundliReportPage sampleKind="match_report" />} />
               <Route path="/kundali-match" element={<KundaliMatchPage />} />
               {/* B18: free Varshphal (Tajik annual chart), English + Hindi. */}
               <Route path="/varshphal" element={<VarshphalPage />} />

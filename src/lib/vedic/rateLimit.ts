@@ -77,7 +77,7 @@ export function limitReachedMessage(tier: Tier): string {
   const limit = limitForTier(tier);
   return tier === 'paid'
     ? `You've reached today's limit of ${limit} questions. Your questions refresh tomorrow — I'll be here when you're back.`
-    : `You've used your ${limit} free questions for today. They refresh tomorrow. (A future upgrade will raise this to ${PAID_DAILY_LIMIT} a day.)`;
+    : `You've used your ${limit} free questions for today. They refresh tomorrow — or Premium gives you ${PAID_DAILY_LIMIT} a day.`;
 }
 
 // ── Client-side persistence wrapper (localStorage) ───────────────────────────

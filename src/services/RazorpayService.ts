@@ -190,7 +190,7 @@ export async function initiateSubscription(options: SubscriptionOptions): Promis
 }
 
 export interface OrderPaymentOptions {
-  product: 'birthday_report' | 'kundli_report';
+  product: 'birthday_report' | 'kundli_report' | 'match_report' | 'chat_pack';
   reportSlug: string;
   currency: 'INR' | 'USD';
   userId: string;
@@ -261,7 +261,7 @@ export async function initiateOrderPayment(options: OrderPaymentOptions): Promis
     amount: orderAmount,
     currency: orderCurrency,
     name: 'BornClock',
-    description: product === 'kundli_report' ? 'Complete Kundli Report' : 'Birthday Report',
+    description: product === 'kundli_report' ? 'Complete Kundli Report' : product === 'match_report' ? 'Kundli Matching Report' : product === 'chat_pack' ? 'AI chat pack — 30 questions' : 'Birthday Report',
     image: 'https://bornclock.com/favicon.png',
     prefill: { email: userEmail, name: userName || '' },
     notes: { email: userEmail, userId, product },

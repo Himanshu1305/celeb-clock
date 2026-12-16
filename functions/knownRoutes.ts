@@ -199,6 +199,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/kua-number-calculator/?$",
  "^/kundali-match/?$",
  "^/kundali/?$",
+ "^/kundli-match-report/?$",
  "^/kundli-milan-by-name/?$",
  "^/kundli-report/?$",
  "^/kundli-report/[^/]+/?$",
