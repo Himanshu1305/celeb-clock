@@ -305,7 +305,7 @@ async function handler(request, env?) {
     const withHindi = async (p: any, cacheState: string) => {
       const out = { ...p, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
       if (!wantHi || p.degraded || !p.reading) return json(out);
-      const hiKey = `${cacheKey}:hi2`; // :hi2 = simple spoken-Hindi prompt (Dec 2026)
+      const hiKey = `${cacheKey}:hi3`; // :hi3 = plain spoken Hindi, no idioms (Dec 2026)
       const cachedHi = await getCached(sb, hiKey);
       if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, lang: 'hi' });
       const hi = await hindiReadingFor(p).catch(() => null);
