@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Check, X, Gift, Shield, ArrowRight, Repeat } from 'lucide-react';
 import { detectCountry, formatPrice, type CountryInfo } from '@/services/CountryDetectionService';
 import { REPORT_SECTION_COUNT } from '@/lib/reportFacts';
-import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, CHAT_PACK_QUESTIONS } from '@/lib/kundliReportPrice';
+import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, CHAT_PACK_QUESTIONS, reportYear } from '@/lib/kundliReportPrice';
+import { bundleSaving } from '@/components/vedic/KundaliReportOffer';
 import { reportPrice as reportPriceFor, resolveCurrency, subscriptionPrice, annualSaving, formatMoney } from '@/lib/pricing';
 import { FreeWeekPanel } from '@/components/FreeWeekPanel';
 
@@ -139,6 +140,10 @@ export default function Pricing() {
           <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your coming year month by month and your next 10 years year by year, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
           <div data-testid="pricing-match-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">Kundli Matching Report — {paidPriceLabel('match_report', currency)}</div>
           <p className="text-sm text-gray-600 mb-3">One-time, per couple. Both 7th houses and Navamsas, how the two charts meet, and a shared year-by-year timeline. The 36-guna match, Manglik check and remedies stay free. <Link to="/kundli-match-report/" className="underline">See a full sample →</Link></p>
+          <div data-testid="pricing-year-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">{reportYear()} Year-Ahead Report — {paidPriceLabel('year_report', currency)}</div>
+          <p className="text-sm text-gray-600 mb-3">One-time, per person. Every month of {reportYear()} graded from your own chart, the best months for career, money and relationships, months to be careful, and your birthday-year chart. <Link to="/year-ahead-report/" className="underline">See a full sample →</Link></p>
+          <div data-testid="pricing-bundle" className="text-lg font-bold text-gray-900 mb-1 mt-4">Bundle: all three — {paidPriceLabel('bundle', currency)} <span className="text-sm font-semibold text-emerald-700">save {bundleSaving(currency)}</span></div>
+          <p className="text-sm text-gray-600 mb-3">Complete Kundli Report and Year-Ahead Report for one person, plus one Kundli Matching Report to use any time. Start it from your free Kundli. <Link to="/gift-kundli-report/" className="underline">Or gift a report →</Link></p>
           <div data-testid="pricing-chat-pack" className="text-lg font-bold text-gray-900 mb-1 mt-4">AI astrologer: {CHAT_PACK_QUESTIONS} more questions — {paidPriceLabel('chat_pack', currency)}</div>
           <p className="text-sm text-gray-600">One-time and they never expire. 3 questions a day stay free; Premium includes 15 a day.</p>
         </div>

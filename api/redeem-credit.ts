@@ -24,6 +24,7 @@ async function handler(request: Request): Promise<Response> {
   }
   // Dec 2026: report credits unlock reports, not chat packs (a pack is bought, not redeemed).
   if (kindOfSlug(reportSlug) === 'chat_pack') return json({ error: 'Credits can’t be used for chat packs' }, 400);
+  if (kindOfSlug(reportSlug) === 'bundle') return json({ error: 'Credits can’t be used for the bundle — use one on each report instead' }, 400);
 
   const db = serviceClient();
   // The credit owner is the SIGNED-IN caller (Bearer token), never a body userId.

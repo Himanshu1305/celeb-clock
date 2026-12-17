@@ -30,6 +30,8 @@ export interface BirthDetailsFormProps {
   lang?: 'en' | 'hi';
   /** Dec 2026: show the "I don't know my birth time" checkbox (Kundli page). */
   allowUnknownTime?: boolean;
+  /** Dec 2026: label for the name field when the details are someone else's (gift page). */
+  nameLabel?: string;
 }
 
 const LABELS = {
@@ -51,7 +53,7 @@ const LABELS = {
 
 export function BirthDetailsForm({
   initial, submitLabel, loadingLabel = 'Generating…', loading = false, onSubmit,
-  showSaveOption = false, saveChecked = false, onSaveCheckedChange, testIdPrefix = 'birth', lang = 'en', allowUnknownTime = false,
+  showSaveOption = false, saveChecked = false, onSaveCheckedChange, testIdPrefix = 'birth', lang = 'en', allowUnknownTime = false, nameLabel,
 }: BirthDetailsFormProps) {
   const p = testIdPrefix;
   const L = LABELS[lang];
@@ -94,7 +96,7 @@ export function BirthDetailsForm({
     <div data-testid={`${p}-form`} className="bg-card/60 border border-border rounded-xl p-5 space-y-4">
       <div>
         <label className="block text-xs text-muted-foreground mb-1" htmlFor={`${p}-name`}>
-          {L.name} <span className="text-muted-foreground">{L.nameNote}</span>
+          {nameLabel ?? L.name} {!nameLabel && <span className="text-muted-foreground">{L.nameNote}</span>}
         </label>
         <input id={`${p}-name`} data-testid={`${p}-name`} type="text" value={name} maxLength={NAME_MAX}
                onChange={e => setName(e.target.value)} placeholder={L.namePh}

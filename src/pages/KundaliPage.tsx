@@ -61,6 +61,7 @@ import { HiKundaliGuide } from '@/content/guides/HiKundaliGuide';
 import { PlanetTable } from '@/components/vedic/PlanetTable';
 import { RASHI_HI, NAKSHATRA_HI } from '@/lib/vedic/planetTableExtras';
 import { KundaliReportOffer } from '@/components/vedic/KundaliReportOffer';
+import { MonthAheadSignup } from '@/components/vedic/MonthAheadSignup';
 
 const SITE = 'https://bornclock.com';
 
@@ -648,6 +649,10 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
             {/* Dec 2026 (item 4): the paid Complete Kundli Report — a real preview, the depth locked. */}
             {reportLoc && readingDob && readingTime && (
               <KundaliReportOffer lang={lang} birth={{ dob: readingDob, time: readingTime, loc: reportLoc, name: displayName }} />
+            )}
+            {/* Dec 2026: the free monthly "Your month ahead" email from this chart. */}
+            {reportLoc && readingDob && readingTime && (
+              <MonthAheadSignup lang={lang} birth={{ dob: readingDob, time: readingTime, loc: reportLoc, name: displayName }} />
             )}
             {/* Batch 5 (goal d): every finding in this chart, with what it means + what you can do. */}
             {kundaliFindings.length > 0 && (
