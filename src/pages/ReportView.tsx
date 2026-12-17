@@ -418,7 +418,7 @@ const ReportView = () => {
     if (!slug) { setNotFound(true); setLoading(false); return; }
     getReport(slug).then(data => {
       if (!data) setNotFound(true);
-      else if (['kundli_report', 'match_report', 'chat_pack'].includes((data.report_data as any)?.kind)) {
+      else if (['kundli_report', 'match_report', 'chat_pack', 'year_report', 'bundle'].includes((data.report_data as any)?.kind)) {
         // Dec 2026: Kundli / Matching report and chat-pack rows share the table; they have their own pages.
         window.location.replace((data.report_data as any).kind === 'chat_pack' ? '/astrologer/' : `/kundli-report/${slug}/`);
         return;

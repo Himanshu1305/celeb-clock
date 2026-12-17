@@ -30,13 +30,23 @@ export const isKundliReportSlug = (slug: string | null | undefined) => !!slug &&
 
 // ── Dec 2026: the other one-time products on the same report path ─────────────
 /** Product kinds stored in birthday_reports.report_data.kind, with their slug prefix. */
-export type PaidKind = 'kundli_report' | 'match_report' | 'chat_pack';
-export const SLUG_PREFIX: Record<PaidKind, string> = { kundli_report: 'kr', match_report: 'mr', chat_pack: 'cp' };
+export type PaidKind = 'kundli_report' | 'match_report' | 'chat_pack' | 'year_report' | 'bundle';
+export const SLUG_PREFIX: Record<PaidKind, string> = { kundli_report: 'kr', match_report: 'mr', chat_pack: 'cp', year_report: 'yr', bundle: 'bd' };
 /** Flat prices (minor units), no launch window. */
 export const FLAT_PRICE: Record<Exclude<PaidKind, 'kundli_report'>, { INR: number; USD: number }> = {
   match_report: { INR: 19900, USD: 699 },
   chat_pack: { INR: 9900, USD: 299 },
+  // Dec 2026: Year-Ahead Report (one person, one calendar year) and the bundle
+  // (Complete Kundli + Year-Ahead for one person + one Matching Report to use any time).
+  year_report: { INR: 14900, USD: 499 },
+  bundle: { INR: 34900, USD: 1299 },
 };
+/** The year a new Year-Ahead Report covers: from November the coming year is sold. */
+export function reportYear(now: Date = new Date()): number {
+  return now.getUTCFullYear() + (now.getUTCMonth() >= 10 ? 1 : 0);
+}
+/** Kinds that can be bought as a gift (the recipient's own chart). */
+export const GIFTABLE: PaidKind[] = ['kundli_report', 'year_report'];
 /** Questions in one chat pack. They never expire. */
 export const CHAT_PACK_QUESTIONS = 30;
 
@@ -56,4 +66,6 @@ export const PAID_LINE: Record<PaidKind, string> = {
   kundli_report: 'BornClock — Complete Kundli Report',
   match_report: 'BornClock — Kundli Matching Report',
   chat_pack: `BornClock — AI chat pack (${30} questions)`,
+  year_report: 'BornClock — Year-Ahead Report',
+  bundle: 'BornClock — Kundli bundle (Complete Kundli + Year-Ahead + Matching)',
 };

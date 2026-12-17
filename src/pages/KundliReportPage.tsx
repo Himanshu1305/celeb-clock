@@ -14,12 +14,16 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import { authJsonHeaders, initiateOrderPayment } from '@/services/RazorpayService';
 import { CheckoutRegionModal, type RegionSelection } from '@/components/CheckoutRegionModal';
-import { krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, kindOfSlug, type PaidKind } from '@/lib/kundliReportPrice';
+import { krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, kindOfSlug, reportYear, type PaidKind } from '@/lib/kundliReportPrice';
 import { detectCountry } from '@/services/CountryDetectionService';
 import { resolveCurrency } from '@/lib/pricing';
 import type { KundliReport, ReportSection } from '@/lib/vedic/kundliReport';
 
-interface Resp { kind?: PaidKind; report: KundliReport; slug?: string; is_paid?: boolean; is_owner?: boolean; unlocked?: boolean; name?: string; sample?: boolean; birth?: { name?: string } | null }
+interface Resp {
+  kind?: PaidKind; report: KundliReport; slug?: string; is_paid?: boolean; is_owner?: boolean; unlocked?: boolean; name?: string; sample?: boolean; birth?: { name?: string } | null;
+  year?: number; gift?: { from: string; note: string } | null;
+  parts?: { kundli: string | null; year: string | null; match: string | null };
+}
 
 function Section({ s }: { s: ReportSection }) {
   return (
@@ -62,12 +66,29 @@ const KIND_COPY = {
     lead: 'Built only from both charts — the 7th houses, Navamsas, Moons and the periods you are both running. Traditional guidance, never a verdict; remedies stay free on the matching page.',
     bullets: ['Each partner’s 7th house, its lord, Venus, Jupiter and the Navamsa', 'Your two temperaments, and where each Moon falls in the other’s chart', 'A shared year-by-year timeline with the years that support you both', 'Practical steps for your lowest kootas; yours to keep and save as a PDF'],
   },
+  year_report: {
+    name: 'Year-Ahead Report', base: '/year-ahead-report', sampleApi: '/api/kundli-report?sample=year', free: '/kundali/', freeLabel: 'Make my free Kundli',
+    seoTitle: `Year-Ahead Report ${reportYear()} — Sample & Price | BornClock`,
+    seoDesc: `A full sample of the ${reportYear()} Year-Ahead Report: every month graded from your own chart, the best months for career, money and relationships, months to be careful, and your Varshphal.`,
+    sampleLead: 'This is the full Year-Ahead Report for a fictional person (21 Aug 1992, 6:45 am, Mumbai), exactly as a buyer sees it. Yours is built the same way from your own birth details — the periods you run each month, where the planets move from your own Moon, and your birthday-year chart. Nothing is a template and nothing is written by AI.',
+    lead: 'Built only from your chart — the planetary periods you run each month, where Jupiter, Saturn, Rahu, Ketu, the Sun and Mars move from your Moon, and your Varshphal. Traditional guidance, never certainty; remedies stay free.',
+    bullets: ['Every month of the year: good, mixed or careful, and what it focuses on', 'Best months for career, money, relationships, travel and home', 'Months to be careful, named plainly with what to do', 'Jupiter, Saturn, Rahu and Ketu for you, plus your birthday-year chart (Varshphal)'],
+  },
+  bundle: {
+    name: 'Kundli bundle', base: '/kundli-report', sampleApi: '/api/kundli-report?sample=1', free: '/kundali/', freeLabel: 'Make my free Kundli',
+    seoTitle: 'Kundli bundle | BornClock', seoDesc: 'Complete Kundli Report, Year-Ahead Report and one Kundli Matching Report.',
+    sampleLead: '',
+    lead: 'Three reports for one price: the Complete Kundli Report and the Year-Ahead Report for this person, and one Kundli Matching Report to use any time, for any two people.',
+    bullets: ['Complete Kundli Report — every chapter of the chart, the next 10 years', 'Year-Ahead Report — every month of the year from this chart', 'One Kundli Matching Report — start it whenever you match two charts', 'Yours to keep; 7-day refund if it doesn’t help'],
+  },
 } as const;
 
-export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_report' } = {}) {
+export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_report' | 'year_report' } = {}) {
   const { slug } = useParams<{ slug?: string }>();
   const sample = !slug;
-  const kind: 'kundli_report' | 'match_report' = sample ? (sampleKind ?? 'kundli_report') : (kindOfSlug(slug) === 'match_report' ? 'match_report' : 'kundli_report');
+  const slugKind = kindOfSlug(slug);
+  const kind: 'kundli_report' | 'match_report' | 'year_report' | 'bundle' = sample ? (sampleKind ?? 'kundli_report')
+    : slugKind === 'match_report' || slugKind === 'year_report' || slugKind === 'bundle' ? slugKind : 'kundli_report';
   const K = KIND_COPY[kind];
   const { user, profile } = useAuth() as any;
   const { trackFunnel } = useAnalytics();
@@ -114,7 +135,9 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
   const r = data?.report;
   const unlocked = sample || !!data?.unlocked;
   const price = paidPriceLabel(kind, currency);
-  const activeSub = profile?.subscription_status === 'active';
+  const activeSub = profile?.subscription_status === 'active' && kind !== 'bundle';
+  const yr = data?.year ?? reportYear();
+  const shareUrl = typeof window !== 'undefined' && slug ? `${window.location.origin}/kundli-report/${slug}/` : '';
 
   return (
     <PajPage
@@ -122,12 +145,12 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
       seo={sample
         ? <SEO title={K.seoTitle} description={K.seoDesc} canonicalUrl={K.base} ogType="website" />
         : <SEO title={`Your ${K.name} | BornClock`} description={`Your ${K.name}.`} canonicalUrl={`/kundli-report/${slug}`} noindex />}
-      breadcrumb={{ trail: [{ label: 'Vedic Astrology', to: '/vedic-astrology/' }, { label: kind === 'match_report' ? 'Kundli matching' : 'Kundali', to: K.free }], current: K.name, edition: 'One-time report' }}
+      breadcrumb={{ trail: [{ label: 'Vedic Astrology', to: '/vedic-astrology/' }, { label: kind === 'match_report' ? 'Kundli matching' : 'Kundali', to: K.free }], current: kind === 'year_report' ? `${yr} ${K.name}` : K.name, edition: 'One-time report' }}
     >
       <section className="section">
         <div className="section-head">
           <div><span className="eyebrow">{sample ? 'Full sample · fictional chart' : unlocked ? 'Your report' : 'Preview'}</span>
-            <h1 className="kundali-h1">{sample ? `The ${K.name}` : kind === 'match_report' ? `${data?.name ? `${data.name}: ` : 'Your '}${K.name}` : `${data?.name ? `${data.name}’s` : 'Your'} ${K.name}`}</h1></div>
+            <h1 className="kundali-h1">{sample ? `The ${kind === 'year_report' ? `${yr} ` : ''}${K.name}` : kind === 'match_report' ? `${data?.name ? `${data.name}: ` : 'Your '}${K.name}` : `${data?.name ? `${data.name}’s` : 'Your'} ${kind === 'year_report' ? `${yr} ` : ''}${K.name}`}</h1></div>
           <p className="kundali-lead">
             {sample ? K.sampleLead : K.lead}
           </p>
@@ -138,10 +161,36 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
             : `${r.summary.lagna} Lagna · ${r.summary.moonSign} Moon · ${r.summary.nakshatra} Nakshatra (pada ${r.summary.pada})${r.summary.mahadasha ? ` · ${r.summary.mahadasha}–${r.summary.antardasha} Dasha` : ''}`}</p>
         )}
         {msg && <p className="result-annotation" data-testid="kr-msg" style={{ marginTop: 12 }}>{msg}</p>}
+        {data?.gift && (
+          <div className="rounded-xl border-2 border-border p-4 bg-muted" data-testid="kr-gift-card" style={{ marginTop: 16 }}>
+            <p style={{ fontWeight: 700 }}>🎁 A gift{data.name ? ` for ${data.name}` : ''} from {data.gift.from}</p>
+            {data.gift.note && <p style={{ marginTop: 6, fontStyle: 'italic' }}>“{data.gift.note}”</p>}
+          </div>
+        )}
+        {data?.gift && data.is_owner && unlocked && (
+          <div className="rounded-xl border border-border p-4" data-testid="kr-gift-share" style={{ marginTop: 12 }}>
+            <p className="small" style={{ marginBottom: 8 }}>Your gift is ready. Send this link to {data.name || 'them'} — it opens the full report with your note, no sign-in needed.</p>
+            <a className="btn" data-testid="kr-gift-whatsapp" target="_blank" rel="noopener noreferrer"
+              href={`https://wa.me/?text=${encodeURIComponent(`🎁 ${data.gift.from} has gifted you your ${kind === 'year_report' ? `${yr} Year-Ahead Report` : 'Complete Kundli Report'}: ${shareUrl}`)}`} style={{ marginRight: 8 }}>Send on WhatsApp</a>
+            <button type="button" className="btn secondary" data-testid="kr-gift-copy" onClick={() => { void navigator.clipboard?.writeText(shareUrl); setMsg('Link copied.'); }}>Copy link</button>
+          </div>
+        )}
+        {kind === 'bundle' && data && unlocked && data.parts && (
+          <div className="rounded-xl border-2 border-border p-4" data-testid="kr-bundle-parts" style={{ marginTop: 16 }}>
+            <h2 style={{ fontSize: 20, marginBottom: 8 }}>Your three reports</h2>
+            <ol style={{ listStyle: 'decimal', marginLeft: 18 }} className="space-y-2">
+              <li>{data.parts.kundli ? <Link className="underline" data-testid="kr-bundle-kundli" to={`/kundli-report/${data.parts.kundli}/`}>Complete Kundli Report →</Link> : 'Complete Kundli Report (preparing…)'}</li>
+              <li>{data.parts.year ? <Link className="underline" data-testid="kr-bundle-year" to={`/kundli-report/${data.parts.year}/`}>{data.year ?? yr} Year-Ahead Report →</Link> : 'Year-Ahead Report (preparing…)'}</li>
+              <li>{data.parts.match
+                ? <Link className="underline" data-testid="kr-bundle-match" to={`/kundli-report/${data.parts.match}/`}>Kundli Matching Report →</Link>
+                : <span data-testid="kr-bundle-match-open">Kundli Matching Report — ready to use: <Link className="underline" to="/kundali-match/">match two Kundlis</Link> and open the report there; it will open without payment.</span>}</li>
+            </ol>
+          </div>
+        )}
 
         {!sample && data && !unlocked && (
           <div className="rounded-xl border-2 border-border p-4" data-testid="kr-paywall" style={{ marginTop: 16 }}>
-            <h2 style={{ fontSize: 20 }}>Open the full report — {price}, once</h2>
+            <h2 style={{ fontSize: 20 }}>{kind === 'bundle' ? `Get all three reports — ${price}, once` : `Open the full report — ${price}, once`}</h2>
             <ul className="small" style={{ margin: '8px 0 12px 18px', listStyle: 'disc' }}>
               {K.bullets.map(b => <li key={b}>{b}</li>)}
             </ul>
@@ -166,7 +215,7 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
         {failed && <p className="subtle" style={{ marginTop: 12 }}>This report could not be loaded. Please check the link, or sign in with the account that made it.</p>}
       </section>
 
-      {r && (
+      {r && !(kind === 'bundle' && unlocked) && (
         <section className="section white">
           <div className="space-y-4" style={{ display: 'grid', gap: 16 }}>
             {r.sections.map(s => <Section key={s.id} s={s} />)}

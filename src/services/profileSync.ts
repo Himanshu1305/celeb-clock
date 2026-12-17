@@ -43,7 +43,15 @@ function isMissingColumn(error: { code?: string; message?: string } | null): boo
 export async function syncProfileToAccount(sb: MinimalSupabase, userId: string, profile: SavedBirthProfile): Promise<boolean> {
   if (!userId || !isValidProfile(profile)) return false;
   try {
-    const { error } = await sb.from('profiles').update({ [COLUMN]: profile }).eq(MATCH, userId);
+    // Dec 2026: keep the server-written "Your month ahead" subscription (birth_profile.monthAhead)
+    // when the device profile is synced over the account copy.
+    let keep: Record<string, unknown> = {};
+    try {
+      const cur = await sb.from('profiles').select(COLUMN).eq(MATCH, userId).maybeSingle();
+      const ma = cur?.data?.[COLUMN]?.monthAhead;
+      if (ma) keep = { monthAhead: ma };
+    } catch { /* best effort */ }
+    const { error } = await sb.from('profiles').update({ [COLUMN]: { ...profile, ...keep } }).eq(MATCH, userId);
     if (error) { if (!isMissingColumn(error)) console.debug('[profileSync] save fallback:', error.message); return false; }
     return true;
   } catch (e) { console.debug('[profileSync] save threw, falling back:', e); return false; }

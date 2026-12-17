@@ -9,7 +9,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { authJsonHeaders } from '@/services/RazorpayService';
 import { detectCountry } from '@/services/CountryDetectionService';
 import { resolveCurrency } from '@/lib/pricing';
-import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL } from '@/lib/kundliReportPrice';
+import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, reportYear } from '@/lib/kundliReportPrice';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import type { KundliReport } from '@/lib/vedic/kundliReport';
 import type { SavedCity } from '@/services/savedProfile';
@@ -31,6 +31,12 @@ const T = {
     launch: (d: string) => `Launch price until ${d}.`,
     fine: 'One-time · includes GST · no subscription, no wallet · 7-day refund if it doesn’t help you. Everything above stays free, and remedies are always free.',
     sample: 'See a full sample report first', loading: 'Preparing your preview…', working: 'One moment…',
+    more: 'More ways to go deeper',
+    year: (y: number, p: string) => `${y} Year-Ahead Report — ${p}`,
+    yearSub: (y: number) => `Your ${y} month by month from your own chart: good, mixed and careful months, the best months for career, money and relationships, and your birthday-year chart.`,
+    bundle: (p: string) => `All three for ${p} — Complete Kundli + Year-Ahead + one Matching Report`,
+    bundleSub: (save: string) => `Best value: save ${save}. Use the Matching Report any time, for any two people.`,
+    gift: 'Gift a report to someone →', yearSample: 'See a sample Year-Ahead Report',
   },
   hi: {
     eyebrow: 'और गहराई · वैकल्पिक', h2: 'आपकी पूरी कुंडली रिपोर्ट',
@@ -40,8 +46,23 @@ const T = {
     launch: (d: string) => `${d} तक लॉन्च मूल्य।`,
     fine: 'एक बार का भुगतान · GST सहित · कोई सदस्यता या वॉलेट नहीं · 7 दिन में रिफ़ंड। ऊपर की सारी जानकारी मुफ़्त रहेगी, और उपाय हमेशा मुफ़्त।',
     sample: 'पहले पूरी सैंपल रिपोर्ट देखें', loading: 'झलक तैयार हो रही है…', working: 'एक पल…',
+    more: 'और विकल्प',
+    year: (y: number, p: string) => `${y} वार्षिक रिपोर्ट — ${p}`,
+    yearSub: (y: number) => `आपकी कुंडली से ${y} महीने-दर-महीने: अच्छे, मिले-जुले और सावधानी वाले महीने, करियर-धन-रिश्तों के सबसे अच्छे महीने, और वर्षफल। (रिपोर्ट अभी अंग्रेज़ी में है।)`,
+    bundle: (p: string) => `तीनों ${p} में — पूरी कुंडली + वार्षिक रिपोर्ट + एक मिलान रिपोर्ट`,
+    bundleSub: (save: string) => `सबसे किफ़ायती: ${save} की बचत। मिलान रिपोर्ट कभी भी, किन्हीं दो लोगों के लिए।`,
+    gift: 'किसी को रिपोर्ट उपहार दें →', yearSample: 'वार्षिक रिपोर्ट का सैंपल देखें',
   },
 };
+
+type Product = 'kundli_report' | 'year_report' | 'bundle';
+/** What the bundle saves against buying the three reports one by one, today. */
+export function bundleSaving(c: 'INR' | 'USD'): string {
+  const parts = ['kundli_report', 'year_report', 'match_report'] as const;
+  const sum = parts.reduce((a, k) => a + Number(paidPriceLabel(k, c).replace(/[^0-9.]/g, '')), 0);
+  const save = sum - Number(paidPriceLabel('bundle', c).replace(/[^0-9.]/g, ''));
+  return c === 'INR' ? `₹${Math.round(save)}` : `$${save.toFixed(2)}`;
+}
 
 export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth; lang?: 'en' | 'hi' }) {
   const t = T[lang];
@@ -66,17 +87,17 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const start = async () => {
-    trackFunnel('paywall_opened', { product: 'kundli_report' });
+  const start = async (product: Product = 'kundli_report') => {
+    trackFunnel('paywall_opened', { product });
     if (!user) {
       const back = new URL(window.location.href);
-      back.searchParams.set('krbuy', '1');
+      back.searchParams.set('krbuy', product === 'kundli_report' ? '1' : product);
       navigate(`/auth/?signup=true&returnTo=${encodeURIComponent(back.pathname + back.search)}`);
       return;
     }
     setBusy(true);
     try {
-      const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', ...JSON.parse(key) }) });
+      const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', product, ...JSON.parse(key) }) });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.slug) navigate(`/kundli-report/${d.slug}/`);
       else setFailed(true);
@@ -87,15 +108,17 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
   useEffect(() => {
     if (!user || !preview) return;
     const sp = new URLSearchParams(window.location.search);
-    if (sp.get('krbuy') !== '1') return;
+    const want = sp.get('krbuy');
+    if (!want) return;
     sp.delete('krbuy');
     try { window.history.replaceState(window.history.state, '', `${window.location.pathname}?${sp.toString()}`); } catch { /* ignore */ }
-    void start();
+    void start(want === 'year_report' || want === 'bundle' ? want : 'kundli_report');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, preview]);
 
   if (failed && !preview) return null;
   const price = krPriceLabel(currency);
+  const year = reportYear();
   return (
     <section className="section white" data-testid="kundli-report-offer">
       <div className="section-head">
@@ -124,6 +147,18 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
           {krIsLaunch() ? `${t.launch(KR_LAUNCH_ENDS_LABEL[lang])} ` : ''}{t.fine}
         </p>
         <p className="small" style={{ marginTop: 4 }}><a className="underline" href="/kundli-report/">{t.sample} →</a></p>
+      </div>
+      <div style={{ marginTop: 20 }} data-testid="kundli-report-more">
+        <h3 style={{ fontSize: 16, marginBottom: 8 }}>{t.more}</h3>
+        <div className="rounded-lg border border-border p-3" style={{ marginBottom: 10 }}>
+          <button type="button" data-testid="year-report-buy" className="btn secondary" disabled={busy} onClick={() => void start('year_report')}>{t.year(year, paidPriceLabel('year_report', currency))}</button>
+          <p className="small" style={{ marginTop: 6 }}>{t.yearSub(year)} <a className="underline" href="/year-ahead-report/">{t.yearSample} →</a></p>
+        </div>
+        <div className="rounded-lg border-2 border-border p-3" style={{ marginBottom: 10 }}>
+          <button type="button" data-testid="bundle-buy" className="btn" disabled={busy} onClick={() => void start('bundle')}>{t.bundle(paidPriceLabel('bundle', currency))}</button>
+          <p className="small" style={{ marginTop: 6 }}>{t.bundleSub(bundleSaving(currency))}</p>
+        </div>
+        <p className="small"><a className="underline" data-testid="gift-report-link" href="/gift-kundli-report/">{t.gift}</a></p>
       </div>
     </section>
   );

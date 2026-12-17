@@ -24,6 +24,7 @@ import { runDailyNotifications, runWeeklyDigestBatch } from './_notify.js';
 import { POST as opsMonitor } from './ops-monitor.js';
 import { POST as invoiceSweep } from './invoice-sweep.js';
 import { POST as opsDigest } from './ops-digest.js';
+import { runMonthAhead } from './month-ahead.js';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -98,6 +99,12 @@ async function handler(request: Request): Promise<Response> {
       results.notifications = await runDailyNotifications();
     } catch (err) {
       results.notifications = { ok: false, error: String(err) };
+    }
+    // Dec 2026: the free monthly "Your month ahead" email (explicit opt-in; runs on IST days 1–3).
+    try {
+      results.monthAhead = await runMonthAhead();
+    } catch (err) {
+      results.monthAhead = { ok: false, error: String(err) };
     }
     // Daily ops: health checks + GST renewal invoice sweep.
     await callOps('ops-monitor', opsMonitor);

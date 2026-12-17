@@ -177,6 +177,7 @@ const BirthdayReportGiftPage = lazyWithReload(() => import('@/pages/BirthdayRepo
 const ForBusinessPage = lazyWithReload(() => import('@/pages/ForBusinessPage'));
 const KundaliPage = lazyWithReload(() => import('@/pages/KundaliPage'));
 const KundliReportPage = lazyWithReload(() => import('@/pages/KundliReportPage'));
+const GiftKundliReportPage = lazyWithReload(() => import('@/pages/GiftKundliReportPage'));
 const KundaliMatchPage = lazyWithReload(() => import('@/pages/KundaliMatchPage'));
 const VarshphalPage = lazyWithReload(() => import('@/pages/VarshphalPage'));
 // B18: Lal Kitab Kundli (English + Hindi).
@@ -502,6 +503,8 @@ const App = () => (
               <Route path="/kundli-report" element={<KundliReportPage />} />
               <Route path="/kundli-report/:slug" element={<KundliReportPage />} />
               <Route path="/kundli-match-report" element={<KundliReportPage sampleKind="match_report" />} />
+              <Route path="/year-ahead-report" element={<KundliReportPage sampleKind="year_report" />} />
+              <Route path="/gift-kundli-report" element={<GiftKundliReportPage />} />
               <Route path="/kundali-match" element={<KundaliMatchPage />} />
               {/* B18: free Varshphal (Tajik annual chart), English + Hindi. */}
               <Route path="/varshphal" element={<VarshphalPage />} />
