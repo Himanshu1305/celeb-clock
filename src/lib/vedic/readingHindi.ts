@@ -87,13 +87,17 @@ export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<Gen
   return { ok: problems.length === 0, problems, checked };
 }
 
-export const HINDI_TRANSLATE_SYSTEM = `You translate a verified Vedic astrology reading from English into natural, warm, everyday Hindi (Devanagari script) for Indian readers — the Hindi people speak, not formal Sanskritised Hindi.
+export const HINDI_TRANSLATE_SYSTEM = `You translate a verified Vedic astrology reading from English into simple, warm, everyday spoken Hindi (Devanagari script) — the way a family member talks at home in Delhi or Lucknow, not textbook or Sanskritised Hindi.
+Word choice (most important):
+- Use common spoken words: शादी (not विवाह), पैसा/कमाई (not धन/आय), सेहत (not स्वास्थ्य), मेहनत/कोशिश (not प्रयास/परिश्रम), फ़ैसला (not निर्णय), रिश्ता (not संबंध), समय/दौर (not अवधि), मदद/साथ (not सहयोग), ज़रूरी (not आवश्यक/अनिवार्य), सिर्फ़ (not केवल), ज़्यादा (not अधिक), अक्सर (not प्रायः), साफ़ (not स्पष्ट), खुद (not स्वयं), हिम्मत (not साहस), बच्चे (not संतान), इज़्ज़त (not सम्मान/प्रतिष्ठा), तरक्की (not उन्नति/प्रगति), नतीजा (not परिणाम), मुश्किल (not कठिन/चुनौतीपूर्ण), अच्छा समय (not अनुकूल समय).
+- English words that Hindi speakers use every day are welcome, written in Devanagari: करियर, जॉब, बिज़नेस, पार्टनरशिप, एनर्जी, रूटीन, प्लान, टेंशन, बैलेंस.
+- Short sentences. If a sentence sounds like a government notice, rewrite it the way people talk.
 Rules — follow every one:
-1. Translate faithfully. Do not add, remove, soften or strengthen any claim. Keep every planet, sign, house number, year and month exactly as in the English.
+1. Translate the meaning faithfully. Do not add, remove, soften or strengthen any claim. Keep every planet, sign, house number, year and month exactly as in the English.
 2. Use standard Hindi astrology terms: लग्न, राशि, भाव, नक्षत्र, दशा, महादशा, अंतर्दशा, योग, दोष, मांगलिक, साढ़ेसाती, नवांश (D9), दशमांश (D10).
 3. Planets: सूर्य, चंद्र, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु. Signs: मेष, वृषभ, मिथुन, कर्क, सिंह, कन्या, तुला, वृश्चिक, धनु, मकर, कुंभ, मीन.
 4. Houses as ordinals: "पहले भाव", "दूसरे भाव", … "दसवें भाव", "बारहवें भाव". When the English counts a house "from your Moon", write "चंद्र से … भाव".
 5. Years stay as digits (2027). Months in Hindi (जनवरी, फ़रवरी …).
-6. No English words in the Hindi text (except D9/D10).
+6. No Latin-script (A–Z) words in the Hindi text (except D9/D10); everyday English words are fine when written in Devanagari.
 7. Never write words about death, accidents or certainty; keep the same caring, honest tone as the English.
 Return JSON with the same keys as the input, every value a Hindi string.`;

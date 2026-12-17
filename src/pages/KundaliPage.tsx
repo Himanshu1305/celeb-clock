@@ -100,11 +100,11 @@ const COPY = {
   },
   hi: {
     eyebrow: 'जन्म कुंडली', crumbHub: 'वैदिक ज्योतिष', crumb: 'कुंडली',
-    formTitle: 'जन्म विवरण', formNote: 'जन्म तिथि, समय और स्थान — समय पता न हो तो नीचे का विकल्प चुनें।',
+    formTitle: 'जन्म की जानकारी', formNote: 'जन्म तिथि, समय और स्थान — समय पता न हो तो नीचे का विकल्प चुनें।',
     submit: 'मेरी कुंडली बनाएं →', loadingLabel: 'बन रही है…',
-    trust: <>✓ जाँची गई सटीकता · मुफ़्त · कोई विज्ञापन नहीं · लॉगिन नहीं — <a href="/why-bornclock/" className="underline">हम पर भरोसा क्यों करें</a></>,
-    futureDate: 'जन्म तिथि भविष्य की नहीं हो सकती।', earlyDate: 'कृपया 1800 या उसके बाद का जन्म वर्ष भरें।',
-    failed: 'कुंडली सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर कोशिश करें।',
+    trust: <>✓ जाँचा हुआ सही हिसाब · मुफ़्त · कोई विज्ञापन नहीं · लॉगिन नहीं — <a href="/why-bornclock/" className="underline">हम पर भरोसा क्यों करें</a></>,
+    futureDate: 'जन्म तिथि भविष्य की नहीं हो सकती।', earlyDate: 'कृपया 1800 या उसके बाद का जन्म का साल भरें।',
+    failed: 'कुंडली अभी नहीं बन पा रही है। कृपया थोड़ी देर बाद फिर कोशिश करें।',
     chartEyebrow: 'कुंडली', chartH2: 'आपकी लग्न कुंडली', moonChartH2: 'आपकी चंद्र कुंडली',
     north: 'उत्तर भारतीय', south: 'दक्षिण भारतीय', east: 'पूर्व भारतीय',
     lagna: 'लग्न', rashi: 'राशि', nakshatra: 'नक्षत्र', pada: 'चरण', dasha: 'महादशा', manglik: 'मांगलिक', sadeSati: 'साढ़ेसाती',
@@ -112,14 +112,14 @@ const COPY = {
     pdf: 'कुंडली PDF डाउनलोड करें — मुफ़्त', whatsapp: 'WhatsApp पर भेजें', lalKitab: 'अपनी लाल किताब कुंडली देखें →',
     readEyebrow: 'कुंडली का अर्थ', readH2: (n: string) => n ? `${n} की कुंडली का अर्थ` : 'आपकी कुंडली का अर्थ',
     readingEyebrow: 'आपका कुंडली फल', readingH2: 'आपकी कुंडली, सरल भाषा में',
-    readingNote: 'जीवन के हर क्षेत्र का फल — पारंपरिक मार्गदर्शन, निश्चितता के दावे के बिना।',
+    readingNote: 'ज़िंदगी के हर हिस्से का फल — पुरानी परंपरा से सलाह, पक्का होने के दावे के बिना।',
     readingLoading: 'आपका फल तैयार हो रहा है…',
     readingFailed: 'लिखित फल अभी लोड नहीं हो सका, पर ऊपर आपकी पूरी कुंडली तैयार है। थोड़ी देर बाद फिर कोशिश करें।',
     readingLangNote: null as React.ReactNode,
     remediesEyebrow: 'दोष और उपाय', remediesH2: 'आपकी कुंडली क्या दिखाती है — और आप क्या कर सकते हैं',
-    remediesNote: 'शांत, सरल व्याख्या और वैकल्पिक पारंपरिक उपाय — पहले मुफ़्त उपाय। कुछ भी अनिवार्य या गारंटीशुदा नहीं।',
+    remediesNote: 'शांत, आसान भाषा में मतलब और पुराने उपाय, जो करना आपकी मर्ज़ी है — पहले मुफ़्त उपाय। कुछ भी ज़रूरी या गारंटी वाला नहीं।',
     aheadEyebrow: 'समय', aheadH2: 'आगे क्या है',
-    advanced: 'ज्योतिषियों के लिए: पूरा तकनीकी विवरण',
+    advanced: 'ज्योतिषियों के लिए: पूरी तकनीकी जानकारी',
     advancedNote: '16 वर्ग कुंडलियाँ, KP, जैमिनी, भाव चलित, अवकहड़ा, योगिनी दशा, अष्टकवर्ग (अंग्रेज़ी में)',
     tuBanner: <>जन्म समय के बिना आपका <strong>लग्न</strong> नहीं जाना जा सकता — यह लगभग हर दो घंटे में बदलता है। इसलिए यह आपकी <strong>चंद्र कुंडली</strong> है: भाव आपकी चंद्र राशि से गिने गए हैं, जैसा शास्त्र में इसी स्थिति के लिए बताया गया है। यहाँ दिखाई गई हर बात सही है; जो भाग समय पर निर्भर हैं (लग्न, लग्न से भाव, दशा की तारीखें, वर्ग कुंडलियाँ, लिखित फल) उन्हें अनुमान से नहीं भरा, छिपा दिया है। जन्म समय मिल जाए (जन्म प्रमाण-पत्र, अस्पताल, परिवार) तो भरें — पूरी कुंडली दिख जाएगी।</>,
     tuMoonCertain: (r: string) => `आपकी चंद्र राशि पूरे दिन ${r} रही — यह जन्म समय पर निर्भर नहीं है।`,
@@ -400,7 +400,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               <h1 className="kundali-h1">{META.h1}</h1>
             </div>
             {hi ? (
-              <p className="kundali-lead">अपनी लग्न कुंडली, चंद्र कुंडली, ग्रह स्थिति, नक्षत्र, महादशा, मांगलिक और साढ़ेसाती — सब एक जगह, मुफ़्त, सटीक निरयण (लाहिड़ी) गणना से। उपाय भी मुफ़्त। <a className="underline" href="/kundali/">Kundli in English</a></p>
+              <p className="kundali-lead">अपनी लग्न कुंडली, चंद्र कुंडली, ग्रह स्थिति, नक्षत्र, महादशा, मांगलिक और साढ़ेसाती — सब एक जगह, मुफ़्त, सही निरयण (लाहिड़ी) हिसाब से। उपाय भी मुफ़्त। <a className="underline" href="/kundali/">Kundli in English</a></p>
             ) : <p className="kundali-lead">Your Vedic birth chart — planetary positions, <TermTip id="lagna">Lagna</TermTip>, <TermTip id="nakshatra">Nakshatra</TermTip> and <TermTip id="dasha">Dasha</TermTip>, in accurate sidereal (<TermTip id="ayanamsa">Lahiri</TermTip>) astronomy. Free. Prefer Hindi? <a className="underline" href="/hi/kundali/">हिंदी में कुंडली</a></p>}
           </div>
 
@@ -412,30 +412,30 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               <label data-testid="kundali-notify-optin" className="check" style={{ fontSize: 13 }}>
                 <input type="checkbox" checked={!!profile?.notifyOptIn}
                   onChange={e => save(mergeProfile(profile, { notifyOptIn: e.target.checked }))} />
-                {hi ? '🔔 मेरी कुंडली की आने वाली घटनाओं (दशा बदलाव, साढ़ेसाती, अनुकूल समय) की सूचना ऐप में दें' : '🔔 Notify me in-app about upcoming events in my chart (Dasha changes, Sade Sati, favourable windows)'}
+                {hi ? '🔔 मेरी कुंडली की आने वाली बातों (दशा बदलना, साढ़ेसाती, अच्छा समय) की सूचना ऐप में दें' : '🔔 Notify me in-app about upcoming events in my chart (Dasha changes, Sade Sati, favourable windows)'}
               </label>
             </div>
           )}
 
           {loaded && usingSaved && (
             <div data-testid="saved-profile-banner" className="result-annotation" style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span>{hi ? '★ आपका सहेजा हुआ जन्म विवरण इस्तेमाल हो रहा है — ' : '★ Using your saved birth details — '}<strong>{profile!.dob}</strong>, {profile!.time}, {profile!.city.name}</span>
+              <span>{hi ? '★ आपकी सेव की हुई जन्म की जानकारी इस्तेमाल हो रही है — ' : '★ Using your saved birth details — '}<strong>{profile!.dob}</strong>, {profile!.time}, {profile!.city.name}</span>
               <button data-testid="use-different-details" type="button" className="text-button"
                 onClick={() => { setUsingDifferent(true); setSaveChecked(false); setData(null); autoRan.current = true; }}>
-                {hi ? 'दूसरा विवरण डालें' : 'Use different details'}
+                {hi ? 'दूसरी जानकारी डालें' : 'Use different details'}
               </button>
             </div>
           )}
 
           {loaded && hasPartial && (
             <div data-testid="partial-profile-banner" className="result-annotation" style={{ marginTop: 16 }}>
-              {hi ? <>★ आपकी सहेजी जन्म तिथि (<strong>{profile!.dob}</strong>) भर दी गई है — पूरी कुंडली के लिए नीचे जन्म समय और स्थान जोड़ें।</> : <>★ We’ve filled in your saved birth date (<strong>{profile!.dob}</strong>) — just add your birth time and place below to see your full Kundali.</>}
+              {hi ? <>★ आपकी सेव की हुई जन्म तारीख़ (<strong>{profile!.dob}</strong>) भर दी गई है — पूरी कुंडली के लिए नीचे जन्म समय और स्थान जोड़ें।</> : <>★ We’ve filled in your saved birth date (<strong>{profile!.dob}</strong>) — just add your birth time and place below to see your full Kundali.</>}
             </div>
           )}
 
           {carried.full && (
             <div className="result-annotation" style={{ marginTop: 16 }}>
-              {hi ? '★ आपने अभी जो जन्म विवरण डाला, वही इस्तेमाल हो रहा है — ' : '★ Using the birth details you just entered — '}<strong>{carried.full.dob}</strong>{carried.full.time ? `, ${carried.full.time}` : ''}{carried.full.city.name ? `, ${carried.full.city.name}` : ''}{hi ? '। दोबारा डालने की ज़रूरत नहीं।' : '. No need to re-enter them.'}
+              {hi ? '★ आपने अभी जो जन्म की जानकारी डाली, वही इस्तेमाल हो रही है — ' : '★ Using the birth details you just entered — '}<strong>{carried.full.dob}</strong>{carried.full.time ? `, ${carried.full.time}` : ''}{carried.full.city.name ? `, ${carried.full.city.name}` : ''}{hi ? '। दोबारा डालने की ज़रूरत नहीं।' : '. No need to re-enter them.'}
             </div>
           )}
 
@@ -460,12 +460,12 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {c.trust}
             </p>
             <label data-testid="kundali-marital-status" className="small" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-              <span>{hi ? 'वैवाहिक स्थिति' : 'Marital status'} <span className="muted">{hi ? '(वैकल्पिक)' : '(optional)'}</span></span>
+              <span>{hi ? 'शादी हुई है?' : 'Marital status'} <span className="muted">{hi ? '(चाहें तो)' : '(optional)'}</span></span>
               <select value={maritalStatus} onChange={e => void changeMaritalStatus(e.target.value as MaritalStatusChoice)}
                 style={{ padding: '4px 8px', borderRadius: 8, border: `1px solid var(--line,${brandVar.line})`, background: 'var(--paper)', color: 'var(--ink)' }}>
-                {MARITAL_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{hi ? ({ 'not-said': 'नहीं बताना', single: 'अविवाहित', married: 'विवाहित' } as Record<string, string>)[o.value] ?? o.label : o.label}</option>)}
+                {MARITAL_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{hi ? ({ 'not-said': 'नहीं बताना', single: 'शादी नहीं हुई', married: 'शादी हो चुकी है' } as Record<string, string>)[o.value] ?? o.label : o.label}</option>)}
               </select>
-              <span className="muted" style={{ fontSize: 12 }}>{hi ? 'अगर आप विवाहित हैं, तो हम “विवाह का समय” की जगह साझेदारी की अवधियाँ दिखाते हैं।' : 'If you are married, we show partnership periods instead of “marriage windows”.'}</span>
+              <span className="muted" style={{ fontSize: 12 }}>{hi ? 'अगर आपकी शादी हो चुकी है, तो हम “शादी का समय” की जगह रिश्ते के अच्छे समय दिखाते हैं।' : 'If you are married, we show partnership periods instead of “marriage windows”.'}</span>
             </label>
           </div>
 
@@ -477,7 +477,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
           )}
           {/* Batch 8: dated claim backed by /accuracy. Dec 2026: moved under the form so the form is on the first phone screen. */}
           <div style={{ marginTop: 16 }}>
-            <TrustStrip claim={hi ? 'आपकी कुंडली, पेशेवर ज्योतिष सॉफ़्टवेयर जितनी सटीक गणना से। आपकी सटीक जन्म तिथि, समय और स्थान से बनी — कोई टेम्पलेट नहीं।' : "Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template."} href="/why-bornclock/" linkLabel={hi ? 'हम कैसे जाँचते हैं' : 'See how we test'} />
+            <TrustStrip claim={hi ? 'आपकी कुंडली, प्रोफ़ेशनल ज्योतिष सॉफ़्टवेयर जितने सही हिसाब से। आपकी असली जन्म तारीख़, समय और जगह से बनी — कोई टेम्पलेट नहीं।' : "Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template."} href="/why-bornclock/" linkLabel={hi ? 'हम कैसे जाँचते हैं' : 'See how we test'} />
           </div>
         </section>
 
@@ -514,7 +514,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   onChange={e => { void changeAyanamsa(e.target.value as AyanamsaId); }} className="border rounded px-2 py-1">
                   {AYANAMSA_OPTIONS.map(o => <option key={o.id} value={o.id}>{hi ? (AYANAMSA_HI[o.id] ?? o.label) : o.label}</option>)}
                 </select>
-                {ayLoading && <span className="text-muted-foreground">{hi ? 'दोबारा गणना हो रही है…' : 'Recalculating…'}</span>}
+                {ayLoading && <span className="text-muted-foreground">{hi ? 'फिर से हिसाब हो रहा है…' : 'Recalculating…'}</span>}
               </div>
               {data.ayanamsa && data.ayanamsa.id !== 'lahiri' && (
                 <p data-testid="kundali-ayanamsa-note" className="text-sm rounded-lg border border-amber-500/60 bg-amber-50 text-amber-900 p-2 mb-3">
@@ -526,7 +526,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               <span className="ml-2 align-middle"><TermTip id="northSouthChart" iconOnly lang={lang} /></span>
               {(data.warnings || []).some(w => w.code === 'POLAR_LATITUDE') && (
                 <div data-testid="kundali-polar-warning" className="rounded-xl border-2 border-amber-500/60 bg-amber-50 text-amber-900 p-4 text-sm" style={{ marginBottom: 12 }}>
-                  {hi ? <><strong>इस जन्म स्थान के बारे में:</strong> यह बहुत ऊँचे (ध्रुवीय) अक्षांश पर है, जहाँ लग्न और भावों की स्थिति खगोलीय रूप से भरोसेमंद नहीं होती। ग्रहों की राशियाँ, चंद्र राशि और जन्म नक्षत्र सही हैं, पर इस कुंडली के भावों को अनुमानित मानें।</>
+                  {hi ? <><strong>इस जन्म स्थान के बारे में:</strong> यह जगह बहुत ऊपर उत्तर/दक्षिण (ध्रुव के पास) है, जहाँ लग्न और भावों का हिसाब भरोसेमंद नहीं होता। ग्रहों की राशियाँ, चंद्र राशि और जन्म नक्षत्र सही हैं, पर इस कुंडली के भावों को अंदाज़न मानें।</>
                   : <><strong>A note about this birth location:</strong> it is at an extreme (polar) latitude where the
                   rising sign (Lagna) and house positions are astronomically unreliable. The planets’ signs, the Moon
                   sign and birth star remain accurate, but treat the houses in this chart as approximate.</>}
@@ -555,7 +555,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                     const md = (data as unknown as { doshas?: { mangalDosha?: { hasDosha: boolean; severityLabel?: string; cancelled?: boolean } } }).doshas?.mangalDosha;
                     if (!md) return null;
                     if (timeUnknown) return <div className="chart-stat" data-testid="kundali-manglik-stat"><small><TermTip id="manglik" lang={lang}>{c.manglik}</TermTip></small><strong className="mini-number">{c.tuManglik}</strong></div>;
-                    const v = hi ? (!md.hasDosha ? 'नहीं' : md.cancelled ? 'निरस्त' : `हाँ (${({ High: 'उच्च', Medium: 'मध्यम', Low: 'निम्न' } as Record<string, string>)[md.severityLabel ?? ''] ?? md.severityLabel})`) : !md.hasDosha ? 'No' : md.cancelled ? 'Cancelled' : `Yes (${md.severityLabel})`;
+                    const v = hi ? (!md.hasDosha ? 'नहीं' : md.cancelled ? 'दोष कट गया' : `हाँ (${({ High: 'ज़्यादा', Medium: 'मध्यम', Low: 'हल्का' } as Record<string, string>)[md.severityLabel ?? ''] ?? md.severityLabel})`) : !md.hasDosha ? 'No' : md.cancelled ? 'Cancelled' : `Yes (${md.severityLabel})`;
                     const note = !md.hasDosha ? 'Mars is not in a Manglik house from your Lagna or Moon.' : md.cancelled ? `Manglik by the rule (${md.severityLabel}), cancelled in your chart — details below.` : 'Worth checking in matching — details below.';
                     return <div className="chart-stat" data-testid="kundali-manglik-stat"><small><TermTip id="manglik" lang={lang}>{c.manglik}</TermTip></small><strong>{v}</strong>{!hi && <NumberNote testid="kundali-manglik-note">{note}</NumberNote>}</div>;
                   })()}
@@ -615,7 +615,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                     tz: String(lastLoc.current?.loc?.tz ?? ''), year: String(varshphalYear),
                     ...(lastLoc.current?.loc?.manualTimezone && lastLoc.current.loc.timezone ? { tzid: lastLoc.current.loc.timezone } : {}),
                     ...(displayName ? { name: displayName } : {}),
-                  }).toString()}`}>{hi ? `अपना ${varshphalYear} का वर्षफल देखें (वार्षिक फल, मुफ़्त) →` : `See your Varshphal for ${varshphalYear} (annual horoscope, free) →`}</Link>
+                  }).toString()}`}>{hi ? `अपना ${varshphalYear} का वर्षफल देखें (साल भर का फल, मुफ़्त) →` : `See your Varshphal for ${varshphalYear} (annual horoscope, free) →`}</Link>
                 </p>
               )}
             </section>

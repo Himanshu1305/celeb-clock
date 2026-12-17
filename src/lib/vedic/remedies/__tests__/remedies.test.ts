@@ -117,7 +117,7 @@ describe('Gemstone caution (consistent with /gemstones)', () => {
     expect(GEM_CAUTION.en).toMatch(/under 18/);
     expect(GEM_CAUTION.en).toMatch(/substitute/);
     expect(GEM_CAUTION.en).toMatch(/trial/);
-    expect(GEM_CAUTION.hi).toMatch(/18 वर्ष/);
+    expect(GEM_CAUTION.hi).toMatch(/18 साल/);
   });
   it('no gemstone is suggested for a baby (Mool) or for a matching dosha', () => {
     for (const k of ['mool', 'nadi', 'bhakoot', 'gana']) expect(remedyByKey(k)!.gemstone.planet).toBeNull();

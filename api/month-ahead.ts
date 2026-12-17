@@ -61,7 +61,7 @@ const GRADE_LINE: Record<MonthAhead['grade'], string> = {
 };
 
 const GRADE_LINE_HI: Record<MonthAhead['grade'], string> = {
-  strong: 'प्रबल सहयोग वाला महीना', moderate: 'स्थिर, सहायक महीना', mild: 'शांत, स्थिर करने वाला महीना', testing: 'सावधानी का महीना',
+  strong: 'बहुत अच्छा महीना', moderate: 'ठीक-ठाक, साथ देने वाला महीना', mild: 'शांत, ठहराव वाला महीना', testing: 'संभलकर चलने का महीना',
 };
 
 export function monthAheadHtml(ma: MonthAhead, name: string | undefined, unsubUrl: string, currencyIndia = true, lang: 'en' | 'hi' = 'en'): string {
@@ -192,9 +192,9 @@ function monthAheadHtmlHi(ma: MonthAhead, name: string | undefined, unsubUrl: st
       <ul style="padding-left:18px;margin:0 0 12px">${ma.transits.map(t => li(t.text)).join('')}</ul>
       ${ma.sadeSati ? `<p style="margin:0 0 12px">${escapeHtml(ma.sadeSati)}</p>` : ''}
       ${ma.sky.length ? `<h2 style="font-size:17px;margin:16px 0 6px;color:#103A5C">ध्यान रखने वाली तारीख़ें</h2><ul style="padding-left:18px;margin:0 0 12px">${ma.sky.map(li).join('')}</ul>` : ''}
-      <p style="margin:18px 0 0;font-size:15px">${yr} के सभी महीने एक साथ चाहिए — करियर, धन और रिश्तों के सबसे अच्छे महीने, और सावधानी वाले महीने? <a href="${BASE_URL}/hi/year-ahead-report/" style="color:#103A5C;font-weight:700">${yr} वार्षिक रिपोर्ट देखें</a> (${currencyIndia ? paidPriceLabel('year_report', 'INR') : paidPriceLabel('year_report', 'USD')}, एक बार)।</p>
-      <p style="margin:12px 0 0;font-size:13px;color:#6b7280">आपकी जन्म कुंडली से गणना: विषय और समय, कभी तय घटनाएँ नहीं। उपाय हमेशा <a href="${BASE_URL}/hi/kundali/" style="color:#6b7280">आपके कुंडली पेज</a> पर मुफ़्त हैं।</p>
-      <p style="font-size:12px;color:#9DB0BF;margin-top:22px;text-align:center">आपने BornClock से महीने में एक बार यह ईमेल भेजने को कहा था। <a href="${unsubUrl}" style="color:#9DB0BF">सदस्यता बंद करें</a>।</p>
+      <p style="margin:18px 0 0;font-size:15px">${yr} के सभी महीने एक साथ चाहिए — करियर, पैसे और रिश्तों के सबसे अच्छे महीने, और संभलकर चलने वाले महीने? <a href="${BASE_URL}/hi/year-ahead-report/" style="color:#103A5C;font-weight:700">${yr} सालाना रिपोर्ट देखें</a> (${currencyIndia ? paidPriceLabel('year_report', 'INR') : paidPriceLabel('year_report', 'USD')}, एक बार)।</p>
+      <p style="margin:12px 0 0;font-size:13px;color:#6b7280">आपकी जन्म कुंडली से हिसाब: विषय और समय, कभी तय घटनाएँ नहीं। उपाय हमेशा <a href="${BASE_URL}/hi/kundali/" style="color:#6b7280">आपके कुंडली पेज</a> पर मुफ़्त हैं।</p>
+      <p style="font-size:12px;color:#9DB0BF;margin-top:22px;text-align:center">आपने BornClock से महीने में एक बार यह ईमेल भेजने को कहा था। <a href="${unsubUrl}" style="color:#9DB0BF">ईमेल बंद करें</a>।</p>
     </div>
   </div></body></html>`;
 }

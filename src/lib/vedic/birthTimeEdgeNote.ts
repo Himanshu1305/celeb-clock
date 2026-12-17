@@ -37,6 +37,6 @@ export function birthTimeEdgeNoteHi(e0: BirthTimeEdge): string {
   const e = { ...e0, current: nameHi(e0.point, e0.current), alternative: nameHi(e0.point, e0.alternative) };
   const way = `${Math.abs(e.minutes)} मिनट ${e.minutes < 0 ? 'पहले' : 'बाद'}`;
   const what = e.point === 'Lagna' ? 'आपका लग्न' : e.point === 'MoonRashi' ? 'आपकी चंद्र राशि' : 'आपका जन्म नक्षत्र';
-  if (e.point === 'Lagna' && e.window === 15) return `${what} ${e.current} और ${e.alternative} की सीमा के काफ़ी पास है — जन्म समय लगभग ${way} होता तो यह ${e.alternative} होता। अगर आपका जन्म समय अनुमानित है, तो जन्म प्रमाणपत्र का समय देख लें।`;
+  if (e.point === 'Lagna' && e.window === 15) return `${what} ${e.current} और ${e.alternative} की सीमा के काफ़ी पास है — जन्म समय लगभग ${way} होता तो यह ${e.alternative} होता। अगर आपको जन्म का सही समय पक्का नहीं पता, तो जन्म प्रमाणपत्र का समय देख लें।`;
   return `${what} ${e.current} और ${e.alternative} की सीमा के पास है — जन्म समय कुछ मिनट अलग हो तो यह ${e.alternative} हो सकता है। जन्म प्रमाणपत्र का समय देख लें। (यह लगभग ${way} के जन्म समय पर बदलता है।)`;
 }

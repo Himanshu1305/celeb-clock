@@ -33,7 +33,7 @@ interface Props {
 // user must actively confirm/change even when we pre-fill from IP geolocation.
 const L = {
   en: { title: 'Where are you based?', desc: 'We need this for your GST tax invoice. Please confirm — it\'s a legal declaration of your place of supply.', india: '🇮🇳 India', outside: '🌍 Outside India', state: 'Your state / UT', statePh: 'Select your state', country: 'Your country', countryPh: 'Select your country', export: 'Export supply — zero-rated under LUT, no GST charged.', go: 'Continue to payment' },
-  hi: { title: 'आप कहाँ रहते हैं?', desc: 'यह आपके GST टैक्स इनवॉइस के लिए ज़रूरी है। कृपया पुष्टि करें — यह आपकी आपूर्ति-स्थान की क़ानूनी घोषणा है।', india: '🇮🇳 भारत', outside: '🌍 भारत से बाहर', state: 'आपका राज्य / केंद्र शासित प्रदेश', statePh: 'अपना राज्य चुनें', country: 'आपका देश', countryPh: 'अपना देश चुनें', export: 'निर्यात आपूर्ति — LUT के तहत शून्य-दर, कोई GST नहीं।', go: 'भुगतान के लिए आगे बढ़ें' },
+  hi: { title: 'आप कहाँ रहते हैं?', desc: 'यह आपके GST टैक्स इनवॉइस के लिए ज़रूरी है। कृपया पुष्टि करें — यह आपकी आपूर्ति-स्थान की क़ानूनी घोषणा है।', india: '🇮🇳 भारत', outside: '🌍 भारत से बाहर', state: 'आपका राज्य / केंद्र शासित प्रदेश', statePh: 'अपना राज्य चुनें', country: 'आपका देश', countryPh: 'अपना देश चुनें', export: 'निर्यात आपूर्ति — LUT के तहत शून्य-दर, कोई GST नहीं।', go: 'पेमेंट के लिए आगे बढ़ें' },
 };
 
 export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel, priceForCurrency, lang = 'en' }: Props) {

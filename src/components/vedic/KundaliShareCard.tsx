@@ -54,7 +54,7 @@ export default function KundaliShareCard({ data, chartStyle, birth, shareText, w
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       window.open(whatsappHref, '_blank', 'noopener');
-      setStatus(hi ? 'छवि सेव हो गई — इसे WhatsApp में जोड़ें (आपके लिंक वाला संदेश तैयार है)।' : 'Image saved — attach it in WhatsApp (the message with your link is ready).');
+      setStatus(hi ? 'छवि सेव हो गई — इसे WhatsApp में जोड़ें (आपके लिंक वाला मैसेज तैयार है)।' : 'Image saved — attach it in WhatsApp (the message with your link is ready).');
     } catch {
       setStatus(hi ? 'इस डिवाइस पर छवि नहीं बन सकी। आप फिर भी WhatsApp पर शेयर कर सकते हैं।' : 'Could not create the image on this device. You can still use "Share on WhatsApp".');
     } finally {

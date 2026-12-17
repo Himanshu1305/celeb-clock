@@ -31,9 +31,9 @@ import { planetHi, rangeHi, monYearHi } from '@/lib/vedic/reportHi';
 const AREA_HI: Record<string, { label: string; note: string }> = {
   career: { label: 'करियर और काम', note: 'दसवें भाव के स्वामी और दसवें भाव में बैठे ग्रहों की दशाएँ।' },
   relationships: { label: 'रिश्ते', note: 'सातवें भाव के स्वामी, शुक्र और गुरु की दशाएँ।' },
-  home: { label: 'घर और संपत्ति', note: 'चौथे भाव के स्वामी और चौथे भाव में बैठे ग्रहों की दशाएँ।' },
+  home: { label: 'घर और प्रॉपर्टी', note: 'चौथे भाव के स्वामी और चौथे भाव में बैठे ग्रहों की दशाएँ।' },
   health: { label: 'सेहत और ऊर्जा', note: 'लग्नेश, छठे भाव के स्वामी और सूर्य की दशाएँ।' },
-  travel: { label: 'यात्रा और स्थान-परिवर्तन', note: 'तीसरे, नौवें और बारहवें भाव के स्वामियों की दशाएँ।' },
+  travel: { label: 'यात्रा और जगह बदलना', note: 'तीसरे, नौवें और बारहवें भाव के स्वामियों की दशाएँ।' },
 };
 const HORIZON_HI: Record<string, string> = { 'Right now': 'अभी', 'In 1 month': '1 महीने बाद', 'In 6 months': '6 महीने बाद', 'In 1 year': '1 साल बाद' };
 
@@ -58,13 +58,13 @@ function AreaCard({ area, timeline, nowMs, married, hi }: { area: LifeArea; time
   const marriedRel = isRel && married;
   if (hi) return (
     <div data-testid={`whatsahead-area-${area.key}`} data-significators={area.significators.join(',')} style={{ border: `1px solid var(--line, ${brandVar.line})`, borderRadius: 10, padding: '12px 14px' }}>
-      <div style={{ fontWeight: 700, color: 'var(--ink)' }}>{marriedRel ? 'रिश्ता और साझेदारी' : AREA_HI[area.key]?.label ?? area.label}</div>
+      <div style={{ fontWeight: 700, color: 'var(--ink)' }}>{marriedRel ? 'रिश्ता और पार्टनरशिप' : AREA_HI[area.key]?.label ?? area.label}</div>
       <p style={{ fontSize: 12, color: `var(--muted,${ui.mutedFallback})`, margin: '4px 0 8px' }}>{AREA_HI[area.key]?.note ?? area.note}</p>
-      {current && <div style={{ fontSize: 13, color: 'var(--ink)' }}><strong style={{ color: 'var(--accent-text)' }}>अभी सक्रिय:</strong> {planetHi(current.planet)} की अवधि, {rangeHi(current)}</div>}
-      {upcoming && <div style={{ fontSize: 13, color: 'var(--ink)', marginTop: 2 }}><strong>{marriedRel ? 'साझेदारी पर केंद्रित अगली अवधि:' : 'अगला अनुकूल समय:'}</strong> {planetHi(upcoming.planet)} की अवधि, {rangeHi(upcoming)}</div>}
-      {!current && !upcoming && <div style={{ fontSize: 13, color: `var(--muted,${ui.mutedFallback})` }}>आगे कोई ख़ास प्रबल समय-खिड़की नहीं है — शांत दौर भी मायने रखते हैं।</div>}
-      {marriedRel && <p data-testid="whatsahead-married-note" style={{ fontSize: 11.5, color: `var(--muted,${ui.mutedFallback})`, marginTop: 8, fontStyle: 'italic' }}>आप विवाहित हैं, इसलिए ये अवधियाँ आपके <strong>मौजूदा रिश्ते</strong> के लिए पढ़ी जाती हैं — ऐसे समय जो पारंपरिक रूप से सामंजस्य, साझा फ़ैसलों और पारिवारिक जीवन पर ज़ोर देते हैं। ये नए विवाह के बारे में नहीं हैं, और निश्चित भी नहीं।</p>}
-      {isRel && !married && <p style={{ fontSize: 11.5, color: `var(--muted,${ui.mutedFallback})`, marginTop: 8, fontStyle: 'italic' }}>ये रिश्तों के लिए <strong>पारंपरिक रूप से अनुकूल समय-खिड़कियाँ</strong> हैं — बढ़ी हुई संभावना के दौर, कोई तय तारीख़ या निश्चितता नहीं। ज्योतिष यह वादा नहीं कर सकता कि कुछ होगा या ठीक कब होगा; इन्हें बस "योजना तैयार रखने लायक" समझें।</p>}
+      {current && <div style={{ fontSize: 13, color: 'var(--ink)' }}><strong style={{ color: 'var(--accent-text)' }}>अभी असर में:</strong> {planetHi(current.planet)} की अवधि, {rangeHi(current)}</div>}
+      {upcoming && <div style={{ fontSize: 13, color: 'var(--ink)', marginTop: 2 }}><strong>{marriedRel ? 'रिश्ते के लिए अगला अच्छा समय:' : 'अगला अच्छा समय:'}</strong> {planetHi(upcoming.planet)} की अवधि, {rangeHi(upcoming)}</div>}
+      {!current && !upcoming && <div style={{ fontSize: 13, color: `var(--muted,${ui.mutedFallback})` }}>आगे कोई ख़ास बड़ा मौका नहीं दिखता — शांत दौर भी मायने रखते हैं।</div>}
+      {marriedRel && <p data-testid="whatsahead-married-note" style={{ fontSize: 11.5, color: `var(--muted,${ui.mutedFallback})`, marginTop: 8, fontStyle: 'italic' }}>आपकी शादी हो चुकी है, इसलिए ये समय आपके <strong>मौजूदा रिश्ते</strong> के लिए पढ़े जाते हैं — ऐसे समय जो परंपरा से तालमेल, मिलकर लिए फ़ैसलों और परिवार की ज़िंदगी पर ज़ोर देते हैं। ये नई शादी के बारे में नहीं हैं, और पक्के भी नहीं।</p>}
+      {isRel && !married && <p style={{ fontSize: 11.5, color: `var(--muted,${ui.mutedFallback})`, marginTop: 8, fontStyle: 'italic' }}>ये रिश्तों के लिए <strong>परंपरा के हिसाब से अच्छे मौके</strong> हैं — ऐसे दौर जब चांस ज़्यादा होते हैं, कोई तय तारीख़ या पक्की बात नहीं। ज्योतिष यह वादा नहीं कर सकता कि कुछ होगा या ठीक कब होगा; इन्हें बस "तैयारी रखने लायक" समझें।</p>}
     </div>
   );
   return (
@@ -143,7 +143,7 @@ export function WhatsAhead({ lagnaSignIndex, planets, dashaTimeline, free, marit
       {open && isFree && (
         <div style={{ marginTop: 10 }}>
           <p style={{ fontSize: 12.5, color: `var(--muted,${ui.mutedFallback})`, margin: '0 0 10px' }}>
-            {hi ? <>ऊपर दिखाई गई वही विंशोत्तरी दशाएँ, इस हिसाब से कि वे किसे छूती हैं और कब। ये पारंपरिक समय-<em>खिड़कियाँ</em> हैं — आगे के लिए मार्गदर्शन, कभी गारंटी नहीं।</> : <>The same Vimshottari periods shown above, organised by what they touch and when. These are classical
+            {hi ? <>ऊपर दिखाई गई वही विंशोत्तरी दशाएँ, इस हिसाब से कि वे किसे छूती हैं और कब। ये पारंपरिक समय-<em>खिड़कियाँ</em> हैं — आगे के लिए सलाह, कभी गारंटी नहीं।</> : <>The same Vimshottari periods shown above, organised by what they touch and when. These are classical
             timing <em>windows</em> — forward-looking guidance, never guarantees.</>}
           </p>
           <div role="tablist" aria-label="What's ahead views" style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
@@ -164,7 +164,7 @@ export function WhatsAhead({ lagnaSignIndex, planets, dashaTimeline, free, marit
               {horizons.map(h => (
                 <div key={h.label} data-testid={`whatsahead-horizon-${h.label.replace(/\s+/g, '-').toLowerCase()}`} style={{ border: `1px solid var(--line,${brandVar.line})`, borderRadius: 10, padding: '10px 14px', fontSize: 13, color: 'var(--ink)' }}>
                   <strong>{hi ? HORIZON_HI[h.label] ?? h.label : h.label}:</strong>{' '}
-                  {hi ? (h.maha ? `${planetHi(h.maha)} महादशा${h.antar ? ` · ${planetHi(h.antar)} अंतर्दशा` : ''}${h.pratyantar ? ` · ${planetHi(h.pratyantar)} प्रत्यंतर` : ''}${h.sookshma ? ` · ${planetHi(h.sookshma)} सूक्ष्म` : ''}` : 'गणना की गई अवधि से आगे') : h.maha
+                  {hi ? (h.maha ? `${planetHi(h.maha)} महादशा${h.antar ? ` · ${planetHi(h.antar)} अंतर्दशा` : ''}${h.pratyantar ? ` · ${planetHi(h.pratyantar)} प्रत्यंतर` : ''}${h.sookshma ? ` · ${planetHi(h.sookshma)} सूक्ष्म` : ''}` : 'हमारे हिसाब की सीमा से आगे') : h.maha
                     ? <>{h.maha} Mahadasha{h.antar ? ` · ${h.antar} Antardasha` : ''}{h.pratyantar ? ` · ${h.pratyantar} Pratyantar` : ''}{h.sookshma ? ` · ${h.sookshma} Sookshma` : ''}</>
                     : 'beyond the computed timeline'}
                 </div>
@@ -181,7 +181,7 @@ export function WhatsAhead({ lagnaSignIndex, planets, dashaTimeline, free, marit
           )}
 
           <p style={{ fontSize: 11, color: `var(--muted,${ui.mutedFallback})`, marginTop: 10 }}>
-            {hi ? 'ये वही विंशोत्तरी अवधियाँ हैं जो पूरी कुंडली में इस्तेमाल होती हैं। सटीक दिन नहीं, महीनों की सीमा के रूप में दिखाई गई हैं।' : 'Windows are the same computed Vimshottari periods used throughout your chart. Shown as month ranges, not exact days.'}
+            {hi ? 'ये वही विंशोत्तरी दौर हैं जो पूरी कुंडली में इस्तेमाल होते हैं। सही दिन नहीं, महीनों के रूप में दिखाए गए हैं।' : 'Windows are the same computed Vimshottari periods used throughout your chart. Shown as month ranges, not exact days.'}
           </p>
         </div>
       )}

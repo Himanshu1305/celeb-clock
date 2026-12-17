@@ -10,7 +10,7 @@ import { buildPeriodForecast, lordPlacements, type ForecastPeriod, type MahaPeri
 type Tab = 'yearly' | 'quarterly' | 'monthly';
 const gradeColor = (g: string) => g === 'strong' ? 'text-emerald-700' : g === 'moderate' ? 'text-brand-purple' : g === 'testing' ? 'text-red-700' : 'text-amber-600';
 
-const GRADE_HI: Record<string, string> = { strong: 'प्रबल', moderate: 'मध्यम', mild: 'धीमा', testing: 'कठिन' };
+const GRADE_HI: Record<string, string> = { strong: 'बहुत अच्छा', moderate: 'मध्यम', mild: 'धीमा', testing: 'कठिन' };
 
 function PeriodCard({ p, hi }: { p: ForecastPeriod; hi?: boolean }) {
   return (
@@ -47,7 +47,7 @@ export function PeriodForecast({ dashaTimeline, lagnaSignIndex, planets, lang = 
 
   return (
     <div data-testid="period-forecast" className="rounded-xl border border-brand-purple/30 p-4 mt-6">
-      <div className="font-semibold text-foreground mb-1">{hi ? 'आपका फल, अवधि-दर-अवधि' : 'Your predictions, period by period'}</div>
+      <div className="font-semibold text-foreground mb-1">{hi ? 'आपका फल, दौर-दर-दौर' : 'Your predictions, period by period'}</div>
       <p className="text-xs text-muted-foreground mb-3">{forecast.note}</p>
       <div className="inline-flex rounded-lg border border-border overflow-hidden mb-3 text-sm" role="group" aria-label="Forecast period">
         {(['yearly', 'quarterly', 'monthly'] as Tab[]).map(t => (

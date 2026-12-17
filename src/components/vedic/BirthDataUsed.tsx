@@ -19,7 +19,7 @@ export function BirthDataUsed({ place, basis, testid = 'birth-data-used', showLa
   const hi = lang === 'hi';
   return (
     <div data-testid={testid} className="rounded-xl border border-border p-4 text-sm space-y-1">
-      <div className="font-semibold text-foreground">{hi ? 'इस्तेमाल किया गया जन्म विवरण' : 'Birth data used'}</div>
+      <div className="font-semibold text-foreground">{hi ? 'इस्तेमाल की गई जन्म की जानकारी' : 'Birth data used'}</div>
       <div><span className="text-muted-foreground">{hi ? 'स्थान:' : 'Place:'}</span> <span data-testid={`${testid}-place`}>{place || '—'}</span></div>
       <div>
         <span className="text-muted-foreground">{hi ? 'समय क्षेत्र:' : 'Time zone:'}</span>{' '}
@@ -39,7 +39,7 @@ export function BirthDataUsed({ place, basis, testid = 'birth-data-used', showLa
       {!hi && basis.notes.filter(n => showLagna || !n.startsWith('Lagna')).map((n, i) => (
         <p key={i} data-testid={`${testid}-note`} className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">{n}</p>
       ))}
-      <p data-testid={`${testid}-method`} className="text-xs text-muted-foreground">{hi ? 'निरयण (लाहिड़ी अयनांश) गणना, आपके जन्म स्थान के सटीक स्थानीय समय से।' : basis.method}</p>
+      <p data-testid={`${testid}-method`} className="text-xs text-muted-foreground">{hi ? 'निरयण (लाहिड़ी अयनांश) हिसाब, आपकी जन्म की जगह के सही लोकल समय से।' : basis.method}</p>
     </div>
   );
 }
