@@ -25,7 +25,7 @@ import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/
 import { selectReflectionQuestions } from '../src/lib/vedic/reflection.js';
 import { rephraseHarmfulPredictions } from '../src/lib/vedic/harmfulPredictions.js';
 import { normaliseMaritalStatus } from '../src/lib/vedic/chatNowContext.js';
-import { checkHindiReading, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
+import { checkHindiReading, replaceIdioms, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
 
 const GEMINI_MODEL = 'gemini-flash-latest';
 
@@ -152,13 +152,22 @@ async function translateReading(reading: Record<string, string>, extra = ''): Pr
 export async function hindiReadingFor(payload: { reading: Record<string, string> | null; facts: any }, translate = translateReading): Promise<{ reading: Record<string, string>; checked: number } | null> {
   if (!payload.reading) return null;
   let extra = '';
+  let last: Record<string, string> | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const hi = await translate(payload.reading, extra);
       const chk = checkHindiReading(hi as any, payload.reading as any, payload.facts);
       if (chk.ok) return { reading: hi, checked: chk.checked };
+      last = hi;
       extra = ` Fix these problems from the last attempt: ${chk.problems.slice(0, 6).join('; ')}.`;
     } catch { /* retry once */ }
+  }
+  // Last resort for wording only: swap any idiom left for its plain phrase, then re-check.
+  // Accuracy, year and safety checks still have to pass — otherwise English is shown.
+  if (last) {
+    const plain = replaceIdioms(last);
+    const chk = checkHindiReading(plain as any, payload.reading as any, payload.facts);
+    if (chk.ok) return { reading: plain, checked: chk.checked };
   }
   return null;
 }
@@ -305,7 +314,7 @@ async function handler(request, env?) {
     const withHindi = async (p: any, cacheState: string) => {
       const out = { ...p, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
       if (!wantHi || p.degraded || !p.reading) return json(out);
-      const hiKey = `${cacheKey}:hi3`; // :hi3 = plain spoken Hindi, no idioms (Dec 2026)
+      const hiKey = `${cacheKey}:hi4`; // :hi4 = plain spoken Hindi, idioms checked and replaced (Dec 2026)
       const cachedHi = await getCached(sb, hiKey);
       if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, lang: 'hi' });
       const hi = await hindiReadingFor(p).catch(() => null);

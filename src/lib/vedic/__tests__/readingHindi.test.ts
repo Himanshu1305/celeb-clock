@@ -61,3 +61,23 @@ describe('Hindi reading pipeline (fake translator)', () => {
     expect(out).toBeNull();
   });
 });
+
+describe('Hindi reading: idioms', () => {
+  it('flags idioms so the translator retries', async () => {
+    const { checkHindiReading } = await import('../readingHindi');
+    const r = checkHindiReading({ ...en, snapshot: 'यह कुंडली ज़मीन से जुड़ी और बरकत देने वाली है। 2027 से मेहनत रंग लाती है।' } as any, en as any, facts);
+    expect(r.ok).toBe(false);
+    expect(r.problems.join()).toMatch(/रंग लाना/);
+  });
+  it('replaces a leftover idiom with a plain phrase instead of falling back to English', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const idiom = { ...en, snapshot: 'गुरु ग्यारहवें भाव में है। 2027 से प्लानिंग रंग लाती है।' };
+    const out = await hindiReadingFor({ reading: { ...en }, facts }, async () => idiom);
+    expect(out?.reading.snapshot).toBe('गुरु ग्यारहवें भाव में है। 2027 से प्लानिंग फल देती है।');
+  });
+  it('still falls back to English when a fact is wrong, idioms or not', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const wrong = { ...en, snapshot: 'गुरु दसवें भाव में है। 2027 से मेहनत रंग लाती है।' };
+    expect(await hindiReadingFor({ reading: { ...en }, facts }, async () => wrong)).toBeNull();
+  });
+});
