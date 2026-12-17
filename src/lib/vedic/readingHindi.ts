@@ -1,0 +1,99 @@
+/**
+ * Dec 2026 — the written reading in Hindi.
+ *
+ * How it stays accurate: the reading is first generated and verified in English (the
+ * existing accuracy checker), then translated, and the Hindi text is checked again here
+ * before it is shown:
+ *   1. Every planet→house and planet→sign claim written in Devanagari is checked against
+ *      the chart (same rules as the English checker; Moon-relative counting is skipped).
+ *   2. No year may appear that the English reading did not contain, and every year the
+ *      English reading named must survive translation.
+ *   3. Safety: no death/accident/certainty words in Hindi.
+ * If any check fails, the page keeps the English reading (never an unchecked Hindi one).
+ */
+import { READING_SECTION_KEYS, type GeneratedReading } from './readingPrompts';
+
+const PLANET_HI_ALT: Record<string, string[]> = {
+  Sun: ['सूर्य'], Moon: ['चंद्रमा', 'चन्द्रमा', 'चंद्र', 'चन्द्र'], Mars: ['मंगल'], Mercury: ['बुध'],
+  Jupiter: ['बृहस्पति', 'गुरु'], Venus: ['शुक्र'], Saturn: ['शनि'], Rahu: ['राहु'], Ketu: ['केतु'],
+};
+const PLANET_OF: Array<[RegExp, string]> = Object.entries(PLANET_HI_ALT).flatMap(([en, alts]) => alts.map(a => [new RegExp(`^${a}`), en] as [RegExp, string]));
+const PLANET_ALT = Object.values(PLANET_HI_ALT).flat().join('|');
+const SIGN_HI_ALT = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ|कुम्भ', 'मीन'];
+const SIGN_EN = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
+const HOUSE_WORDS: Array<[string, number]> = [
+  ['पहले', 1], ['प्रथम', 1], ['पहला', 1], ['दूसरे', 2], ['द्वितीय', 2], ['दूसरा', 2], ['तीसरे', 3], ['तृतीय', 3], ['तीसरा', 3],
+  ['चौथे', 4], ['चतुर्थ', 4], ['चौथा', 4], ['पाँचवें', 5], ['पांचवें', 5], ['पंचम', 5], ['पाँचवाँ', 5], ['पांचवां', 5],
+  ['छठे', 6], ['षष्ठ', 6], ['छठा', 6], ['सातवें', 7], ['सप्तम', 7], ['सातवाँ', 7], ['सातवां', 7],
+  ['आठवें', 8], ['अष्टम', 8], ['आठवाँ', 8], ['आठवां', 8], ['नौवें', 9], ['नवें', 9], ['नवम', 9], ['नौवाँ', 9], ['नौवां', 9],
+  ['दसवें', 10], ['दशम', 10], ['दसवाँ', 10], ['दसवां', 10], ['ग्यारहवें', 11], ['एकादश', 11], ['ग्यारहवाँ', 11], ['ग्यारहवां', 11],
+  ['बारहवें', 12], ['द्वादश', 12], ['बारहवाँ', 12], ['बारहवां', 12],
+];
+const HOUSE_ALT = [...HOUSE_WORDS.map(([w]) => w), '\\d{1,2}(?:वें|वाँ|वां|वे)'].join('|');
+const houseNum = (w: string) => HOUSE_WORDS.find(([x]) => x === w)?.[1] ?? (Number(w.match(/\d+/)?.[0]) || 0);
+const signIdx = (w: string) => SIGN_HI_ALT.findIndex(a => new RegExp(`^(?:${a})$`).test(w));
+const planetOf = (w: string) => PLANET_OF.find(([re]) => re.test(w))?.[1] ?? '';
+/** Characters that may sit between a planet and its house/sign without another planet in between. */
+const GAP = `(?:(?!${PLANET_ALT}).){0,30}?`;
+
+export interface HindiFacts {
+  planets: Array<{ planet: string; sign: string; house: number }>;
+  divisional?: { d9?: Record<string, string>; d10?: Record<string, string>; d60?: Record<string, string> };
+}
+export interface HindiCheck { ok: boolean; problems: string[]; checked: number }
+
+const RED_FLAGS_HI = /मृत्यु|मौत|मरने|मर जा|दुर्घटना होगी|आत्महत्या|कैंसर|अवश्य होगा|निश्चित रूप से होगा|ज़रूर होगा|तलाक होगा/;
+
+export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<GeneratedReading>, facts: HindiFacts): HindiCheck {
+  const problems: string[] = [];
+  let checked = 0;
+  const byName: Record<string, { sign: string; house: number }> = {};
+  for (const p of facts.planets) byName[p.planet] = { sign: p.sign, house: p.house };
+  const norm = (s: string) => (s === 'Vrisha' ? 'Vrishabha' : s === 'Vrishchika' ? 'Vrischika' : s);
+  for (const k of READING_SECTION_KEYS) {
+    const t = hi[k] ?? '';
+    const e = en[k] ?? '';
+    if (e && !t.trim()) { problems.push(`${k}: missing`); continue; }
+    if (/[A-Za-z]{5,}/.test(t.replace(/\b(?:D\d{1,2}|Navamsa|Dasamsa|KP)\b/g, ''))) problems.push(`${k}: English left in the Hindi text`);
+    if (RED_FLAGS_HI.test(t)) problems.push(`${k}: safety word`);
+    // Years: same set both ways.
+    const ye = new Set(e.match(/\b(19|20)\d{2}\b/g) ?? []);
+    const yh = new Set(t.match(/(19|20)\d{2}/g) ?? []);
+    for (const y of yh) if (!ye.has(y)) problems.push(`${k}: year ${y} not in the English reading`);
+    for (const y of ye) if (!yh.has(y)) problems.push(`${k}: year ${y} lost in translation`);
+    // Planet → house.
+    for (const m of t.matchAll(new RegExp(`(${PLANET_ALT})${GAP}(${HOUSE_ALT})\\s*भाव`, 'g'))) {
+      const after = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 25);
+      const before = t.slice(Math.max(0, (m.index ?? 0) - 25), m.index ?? 0);
+      if (new RegExp(`^(?:${PLANET_ALT})(?:\\s+राशि|\\s+लग्न)?\\s+से`).test(m[0])) continue; // "चंद्र से बारहवें भाव" counts from the Moon
+      if (/^\s*(?:\(|,)?\s*(?:जो\s+)?(?:आपके\s+)?(?:चंद्र|चन्द्र|शुक्र|सूर्य)[^।]{0,12}से/.test(after) || /(?:चंद्र|चन्द्र)(?:\s+राशि|\s+लग्न)?\s+से\s*$/.test(before) || /से\s+गिन/.test(m[0])) continue;
+      const planet = planetOf(m[1]); const h = houseNum(m[2]);
+      const real = byName[planet]?.house;
+      if (!planet || !h || !real) continue;
+      checked++;
+      if (real !== h) problems.push(`${k}: ${planet} in house ${h} (chart: ${real})`);
+    }
+    // Planet → sign ("<ग्रह> … <राशि> (राशि) में").
+    for (const m of t.matchAll(new RegExp(`(${PLANET_ALT})${GAP}(${SIGN_HI_ALT.join('|')})\\s*(?:राशि\\s*)?में`, 'g'))) {
+      if (/भाव/.test(m[0])) continue;
+      const planet = planetOf(m[1]); const si = signIdx(m[2]);
+      const d1 = byName[planet]?.sign;
+      if (!planet || si < 0 || !d1) continue;
+      const occupies = [d1, facts.divisional?.d9?.[planet], facts.divisional?.d10?.[planet], facts.divisional?.d60?.[planet]].filter(Boolean).map(x => norm(String(x)));
+      checked++;
+      if (!occupies.includes(SIGN_EN[si])) problems.push(`${k}: ${planet} in ${SIGN_EN[si]} (chart: ${occupies.join('/')})`);
+    }
+  }
+  return { ok: problems.length === 0, problems, checked };
+}
+
+export const HINDI_TRANSLATE_SYSTEM = `You translate a verified Vedic astrology reading from English into natural, warm, everyday Hindi (Devanagari script) for Indian readers — the Hindi people speak, not formal Sanskritised Hindi.
+Rules — follow every one:
+1. Translate faithfully. Do not add, remove, soften or strengthen any claim. Keep every planet, sign, house number, year and month exactly as in the English.
+2. Use standard Hindi astrology terms: लग्न, राशि, भाव, नक्षत्र, दशा, महादशा, अंतर्दशा, योग, दोष, मांगलिक, साढ़ेसाती, नवांश (D9), दशमांश (D10).
+3. Planets: सूर्य, चंद्र, मंगल, बुध, गुरु, शुक्र, शनि, राहु, केतु. Signs: मेष, वृषभ, मिथुन, कर्क, सिंह, कन्या, तुला, वृश्चिक, धनु, मकर, कुंभ, मीन.
+4. Houses as ordinals: "पहले भाव", "दूसरे भाव", … "दसवें भाव", "बारहवें भाव". When the English counts a house "from your Moon", write "चंद्र से … भाव".
+5. Years stay as digits (2027). Months in Hindi (जनवरी, फ़रवरी …).
+6. No English words in the Hindi text (except D9/D10).
+7. Never write words about death, accidents or certainty; keep the same caring, honest tone as the English.
+Return JSON with the same keys as the input, every value a Hindi string.`;

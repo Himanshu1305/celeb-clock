@@ -17,9 +17,11 @@ interface Props {
   /** The page's existing WhatsApp message + link (same path as "Share on WhatsApp"). */
   shareText: string;
   whatsappHref: string;
+  lang?: 'en' | 'hi';
 }
 
-export default function KundaliShareCard({ data, chartStyle, birth, shareText, whatsappHref }: Props) {
+export default function KundaliShareCard({ data, chartStyle, birth, shareText, whatsappHref, lang = 'en' }: Props) {
+  const hi = lang === 'hi';
   const [includeBirth, setIncludeBirth] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -39,7 +41,7 @@ export default function KundaliShareCard({ data, chartStyle, birth, shareText, w
       if (nav.share && nav.canShare?.({ files: [file] })) {
         try {
           await nav.share({ files: [file], text: shareText });
-          setStatus('Shared.');
+          setStatus(hi ? 'शेयर हो गया।' : 'Shared.');
           return;
         } catch (e) {
           if ((e as DOMException)?.name === 'AbortError') return; // visitor closed the sheet
@@ -52,9 +54,9 @@ export default function KundaliShareCard({ data, chartStyle, birth, shareText, w
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       window.open(whatsappHref, '_blank', 'noopener');
-      setStatus('Image saved — attach it in WhatsApp (the message with your link is ready).');
+      setStatus(hi ? 'छवि सेव हो गई — इसे WhatsApp में जोड़ें (आपके लिंक वाला संदेश तैयार है)।' : 'Image saved — attach it in WhatsApp (the message with your link is ready).');
     } catch {
-      setStatus('Could not create the image on this device. You can still use "Share on WhatsApp".');
+      setStatus(hi ? 'इस डिवाइस पर छवि नहीं बन सकी। आप फिर भी WhatsApp पर शेयर कर सकते हैं।' : 'Could not create the image on this device. You can still use "Share on WhatsApp".');
     } finally {
       setBusy(false);
     }
@@ -62,16 +64,16 @@ export default function KundaliShareCard({ data, chartStyle, birth, shareText, w
 
   return (
     <div data-testid="kundali-share-card" className="result-annotation" style={{ marginTop: 16, display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center' }}>
-      <img data-testid="kundali-share-preview" src={previewSrc} alt="Preview of your Kundali share image" width={160} height={160} style={{ borderRadius: 8, flex: '0 0 auto' }} />
+      <img data-testid="kundali-share-preview" src={previewSrc} alt={hi ? "आपकी कुंडली की शेयर छवि का पूर्वावलोकन" : "Preview of your Kundali share image"} width={160} height={160} style={{ borderRadius: 8, flex: '0 0 auto' }} />
       <div style={{ flex: '1 1 240px', minWidth: 0 }}>
-        <p style={{ fontWeight: 600, marginBottom: 4 }}>Share my Kundali</p>
-        <p className="small muted" style={{ marginBottom: 8 }}>An image with your Lagna, Rashi, Nakshatra and chart. Your birth date, time and place are left off unless you choose to add them.</p>
+        <p style={{ fontWeight: 600, marginBottom: 4 }}>{hi ? 'अपनी कुंडली शेयर करें' : 'Share my Kundali'}</p>
+        <p className="small muted" style={{ marginBottom: 8 }}>{hi ? 'आपके लग्न, राशि, नक्षत्र और कुंडली वाली एक छवि (छवि पर लिखावट अंग्रेज़ी में)। जन्म तिथि, समय और स्थान तभी जुड़ेंगे जब आप चुनेंगे।' : 'An image with your Lagna, Rashi, Nakshatra and chart. Your birth date, time and place are left off unless you choose to add them.'}</p>
         <label className="check small" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 10 }}>
           <input data-testid="kundali-share-include-birth" type="checkbox" checked={includeBirth} onChange={e => setIncludeBirth(e.target.checked)} />
-          <span>Show my name and birth date, time and place on the image</span>
+          <span>{hi ? 'छवि पर मेरा नाम और जन्म तिथि, समय, स्थान दिखाएँ' : 'Show my name and birth date, time and place on the image'}</span>
         </label>
         <button data-testid="kundali-share-image" type="button" className="btn secondary" disabled={busy} onClick={() => void share()}>
-          {busy ? 'Preparing image…' : 'Share my Kundali'}
+          {hi ? (busy ? 'छवि बन रही है…' : 'अपनी कुंडली शेयर करें') : (busy ? 'Preparing image…' : 'Share my Kundali')}
         </button>
         {status && <p data-testid="kundali-share-status" className="small muted" role="status" style={{ marginTop: 6 }}>{status}</p>}
       </div>

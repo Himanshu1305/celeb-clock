@@ -124,7 +124,7 @@ export function BirthDetailsForm({
         </div>
         <div className="relative">
           <label className="block text-xs text-muted-foreground mb-1" htmlFor={`${p}-city`}>{L.city}</label>
-          <CityPicker id={`${p}-city`} testid={`${p}-city`} value={city} onPick={setCity} dob={dob} time={time} placeholder={L.cityPh} />
+          <CityPicker id={`${p}-city`} testid={`${p}-city`} value={city} onPick={setCity} dob={dob} time={time} placeholder={L.cityPh} lang={lang} />
         </div>
       </div>
 

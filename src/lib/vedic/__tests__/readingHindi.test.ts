@@ -1,0 +1,63 @@
+import { describe, it, expect } from 'vitest';
+import { checkHindiReading } from '../readingHindi';
+
+// Chart: Lagna Kanya; Jupiter in Karka in the 11th, Mars in Mesha in the 8th, Moon in Vrishabha in the 9th.
+const facts = {
+  planets: [
+    { planet: 'Jupiter', sign: 'Karka', house: 11 },
+    { planet: 'Mars', sign: 'Mesha', house: 8 },
+    { planet: 'Moon', sign: 'Vrishabha', house: 9 },
+    { planet: 'Venus', sign: 'Karka', house: 11 },
+  ],
+  divisional: { d9: { Venus: 'Kanya' }, d10: {}, d60: {} },
+};
+const en = { snapshot: 'Your Jupiter in the 11th house supports gains. From 2027 the focus shifts.', career: '', relationships: '', health: '', money: '', family: '', rightNow: '', doshas: '', divisional: '' };
+
+describe('Hindi reading checker', () => {
+  it('passes a faithful translation', () => {
+    const hi = { ...en, snapshot: 'आपके ग्यारहवें भाव में गुरु लाभ में मदद करता है। 2027 से ध्यान बदलता है।' };
+    // Planet before the house: "गुरु … ग्यारहवें भाव" form.
+    const hi2 = { ...en, snapshot: 'गुरु आपके ग्यारहवें भाव में कर्क राशि में है और लाभ देता है। 2027 से ध्यान बदलता है।' };
+    expect(checkHindiReading(hi as any, en as any, facts).ok).toBe(true);
+    const r = checkHindiReading(hi2 as any, en as any, facts);
+    expect(r.ok).toBe(true);
+    expect(r.checked).toBeGreaterThanOrEqual(1);
+  });
+  it('catches a wrong house or sign written in Hindi', () => {
+    const wrongHouse = { ...en, snapshot: 'गुरु आपके दसवें भाव में है। 2027 से ध्यान बदलता है।' };
+    expect(checkHindiReading(wrongHouse as any, en as any, facts).problems.join()).toMatch(/Jupiter in house 10/);
+    const wrongSign = { ...en, snapshot: 'मंगल सिंह राशि में है। 2027 से।' };
+    expect(checkHindiReading(wrongSign as any, en as any, facts).ok).toBe(false);
+    // Navamsa sign is allowed (Venus in Kanya in D9).
+    const d9 = { ...en, snapshot: 'शुक्र कन्या में है (नवांश)। 2027 से।' };
+    expect(checkHindiReading(d9 as any, en as any, facts).ok).toBe(true);
+  });
+  it('skips houses counted from the Moon', () => {
+    const fromMoon = { ...en, snapshot: 'मंगल चंद्र से बारहवें भाव में है। 2027 से।' };
+    expect(checkHindiReading(fromMoon as any, en as any, facts).ok).toBe(true);
+  });
+  it('rejects new or lost years, English left over and fear words', () => {
+    expect(checkHindiReading({ ...en, snapshot: 'गुरु शुभ है। 2028 से।' } as any, en as any, facts).ok).toBe(false);
+    expect(checkHindiReading({ ...en, snapshot: 'गुरु शुभ है।' } as any, en as any, facts).ok).toBe(false);
+    expect(checkHindiReading({ ...en, snapshot: 'Jupiter शुभ है। 2027 से।' } as any, en as any, facts).ok).toBe(false);
+    expect(checkHindiReading({ ...en, snapshot: 'मृत्यु का योग है। 2027 से।' } as any, en as any, facts).ok).toBe(false);
+  });
+});
+
+describe('Hindi reading pipeline (fake translator)', () => {
+  const payload = { reading: { ...en }, facts };
+  it('retries once with the problems, then succeeds', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const calls: string[] = [];
+    const bad = { ...en, snapshot: 'गुरु दसवें भाव में है। 2027 से।' };
+    const good = { ...en, snapshot: 'गुरु ग्यारहवें भाव में है। 2027 से।' };
+    const out = await hindiReadingFor(payload, async (_r, extra) => { calls.push(extra); return calls.length === 1 ? bad : good; });
+    expect(out?.reading.snapshot).toBe(good.snapshot);
+    expect(calls[1]).toMatch(/Jupiter in house 10/);
+  });
+  it('gives up (English fallback) after two failed attempts', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const out = await hindiReadingFor(payload, async () => ({ ...en, snapshot: 'Jupiter good' }));
+    expect(out).toBeNull();
+  });
+});

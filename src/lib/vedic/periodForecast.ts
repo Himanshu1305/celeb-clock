@@ -257,7 +257,8 @@ function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, st
   return { label, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), maha: primaryRun?.maha ?? mid.maha, antar: primaryRun?.lord ?? mid.antar, pratyantar: mid.pratyantar, grade, area, areaLocal: hi ? primary.areaHi : area, lead, reason };
 }
 
-export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: number, nowMs: number, nodes: NodePlacements = {}): PeriodForecast {
+export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: number, nowMs: number, nodes: NodePlacements = {}, lang: ReportLang = 'en'): PeriodForecast {
+  const hi = lang === 'hi';
   // Yearly: this year + next two (calendar years from now).
   const yearly: ForecastPeriod[] = [];
   const nowYear = new Date(nowMs).getUTCFullYear();
@@ -265,7 +266,7 @@ export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: numb
     const y = nowYear + i;
     const start = i === 0 ? nowMs : Date.UTC(y, 0, 1);
     const end = Date.UTC(y + 1, 0, 1);
-    yearly.push(build(timeline, lagnaSignIndex, i === 0 ? `Rest of ${y}` : `${y}`, start, end, nodes));
+    yearly.push(build(timeline, lagnaSignIndex, i === 0 ? (hi ? `${y} का बाकी समय` : `Rest of ${y}`) : `${y}`, start, end, nodes, lang));
   }
 
   // Quarterly: next 4 quarters of ~91 days.
@@ -273,7 +274,7 @@ export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: numb
   for (let q = 0; q < 4; q++) {
     const start = nowMs + q * 91 * DAY;
     const end = start + 91 * DAY;
-    quarterly.push(build(timeline, lagnaSignIndex, q === 0 ? 'This quarter' : `In ${q * 3}–${q * 3 + 3} months`, start, end, nodes));
+    quarterly.push(build(timeline, lagnaSignIndex, q === 0 ? (hi ? 'यह तिमाही' : 'This quarter') : (hi ? `${q * 3}–${q * 3 + 3} महीने बाद` : `In ${q * 3}–${q * 3 + 3} months`), start, end, nodes, lang));
   }
 
   // Monthly: next 12 months of ~30 days.
@@ -281,12 +282,12 @@ export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: numb
   for (let m = 0; m < 12; m++) {
     const start = nowMs + m * 30 * DAY;
     const end = start + 30 * DAY;
-    monthly.push(build(timeline, lagnaSignIndex, `${fmt(start)}`, start, end, nodes));
+    monthly.push(build(timeline, lagnaSignIndex, hi ? monYearHi(start) : `${fmt(start)}`, start, end, nodes, lang));
   }
 
   return {
     yearly, quarterly, monthly,
-    note: 'Each period names your running Vimshottari Dasha (planetary period) and grades how supportive it is, from your chart. A "mild" grade means a gentler, consolidating phase — never a bad one. These are themes and timing, never specific dated events; marriage, health and similar sensitive matters are only ever described as favourable windows, never as fixed dates.',
+    note: hi ? 'हर अवधि आपकी चल रही विंशोत्तरी दशा बताती है और आपकी कुंडली से आँकती है कि वह कितनी सहायक है। "धीमा" का मतलब शांत, स्थिर करने वाला दौर है — कभी बुरा नहीं; "कठिन" अवधियाँ साफ़ बताई जाती हैं, क्या करें के साथ। ये विषय और समय हैं, कभी तय तारीख़ वाली घटनाएँ नहीं; विवाह, सेहत जैसे संवेदनशील मामले सिर्फ़ अनुकूल समय-खिड़कियों के रूप में बताए जाते हैं, कभी तय तारीख़ों के रूप में नहीं।' : 'Each period names your running Vimshottari Dasha (planetary period) and grades how supportive it is, from your chart. A "mild" grade means a gentler, consolidating phase — never a bad one. These are themes and timing, never specific dated events; marriage, health and similar sensitive matters are only ever described as favourable windows, never as fixed dates.',
   };
 }
 

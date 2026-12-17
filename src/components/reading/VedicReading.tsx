@@ -14,13 +14,39 @@ import { shadbalaNote, dashaPairNote } from '@/lib/vedic/numberNotes';
 import { activeDoshaDetails } from '@/lib/vedic/doshaRemedies';
 import { SHADBALA_COMPONENT_EXPLANATIONS } from '@/lib/vedic/strengthScale';
 import { canonicalPath } from '@/lib/seo/canonicalPath'; // Batch 11: trailing-slash internal links
+import { planetHi, signHi, nakHi, yogaHi, YOGA_GRADE_HI, HOUSE_NOM_HI, houseIn } from '@/lib/vedic/reportHi';
+
+/** Dec 2026: the "Based on" chips in Hindi (they are built from chart facts in English). */
+const ORDN = (n: string) => HOUSE_NOM_HI[Number(n)] ?? n;
+function chipHi(label: string): string {
+  let m: RegExpMatchArray | null;
+  if ((m = label.match(/^(\w+) · (\w+), (\d+)\w\w house$/))) return `${planetHi(m[1])} · ${signHi(m[2])}, ${ORDN(m[3])} भाव`;
+  if ((m = label.match(/^(\d+)\w\w house (\w+) · lord (\w+) in (\d+)\w\w$/))) return `${ORDN(m[1])} भाव ${signHi(m[2])} · स्वामी ${planetHi(m[3])} ${houseIn(Number(m[4]))} में`;
+  if ((m = label.match(/^(\w+)–(\w+) Dasha \(running\)$/))) return `${planetHi(m[1])}–${planetHi(m[2])} दशा (चल रही)`;
+  if ((m = label.match(/^(\w+) Lagna$/))) return `${signHi(m[1])} लग्न`;
+  if ((m = label.match(/^(\w+) Moon$/))) return `${signHi(m[1])} राशि`;
+  if ((m = label.match(/^(.+) Nakshatra, pada (\d)$/))) return `${nakHi(m[1])} नक्षत्र, चरण ${m[2]}`;
+  if ((m = label.match(/^Navamsa (\w+) · (\w+)$/))) return `नवांश ${planetHi(m[1])} · ${signHi(m[2])}`;
+  if ((m = label.match(/^Dasamsa (\w+) · (\w+)$/))) return `दशमांश ${planetHi(m[1])} · ${signHi(m[2])}`;
+  if ((m = label.match(/^(\w+) in (\w+)$/))) return `${planetHi(m[1])} ${signHi(m[2])} में`;
+  if ((m = label.match(/^(\d+)\w\w house: (\w+)$/))) return `${ORDN(m[1])} भाव: ${signHi(m[2])}`;
+  if (/^Manglik: no$/.test(label)) return 'मांगलिक: नहीं';
+  if (/^Manglik: cancelled/.test(label)) return 'मांगलिक: निरस्त';
+  if (/^Manglik: /.test(label)) return 'मांगलिक: हाँ';
+  if (/^Sade Sati: not now$/.test(label)) return 'साढ़ेसाती: अभी नहीं';
+  if (/^Sade Sati: /.test(label)) return 'साढ़ेसाती: चल रही है';
+  if (/^Kaal Sarp/.test(label)) return label.includes('partial') ? 'कालसर्प (आंशिक)' : 'कालसर्प';
+  if (/Yoga/.test(label)) return yogaHi(label);
+  return '';
+}
 
 /** Dec 2026 (item 1): which placements / periods a section was read from. */
-function BasedOn({ chips, section }: { chips?: Array<{ label: string; href?: string }>; section: string }) {
+function BasedOn({ chips: raw, section, hi }: { chips?: Array<{ label: string; href?: string }>; section: string; hi?: boolean }) {
+  const chips = hi ? (raw ?? []).map(c => ({ ...c, label: chipHi(c.label) })).filter(c => c.label) : raw;
   if (!chips || !chips.length) return null;
   return (
     <p data-testid={`reading-based-on-${section}`} className="text-xs text-muted-foreground" style={{ marginTop: 8, display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-      <span><TermTip id="basedOn">Based on</TermTip>:</span>
+      <span><TermTip id="basedOn" lang={hi ? 'hi' : 'en'}>{hi ? 'आधार' : 'Based on'}</TermTip>:</span>
       {chips.map(c => c.href
         ? <a key={c.label} href={c.href} className="rounded-full border border-border px-2 py-0.5 hover:bg-muted/40" style={{ textDecoration: 'none' }}>{c.label}</a>
         : <span key={c.label} className="rounded-full border border-border px-2 py-0.5">{c.label}</span>)}
@@ -227,7 +253,7 @@ function Section({ testid, title, children }: { testid: string; title: string; c
  * clamped via CSS), so no content is lost and every accuracy/safety guarantee is
  * unchanged — this is a presentation change only.
  */
-function CollapsibleText({ text, section }: { text: string; section: string }) {
+function CollapsibleText({ text, section, hi }: { text: string; section: string; hi?: boolean }) {
   const [open, setOpen] = useState(false);
   const clampStyle = open ? undefined : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as const, overflow: 'hidden' };
   const long = text.length > 140;
@@ -237,14 +263,99 @@ function CollapsibleText({ text, section }: { text: string; section: string }) {
       {long && (
         <button type="button" data-testid={`reading-more-${section}`} onClick={() => setOpen(o => !o)}
                 className="mt-1 text-xs font-medium text-brand-purple hover:text-brand-purple hover:underline">
-          {open ? 'Show less' : 'Read more'}
+          {hi ? (open ? 'कम दिखाएँ' : 'और पढ़ें') : (open ? 'Show less' : 'Read more')}
         </button>
       )}
     </div>
   );
 }
 
-export function VedicReading({ payload }: { payload: ReadingPayload }) {
+const LIFE_HI: Record<string, string> = { career: 'करियर', relationships: 'रिश्ते', health: 'सेहत', money: 'धन', family: 'परिवार' };
+
+/** Dec 2026: the reading page in Hindi — labels, fallback lines, chips; the narrative arrives translated and checked. */
+function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const { facts, degraded } = payload;
+  const isHi = (payload as unknown as { lang?: string }).lang === 'hi';
+  const reading = payload.reading;
+  const fb = {
+    snapshot: `आपकी चंद्र राशि ${signHi(facts.rashi)} है, जन्म नक्षत्र ${nakHi(facts.nakshatra.name)} (चरण ${facts.nakshatra.pada}) है, और लग्न ${signHi(facts.lagna)} है।`,
+    rightNow: facts.dasha ? `अभी आपकी ${planetHi(facts.dasha.maha)} महादशा में ${planetHi(facts.dasha.antar)} की अंतर्दशा चल रही है।` : 'चल रही दशा के लिए जन्म समय चाहिए।',
+    doshas: facts.doshas.mangal.present || facts.doshas.kaalSarp.present || facts.doshas.sadeSati.active
+      ? 'आपकी कुंडली में कुछ पारंपरिक योग दिखते हैं — नीचे "दोष और उपाय" में शांति से समझाए गए हैं, ध्यान रखने वाले क्षेत्रों के रूप में।'
+      : 'आपकी कुंडली तीन मुख्य पारंपरिक दोषों (मंगल दोष, कालसर्प, साढ़ेसाती) से मुक्त है — एक शांत नींव।',
+    divisional: `वर्ग कुंडलियाँ और गहराई देती हैं: नवांश (D9) में चंद्र ${signHi(facts.divisional.d9Moon)} में, दशमांश (D10) में सूर्य ${signHi(facts.divisional.d10Sun)} में।`,
+  };
+  const body = (key: 'snapshot' | 'rightNow' | 'doshas' | 'divisional' | 'career' | 'relationships' | 'health' | 'money' | 'family', fallback: string) =>
+    reading && isHi
+      ? <><CollapsibleText text={reading[key]} section={key} hi /><BasedOn chips={payload.sources?.[key]} section={key} hi /></>
+      : <p>{fallback}</p>;
+  return (
+    <div data-testid="vedic-reading" className="space-y-5" lang="hi">
+      {degraded && <div data-testid="reading-degraded-notice" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हमारा लिखित फल अभी थोड़ी देर के लिए उपलब्ध नहीं है, इसलिए तब तक आपकी कुंडली की पूरी जानकारी यहाँ है। लिखित फल के लिए थोड़ी देर बाद फिर देखें।</div>}
+      {!degraded && reading && !isHi && <div data-testid="reading-hi-fallback" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हिंदी में लिखित फल अभी जाँच में पास नहीं हुआ, इसलिए यहाँ कुंडली से सीधे बने मुख्य बिंदु दिए हैं। पूरा लिखित फल अंग्रेज़ी पेज पर पढ़ें: <a className="underline" href="/kundali/" lang="en">English</a>.</div>}
+      <Section testid="reading-snapshot" title="आपकी झलक">{reading && isHi ? <><p>{reading.snapshot}</p><BasedOn chips={payload.sources?.snapshot} section="snapshot" hi /></> : <p>{fb.snapshot}</p>}</Section>
+      <div data-testid="reading-life-areas" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {LIFE_AREAS.map(area => (
+          <Section key={area.key} testid={`reading-area-${area.key}`} title={LIFE_HI[area.key]}>
+            {body(area.key, `${LIFE_HI[area.key]} का फल लिखित फल के साथ आएगा। इससे जुड़ी ग्रह-स्थितियाँ नीचे कुंडली विवरण में हैं।`)}
+          </Section>
+        ))}
+      </div>
+      <Section testid="reading-right-now" title="अभी आपके लिए">{body('rightNow', fb.rightNow)}</Section>
+      <Section testid="reading-doshas" title="दोष — ध्यान रखने वाले क्षेत्र">
+        {body('doshas', fb.doshas)}
+        <p className="text-xs text-muted-foreground">हर दोष का पूरा अर्थ और मुफ़्त उपाय नीचे "दोष और उपाय" में हैं।</p>
+      </Section>
+      <Section testid="reading-divisional" title="कुंडली की गहरी परतें">
+        {body('divisional', fb.divisional)}
+        <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">षष्ट्यंश (D60) अलग-अलग परंपराओं में अलग तरह से गिना जाता है — इसे पक्का नतीजा नहीं, व्याख्या मानें।</p>
+      </Section>
+      <div>
+        <button type="button" data-testid="reading-advanced-toggle" onClick={() => setShowAdvanced(v => !v)} className="text-sm font-medium text-brand-purple hover:text-brand-purple underline">
+          {showAdvanced ? 'कुंडली विवरण छिपाएँ' : 'कुंडली विवरण दिखाएँ (विस्तृत)'}
+        </button>
+        {(showAdvanced || degraded) && (
+          <div className="mt-3" data-testid="reading-advanced">
+            <div className="rounded-lg border border-border bg-muted/20 p-4 text-sm space-y-3">
+              <div>चंद्र राशि: <strong>{signHi(facts.rashi)}</strong> · जन्म नक्षत्र: <strong>{nakHi(facts.nakshatra.name)} (चरण {facts.nakshatra.pada})</strong> · लग्न: <strong>{signHi(facts.lagna)}</strong></div>
+              {facts.dasha && <div>चल रही दशा: <strong>{planetHi(facts.dasha.maha)} / {planetHi(facts.dasha.antar)}</strong></div>}
+              {facts.pratyantardasha && <div data-testid="reading-pratyantardasha">प्रत्यंतर दशा: <strong>{planetHi(facts.pratyantardasha.lord)}</strong></div>}
+              <table className="w-full text-left">
+                <thead className="text-muted-foreground"><tr><th className="py-1 pr-3 font-medium">ग्रह</th><th className="py-1 pr-3 font-medium">राशि</th><th className="py-1 font-medium">भाव</th></tr></thead>
+                <tbody>{facts.placements.map(p => <tr key={p.planet} className="border-t border-border/60"><td className="py-1 pr-3">{planetHi(p.planet)}{p.retrograde ? ' (वक्री)' : ''}</td><td className="py-1 pr-3">{signHi(p.sign)}</td><td className="py-1">{p.house}</td></tr>)}</tbody>
+              </table>
+              <div className="text-muted-foreground">वर्ग कुंडलियाँ — नवांश (D9) चंद्र: <span className="text-foreground">{signHi(facts.divisional.d9Moon)}</span>; दशमांश (D10) सूर्य: <span className="text-foreground">{signHi(facts.divisional.d10Sun)}</span>; षष्ट्यंश (D60) चंद्र: <span className="text-foreground">{signHi(facts.divisional.d60Moon)}</span>।</div>
+              {facts.planets && facts.planets.some(p => p.shadbala) && (
+                <div data-testid="reading-shadbala">
+                  <div className="text-muted-foreground mb-1">ग्रह बल (षड्बल, विरूपा में — संकेत मात्र):</div>
+                  <table className="w-full text-left">
+                    <thead className="text-muted-foreground"><tr><th className="py-1 pr-3 font-medium">ग्रह</th><th className="py-1 pr-3 font-medium">बल</th><th className="py-1 pr-3 font-medium">विरूपा</th><th className="py-1 font-medium">शास्त्रीय न्यूनतम</th></tr></thead>
+                    <tbody>{facts.planets.filter(p => p.shadbala).map(p => <tr key={p.planet} className="border-t border-border/60"><td className="py-1 pr-3">{planetHi(p.planet)}</td><td className="py-1 pr-3">{({ strong: 'बलवान', moderate: 'मध्यम', weak: 'कमज़ोर' } as Record<string, string>)[p.shadbala!.category] ?? p.shadbala!.category}</td><td className="py-1 pr-3">{p.shadbala!.total}</td><td className="py-1 text-muted-foreground">{p.shadbala!.required ?? '—'}</td></tr>)}</tbody>
+                  </table>
+                  <p className="mt-1 text-xs text-muted-foreground">"कमज़ोर" = बृहत् पराशर होरा शास्त्र के शास्त्रीय न्यूनतम से कम; "मध्यम" = न्यूनतम के बराबर; "बलवान" = उससे एक-चौथाई या अधिक।</p>
+                </div>
+              )}
+              {facts.yogas && facts.yogas.length > 0 && (
+                <div data-testid="reading-yogas">
+                  <div className="text-muted-foreground mb-1">कुंडली में पाए गए पारंपरिक योग (बनना पूरे फल की गारंटी नहीं):</div>
+                  <ul className="space-y-1">{facts.yogas.map((y, i) => <li key={i}><strong>{yogaHi(y.name)}</strong> <span className="text-xs text-brand-purple">[{YOGA_GRADE_HI[y.grade] ?? y.grade}]</span></li>)}</ul>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function VedicReading({ payload, lang = 'en' }: { payload: ReadingPayload; lang?: 'en' | 'hi' }) {
+  if (lang === 'hi') return <VedicReadingHi payload={payload} />;
+  return <VedicReadingEn payload={payload} />;
+}
+
+function VedicReadingEn({ payload }: { payload: ReadingPayload }) {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const { facts, reading, degraded } = payload;
   const isPolar = (payload.warnings || []).some(w => w.code === 'POLAR_LATITUDE');

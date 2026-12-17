@@ -14,11 +14,16 @@ import {
 } from '@/lib/vedic/dashaDeep';
 import { brandVar, ui } from '../../theme/palette';
 
+import { planetHi, MONTH_HI } from '@/lib/vedic/reportHi';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+let HI = false; // set per render by DashaDeepDive (one language per page)
 function fmt(iso: string): string {
   const d = new Date(iso);
-  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `${d.getUTCDate()} ${(HI ? MONTH_HI : MONTHS)[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
+const LEVEL_HI = ['महादशा', 'अंतर्दशा', 'प्रत्यंतर दशा', 'सूक्ष्म दशा', 'प्राण दशा'];
+const durHi = (s: string) => s.replace(' years', ' वर्ष').replace(' months', ' महीने').replace(' days', ' दिन').replace(' hours', ' घंटे');
 const now = () => Date.now();
 function isCurrent(p: { start: string; end: string }): boolean {
   const t = now();
@@ -40,7 +45,7 @@ function Node({ period, level, path }: { period: DashaSubPeriod; level: DashaLev
   }, [children, period.lord, period.start, period.end]);
 
   const current = isCurrent(period);
-  const levelName = DASHA_LEVEL_NAMES[level];
+  const levelName = HI ? LEVEL_HI[level] : DASHA_LEVEL_NAMES[level];
 
   return (
     <li style={{ listStyle: 'none', marginLeft: level === 0 ? 0 : 14 }}>
@@ -65,11 +70,11 @@ function Node({ period, level, path }: { period: DashaSubPeriod; level: DashaLev
         ) : (
           <span style={{ width: 16, flex: 'none' }} aria-hidden="true" />
         )}
-        <span style={{ fontWeight: 600, color: 'var(--ink)' }}>{period.lord}</span>
+        <span style={{ fontWeight: 600, color: 'var(--ink)' }}>{HI ? planetHi(period.lord) : period.lord}</span>
         <span style={{ fontSize: 12, color: `var(--muted, ${ui.mutedFallback})` }}>
-          {levelName} · {fmt(period.start)} – {fmt(period.end)} · {describeDuration(period.start, period.end)}
+          {levelName} · {fmt(period.start)} – {fmt(period.end)} · {HI ? durHi(describeDuration(period.start, period.end)) : describeDuration(period.start, period.end)}
         </span>
-        {current && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-text)' }}>• now</span>}
+        {current && <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--accent-text)' }}>{HI ? '• अभी' : '• now'}</span>}
       </div>
       {open && children && children.length > 0 && (
         <ul style={{ margin: '2px 0 2px 0', padding: 0 }}>
@@ -87,8 +92,9 @@ export interface DashaDeepDiveProps {
   mahadashas: Array<{ lord: string; start: string; end: string }>;
 }
 
-export function DashaDeepDive({ mahadashas }: DashaDeepDiveProps) {
+export function DashaDeepDive({ mahadashas, lang = 'en' }: DashaDeepDiveProps & { lang?: 'en' | 'hi' }) {
   const [open, setOpen] = useState(false);
+  HI = lang === 'hi';
   if (!mahadashas || mahadashas.length === 0) return null;
 
   return (
@@ -105,18 +111,20 @@ export function DashaDeepDive({ mahadashas }: DashaDeepDiveProps) {
         }}
       >
         <span aria-hidden="true">{open ? '▾' : '▸'}</span>
-        <span>Dasha periods in depth — 5 levels (<TermTip id="mahadasha">Maha</TermTip> → <TermTip id="antardasha">Antar</TermTip> → <TermTip id="pratyantardasha">Pratyantar</TermTip> → <TermTip id="sookshma">Sookshma</TermTip> → <TermTip id="prana">Prana</TermTip>)</span>
+        {HI ? <span>दशाएँ विस्तार से — 5 स्तर (महादशा → अंतर्दशा → प्रत्यंतर → सूक्ष्म → प्राण)</span> : <span>Dasha periods in depth — 5 levels (<TermTip id="mahadasha">Maha</TermTip> → <TermTip id="antardasha">Antar</TermTip> → <TermTip id="pratyantardasha">Pratyantar</TermTip> → <TermTip id="sookshma">Sookshma</TermTip> → <TermTip id="prana">Prana</TermTip>)</span>}
       </button>
 
       {open && (
         <div style={{ marginTop: 10 }}>
-          <p style={{ fontSize: 12.5, lineHeight: 1.5, color: `var(--muted, ${ui.mutedFallback})`, margin: '0 0 10px' }}>
+          {HI ? <p style={{ fontSize: 12.5, lineHeight: 1.5, color: `var(--muted, ${ui.mutedFallback})`, margin: '0 0 10px' }}>
+            किसी भी अवधि को खोलकर उसके नीचे का स्तर देखें। गहरे स्तर (प्रत्यंतर, सूक्ष्म और प्राण) कुछ <strong>दिनों से घंटों</strong> तक चलते हैं, इसलिए वे <strong>आपके सटीक जन्म समय पर बहुत निर्भर</strong> हैं — कुछ मिनट की ग़लती उन्हें खिसका सकती है। सबसे गहरे स्तरों को संकेत मानें, सटीक नहीं। हर स्तर की उप-अवधियाँ विंशोत्तरी के पारंपरिक अनुपात में हैं और जोड़ने पर ठीक मूल अवधि बनती हैं।
+          </p> : <p style={{ fontSize: 12.5, lineHeight: 1.5, color: `var(--muted, ${ui.mutedFallback})`, margin: '0 0 10px' }}>
             Expand any period to see the level beneath it. The deeper levels
             (Pratyantardasha, Sookshma and Prana) last from a few <strong>days down to hours</strong>, so they are
             <strong> very sensitive to your exact birth time</strong> — a few minutes' error can shift them.
             Treat the deepest levels as indicative, not precise. Each level's sub-periods are the classical
             Vimshottari proportions and sum exactly to their parent.
-          </p>
+          </p>}
           <ul style={{ margin: 0, padding: 0 }}>
             {mahadashas.map((m, i) => (
               <Node key={i} period={{ lord: m.lord, start: m.start, end: m.end }} level={0} path={`${i}`} />

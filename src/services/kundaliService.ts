@@ -135,7 +135,8 @@ export interface InterpretationBlock { title: string; body: string }
  * rather than a single naming sentence. 100% deterministic, so accuracy is guaranteed
  * by construction. Reuses Part G's Nakshatra meanings for the birth-star depth.
  */
-export function buildInterpretationBlocks(k: KundaliData): InterpretationBlock[] {
+export function buildInterpretationBlocks(k: KundaliData, lang: 'en' | 'hi' = 'en'): InterpretationBlock[] {
+  if (lang === 'hi') return buildInterpretationBlocksHi(k);
   const blocks: InterpretationBlock[] = [];
   const an = (w: string) => (/^[aeiou]/i.test(w) ? 'an' : 'a') + ' ' + w; // "an air", "a fire"
   const moon = k.planets.find(p => p.name === 'Moon');
@@ -197,4 +198,75 @@ export function buildInterpretationBlocks(k: KundaliData): InterpretationBlock[]
 /** Back-compat: the flat single-string interpretation (kept for any string consumer). */
 export function buildInterpretation(k: KundaliData): string {
   return buildInterpretationBlocks(k).map(b => b.body).join(' ');
+}
+
+// ── Dec 2026: the same summary in Hindi, written natively (/hi/kundali/).
+const SIGN_NATURE_HI: Record<string, { element: string; mode: string; gist: string }> = {
+  Mesha: { element: 'अग्नि', mode: 'चर', gist: 'साहसी, सीधे और पहल करने वाले' },
+  Vrishabha: { element: 'पृथ्वी', mode: 'स्थिर', gist: 'स्थिर, धैर्यवान और सुख-सुविधा पसंद' },
+  Mithuna: { element: 'वायु', mode: 'द्विस्वभाव', gist: 'जिज्ञासु, बातूनी और बहुमुखी' },
+  Karka: { element: 'जल', mode: 'चर', gist: 'पोषण करने वाले, रक्षा करने वाले और भावनात्मक रूप से संवेदनशील' },
+  Simha: { element: 'अग्नि', mode: 'स्थिर', gist: 'गर्मजोशी भरे, अभिव्यक्त करने वाले और स्वाभाविक नेता' },
+  Kanya: { element: 'पृथ्वी', mode: 'द्विस्वभाव', gist: 'विश्लेषण करने वाले, सटीक और सेवा-भाव वाले' },
+  Tula: { element: 'वायु', mode: 'चर', gist: 'रिश्तों को महत्व देने वाले, न्यायप्रिय और सामंजस्य चाहने वाले' },
+  Vrischika: { element: 'जल', mode: 'स्थिर', gist: 'गहरे, निजी और भीतर से बदलाव लाने वाले' },
+  Dhanu: { element: 'अग्नि', mode: 'द्विस्वभाव', gist: 'दार्शनिक, आशावादी और स्वतंत्रता-प्रिय' },
+  Makara: { element: 'पृथ्वी', mode: 'चर', gist: 'अनुशासित, महत्वाकांक्षी और टिकाऊ' },
+  Kumbha: { element: 'वायु', mode: 'स्थिर', gist: 'स्वतंत्र, मानवतावादी और लीक से हटकर सोचने वाले' },
+  Meena: { element: 'जल', mode: 'द्विस्वभाव', gist: 'करुणामय, कल्पनाशील और सीमाओं से परे सोचने वाले' },
+};
+const HOUSE_THEME_HI: Record<number, string> = {
+  1: 'स्वयं, शरीर और जीवन की दिशा', 2: 'धन, वाणी और पारिवारिक मूल्य', 3: 'साहस, प्रयास और भाई-बहन', 4: 'घर, माता और भीतर की भावनात्मक सुरक्षा',
+  5: 'रचनात्मकता, बुद्धि और संतान', 6: 'सेहत, रोज़ का काम और बाधाओं पर जीत', 7: 'साझेदारी, विवाह और आमने-सामने के रिश्ते', 8: 'गहराई, परिवर्तन और साझा साधन',
+  9: 'भाग्य, उच्च शिक्षा और जीवन-दर्शन', 10: 'करियर, पद और सार्वजनिक प्रतिष्ठा', 11: 'लाभ, लक्ष्य और संपर्क', 12: 'एकांत, त्याग और भीतरी/आध्यात्मिक जीवन',
+};
+const PLANET_KARAKA_HI: Record<string, string> = {
+  Sun: 'ऊर्जा, मूल पहचान और अधिकार', Moon: 'मन, भावनाएँ और सहज बुद्धि', Mars: 'ऊर्जा, जोश और साहस', Mercury: 'बुद्धि, संवाद और व्यापार',
+  Jupiter: 'ज्ञान, विकास, भाग्य और मार्गदर्शन', Venus: 'प्रेम, सुख, कला और रिश्ते', Saturn: 'अनुशासन, धैर्य, ज़िम्मेदारी और समय', Rahu: 'महत्वाकांक्षा और सांसारिक इच्छा', Ketu: 'वैराग्य, अंतर्दृष्टि और आध्यात्मिक मुक्ति',
+};
+const P_HI: Record<string, string> = { Sun: 'सूर्य', Moon: 'चंद्र', Mars: 'मंगल', Mercury: 'बुध', Jupiter: 'गुरु', Venus: 'शुक्र', Saturn: 'शनि', Rahu: 'राहु', Ketu: 'केतु' };
+const S_HI: Record<string, string> = { Mesha: 'मेष', Vrisha: 'वृषभ', Vrishabha: 'वृषभ', Mithuna: 'मिथुन', Karka: 'कर्क', Simha: 'सिंह', Kanya: 'कन्या', Tula: 'तुला', Vrischika: 'वृश्चिक', Vrishchika: 'वृश्चिक', Dhanu: 'धनु', Makara: 'मकर', Kumbha: 'कुंभ', Meena: 'मीन' };
+const N_HI: Record<string, string> = { Ashwini: 'अश्विनी', Bharani: 'भरणी', Krittika: 'कृत्तिका', Rohini: 'रोहिणी', Mrigashira: 'मृगशिरा', Ardra: 'आर्द्रा', Punarvasu: 'पुनर्वसु', Pushya: 'पुष्य', Ashlesha: 'आश्लेषा', Magha: 'मघा', 'Purva Phalguni': 'पूर्वा फाल्गुनी', 'Uttara Phalguni': 'उत्तरा फाल्गुनी', Hasta: 'हस्त', Chitra: 'चित्रा', Swati: 'स्वाती', Vishakha: 'विशाखा', Anuradha: 'अनुराधा', Jyeshtha: 'ज्येष्ठा', Mula: 'मूल', 'Purva Ashadha': 'पूर्वाषाढ़ा', 'Uttara Ashadha': 'उत्तराषाढ़ा', Shravana: 'श्रवण', Dhanishtha: 'धनिष्ठा', Shatabhisha: 'शतभिषा', 'Purva Bhadrapada': 'पूर्वा भाद्रपद', 'Uttara Bhadrapada': 'उत्तरा भाद्रपद', Revati: 'रेवती' };
+const HOUSE_ORD_HI = ['', 'पहले', 'दूसरे', 'तीसरे', 'चौथे', 'पाँचवें', 'छठे', 'सातवें', 'आठवें', 'नौवें', 'दसवें', 'ग्यारहवें', 'बारहवें'];
+
+function buildInterpretationBlocksHi(k: KundaliData): InterpretationBlock[] {
+  const blocks: InterpretationBlock[] = [];
+  const sh = (x: string) => S_HI[x] ?? x;
+  const moon = k.planets.find(p => p.name === 'Moon');
+  const sun = k.planets.find(p => p.name === 'Sun');
+  const lagNat = SIGN_NATURE_HI[k.lagna.sign === 'Vrisha' ? 'Vrishabha' : k.lagna.sign];
+  const rashiNat = k.rashi ? SIGN_NATURE_HI[k.rashi === 'Vrisha' ? 'Vrishabha' : k.rashi] : undefined;
+  blocks.push({
+    title: `लग्न: ${sh(k.lagna.sign)}`,
+    body: `लग्न वह राशि है जो आपके जन्म के समय पूर्वी क्षितिज पर उदय हो रही थी; यह आपके बाहरी व्यक्तित्व, शरीर और जीवन के प्रति पूरे नज़रिए को दिखाता है — वह "आप" जिससे दुनिया पहले मिलती है। आपका लग्न ${sh(k.lagna.sign)} है${lagNat ? `, ${lagNat.element} तत्व और ${lagNat.mode} स्वभाव की राशि, इसलिए आपका बाहरी अंदाज़ अक्सर ${lagNat.gist} होता है` : ''}।${k.rashi ? ` इसे अपनी चंद्र राशि (${sh(k.rashi)}) के साथ पढ़ें: लग्न आपका बाहरी स्वरूप है और चंद्र आपका भीतरी, भावनात्मक स्वरूप — दोनों को जोड़ी के रूप में पढ़ा जाता है, और उनके बीच का अंतर (बाहर ${sh(k.lagna.sign)}, भीतर ${sh(k.rashi)}) आपके ख़ास संतुलन का हिस्सा है।` : ''}`,
+  });
+  if (k.rashi) {
+    let body = `चंद्र राशि वह राशि है जिसमें चंद्रमा बैठा है; यह आपके भावनात्मक स्वभाव, सहज प्रवृत्ति और भीतरी जीवन को आकार देती है — वैदिक ज्योतिष में चंद्र राशि कम से कम सूर्य राशि जितनी ही अहम है। आपकी चंद्र राशि ${sh(k.rashi)} है${rashiNat ? `, ${rashiNat.element} तत्व की राशि, जो आपके भीतरी संसार को ${rashiNat.gist} बनाती है` : ''}।`;
+    if (k.nakshatra?.nakshatra) body += ` ${sh(k.rashi)} के भीतर चंद्र ${N_HI[k.nakshatra.nakshatra] ?? k.nakshatra.nakshatra} नक्षत्र के ${k.nakshatra.pada} चरण में है।`;
+    blocks.push({ title: `चंद्र राशि और जन्म नक्षत्र: ${sh(k.rashi)}${k.nakshatra?.nakshatra ? ` · ${N_HI[k.nakshatra.nakshatra] ?? k.nakshatra.nakshatra}` : ''}`, body });
+  }
+  if (sun) {
+    blocks.push({
+      title: `सूर्य — ${HOUSE_ORD_HI[sun.house]} भाव में`,
+      body: `सूर्य ${PLANET_KARAKA_HI.Sun} का कारक है। आपकी कुंडली में यह ${HOUSE_ORD_HI[sun.house]} भाव में${sun.sign ? ` (${sh(sun.sign)} राशि में)` : ''} है, जो ${HOUSE_THEME_HI[sun.house] ?? 'जीवन के एक ख़ास क्षेत्र'} का भाव है — यही वह क्षेत्र है जहाँ आपकी मूल पहचान और ऊर्जा सबसे स्वाभाविक रूप से सामने आना और पहचानी जाना चाहती है।`,
+    });
+  }
+  if (moon) {
+    blocks.push({
+      title: `चंद्र — ${HOUSE_ORD_HI[moon.house]} भाव में`,
+      body: `राशि के अलावा, चंद्र का भाव दिखाता है कि आप भावनात्मक रूप से कहाँ जुड़ते हैं। आपका चंद्र ${HOUSE_ORD_HI[moon.house]} भाव में है, जो ${HOUSE_THEME_HI[moon.house] ?? 'जीवन के एक ख़ास हिस्से'} का क्षेत्र है — यहीं आपकी भावनाएँ, सुकून और अपनापन सबसे ज़्यादा जुड़ते हैं।`,
+    });
+  }
+  if (k.dasha?.mahadasha && k.dasha?.antardasha) {
+    const ma = k.dasha.mahadasha, an = k.dasha.antardasha;
+    blocks.push({
+      title: `चल रही दशा (विंशोत्तरी): ${P_HI[ma] ?? ma} / ${P_HI[an] ?? an}`,
+      body: `विंशोत्तरी दशा समय की वह पद्धति है जो जीवन को ग्रहों की अवधियों में बाँटती है, और हर अवधि अपने अध्याय को रंग देती है। आपकी ${P_HI[ma] ?? ma} महादशा (बड़ा अध्याय) चल रही है${PLANET_KARAKA_HI[ma] ? `, इसलिए ${PLANET_KARAKA_HI[ma]} के विषय जीवन के इस दौर की पृष्ठभूमि हैं` : ''}, और इसके भीतर ${P_HI[an] ?? an} अंतर्दशा (उप-अध्याय)${PLANET_KARAKA_HI[an] ? ` अभी ${PLANET_KARAKA_HI[an]} को और साफ़ सामने लाती है` : ''}। कोई अवधि क्या लाती है, यह इस पर निर्भर है कि उसका ग्रह किन बातों का स्वामी है और आपकी कुंडली में कहाँ बैठा है।`,
+    });
+  }
+  blocks.push({
+    title: 'इसे कैसे पढ़ें',
+    body: 'यह निरयण (लाहिड़ी अयनांश) गणना है — भारत की मानक पद्धति, जो तारों के सापेक्ष राशियाँ गिनती है, इसलिए आपकी वैदिक राशि पश्चिमी राशि से अलग हो सकती है। इन परतों को साथ पढ़ा जाता है — लग्न के साथ चंद्र राशि, ग्रहों के साथ उनके भाव, और सब कुछ आपकी चल रही दशा के नज़रिए से। पूरी परामर्श में दृष्टियाँ, योग और वर्ग कुंडलियाँ भी तौली जाती हैं, जो नीचे आपके फल में दिखाई गई हैं।',
+  });
+  return blocks;
 }
