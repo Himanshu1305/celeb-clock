@@ -225,7 +225,7 @@ function DoshaDetails({ facts }: { facts: ReadingFactsClient }) {
           <p className="mt-1 text-sm text-foreground">{d.impact}</p>
           <p className="mt-1 text-sm text-muted-foreground">{d.why}</p>
           <div className="mt-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Free remedies (traditional customs — optional)</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Remedies — mantra, daan and daily habits</div>
             <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground space-y-1">
               {d.remedies.map((r, i) => <li key={i}>{r}</li>)}
             </ul>
@@ -233,7 +233,7 @@ function DoshaDetails({ facts }: { facts: ReadingFactsClient }) {
           </div>
         </div>
       ))}
-      <p className="text-xs text-amber-700">All remedies above are free, traditional customs offered for interest — never something you must pay for or do out of fear.</p>
+      <p className="text-xs text-amber-700">These remedies are based on the Vedic astrology texts. Take up whichever suit your faith and routine.</p>
     </div>
   );
 }

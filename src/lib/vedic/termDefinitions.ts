@@ -1563,6 +1563,9 @@ export const VEDIC_TERMS: Record<string, TermDef> = {
 };
 
 /** Look up a term definition by id (case-insensitive), or null. */
+/** id → id for every known term; lets generated copy pick a TermTip id dynamically (unknown ids fall back to plain text). */
+export const KNOWN_TERM: Record<string, string> = Object.fromEntries(Object.keys(VEDIC_TERMS).map(k => [k, k]));
+
 export function getTermDef(id: string): TermDef | null {
   if (!id) return null;
   if (VEDIC_TERMS[id]) return VEDIC_TERMS[id];

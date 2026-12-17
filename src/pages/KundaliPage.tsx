@@ -31,6 +31,7 @@ import { useAnalytics } from '@/hooks/useAnalytics';
 const VedicReading = lazy(() => import('@/components/reading/VedicReading').then(m => ({ default: m.VedicReading })));
 const PastPeriodReflection = lazy(() => import('@/components/reading/PastPeriodReflection').then(m => ({ default: m.PastPeriodReflection })));
 import { TermTip, NumberNote } from '@/components/vedic/TermTip';
+import { KNOWN_TERM, getTermDef } from '@/lib/vedic/termDefinitions';
 import { NakshatraNameLetters } from '@/components/vedic/NakshatraNameLetters';
 import { degreeNote, padaNote, dashaPairNote } from '@/lib/vedic/numberNotes';
 import { formatDegreeInSign } from '@/lib/vedic/formatDegree';
@@ -82,7 +83,7 @@ const COPY = {
     pdf: 'Download Kundli (PDF) — free', whatsapp: 'Share on WhatsApp', lalKitab: 'See your Lal Kitab chart →',
     readEyebrow: 'Read the chart', readH2: (n: string) => n ? `${n}’s chart, interpreted` : 'Your chart, interpreted',
     readingEyebrow: 'Your personal reading', readingH2: 'Your chart, in plain language.',
-    readingNote: 'A reading organised by life area. Traditional guidance — offered thoughtfully, never as certainty.',
+    readingNote: 'A reading organised by life area — based on the rules of Vedic astrology.',
     readingLoading: 'Preparing your reading…',
     readingFailed: 'Your written reading couldn’t be loaded just now, but your full chart above is ready. Please try again in a little while for the narrated version.',
     readingLangNote: null as React.ReactNode,
@@ -112,7 +113,7 @@ const COPY = {
     pdf: 'कुंडली PDF डाउनलोड करें — मुफ़्त', whatsapp: 'WhatsApp पर भेजें', lalKitab: 'अपनी लाल किताब कुंडली देखें →',
     readEyebrow: 'कुंडली का अर्थ', readH2: (n: string) => n ? `${n} की कुंडली का अर्थ` : 'आपकी कुंडली का अर्थ',
     readingEyebrow: 'आपका कुंडली फल', readingH2: 'आपकी कुंडली, सरल भाषा में',
-    readingNote: 'ज़िंदगी के हर हिस्से का फल — पुरानी परंपरा से सलाह, पक्का होने के दावे के बिना।',
+    readingNote: 'ज़िंदगी के हर हिस्से का फल — वैदिक ज्योतिष के नियमों पर आधारित।',
     readingLoading: 'आपका फल तैयार हो रहा है…',
     readingFailed: 'लिखित फल अभी लोड नहीं हो सका, पर ऊपर आपकी पूरी कुंडली तैयार है। थोड़ी देर बाद फिर कोशिश करें।',
     readingLangNote: null as React.ReactNode,
@@ -628,6 +629,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   {buildInterpretationBlocks(data, lang).map((b, i) => (
                     <div key={i} data-testid="kundali-interp-block">
                       <h3>{b.title}</h3>
+                      {b.terms && b.terms.length > 0 && <p className="small muted" data-testid="kundali-interp-terms">{hi ? 'शब्द: ' : 'Words: '}{b.terms.map((t, ti) => <span key={t}>{ti > 0 ? ' · ' : ''}<TermTip id={KNOWN_TERM[t]} lang={lang}>{(hi ? getTermDef(t)?.hiTerm : getTermDef(t)?.term.split(' (')[0]) ?? t}</TermTip></span>)}</p>}
                       <p>{b.body}</p>
                     </div>
                   ))}
