@@ -25,6 +25,7 @@ import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/
 import { selectReflectionQuestions } from '../src/lib/vedic/reflection.js';
 import { rephraseHarmfulPredictions } from '../src/lib/vedic/harmfulPredictions.js';
 import { normaliseMaritalStatus } from '../src/lib/vedic/chatNowContext.js';
+import { checkHindiReading, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
 
 const GEMINI_MODEL = 'gemini-flash-latest';
 
@@ -124,6 +125,42 @@ async function generateReading(systemPrompt, userPrompt) {
     if (!parsed[k] || typeof parsed[k] !== 'string' || !parsed[k].trim()) throw new Error(`Gemini reading missing section: ${k}`);
   }
   return parsed;
+}
+
+/** Dec 2026: translate a verified English reading to Hindi. Throws on any API problem. */
+async function translateReading(reading: Record<string, string>, extra = ''): Promise<Record<string, string>> {
+  const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, JSON.stringify({
+    systemInstruction: { parts: [{ text: HINDI_TRANSLATE_SYSTEM }] },
+    contents: [{ role: 'user', parts: [{ text: `Translate every value to Hindi.${extra}\n\n${JSON.stringify(reading)}` }] }],
+    generationConfig: { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json', responseSchema: READING_RESPONSE_SCHEMA, thinkingConfig: { thinkingBudget: 0 } },
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
+    ],
+  }));
+  const data = await res.json();
+  const text = (data?.candidates?.[0]?.content?.parts ?? []).map(p => p?.text).filter(Boolean).join('') || '';
+  if (!text) throw new Error('empty translation');
+  const parsed = JSON.parse(text);
+  for (const k of READING_SECTION_KEYS) if (reading[k] && (typeof parsed[k] !== 'string' || !parsed[k].trim())) throw new Error(`translation missing ${k}`);
+  return parsed;
+}
+
+/** Hindi reading for a verified English payload: translate, check, retry once; null if it never passes. */
+export async function hindiReadingFor(payload: { reading: Record<string, string> | null; facts: any }, translate = translateReading): Promise<{ reading: Record<string, string>; checked: number } | null> {
+  if (!payload.reading) return null;
+  let extra = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const hi = await translate(payload.reading, extra);
+      const chk = checkHindiReading(hi as any, payload.reading as any, payload.facts);
+      if (chk.ok) return { reading: hi, checked: chk.checked };
+      extra = ` Fix these problems from the last attempt: ${chk.problems.slice(0, 6).join('; ')}.`;
+    } catch { /* retry once */ }
+  }
+  return null;
 }
 
 export interface ReadingResult {
@@ -263,7 +300,20 @@ async function handler(request, env?) {
     const cached = await getCached(sb, cacheKey);
     // Dec 2026: "Based on" chips — computed per response from the (verified) text + facts, never cached.
     const sourcesOf = (p: any) => { try { return buildReadingBasis(p?.reading, p?.facts); } catch { return {}; } };
-    if (cached) return json({ ...cached, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(cached), _cache: 'hit' });
+    // Dec 2026: ?lang=hi — the verified English reading, translated and checked again in Hindi.
+    const wantHi = searchParams.get('lang') === 'hi';
+    const withHindi = async (p: any, cacheState: string) => {
+      const out = { ...p, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
+      if (!wantHi || p.degraded || !p.reading) return json(out);
+      const hiKey = `${cacheKey}:hi`;
+      const cachedHi = await getCached(sb, hiKey);
+      if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, lang: 'hi' });
+      const hi = await hindiReadingFor(p).catch(() => null);
+      if (!hi) return json({ ...out, lang: 'en', langFallback: true });
+      await setCached(sb, hiKey, { reading: hi.reading, checked: hi.checked });
+      return json({ ...out, reading: hi.reading, readingEn: p.reading, lang: 'hi' });
+    };
+    if (cached) return withHindi(cached, 'hit');
 
     const facts = extractReadingFacts(chart, now, { ageYears, birth: birthUTC, maritalStatus });
     const payload = await buildReadingPayload(facts, generateReading);
@@ -273,7 +323,7 @@ async function handler(request, env?) {
     // are added AFTER caching so a cache hit still gets a freshly-computed set.
     if (!payload.degraded) await setCached(sb, cacheKey, payload);
 
-    return json({ ...payload, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(payload), _cache: 'miss' });
+    return withHindi(payload, 'miss');
   } catch (e) {
     return json({ error: 'reading-failed', detail: String(e?.message || e) }, 500);
   }

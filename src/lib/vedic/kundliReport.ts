@@ -17,6 +17,7 @@ import { categoryTiming, yogaTimings, formatWindowRange, ageInYears, ADULT_TIMIN
 import { computeSadeSati } from './sadeSati';
 import { getSaturnSignIndex } from './engine/vedicEngine';
 import { calendarYearForecast, monthForecast, lordPlacements, type NodePlacements, type MahaPeriod } from './periodForecast';
+import { planetHi, signHi, nakHi, houseIn, HOUSE_NOM_HI, rangeHi, monYearHi, yogaHi, YOGA_GRADE_HI, GRADE_HI, REMEDIES_FREE_HI, type ReportLang } from './reportHi';
 
 export interface ReportRow { label: string; value: string }
 export interface ReportSection {
@@ -32,6 +33,8 @@ export interface ReportSection {
 }
 export interface KundliReport {
   version: 1;
+  /** Dec 2026: the language the text is written in (absent = English). */
+  lang?: ReportLang;
   generatedAt: string;
   summary: { lagna: string; moonSign: string; nakshatra: string; pada: number; mahadasha: string | null; antardasha: string | null };
   sections: ReportSection[];
@@ -45,14 +48,19 @@ function upcoming(ws: ActivationWindow[], now: Date): ActivationWindow[] {
   const lim = now.getTime() + HORIZON_MS;
   return ws.filter(w => w.status !== 'past' && Date.parse(w.start) <= lim);
 }
-function windowRows(ws: ActivationWindow[]): ReportRow[] {
+function windowRows(ws: ActivationWindow[], lang: ReportLang = 'en'): ReportRow[] {
+  if (lang === 'hi') return ws.slice(0, 6).map(w => ({
+    label: `${planetHi(w.planet)} ${w.level === 'maha' ? 'महादशा' : `अंतर्दशा${w.withinMaha ? ` (${planetHi(w.withinMaha)} महादशा में)` : ''}`}`,
+    value: `${rangeHi(w)}${w.status === 'current' ? ' · अभी चल रही है' : ''}${w.doubleActivation ? ' · सबसे प्रबल' : ''}`,
+  }));
   return ws.slice(0, 6).map(w => ({
     label: `${w.planet} ${w.level === 'maha' ? 'Mahadasha' : `Antardasha${w.withinMaha ? ` (in ${w.withinMaha} Mahadasha)` : ''}`}`,
     value: `${formatWindowRange(w)}${w.status === 'current' ? ' · running now' : ''}${w.doubleActivation ? ' · strongest' : ''}`,
   }));
 }
 
-export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(), opts: { birth?: Date; tzHours?: number } = {}): KundliReport {
+export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(), opts: { birth?: Date; tzHours?: number; lang?: ReportLang } = {}): KundliReport {
+  if (opts.lang === 'hi') return buildKundliReportHi(chart, now, opts);
   const cd = chart.currentDasha;
   const age = opts.birth ? ageInYears(opts.birth, now, opts.tzHours ?? 0) : 99;
   const adult = age >= ADULT_TIMING_AGE;
@@ -215,4 +223,161 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
 /** The free preview: free chapters whole; locked chapters keep only title + teaser. */
 export function previewOf(r: KundliReport): KundliReport {
   return { ...r, sections: r.sections.map(s => s.free ? s : { id: s.id, title: s.title, free: false, teaser: s.teaser, locked: true }) };
+}
+
+// ── Dec 2026: the Complete Kundli Report in Hindi — same chapters, same facts, written natively.
+const CAT_NOTE_HI: Record<string, string> = {
+  wealth: 'धन का समय आपके दूसरे भाव के स्वामी (बचत), ग्यारहवें भाव के स्वामी (लाभ) और गुरु (धन के स्वाभाविक कारक) की दशाओं से देखा जाता है।',
+  career: 'करियर और नौकरी का समय आपके दसवें भाव के स्वामी (पेशा) और दसवें भाव में बैठे ग्रहों की दशाओं से देखा जाता है।',
+  family: 'परिवार का समय आपके चौथे भाव के स्वामी (घर और माता) और नौवें भाव के स्वामी (पिता और भाग्य) की दशाओं से देखा जाता है।',
+  marriage: 'विवाह का समय आपके सातवें भाव के स्वामी (साझेदारी), शुक्र (विवाह का स्वाभाविक कारक) और गुरु की दशाओं से देखा जाता है — स्त्री-पुरुष दोनों के लिए एक ही तरह।',
+};
+const PASSED_HI = ' इसके लिए आपकी सबसे मज़बूत परंपरागत अवधियाँ बीत चुकी हैं; अगली ऐसी अवधि गणना की सीमा से आगे है।';
+const noteHi = (cat: string, t: { next: unknown; current?: unknown }) => CAT_NOTE_HI[cat] + (!t.next && !t.current ? PASSED_HI : '');
+const firstSentenceHi = (s: string) => (s.match(/^.*?[।!?](\s|$)/)?.[0] ?? s).trim();
+const PADA_HI = ['', 'पहले', 'दूसरे', 'तीसरे', 'चौथे'];
+const SADE_SATI_HI = 'आपके चंद्र पर शनि का साढ़े सात साल का गोचर: ज़िम्मेदारियाँ भारी, नतीजे धीमे और थकान ज़्यादा, सबसे अधिक बीच के चरण में। यह धैर्य और टिकाऊ नतीजे भी देता है — दिनचर्या स्थिर रखें और शॉर्टकट न लें। पारंपरिक उपाय: शनिवार को हनुमान चालीसा और शनि तैलाभिषेक।';
+
+function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?: Date; tzHours?: number }): KundliReport {
+  const cd = chart.currentDasha;
+  const age = opts.birth ? ageInYears(opts.birth, now, opts.tzHours ?? 0) : 99;
+  const adult = age >= ADULT_TIMING_AGE;
+  const sections: ReportSection[] = [];
+  const lagnaIdx0 = chart.lagna.rashiIndex;
+  const nodes: NodePlacements = {};
+  for (const n of ['Rahu', 'Ketu'] as const) {
+    const p = chart.planets.find(x => x.name === n);
+    if (p) nodes[n] = { signIndex: p.signIndex - 1, house: p.house };
+  }
+  nodes._lords = lordPlacements(chart.planets);
+  const timeline = (chart.dashaTimeline ?? []) as unknown as MahaPeriod[];
+  const lagnaHi = signHi(lagnaIdx0), moonHi = signHi(chart.rashi), nak = nakHi(chart.nakshatra.nakshatra);
+
+  sections.push({
+    id: 'who', title: 'अध्याय 1 · आप कौन हैं', free: true,
+    teaser: `${lagnaHi} लग्न, ${moonHi} राशि, ${nak} नक्षत्र।`,
+    paragraphs: [
+      `आपका लग्न ${lagnaHi} है — कुंडली के हर भाव की गिनती इसी से होती है। आपका चंद्र ${moonHi} राशि में ${nak} नक्षत्र के ${PADA_HI[chart.nakshatra.pada] ?? chart.nakshatra.pada} चरण में है, जिसका स्वामी ${planetHi(chart.nakshatra.lord)} है; यहीं से आपकी विंशोत्तरी दशा शुरू होती है।`,
+      cd ? `अभी आपकी ${planetHi(cd.mahadasha)} महादशा चल रही है${cd.mahadasha_end ? ` (${monYearHi(cd.mahadasha_end)} तक)` : ''}, और ${planetHi(cd.antardasha)} अंतर्दशा${cd.antardasha_end ? ` ${monYearHi(cd.antardasha_end)} तक` : ''}। आगे के अध्याय आपकी कुंडली से जीवन का हर क्षेत्र पढ़ते हैं और फिर उसे समय में रखते हैं।` : 'आगे के अध्याय आपकी कुंडली से जीवन का हर क्षेत्र पढ़ते हैं और फिर उसे समय में रखते हैं।',
+    ],
+    rows: chart.planets.map(p => ({ label: planetHi(p.name), value: `${signHi(p.sign)} · ${HOUSE_NOM_HI[p.house]} भाव · ${nakHi(p.nakshatra)} ${p.pada}${p.retrograde && p.name !== 'Rahu' && p.name !== 'Ketu' ? ' · वक्री' : ''}${p.combust ? ' · अस्त' : ''}` })),
+  });
+
+  const career = buildCareerReport(chart, now, 'hi');
+  const careerT = categoryTiming(chart, 'career', now);
+  sections.push({
+    id: 'career', title: 'अध्याय 2 · करियर और काम', free: false,
+    teaser: firstSentenceHi(career.verdict),
+    paragraphs: [career.verdict, career.tenthHouse.analysis, career.dasamsa.analysis,
+      ...(career.yogas.length ? [`आपकी कुंडली में करियर के योग: ${career.yogas.map(y => `${yogaHi(y.name)} (${YOGA_GRADE_HI[y.grade] ?? y.grade})`).join(', ')}।`] : []),
+      adult ? noteHi('career', careerT) : '18 वर्ष से कम आयु के व्यक्ति के लिए करियर का समय नहीं बताया जाता।'],
+    rows: adult ? windowRows(upcoming(careerT.windows, now), 'hi') : [],
+  });
+
+  const areas = buildLifeAreas(chart, 'hi');
+  const wealthT = categoryTiming(chart, 'wealth', now);
+  const AREA_TITLE: Record<string, string> = { wealth: 'अध्याय 3 · धन और बचत', education: 'अध्याय 4 · पढ़ाई और शिक्षा', foreign: 'अध्याय 5 · यात्रा और विदेश', health: 'अध्याय 6 · सेहत और ऊर्जा' };
+  for (const a of areas) {
+    sections.push({
+      id: a.key, title: AREA_TITLE[a.key] ?? a.label, free: false,
+      teaser: a.lead,
+      paragraphs: [a.lead, a.reason, a.meaning, ...(a.key === 'wealth' ? [noteHi('wealth', wealthT)] : [])],
+      rows: a.key === 'wealth' ? windowRows(upcoming(wealthT.windows, now), 'hi') : [],
+    });
+  }
+
+  const h7 = (lagnaIdx0 + 6) % 12;
+  const marT = categoryTiming(chart, 'marriage', now);
+  const venus = chart.planets.find(p => p.name === 'Venus');
+  const lord7 = marT.significators[0];
+  const lord7P = chart.planets.find(p => p.name === lord7);
+  sections.push({
+    id: 'partnership', title: 'अध्याय 7 · विवाह और साझेदारी', free: false,
+    teaser: `आपका सातवाँ भाव ${signHi(h7)} राशि है, जिसका स्वामी ${planetHi(lord7)} है${lord7P ? ` और वह आपके ${houseIn(lord7P.house)} में बैठा है` : ''}।`,
+    paragraphs: adult ? [
+      `साझेदारी का आपका सातवाँ भाव ${signHi(h7)} राशि है, जिसका स्वामी ${planetHi(lord7)}${lord7P ? ` आपके ${houseIn(lord7P.house)} में ${signHi(lord7P.sign)} राशि में है` : ' है'}।${lord7 === 'Venus' ? ' शुक्र प्रेम और विवाह का स्वाभाविक कारक भी है, इसलिए यह इस भाव का दोहरा वाहक है।' : ` प्रेम और विवाह का स्वाभाविक कारक शुक्र ${venus ? `आपके ${houseIn(venus.house)} में ${signHi(venus.sign)} राशि में` : 'आपकी कुंडली में'} है।`}`,
+      'नीचे की अवधियाँ वे हैं जिन्हें परंपरा प्रतिबद्धता, ज़रूरी बातचीत और साझेदारी के कदमों के लिए सहायक मानती है — ये समय-खिड़कियाँ हैं, ऐसी तारीख़ें नहीं जिन पर कुछ होना ही हो। अगर आप विवाहित हैं, तो इन्हें रिश्ते के लिए अच्छे समय की तरह पढ़ें।',
+      noteHi('marriage', marT),
+    ] : ['18 वर्ष से कम आयु के व्यक्ति के लिए साझेदारी का समय नहीं बताया जाता।'],
+    rows: adult ? windowRows(upcoming(marT.windows, now), 'hi') : [],
+  });
+
+  const famT = categoryTiming(chart, 'family', now);
+  sections.push({
+    id: 'family', title: 'अध्याय 8 · घर और परिवार', free: false,
+    teaser: `परिवार की अवधियाँ आपके चौथे और नौवें भाव के स्वामियों (${famT.significators.map(planetHi).join(' और ')}) से चलती हैं।`,
+    paragraphs: [noteHi('family', famT), 'ये वे अवधियाँ हैं जब घर, माता-पिता और परिवार के मामले सामने आते हैं — घर बदलने, पारिवारिक आयोजनों या बस साथ ज़्यादा समय बिताने की योजना के लिए अच्छा समय।'],
+    rows: windowRows(upcoming(famT.windows, now), 'hi'),
+  });
+
+  const y1 = now.getUTCFullYear() + (now.getUTCMonth() >= 10 ? 1 : 0);
+  const [yr] = timeline.length ? calendarYearForecast(timeline, lagnaIdx0, [y1], nodes, 'hi') : [];
+  if (yr) {
+    sections.push({
+      id: 'year', title: `अध्याय 9 · आपका ${y1} एक नज़र में`, free: true,
+      teaser: yr.lead,
+      paragraphs: [yr.lead, yr.reason, `मुख्य ध्यान: ${yr.areaLocal}।`],
+    });
+    const months = monthForecast(timeline, lagnaIdx0, y1, nodes, 'hi');
+    sections.push({
+      id: 'months', title: `अध्याय 10 · ${y1} महीने-दर-महीने`, free: false,
+      teaser: `${y1} के बारह महीने, हर एक में चल रही दशा और वह जीवन का कौन-सा क्षेत्र सक्रिय करती है।`,
+      rows: months.map(m => ({ label: m.label, value: `${[m.maha, m.antar, m.pratyantar].filter(Boolean).map(planetHi).join('–')} · ${m.areaLocal} · ${GRADE_HI[m.grade]}` })),
+    });
+  }
+
+  let careful: ReportRow[] = [];
+  if (timeline.length) {
+    const years = Array.from({ length: 9 }, (_, i) => y1 + 1 + i);
+    const ys = calendarYearForecast(timeline, lagnaIdx0, years, nodes, 'hi');
+    sections.push({
+      id: 'decade', title: `अध्याय 11 · आपके अगले दस साल (${years[0]}–${years[years.length - 1]})`, free: false,
+      teaser: ys.slice(0, 3).map(y => `${y.label}: ${y.areaLocal}`).join(' · ') + ' …',
+      rows: ys.map(y => ({ label: y.label, value: `${[y.maha, y.antar].filter(Boolean).map(planetHi).join('–')} · ${y.areaLocal} — ${y.lead}` })),
+    });
+    const tMonths = monthForecast(timeline, lagnaIdx0, y1, nodes, 'hi').filter(m => m.grade === 'testing');
+    careful = [
+      ...tMonths.map(m => ({ label: m.label, value: m.lead.replace(/^[^:]+:\s*/, '') })),
+      ...ys.filter(y => y.grade === 'testing').map(y => ({ label: y.label, value: y.lead.replace(/^[^:]+:\s*/, '') })),
+    ];
+  }
+  try {
+    const moonP = chart.planets.find(p => p.name === 'Moon');
+    if (moonP) {
+      const ss = computeSadeSati(moonP.signIndex - 1, now, getSaturnSignIndex, opts.birth);
+      const lim = now.getTime() + HORIZON_MS;
+      for (const c of [ss.currentCycle, ss.nextCycle]) {
+        if (!c || Date.parse(c.start) > lim || Date.parse(c.end) < now.getTime()) continue;
+        careful.push({ label: `साढ़े साती ${monYearHi(c.start)} – ${monYearHi(c.end)}`, value: SADE_SATI_HI });
+      }
+    }
+  } catch { /* optional */ }
+  sections.push({
+    id: 'careful', title: 'अध्याय 12 · सावधानी वाली अवधियाँ', free: false,
+    teaser: careful.length ? `अगले दस वर्षों में ${careful.length === 1 ? 'एक अवधि' : `${careful.length} अवधियों`} में ज़्यादा सावधानी चाहिए — तारीख़ों और उपायों के साथ।` : 'अगले दस वर्षों में कोई कठिन अवधि अलग से नहीं दिखती; यह अध्याय बताता है कि फिर भी किस बात का ध्यान रखें।',
+    paragraphs: careful.length
+      ? ['ये वे अवधियाँ हैं जिन्हें आपकी दशा कठिन बताती है — जिन पर मुख्य रूप से आपके छठे, आठवें या बारहवें भाव का असर है। इन्हें साफ़-साफ़ इसलिए बताया गया है ताकि आप तैयारी कर सकें: किस पर दबाव आता है, और हर एक का पारंपरिक उपाय। पहले मुफ़्त उपाय; कोई भी पूजा वैकल्पिक है।']
+      : ['आने वाले दस वर्षों में से कोई भी मुख्य रूप से आपके छठे, आठवें या बारहवें भाव के अधीन नहीं है, इसलिए कोई अवधि कठिन के रूप में अलग नहीं दिखती। महीने-दर-महीने अध्याय की धीमी अवधियों में भी बड़े जोखिम टालना अच्छा है।'],
+    rows: careful,
+  });
+
+  const yt = yogaTimings(chart, now).filter(t => t.next || t.current).slice(0, 8);
+  sections.push({
+    id: 'yogas', title: 'अध्याय 13 · आपके योग और वे कब सक्रिय होते हैं', free: false,
+    teaser: yt.length ? `आपकी कुंडली में ${yt.length} योग, हर एक के साथ वह अवधि जो उसे आगे लाती है।` : 'आपकी कुंडली के योगों का समय कैसे देखा जाता है।',
+    rows: yt.map(t => ({ label: yogaHi(t.label), value: t.current ? `अभी सक्रिय · ${rangeHi(t.current)}` : t.next ? `अगली: ${planetHi(t.next.planet)} ${t.next.level === 'maha' ? 'महादशा' : 'अंतर्दशा'}, ${rangeHi(t.next)}` : '—' })),
+  });
+
+  sections.push({
+    id: 'remedies', title: 'अध्याय 14 · उपाय', free: true,
+    teaser: 'हर उपाय आपके कुंडली पेज पर मुफ़्त रहता है।',
+    paragraphs: [REMEDIES_FREE_HI],
+  });
+
+  return {
+    version: 1, lang: 'hi',
+    generatedAt: now.toISOString(),
+    summary: { lagna: lagnaHi, moonSign: moonHi, nakshatra: nak, pada: chart.nakshatra.pada, mahadasha: cd?.mahadasha ? planetHi(cd.mahadasha) : null, antardasha: cd?.antardasha ? planetHi(cd.antardasha) : null },
+    sections: sections.map(s => ({ ...s, paragraphs: s.paragraphs?.filter(Boolean) })),
+  };
 }

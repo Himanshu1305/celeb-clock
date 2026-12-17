@@ -5,8 +5,10 @@
  * Existing design tokens only.
  */
 import type { ChartBasis } from '@/lib/vedic/chartBasis';
+import { signHi, nakHi } from '@/lib/vedic/reportHi';
 
-export function BirthDataUsed({ place, basis, testid = 'birth-data-used', showLagna = true }: {
+export function BirthDataUsed({ place, basis, testid = 'birth-data-used', showLagna = true, lang = 'en' }: {
+  lang?: 'en' | 'hi';
   place: string;
   basis: ChartBasis | null | undefined;
   testid?: string;
@@ -14,29 +16,30 @@ export function BirthDataUsed({ place, basis, testid = 'birth-data-used', showLa
   showLagna?: boolean;
 }) {
   if (!basis) return null;
+  const hi = lang === 'hi';
   return (
     <div data-testid={testid} className="rounded-xl border border-border p-4 text-sm space-y-1">
-      <div className="font-semibold text-foreground">Birth data used</div>
-      <div><span className="text-muted-foreground">Place:</span> <span data-testid={`${testid}-place`}>{place || '—'}</span></div>
+      <div className="font-semibold text-foreground">{hi ? 'इस्तेमाल किया गया जन्म विवरण' : 'Birth data used'}</div>
+      <div><span className="text-muted-foreground">{hi ? 'स्थान:' : 'Place:'}</span> <span data-testid={`${testid}-place`}>{place || '—'}</span></div>
       <div>
-        <span className="text-muted-foreground">Time zone:</span>{' '}
+        <span className="text-muted-foreground">{hi ? 'समय क्षेत्र:' : 'Time zone:'}</span>{' '}
         <span data-testid={`${testid}-tz`}>{basis.timezone} · {basis.utcOffsetLabel}</span>
-        {basis.timezoneSource === 'manual' ? ' (set manually)' : ''}
+        {basis.timezoneSource === 'manual' ? (hi ? ' (हाथ से चुना गया)' : ' (set manually)') : ''}
       </div>
       <div data-testid={`${testid}-moon`}>
-        <span className="text-muted-foreground">Moon:</span> {basis.rashi}
-        {basis.moonDegreeInSign != null ? ` ${basis.moonDegreeInSign.toFixed(2)}°` : ''} · {basis.nakshatra} pada {basis.pada}
+        <span className="text-muted-foreground">{hi ? 'चंद्र:' : 'Moon:'}</span> {hi ? signHi(basis.rashi) : basis.rashi}
+        {basis.moonDegreeInSign != null ? ` ${basis.moonDegreeInSign.toFixed(2)}°` : ''} · {hi ? `${nakHi(basis.nakshatra)} चरण` : `${basis.nakshatra} pada`} {basis.pada}
       </div>
       {showLagna && (
         <div data-testid={`${testid}-lagna`}>
-          <span className="text-muted-foreground">Lagna:</span> {basis.lagna}
+          <span className="text-muted-foreground">{hi ? 'लग्न:' : 'Lagna:'}</span> {hi ? signHi(basis.lagna) : basis.lagna}
           {basis.lagnaDegree != null ? ` ${basis.lagnaDegree.toFixed(2)}°` : ''}
         </div>
       )}
-      {basis.notes.filter(n => showLagna || !n.startsWith('Lagna')).map((n, i) => (
+      {!hi && basis.notes.filter(n => showLagna || !n.startsWith('Lagna')).map((n, i) => (
         <p key={i} data-testid={`${testid}-note`} className="rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">{n}</p>
       ))}
-      <p data-testid={`${testid}-method`} className="text-xs text-muted-foreground">{basis.method}</p>
+      <p data-testid={`${testid}-method`} className="text-xs text-muted-foreground">{hi ? 'निरयण (लाहिड़ी अयनांश) गणना, आपके जन्म स्थान के सटीक स्थानीय समय से।' : basis.method}</p>
     </div>
   );
 }

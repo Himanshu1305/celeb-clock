@@ -28,6 +28,7 @@
 import type { BirthChartResult } from './calculateBirthChart';
 import { SIGN_LORDS } from './engine/sthanaBala';
 import { shadbalaCategory } from './strengthScale';
+import { planetHi, houseIn, HOUSE_ORD_HI, type ReportLang } from './reportHi';
 
 const BENEFIC = new Set(['Jupiter', 'Venus', 'Mercury', 'Moon']);
 const MALEFIC = new Set(['Saturn', 'Mars', 'Rahu', 'Ketu', 'Sun']);
@@ -59,7 +60,7 @@ function occupantsOf(chart: BirthChartResult, house: number) {
 }
 
 /** Score a set of houses: lords' strength + benefic/malefic occupants → grade. */
-function assess(chart: BirthChartResult, houses: number[]): { grade: AreaGrade; score: number; lords: string[]; benefics: string[]; malefics: string[] } {
+function assess(chart: BirthChartResult, houses: number[], lang: ReportLang = 'en'): { grade: AreaGrade; score: number; lords: string[]; benefics: string[]; malefics: string[] } {
   let score = 0;
   const lords: string[] = [];
   const benefics: string[] = [];
@@ -70,8 +71,9 @@ function assess(chart: BirthChartResult, houses: number[]): { grade: AreaGrade; 
     const cat = strengthCat(chart, lord);
     score += cat === 'strong' ? 2 : cat === 'moderate' ? 1 : 0;
     for (const occ of occupantsOf(chart, h)) {
-      if (BENEFIC.has(occ)) { score += 1; benefics.push(`${occ} in the ${ordinal(h)}`); }
-      else if (MALEFIC.has(occ)) { score -= 0.5; malefics.push(`${occ} in the ${ordinal(h)}`); }
+      const at = lang === 'hi' ? `${HOUSE_ORD_HI[h]} भाव में ${planetHi(occ)}` : `${occ} in the ${ordinal(h)}`;
+      if (BENEFIC.has(occ)) { score += 1; benefics.push(at); }
+      else if (MALEFIC.has(occ)) { score -= 0.5; malefics.push(at); }
     }
   }
   const max = houses.length * 2 + 2; // rough ceiling
@@ -83,7 +85,8 @@ function assess(chart: BirthChartResult, houses: number[]): { grade: AreaGrade; 
 function ordinal(n: number): string { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 const gradeWord = (g: AreaGrade) => g === 'strong' ? 'a strong' : g === 'moderate' ? 'a moderate' : 'a mild';
 
-export function buildLifeAreas(chart: BirthChartResult): LifeAreaReading[] {
+export function buildLifeAreas(chart: BirthChartResult, lang: ReportLang = 'en'): LifeAreaReading[] {
+  if (lang === 'hi') return buildLifeAreasHi(chart);
   const out: LifeAreaReading[] = [];
 
   // Wealth & finances — 2nd (savings) + 11th (gains).
@@ -152,5 +155,70 @@ export function buildLifeAreas(chart: BirthChartResult): LifeAreaReading[] {
     });
   }
 
+  return out;
+}
+
+// ── Dec 2026: Hindi, written natively for the paid reports (same grades and facts as above).
+const GRADE_HI: Record<AreaGrade, string> = { strong: 'मज़बूत', moderate: 'मध्यम', mild: 'हल्का' };
+const CAT_HI = { strong: 'बलवान', moderate: 'मध्यम', weak: 'कमज़ोर' } as const;
+function buildLifeAreasHi(chart: BirthChartResult): LifeAreaReading[] {
+  const out: LifeAreaReading[] = [];
+  const joinHi = (xs: string[]) => xs.join(' और ');
+  {
+    const a = assess(chart, [2, 11], 'hi');
+    out.push({
+      key: 'wealth', label: 'धन और आर्थिक स्थिति', grade: a.grade,
+      lead: `वैदिक ज्योतिष आपकी कुंडली में धन-संचय का ${GRADE_HI[a.grade]} संकेत पढ़ता है।`,
+      reason: `संचित धन का दूसरा भाव (स्वामी ${planetHi(houseLord(chart, 2))}) और लाभ का ग्यारहवाँ भाव (स्वामी ${planetHi(houseLord(chart, 11))}) ${GRADE_HI[a.grade]} सहयोग देते हैं${a.benefics.length ? `; ${joinHi(a.benefics)} से मदद मिलती है` : ''}${a.malefics.length ? `; ${joinHi(a.malefics)} अनुशासन माँगते हैं` : ''}।`,
+      meaning: a.grade === 'strong'
+        ? 'परंपरा इसे कमाने और धन को टिकाए रखने की स्वाभाविक क्षमता मानती है — काम इसे योजना से दिशा देना है, इसके पीछे भागना नहीं।'
+        : a.grade === 'moderate'
+          ? 'सट्टे की बजाय योजनाबद्ध, नियमित बचत आपकी कुंडली के अनुकूल है; धन अचानक लाभ से नहीं, लगातार मेहनत से बनता है।'
+          : 'इस क्षेत्र में सचेत आदतें सबसे ज़्यादा फल देती हैं — किसी एक मौके से ज़्यादा बजट और नियमित बचत मायने रखते हैं। यह सीमा नहीं, एक संकेत है।',
+    });
+  }
+  {
+    const a = assess(chart, [4, 5, 9], 'hi');
+    const mercury = strengthCat(chart, 'Mercury'), jupiter = strengthCat(chart, 'Jupiter');
+    out.push({
+      key: 'education', label: 'शिक्षा और पढ़ाई', grade: a.grade,
+      lead: `वैदिक ज्योतिष शिक्षा और पढ़ाई का ${GRADE_HI[a.grade]} संकेत पढ़ता है।`,
+      reason: `चौथा (नींव), पाँचवाँ (बुद्धि) और नौवाँ (उच्च शिक्षा) भाव ${GRADE_HI[a.grade]} सहयोग देते हैं; बुध (विश्लेषण) ${CAT_HI[mercury]} है और गुरु (ज्ञान) ${CAT_HI[jupiter]} है${a.benefics.length ? `, साथ में ${joinHi(a.benefics)}` : ''}।`,
+      meaning: a.grade === 'strong'
+        ? 'पढ़ाई के लिए स्वाभाविक रूप से सहायक कुंडली — डिग्री और आगे की पढ़ाई अच्छी तरह आती है; इसका पूरा लाभ उठाएँ।'
+        : a.grade === 'moderate'
+          ? 'पढ़ाई ढाँचे और स्पष्ट लक्ष्य के साथ सबसे अच्छी चलती है; आपकी कुंडली लगातार प्रगति का साथ देती है, ख़ासकर उन विषयों में जिनके ग्रह मज़बूत हैं।'
+          : 'पढ़ाई धैर्य और अपने अनुकूल तरीके से फल देती है; हल्के संकेत को सीमा न समझें — सही सहयोग और लगन से बहुत लोग पढ़ाई में आगे बढ़ते हैं।',
+    });
+  }
+  {
+    const a = assess(chart, [12, 9, 3], 'hi');
+    const rahu = chart.planets.find(p => p.name === 'Rahu');
+    const rahuForeign = rahu && [12, 9, 3, 7].includes(rahu.house);
+    out.push({
+      key: 'foreign', label: 'विदेश यात्रा और बसना', grade: a.grade,
+      lead: `वैदिक ज्योतिष विदेश यात्रा या विदेश में बसने का ${GRADE_HI[a.grade]} संकेत पढ़ता है।`,
+      reason: `बारहवाँ (दूर देश), नौवाँ (लंबी यात्राएँ) और तीसरा (आवागमन) भाव ${GRADE_HI[a.grade]} सहयोग देते हैं${rahuForeign ? `, और विदेश संबंध का पारंपरिक कारक राहु आपके ${houseIn(rahu!.house)} में है, जो विदेश की ओर खिंचाव बढ़ाता है` : ''}।`,
+      meaning: a.grade === 'strong'
+        ? 'परंपरा विदेश में सार्थक समय का स्पष्ट संकेत पढ़ती है — अगर आप चाहें तो विदेश में पढ़ाई, काम या बसना अच्छी तरह समर्थित है।'
+        : a.grade === 'moderate'
+          ? 'यात्रा और विदेश में समय समर्थित है, अक्सर काम या पढ़ाई से जुड़ा; रास्ता अपने आप नहीं, प्रयास से खुलता है।'
+          : 'विदेश संबंध हल्का विषय है — यात्रा तो खुली ही है; बस यह कुंडली के मुख्य संकेतों में से नहीं है।',
+    });
+  }
+  {
+    const lagnaLord = houseLord(chart, 1);
+    const lagnaCat = strengthCat(chart, lagnaLord);
+    const sunCat = strengthCat(chart, 'Sun'), moonCat = strengthCat(chart, 'Moon');
+    const careAreas = [...occupantsOf(chart, 6), ...occupantsOf(chart, 8)].filter(p => MALEFIC.has(p));
+    const score = (lagnaCat === 'strong' ? 2 : lagnaCat === 'moderate' ? 1 : 0) + (sunCat === 'strong' ? 1 : 0) + (moonCat === 'strong' ? 1 : 0) - careAreas.length * 0.5;
+    const grade: AreaGrade = score >= 2.5 ? 'strong' : score >= 1 ? 'moderate' : 'mild';
+    out.push({
+      key: 'health', label: 'सेहत और ऊर्जा', grade,
+      lead: `वैदिक ज्योतिष स्वाभाविक ऊर्जा का ${GRADE_HI[grade]} संकेत पढ़ता है।`,
+      reason: `शरीर का पहला भाव (स्वामी ${planetHi(lagnaLord)}, ${CAT_HI[lagnaCat]}), सूर्य (ऊर्जा, ${CAT_HI[sunCat]}) और चंद्र (मन और विश्राम, ${CAT_HI[moonCat]}) इसका स्वर तय करते हैं${careAreas.length ? `; परंपरा बस ${joinHi(careAreas.map(planetHi))} की स्थिति से जुड़े विषयों में थोड़ी देखभाल की बात कहती है` : ''}।`,
+      meaning: `यह सेहत की देखभाल की बात है, कोई निदान नहीं। ${grade === 'strong' ? 'आपकी कुंडली मज़बूत स्वाभाविक ऊर्जा दिखाती है — पारंपरिक सलाह बस इतनी है कि इसे हल्के में न लें: अच्छी दिनचर्या बनाए रखें।' : grade === 'moderate' ? 'नींद, भोजन और व्यायाम की नियमित दिनचर्या आपकी कुंडली के अनुकूल है।' : 'आपकी कुंडली विश्राम, दिनचर्या और तनाव संभालने को प्राथमिकता देने की बात कहती है।'} इसमें किसी बीमारी या घटना की भविष्यवाणी नहीं है, और इसे कभी किसी चिकित्सा निर्णय का आधार न बनाएँ — सेहत से जुड़ी किसी भी बात के लिए योग्य डॉक्टर से मिलें।`,
+    });
+  }
   return out;
 }

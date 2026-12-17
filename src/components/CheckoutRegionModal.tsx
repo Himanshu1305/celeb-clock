@@ -24,12 +24,20 @@ interface Props {
   // Region-reactive price for the confirm button. Defaults to the one-time
   // report price; /upgrade passes the subscription price for the chosen cadence.
   priceForCurrency?: (currency: Currency) => string;
+  /** Dec 2026: Hindi labels on the Hindi report pages. */
+  lang?: 'en' | 'hi';
 }
 
 // Pre-checkout region + state capture. The selection is a LEGAL declaration used
 // to determine the GST place-of-supply, so nothing is silently inferred — the
 // user must actively confirm/change even when we pre-fill from IP geolocation.
-export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel, priceForCurrency }: Props) {
+const L = {
+  en: { title: 'Where are you based?', desc: 'We need this for your GST tax invoice. Please confirm — it\'s a legal declaration of your place of supply.', india: '🇮🇳 India', outside: '🌍 Outside India', state: 'Your state / UT', statePh: 'Select your state', country: 'Your country', countryPh: 'Select your country', export: 'Export supply — zero-rated under LUT, no GST charged.', go: 'Continue to payment' },
+  hi: { title: 'आप कहाँ रहते हैं?', desc: 'यह आपके GST टैक्स इनवॉइस के लिए ज़रूरी है। कृपया पुष्टि करें — यह आपकी आपूर्ति-स्थान की क़ानूनी घोषणा है।', india: '🇮🇳 भारत', outside: '🌍 भारत से बाहर', state: 'आपका राज्य / केंद्र शासित प्रदेश', statePh: 'अपना राज्य चुनें', country: 'आपका देश', countryPh: 'अपना देश चुनें', export: 'निर्यात आपूर्ति — LUT के तहत शून्य-दर, कोई GST नहीं।', go: 'भुगतान के लिए आगे बढ़ें' },
+};
+
+export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel, priceForCurrency, lang = 'en' }: Props) {
+  const t = L[lang];
   const [base, setBase] = useState<'' | 'India' | 'Outside'>('');
   const [stateCode, setStateCode] = useState<string>('');
   const [country, setCountry] = useState<string>('');
@@ -88,10 +96,9 @@ export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel,
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Where are you based?</DialogTitle>
+          <DialogTitle>{t.title}</DialogTitle>
           <DialogDescription>
-            We need this for your GST tax invoice. Please confirm — it's a legal declaration of your
-            place of supply.
+            {t.desc}
           </DialogDescription>
         </DialogHeader>
 
@@ -102,23 +109,23 @@ export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel,
             onClick={() => setBase('India')}
             className={`rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${base === 'India' ? 'border-primary bg-primary/5 text-primary' : 'border-border hover:border-primary/40'}`}
           >
-            🇮🇳 India
+            {t.india}
           </button>
           <button
             type="button"
             onClick={() => setBase('Outside')}
             className={`rounded-xl border-2 p-4 text-sm font-semibold transition-colors ${base === 'Outside' ? 'border-primary bg-primary/5 text-primary' : 'border-border hover:border-primary/40'}`}
           >
-            🌍 Outside India
+            {t.outside}
           </button>
         </div>
 
         {/* Step 2 — detail */}
         {base === 'India' && (
           <div className="space-y-2">
-            <Label htmlFor="gst-state">Your state / UT</Label>
+            <Label htmlFor="gst-state">{t.state}</Label>
             <Select value={stateCode} onValueChange={setStateCode}>
-              <SelectTrigger id="gst-state"><SelectValue placeholder="Select your state" /></SelectTrigger>
+              <SelectTrigger id="gst-state"><SelectValue placeholder={t.statePh} /></SelectTrigger>
               <SelectContent className="max-h-64">
                 {INDIA_STATES.map(s => (
                   <SelectItem key={s.code} value={s.code}>{s.name} ({s.code})</SelectItem>
@@ -129,21 +136,21 @@ export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel,
         )}
         {base === 'Outside' && (
           <div className="space-y-2">
-            <Label htmlFor="gst-country">Your country</Label>
+            <Label htmlFor="gst-country">{t.country}</Label>
             <Select value={country} onValueChange={setCountry}>
-              <SelectTrigger id="gst-country"><SelectValue placeholder="Select your country" /></SelectTrigger>
+              <SelectTrigger id="gst-country"><SelectValue placeholder={t.countryPh} /></SelectTrigger>
               <SelectContent className="max-h-64">
                 {countries.filter(c => c !== 'India').map(c => (
                   <SelectItem key={c} value={c}>{c}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <p className="text-xs text-muted-foreground">Export supply — zero-rated under LUT, no GST charged.</p>
+            <p className="text-xs text-muted-foreground">{t.export}</p>
           </div>
         )}
 
         <Button onClick={confirm} disabled={!canConfirm} className="w-full">
-          Continue to payment{shownPrice ? ` · ${shownPrice}` : ''}
+          {t.go}{shownPrice ? ` · ${shownPrice}` : ''}
         </Button>
       </DialogContent>
     </Dialog>

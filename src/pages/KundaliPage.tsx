@@ -19,7 +19,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { mergeProfile, maritalStatusOf, MARITAL_STATUS_OPTIONS, type MaritalStatusChoice } from '@/services/savedProfile';
 import { fetchKundali, buildInterpretationBlocks, kundaliBasis, AYANAMSA_OPTIONS, type KundaliData, type AyanamsaId } from '@/services/kundaliService';
-import { birthTimeEdgeNote } from '@/lib/vedic/birthTimeEdgeNote';
+import { birthTimeEdgeNote, birthTimeEdgeNoteHi } from '@/lib/vedic/birthTimeEdgeNote';
+import { planetHi } from '@/lib/vedic/reportHi';
 import { BirthDataUsed } from '@/components/vedic/BirthDataUsed';
 import { DashaDeepDive } from '@/components/vedic/DashaDeepDive';
 import { WhatsAhead } from '@/components/vedic/WhatsAhead';
@@ -114,7 +115,7 @@ const COPY = {
     readingNote: 'जीवन के हर क्षेत्र का फल — पारंपरिक मार्गदर्शन, निश्चितता के दावे के बिना।',
     readingLoading: 'आपका फल तैयार हो रहा है…',
     readingFailed: 'लिखित फल अभी लोड नहीं हो सका, पर ऊपर आपकी पूरी कुंडली तैयार है। थोड़ी देर बाद फिर कोशिश करें।',
-    readingLangNote: <>यह लिखित फल अभी अंग्रेज़ी में है, क्योंकि हमारी सटीकता-जाँच (हर ग्रह-स्थिति का कुंडली से मिलान) अभी अंग्रेज़ी पाठ पर चलती है। हिंदी फल जाँच तैयार होते ही जोड़ा जाएगा।</>,
+    readingLangNote: null as React.ReactNode,
     remediesEyebrow: 'दोष और उपाय', remediesH2: 'आपकी कुंडली क्या दिखाती है — और आप क्या कर सकते हैं',
     remediesNote: 'शांत, सरल व्याख्या और वैकल्पिक पारंपरिक उपाय — पहले मुफ़्त उपाय। कुछ भी अनिवार्य या गारंटीशुदा नहीं।',
     aheadEyebrow: 'समय', aheadH2: 'आगे क्या है',
@@ -128,6 +129,8 @@ const COPY = {
     tuManglik: 'जन्म समय चाहिए',
   },
 };
+
+const AYANAMSA_HI: Record<string, string> = { lahiri: 'लाहिड़ी (चित्रपक्ष) — भारत का मानक', raman: 'बी.वी. रमन', kp: 'कृष्णमूर्ति (KP)', tropical: 'सायन (पश्चिमी राशिचक्र)' };
 
 export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}) {
   const hi = lang === 'hi';
@@ -293,7 +296,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
       // The written reading is built on houses from the Lagna — not offered without a birth time.
       if (tu) return;
       setReadingLoading(true);
-      try { setReading(await fetchReading(details.dob, details.time, loc, msRef.current)); }
+      try { setReading(await fetchReading(details.dob, details.time, loc, msRef.current, lang)); }
       catch { setReadingFailed(true); }
       finally { setReadingLoading(false); }
     } catch { setFailed(true); }
@@ -332,7 +335,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
     if (data && lastLoc.current) {
       const { dob, time, loc } = lastLoc.current;
       setReadingLoading(true); setReadingFailed(false);
-      try { setReading(await fetchReading(dob, time, loc, v)); } catch { setReadingFailed(true); } finally { setReadingLoading(false); }
+      try { setReading(await fetchReading(dob, time, loc, v, lang)); } catch { setReadingFailed(true); } finally { setReadingLoading(false); }
     }
   };
 
@@ -409,30 +412,30 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               <label data-testid="kundali-notify-optin" className="check" style={{ fontSize: 13 }}>
                 <input type="checkbox" checked={!!profile?.notifyOptIn}
                   onChange={e => save(mergeProfile(profile, { notifyOptIn: e.target.checked }))} />
-                🔔 Notify me in-app about upcoming events in my chart (Dasha changes, Sade Sati, favourable windows)
+                {hi ? '🔔 मेरी कुंडली की आने वाली घटनाओं (दशा बदलाव, साढ़ेसाती, अनुकूल समय) की सूचना ऐप में दें' : '🔔 Notify me in-app about upcoming events in my chart (Dasha changes, Sade Sati, favourable windows)'}
               </label>
             </div>
           )}
 
           {loaded && usingSaved && (
             <div data-testid="saved-profile-banner" className="result-annotation" style={{ marginTop: 16, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-              <span>★ Using your saved birth details — <strong>{profile!.dob}</strong>, {profile!.time}, {profile!.city.name}</span>
+              <span>{hi ? '★ आपका सहेजा हुआ जन्म विवरण इस्तेमाल हो रहा है — ' : '★ Using your saved birth details — '}<strong>{profile!.dob}</strong>, {profile!.time}, {profile!.city.name}</span>
               <button data-testid="use-different-details" type="button" className="text-button"
                 onClick={() => { setUsingDifferent(true); setSaveChecked(false); setData(null); autoRan.current = true; }}>
-                Use different details
+                {hi ? 'दूसरा विवरण डालें' : 'Use different details'}
               </button>
             </div>
           )}
 
           {loaded && hasPartial && (
             <div data-testid="partial-profile-banner" className="result-annotation" style={{ marginTop: 16 }}>
-              ★ We’ve filled in your saved birth date (<strong>{profile!.dob}</strong>) — just add your birth time and place below to see your full Kundali.
+              {hi ? <>★ आपकी सहेजी जन्म तिथि (<strong>{profile!.dob}</strong>) भर दी गई है — पूरी कुंडली के लिए नीचे जन्म समय और स्थान जोड़ें।</> : <>★ We’ve filled in your saved birth date (<strong>{profile!.dob}</strong>) — just add your birth time and place below to see your full Kundali.</>}
             </div>
           )}
 
           {carried.full && (
             <div className="result-annotation" style={{ marginTop: 16 }}>
-              ★ Using the birth details you just entered — <strong>{carried.full.dob}</strong>{carried.full.time ? `, ${carried.full.time}` : ''}{carried.full.city.name ? `, ${carried.full.city.name}` : ''}. No need to re-enter them.
+              {hi ? '★ आपने अभी जो जन्म विवरण डाला, वही इस्तेमाल हो रहा है — ' : '★ Using the birth details you just entered — '}<strong>{carried.full.dob}</strong>{carried.full.time ? `, ${carried.full.time}` : ''}{carried.full.city.name ? `, ${carried.full.city.name}` : ''}{hi ? '। दोबारा डालने की ज़रूरत नहीं।' : '. No need to re-enter them.'}
             </div>
           )}
 
@@ -457,12 +460,12 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {c.trust}
             </p>
             <label data-testid="kundali-marital-status" className="small" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-              <span>Marital status <span className="muted">(optional)</span></span>
+              <span>{hi ? 'वैवाहिक स्थिति' : 'Marital status'} <span className="muted">{hi ? '(वैकल्पिक)' : '(optional)'}</span></span>
               <select value={maritalStatus} onChange={e => void changeMaritalStatus(e.target.value as MaritalStatusChoice)}
                 style={{ padding: '4px 8px', borderRadius: 8, border: `1px solid var(--line,${brandVar.line})`, background: 'var(--paper)', color: 'var(--ink)' }}>
-                {MARITAL_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {MARITAL_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{hi ? ({ 'not-said': 'नहीं बताना', single: 'अविवाहित', married: 'विवाहित' } as Record<string, string>)[o.value] ?? o.label : o.label}</option>)}
               </select>
-              <span className="muted" style={{ fontSize: 12 }}>If you are married, we show partnership periods instead of “marriage windows”.</span>
+              <span className="muted" style={{ fontSize: 12 }}>{hi ? 'अगर आप विवाहित हैं, तो हम “विवाह का समय” की जगह साझेदारी की अवधियाँ दिखाते हैं।' : 'If you are married, we show partnership periods instead of “marriage windows”.'}</span>
             </label>
           </div>
 
@@ -474,7 +477,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
           )}
           {/* Batch 8: dated claim backed by /accuracy. Dec 2026: moved under the form so the form is on the first phone screen. */}
           <div style={{ marginTop: 16 }}>
-            <TrustStrip claim="Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template." href="/why-bornclock/" linkLabel="See how we test" />
+            <TrustStrip claim={hi ? 'आपकी कुंडली, पेशेवर ज्योतिष सॉफ़्टवेयर जितनी सटीक गणना से। आपकी सटीक जन्म तिथि, समय और स्थान से बनी — कोई टेम्पलेट नहीं।' : "Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template."} href="/why-bornclock/" linkLabel={hi ? 'हम कैसे जाँचते हैं' : 'See how we test'} />
           </div>
         </section>
 
@@ -506,34 +509,38 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   aria-pressed={chartStyle === 'east'} title="Bengali / Odia style">{c.east}</button>
               </div>
               <div className="mb-3 text-sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                <label htmlFor="kundali-ayanamsa"><TermTip id="ayanamsa">Ayanamsa</TermTip></label>
+                <label htmlFor="kundali-ayanamsa"><TermTip id="ayanamsa" lang={lang}>{hi ? 'अयनांश' : 'Ayanamsa'}</TermTip></label>
                 <select id="kundali-ayanamsa" data-testid="kundali-ayanamsa" value={ayanamsa} disabled={ayLoading}
                   onChange={e => { void changeAyanamsa(e.target.value as AyanamsaId); }} className="border rounded px-2 py-1">
-                  {AYANAMSA_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}
+                  {AYANAMSA_OPTIONS.map(o => <option key={o.id} value={o.id}>{hi ? (AYANAMSA_HI[o.id] ?? o.label) : o.label}</option>)}
                 </select>
-                {ayLoading && <span className="text-muted-foreground">Recalculating…</span>}
+                {ayLoading && <span className="text-muted-foreground">{hi ? 'दोबारा गणना हो रही है…' : 'Recalculating…'}</span>}
               </div>
               {data.ayanamsa && data.ayanamsa.id !== 'lahiri' && (
                 <p data-testid="kundali-ayanamsa-note" className="text-sm rounded-lg border border-amber-500/60 bg-amber-50 text-amber-900 p-2 mb-3">
-                  This chart uses the <strong>{data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'zodiac (no ayanamsa)' : `ayanamsa (${data.ayanamsa.valueDeg.toFixed(4)}° at your birth)`}.
-                  Signs, stars and Dasha below follow it; the written reading, KP tables and other pages stay on Lahiri, India’s standard.
+                  {hi ? <>यह कुंडली <strong>{AYANAMSA_HI[data.ayanamsa.id] ?? data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'राशिचक्र (बिना अयनांश)' : `अयनांश (आपके जन्म पर ${data.ayanamsa.valueDeg.toFixed(4)}°)`} से बनी है। नीचे की राशियाँ, नक्षत्र और दशा इसी के अनुसार हैं; लिखित फल, KP तालिकाएँ और बाकी पेज भारत के मानक लाहिड़ी पर ही रहते हैं।</>
+                  : <>This chart uses the <strong>{data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'zodiac (no ayanamsa)' : `ayanamsa (${data.ayanamsa.valueDeg.toFixed(4)}° at your birth)`}.
+                  Signs, stars and Dasha below follow it; the written reading, KP tables and other pages stay on Lahiri, India’s standard.</>}
                 </p>
               )}
-              <span className="ml-2 align-middle"><TermTip id="northSouthChart" iconOnly /></span>
+              <span className="ml-2 align-middle"><TermTip id="northSouthChart" iconOnly lang={lang} /></span>
               {(data.warnings || []).some(w => w.code === 'POLAR_LATITUDE') && (
                 <div data-testid="kundali-polar-warning" className="rounded-xl border-2 border-amber-500/60 bg-amber-50 text-amber-900 p-4 text-sm" style={{ marginBottom: 12 }}>
-                  <strong>A note about this birth location:</strong> it is at an extreme (polar) latitude where the
+                  {hi ? <><strong>इस जन्म स्थान के बारे में:</strong> यह बहुत ऊँचे (ध्रुवीय) अक्षांश पर है, जहाँ लग्न और भावों की स्थिति खगोलीय रूप से भरोसेमंद नहीं होती। ग्रहों की राशियाँ, चंद्र राशि और जन्म नक्षत्र सही हैं, पर इस कुंडली के भावों को अनुमानित मानें।</>
+                  : <><strong>A note about this birth location:</strong> it is at an extreme (polar) latitude where the
                   rising sign (Lagna) and house positions are astronomically unreliable. The planets’ signs, the Moon
-                  sign and birth star remain accurate, but treat the houses in this chart as approximate.
+                  sign and birth star remain accurate, but treat the houses in this chart as approximate.</>}
                 </div>
               )}
               <div className="chart-with-stats">
                 <Suspense fallback={<div style={{ width: 300, height: 300 }} aria-hidden="true" />}>
                   <KundaliChart lagnaSignIndex={chartLagna} planets={chartPlanets} style={chartStyle} />
                 </Suspense>
-                <p data-testid="kundali-chart-legend" className="text-xs text-muted-foreground" style={{ maxWidth: 320 }}>
+                {hi ? <p data-testid="kundali-chart-legend" className="text-xs text-muted-foreground" style={{ maxWidth: 320 }}>
+                  कैसे पढ़ें: सू सूर्य · चं चंद्र · मं मंगल · बु बुध · गु गुरु · शु शुक्र · श शनि · रा राहु · के केतु · ल लग्न। छोटे अंक राशि-संख्या हैं (1 मेष … 12 मीन); हर ख़ाना एक <TermTip id="bhava" lang="hi">भाव</TermTip> है।
+                </p> : <p data-testid="kundali-chart-legend" className="text-xs text-muted-foreground" style={{ maxWidth: 320 }}>
                   How to read it: Su Sun · Mo Moon · Ma Mars · Me Mercury · Ju Jupiter · Ve Venus · Sa Saturn · Ra <TermTip id="rahu">Rahu</TermTip> · Ke <TermTip id="ketu">Ketu</TermTip> · La <TermTip id="lagna">Lagna</TermTip>. The small numbers are sign numbers (1 Aries … 12 Pisces); each box is a <TermTip id="bhava">house</TermTip>.
-                </p>
+                </p>}
                 <div className="chart-stats">
                   {!timeUnknown && (
                     <div className="chart-stat" data-testid="kundali-lagna"><small><TermTip id="lagna" lang={lang}>{c.lagna}</TermTip></small><strong>{signLabel(data.lagna.sign, data.lagna.signIndex)}</strong><span>{formatDegreeInSign(data.lagna.degrees)}</span>{!hi && <NumberNote testid="kundali-lagna-note">{degreeNote(data.lagna.degrees, 'Your Lagna')}</NumberNote>}</div>
@@ -541,21 +548,21 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   <div className="chart-stat" data-testid="kundali-rashi"><small><TermTip id="rashi" lang={lang}>{c.rashi}</TermTip></small><strong>{hi ? (data.rashi_devanagari ?? data.rashi) : data.rashi}</strong><span>{hi ? data.rashi : data.rashi_devanagari}</span></div>
                   <div className="chart-stat"><small><TermTip id="nakshatra" lang={lang}>{c.nakshatra}</TermTip></small><strong>{hi ? data.nakshatra.nakshatra_devanagari : data.nakshatra.nakshatra}</strong><span><TermTip id="pada" lang={lang}>{c.pada}</TermTip> {data.nakshatra.pada}</span>{!hi && <NumberNote testid="kundali-pada-note">{padaNote(data.nakshatra.pada)}</NumberNote>}</div>
                   {data.dasha && !timeUnknown && (
-                    <div className="chart-stat" data-testid="kundali-dasha"><small><TermTip id="dasha" lang={lang}>{c.dasha}</TermTip></small><strong className="mini-number">{data.dasha.mahadasha}/{data.dasha.antardasha}</strong>{!hi && <NumberNote testid="kundali-dasha-note">{dashaPairNote(data.dasha.mahadasha, data.dasha.antardasha)}</NumberNote>}</div>
+                    <div className="chart-stat" data-testid="kundali-dasha"><small><TermTip id="dasha" lang={lang}>{c.dasha}</TermTip></small><strong className="mini-number">{hi ? `${planetHi(data.dasha.mahadasha)}/${planetHi(data.dasha.antardasha)}` : `${data.dasha.mahadasha}/${data.dasha.antardasha}`}</strong>{!hi && <NumberNote testid="kundali-dasha-note">{dashaPairNote(data.dasha.mahadasha, data.dasha.antardasha)}</NumberNote>}</div>
                   )}
                   {/* Dec 2026 audit: the two things Indian users check first, as one net verdict each. */}
                   {(() => {
                     const md = (data as unknown as { doshas?: { mangalDosha?: { hasDosha: boolean; severityLabel?: string; cancelled?: boolean } } }).doshas?.mangalDosha;
                     if (!md) return null;
                     if (timeUnknown) return <div className="chart-stat" data-testid="kundali-manglik-stat"><small><TermTip id="manglik" lang={lang}>{c.manglik}</TermTip></small><strong className="mini-number">{c.tuManglik}</strong></div>;
-                    const v = hi ? (!md.hasDosha ? 'नहीं' : md.cancelled ? 'निरस्त' : `हाँ (${md.severityLabel})`) : !md.hasDosha ? 'No' : md.cancelled ? 'Cancelled' : `Yes (${md.severityLabel})`;
+                    const v = hi ? (!md.hasDosha ? 'नहीं' : md.cancelled ? 'निरस्त' : `हाँ (${({ High: 'उच्च', Medium: 'मध्यम', Low: 'निम्न' } as Record<string, string>)[md.severityLabel ?? ''] ?? md.severityLabel})`) : !md.hasDosha ? 'No' : md.cancelled ? 'Cancelled' : `Yes (${md.severityLabel})`;
                     const note = !md.hasDosha ? 'Mars is not in a Manglik house from your Lagna or Moon.' : md.cancelled ? `Manglik by the rule (${md.severityLabel}), cancelled in your chart — details below.` : 'Worth checking in matching — details below.';
                     return <div className="chart-stat" data-testid="kundali-manglik-stat"><small><TermTip id="manglik" lang={lang}>{c.manglik}</TermTip></small><strong>{v}</strong>{!hi && <NumberNote testid="kundali-manglik-note">{note}</NumberNote>}</div>;
                   })()}
                   {(() => {
                     const ss = (data as unknown as { doshas?: { sadeSati?: { active: boolean; phase?: string | null } } }).doshas?.sadeSati;
                     if (!ss || (timeUnknown && (moonRange?.signs.length ?? 1) > 1)) return null;
-                    return <div className="chart-stat" data-testid="kundali-sadesati-stat"><small><TermTip id="sadeSati" lang={lang}>{c.sadeSati}</TermTip></small><strong>{ss.active ? c.running : c.notNow}</strong>{ss.active && ss.phase ? <span>{ss.phase}</span> : null}</div>;
+                    return <div className="chart-stat" data-testid="kundali-sadesati-stat"><small><TermTip id="sadeSati" lang={lang}>{c.sadeSati}</TermTip></small><strong>{ss.active ? c.running : c.notNow}</strong>{ss.active && ss.phase ? <span>{hi ? (ss.phase.startsWith('Rising') ? 'पहला चरण' : ss.phase.startsWith('Peak') ? 'बीच का चरण' : 'अंतिम चरण') : ss.phase}</span> : null}</div>;
                   })()}
                 </div>
               </div>
@@ -565,16 +572,16 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {!data.requires_birth_time && !timeUnknown && (data.birthTimeEdges?.length ?? 0) > 0 && (
                 <div data-testid="kundali-edge-notes" className="rounded-xl border border-amber-500/60 bg-amber-50 text-amber-900 p-3 text-sm space-y-1" style={{ marginTop: 12 }}>
                   {data.birthTimeEdges!.map((e, i) => (
-                    <p key={i} data-testid={`kundali-edge-${e.point}`}>{birthTimeEdgeNote(e)}</p>
+                    <p key={i} data-testid={`kundali-edge-${e.point}`}>{hi ? birthTimeEdgeNoteHi(e) : birthTimeEdgeNote(e)}</p>
                   ))}
                 </div>
               )}
 
               {/* Batch 7 (W8): Nakshatra → baby-name letters. */}
-              <NakshatraNameLetters nakshatra={data.nakshatra.nakshatra} pada={data.nakshatra.pada} />
+              <NakshatraNameLetters nakshatra={data.nakshatra.nakshatra} pada={data.nakshatra.pada} lang={lang} />
 
               <div style={{ marginTop: 16 }}>
-                <BirthDataUsed testid="kundali-birth-data" place={usedPlace} basis={kundaliBasis(data)} />
+                <BirthDataUsed testid="kundali-birth-data" place={usedPlace} basis={kundaliBasis(data)} lang={lang} />
               </div>
 
               <PlanetTable planets={data.planets} lang={lang} hideHouse={timeUnknown} />
@@ -603,12 +610,12 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {/* B18: the free Varshphal for this year, carried forward with the same birth details. */}
               {usedCoords && readingDob && readingTime && !timeUnknown && (
                 <p data-testid="kundali-varshphal-link" className="text-sm" style={{ marginTop: 12 }}>
-                  <Link className="textlink underline" to={`/varshphal/?${new URLSearchParams({
+                  <Link className="textlink underline" to={`${hi ? '/hi' : ''}/varshphal/?${new URLSearchParams({
                     dob: readingDob, time: readingTime, place: usedPlace, lat: String(usedCoords.lat), lon: String(usedCoords.lon),
                     tz: String(lastLoc.current?.loc?.tz ?? ''), year: String(varshphalYear),
                     ...(lastLoc.current?.loc?.manualTimezone && lastLoc.current.loc.timezone ? { tzid: lastLoc.current.loc.timezone } : {}),
                     ...(displayName ? { name: displayName } : {}),
-                  }).toString()}`}>See your Varshphal for {varshphalYear} (annual horoscope, free) →</Link>
+                  }).toString()}`}>{hi ? `अपना ${varshphalYear} का वर्षफल देखें (वार्षिक फल, मुफ़्त) →` : `See your Varshphal for ${varshphalYear} (annual horoscope, free) →`}</Link>
                 </p>
               )}
             </section>
@@ -618,7 +625,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               <div data-testid="kundali-interpretation">
                 <div className="section-head"><div><span className="eyebrow">{c.readEyebrow}</span><h2 data-testid="kundali-interp-heading" style={{ overflowWrap: 'anywhere' }}>{c.readH2(displayName)}</h2></div></div>
                 <div className="honesty-items" style={{ gridTemplateColumns: '1fr 1fr' }}>
-                  {buildInterpretationBlocks(data).map((b, i) => (
+                  {buildInterpretationBlocks(data, lang).map((b, i) => (
                     <div key={i} data-testid="kundali-interp-block">
                       <h3>{b.title}</h3>
                       <p>{b.body}</p>
@@ -638,8 +645,8 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {readingFailed && !readingLoading && (
                 <p data-testid="reading-failed" className="result-annotation">{c.readingFailed}</p>
               )}
-              <Suspense fallback={<p className="subtle" aria-hidden="true">Preparing your reading…</p>}>
-                {reading && <VedicReading payload={reading} />}
+              <Suspense fallback={<p className="subtle" aria-hidden="true">{c.readingLoading}</p>}>
+                {reading && <VedicReading payload={reading} lang={lang} />}
                 {reading && (usingSaved || saveChecked) && (
                   <PastPeriodReflection reflections={reading.reflections} dob={readingDob} hasSavedProfile={usingSaved || saveChecked} />
                 )}
@@ -661,7 +668,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   <div><span className="eyebrow">{c.remediesEyebrow}</span><h2>{c.remediesH2}</h2></div>
                   <p>{c.remediesNote}</p>
                 </div>
-                <RemediesForFindings findings={kundaliFindings} />
+                <RemediesForFindings findings={kundaliFindings} lang={lang} />
               </section>
             )}
 
@@ -674,9 +681,10 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   planets={data.planets.map(p => ({ name: p.name, house: p.house }))}
                   dashaTimeline={data.dashaTimeline}
                   maritalStatus={maritalStatus}
+                  lang={lang}
                 />
-                <PeriodForecast dashaTimeline={data.dashaTimeline} lagnaSignIndex={data.lagna.signIndex} planets={data.planets} />
-                <DashaDeepDive mahadashas={data.dashaTimeline.map(m => ({ lord: m.lord, start: m.start, end: m.end }))} />
+                <PeriodForecast dashaTimeline={data.dashaTimeline} lagnaSignIndex={data.lagna.signIndex} planets={data.planets} lang={lang} />
+                <DashaDeepDive lang={lang} mahadashas={data.dashaTimeline.map(m => ({ lord: m.lord, start: m.start, end: m.end }))} />
               </section>
             )}
 
@@ -753,7 +761,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
             {/* Dec 2026 audit: the share-image preview moved here from under the chart (it pushed the reading a screen further down). */}
             {!timeUnknown && <section className="section">
               <Suspense fallback={null}>
-                <KundaliShareCard data={data} chartStyle={chartStyle} birth={shareBirth} shareText={shareText} whatsappHref={whatsappHref} />
+                <KundaliShareCard data={data} chartStyle={chartStyle} birth={shareBirth} shareText={shareText} whatsappHref={whatsappHref} lang={lang} />
               </Suspense>
             </section>}
           </>

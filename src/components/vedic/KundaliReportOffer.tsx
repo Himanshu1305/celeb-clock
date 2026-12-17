@@ -40,7 +40,7 @@ const T = {
   },
   hi: {
     eyebrow: 'और गहराई · वैकल्पिक', h2: 'आपकी पूरी कुंडली रिपोर्ट',
-    sub: 'आपकी कुंडली का हर अध्याय सरल भाषा में, हर क्षेत्र समय के साथ — अगले 10 साल साल-दर-साल, और आने वाला साल महीने-दर-महीने। केवल आपकी कुंडली से बनी, कोई टेम्पलेट नहीं। (रिपोर्ट अभी अंग्रेज़ी में है।)',
+    sub: 'आपकी कुंडली का हर अध्याय सरल भाषा में, हर क्षेत्र समय के साथ — अगले 10 साल साल-दर-साल, और आने वाला साल महीने-दर-महीने। केवल आपकी कुंडली से बनी, कोई टेम्पलेट नहीं।',
     free: 'मुफ़्त झलक', locked: 'पूरी रिपोर्ट में',
     cta: (p: string) => `मेरी पूरी कुंडली रिपोर्ट पाएँ — ${p}`,
     launch: (d: string) => `${d} तक लॉन्च मूल्य।`,
@@ -48,7 +48,7 @@ const T = {
     sample: 'पहले पूरी सैंपल रिपोर्ट देखें', loading: 'झलक तैयार हो रही है…', working: 'एक पल…',
     more: 'और विकल्प',
     year: (y: number, p: string) => `${y} वार्षिक रिपोर्ट — ${p}`,
-    yearSub: (y: number) => `आपकी कुंडली से ${y} महीने-दर-महीने: अच्छे, मिले-जुले और सावधानी वाले महीने, करियर-धन-रिश्तों के सबसे अच्छे महीने, और वर्षफल। (रिपोर्ट अभी अंग्रेज़ी में है।)`,
+    yearSub: (y: number) => `आपकी कुंडली से ${y} महीने-दर-महीने: अच्छे, मिले-जुले और सावधानी वाले महीने, करियर-धन-रिश्तों के सबसे अच्छे महीने, और वर्षफल।`,
     bundle: (p: string) => `तीनों ${p} में — पूरी कुंडली + वार्षिक रिपोर्ट + एक मिलान रिपोर्ट`,
     bundleSub: (save: string) => `सबसे किफ़ायती: ${save} की बचत। मिलान रिपोर्ट कभी भी, किन्हीं दो लोगों के लिए।`,
     gift: 'किसी को रिपोर्ट उपहार दें →', yearSample: 'वार्षिक रिपोर्ट का सैंपल देखें',
@@ -79,7 +79,7 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
   useEffect(() => {
     let live = true;
     setPreview(null); setFailed(false);
-    fetch('/api/kundli-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview', ...JSON.parse(key) }) })
+    fetch('/api/kundli-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview', lang, ...JSON.parse(key) }) })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(d => { if (live) { setPreview(d.report); trackFunnel('report_preview_viewed', { product: 'kundli_report' }); } })
       .catch(() => { if (live) setFailed(true); });
@@ -97,9 +97,9 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
     }
     setBusy(true);
     try {
-      const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', product, ...JSON.parse(key) }) });
+      const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', product, lang, ...JSON.parse(key) }) });
       const d = await res.json().catch(() => ({}));
-      if (res.ok && d.slug) navigate(`/kundli-report/${d.slug}/`);
+      if (res.ok && d.slug) navigate(`${lang === 'hi' ? '/hi' : ''}/kundli-report/${d.slug}/`);
       else setFailed(true);
     } finally { setBusy(false); }
   };
@@ -146,19 +146,19 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
         <p className="small muted" style={{ marginTop: 8 }}>
           {krIsLaunch() ? `${t.launch(KR_LAUNCH_ENDS_LABEL[lang])} ` : ''}{t.fine}
         </p>
-        <p className="small" style={{ marginTop: 4 }}><a className="underline" href="/kundli-report/">{t.sample} →</a></p>
+        <p className="small" style={{ marginTop: 4 }}><a className="underline" href={lang === 'hi' ? '/hi/kundli-report/' : '/kundli-report/'}>{t.sample} →</a></p>
       </div>
       <div style={{ marginTop: 20 }} data-testid="kundli-report-more">
         <h3 style={{ fontSize: 16, marginBottom: 8 }}>{t.more}</h3>
         <div className="rounded-lg border border-border p-3" style={{ marginBottom: 10 }}>
           <button type="button" data-testid="year-report-buy" className="btn secondary" disabled={busy} onClick={() => void start('year_report')}>{t.year(year, paidPriceLabel('year_report', currency))}</button>
-          <p className="small" style={{ marginTop: 6 }}>{t.yearSub(year)} <a className="underline" href="/year-ahead-report/">{t.yearSample} →</a></p>
+          <p className="small" style={{ marginTop: 6 }}>{t.yearSub(year)} <a className="underline" href={lang === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'}>{t.yearSample} →</a></p>
         </div>
         <div className="rounded-lg border-2 border-border p-3" style={{ marginBottom: 10 }}>
           <button type="button" data-testid="bundle-buy" className="btn" disabled={busy} onClick={() => void start('bundle')}>{t.bundle(paidPriceLabel('bundle', currency))}</button>
           <p className="small" style={{ marginTop: 6 }}>{t.bundleSub(bundleSaving(currency))}</p>
         </div>
-        <p className="small"><a className="underline" data-testid="gift-report-link" href="/gift-kundli-report/">{t.gift}</a></p>
+        <p className="small"><a className="underline" data-testid="gift-report-link" href={lang === 'hi' ? '/hi/gift-kundli-report/' : '/gift-kundli-report/'}>{t.gift}</a></p>
       </div>
     </section>
   );

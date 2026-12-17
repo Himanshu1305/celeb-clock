@@ -25,14 +25,65 @@ interface Resp {
   parts?: { kundli: string | null; year: string | null; match: string | null };
 }
 
-function Section({ s }: { s: ReportSection }) {
+type Lang = 'en' | 'hi';
+/** Dec 2026: page chrome in English and Hindi (/hi/kundli-report/…). */
+const U = {
+  en: {
+    lockedNote: '🔒 The full chapter opens with the report.',
+    eyebrowSample: 'Full sample · fictional chart', eyebrowMine: 'Your report', eyebrowPreview: 'Preview',
+    the: (n: string) => `The ${n}`, yours: (who: string | undefined, n: string) => (who ? `${who}’s ${n}` : `Your ${n}`), matchTitle: (who: string | undefined, n: string) => `${who ? `${who}: ` : 'Your '}${n}`,
+    sumMatch: (l: string, m: string, g: string, c: string) => `${l} Lagnas · ${m} Moons · ${g} gunas (${c})`,
+    sum: (l: string, m: string, n: string, p: number, d: string) => `${l} Lagna · ${m} Moon · ${n} Nakshatra (pada ${p})${d ? ` · ${d} Dasha` : ''}`,
+    giftFor: (who: string, from: string) => `🎁 A gift${who ? ` for ${who}` : ''} from ${from}`,
+    giftReady: (who: string) => `Your gift is ready. Send this link to ${who || 'them'} — it opens the full report with your note, no sign-in needed.`,
+    giftWa: (from: string, what: string, url: string) => `🎁 ${from} has gifted you your ${what}: ${url}`,
+    wa: 'Send on WhatsApp', copy: 'Copy link', copied: 'Link copied.',
+    three: 'Your three reports', kr: 'Complete Kundli Report', yr: (y: number) => `${y} Year-Ahead Report`, mr: 'Kundli Matching Report', preparing: '(preparing…)',
+    matchOpen: <>Kundli Matching Report — ready to use: <Link className="underline" to="/kundali-match/">match two Kundlis</Link> and open the report there; it will open without payment.</>,
+    payAll: (p: string) => `Get all three reports — ${p}, once`, payOne: (p: string) => `Open the full report — ${p}, once`,
+    credit: (n: number) => `Use 1 report credit (${n} left)`, pay: (p: string) => `Pay ${p} and open my report`,
+    onlyOwner: 'Only the person who made this report can open it.',
+    launch: (d: string) => `Launch price until ${d}. `, fine: 'One-time · includes GST · no subscription, no wallet. Not helpful? Write to hello@bornclock.com within 7 days for a full refund. Remedies are always free.',
+    thenGet: (p: string) => `then get my report (${p})`, failed: 'This report could not be loaded. Please check the link, or sign in with the account that made it.',
+    print: 'Save as PDF / print',
+    disclaimer: 'Vedic astrology is a traditional system; this report is rigorously computed from your chart and offered as guidance, never as certainty. Timing windows are periods, not dates on which something must happen. Wellbeing notes are not medical advice.',
+    paid: 'Payment received — your full report is open below. A receipt is on its way to your email.', unlockedCredit: 'Unlocked with a report credit.', creditFail: 'Could not use a credit. Please try again.',
+    crumbVedic: 'Vedic Astrology', crumbMatch: 'Kundli matching', crumbKundali: 'Kundali', edition: 'One-time report',
+    yourTitle: (n: string) => `Your ${n} | BornClock`, switchLang: 'हिंदी में पढ़ें',
+  },
+  hi: {
+    lockedNote: '🔒 पूरा अध्याय रिपोर्ट के साथ खुलता है।',
+    eyebrowSample: 'पूरी सैंपल रिपोर्ट · काल्पनिक कुंडली', eyebrowMine: 'आपकी रिपोर्ट', eyebrowPreview: 'झलक',
+    the: (n: string) => n, yours: (who: string | undefined, n: string) => (who ? `${who} की ${n}` : `आपकी ${n}`), matchTitle: (who: string | undefined, n: string) => `${who ? `${who}: ` : 'आपकी '}${n}`,
+    sumMatch: (l: string, m: string, g: string, c: string) => `लग्न: ${l} · राशि: ${m} · ${g} गुण (${c})`,
+    sum: (l: string, m: string, n: string, p: number, d: string) => `${l} लग्न · ${m} राशि · ${n} नक्षत्र (चरण ${p})${d ? ` · ${d} दशा` : ''}`,
+    giftFor: (who: string, from: string) => `🎁 ${from} की ओर से${who ? ` ${who} के लिए` : ''} एक उपहार`,
+    giftReady: (who: string) => `आपका उपहार तैयार है। यह लिंक ${who || 'उन्हें'} भेजें — इससे आपके संदेश के साथ पूरी रिपोर्ट खुलेगी, साइन-इन की ज़रूरत नहीं।`,
+    giftWa: (from: string, what: string, url: string) => `🎁 ${from} ने आपको आपकी ${what} उपहार में दी है: ${url}`,
+    wa: 'WhatsApp पर भेजें', copy: 'लिंक कॉपी करें', copied: 'लिंक कॉपी हो गया।',
+    three: 'आपकी तीन रिपोर्टें', kr: 'पूरी कुंडली रिपोर्ट', yr: (y: number) => `${y} वार्षिक रिपोर्ट`, mr: 'कुंडली मिलान रिपोर्ट', preparing: '(तैयार हो रही है…)',
+    matchOpen: <>कुंडली मिलान रिपोर्ट — इस्तेमाल के लिए तैयार: <Link className="underline" to="/hi/kundli-milan/">दो कुंडलियाँ मिलाएँ</Link> और वहीं से रिपोर्ट खोलें; यह बिना भुगतान के खुलेगी।</>,
+    payAll: (p: string) => `तीनों रिपोर्टें पाएँ — ${p}, एक बार`, payOne: (p: string) => `पूरी रिपोर्ट खोलें — ${p}, एक बार`,
+    credit: (n: number) => `1 रिपोर्ट क्रेडिट इस्तेमाल करें (${n} बचे)`, pay: (p: string) => `${p} चुकाएँ और मेरी रिपोर्ट खोलें`,
+    onlyOwner: 'यह रिपोर्ट सिर्फ़ वही खोल सकते हैं जिन्होंने इसे बनाया है।',
+    launch: (d: string) => `${d} तक लॉन्च मूल्य। `, fine: 'एक बार का भुगतान · GST सहित · कोई सदस्यता या वॉलेट नहीं। काम की न लगे? 7 दिन के भीतर hello@bornclock.com पर लिखें, पूरा पैसा वापस। उपाय हमेशा मुफ़्त।',
+    thenGet: (p: string) => `फिर मेरी रिपोर्ट पाएँ (${p})`, failed: 'यह रिपोर्ट खुल नहीं सकी। कृपया लिंक जाँचें, या उसी खाते से साइन इन करें जिससे रिपोर्ट बनाई थी।',
+    print: 'PDF के रूप में सहेजें / प्रिंट करें',
+    disclaimer: 'वैदिक ज्योतिष एक पारंपरिक पद्धति है; यह रिपोर्ट आपकी कुंडली से सावधानी से गणना करके मार्गदर्शन के रूप में दी गई है, निश्चितता के रूप में कभी नहीं। समय-खिड़कियाँ अवधियाँ हैं, ऐसी तारीख़ें नहीं जिन पर कुछ होना ही हो। सेहत से जुड़ी बातें चिकित्सा सलाह नहीं हैं।',
+    paid: 'भुगतान मिल गया — आपकी पूरी रिपोर्ट नीचे खुल गई है। रसीद आपके ईमेल पर आ रही है।', unlockedCredit: 'रिपोर्ट क्रेडिट से खुल गई।', creditFail: 'क्रेडिट इस्तेमाल नहीं हो सका। फिर कोशिश करें।',
+    crumbVedic: 'वैदिक ज्योतिष', crumbMatch: 'कुंडली मिलान', crumbKundali: 'कुंडली', edition: 'एक बार की रिपोर्ट',
+    yourTitle: (n: string) => `आपकी ${n} | BornClock`, switchLang: 'Read in English',
+  },
+};
+
+function Section({ s, lang = 'en' }: { s: ReportSection; lang?: Lang }) {
   return (
     <section className="rounded-xl border border-border p-4" data-testid={`kr-section-${s.id}`} style={{ breakInside: 'avoid' }}>
       <h2 style={{ fontSize: 20, marginBottom: 6 }}>{s.title}</h2>
       {s.locked ? (
         <div data-testid={`kr-locked-${s.id}`}>
           <p>{s.teaser}</p>
-          <p className="small muted" style={{ marginTop: 6 }}>🔒 The full chapter opens with the report.</p>
+          <p className="small muted" style={{ marginTop: 6 }}>{U[lang].lockedNote}</p>
         </div>
       ) : (
         <>
@@ -83,13 +134,50 @@ const KIND_COPY = {
   },
 } as const;
 
-export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_report' | 'year_report' } = {}) {
+const KIND_COPY_HI: Record<keyof typeof KIND_COPY, { name: string; base: string; free: string; freeLabel: string; seoTitle: string; seoDesc: string; sampleLead: string; lead: string; bullets: readonly string[] }> = {
+  kundli_report: {
+    name: 'पूरी कुंडली रिपोर्ट', base: '/hi/kundli-report', free: '/hi/kundali/', freeLabel: 'मेरी मुफ़्त कुंडली बनाएँ',
+    seoTitle: 'पूरी कुंडली रिपोर्ट हिंदी में — सैंपल और मूल्य | BornClock',
+    seoDesc: 'पूरी कुंडली रिपोर्ट का हिंदी सैंपल: आपकी कुंडली से जीवन का हर क्षेत्र, अगले 10 साल और आने वाला साल महीने-दर-महीने। एक बार का मूल्य।',
+    sampleLead: 'यह एक काल्पनिक व्यक्ति (21 अगस्त 1992, सुबह 6:45, मुंबई) की पूरी रिपोर्ट है, ठीक वैसी जैसी ख़रीदार देखते हैं। आपकी रिपोर्ट इसी तरह आपके जन्म विवरण से बनती है — हर पंक्ति कुंडली से आती है (भावेश, ग्रह बल, दशाएँ, योग); कुछ भी टेम्पलेट नहीं और कुछ भी AI से लिखा नहीं। पहले अपनी मुफ़्त कुंडली बनाएँ, फिर वहीं से अपनी रिपोर्ट खोलें।',
+    lead: 'केवल आपकी कुंडली से बनी — भावेश, ग्रह बल, आपकी विंशोत्तरी दशाएँ और आपकी कुंडली के योग। पारंपरिक मार्गदर्शन, निश्चितता कभी नहीं; उपाय आपके कुंडली पेज पर मुफ़्त रहते हैं।',
+    bullets: ['हर अध्याय पूरा: करियर, धन, पढ़ाई, यात्रा, सेहत, विवाह, परिवार', 'आने वाला साल महीने-दर-महीने, और अगले 10 साल साल-दर-साल, तारीख़ों के साथ', 'आपकी कुंडली का हर योग, उस अवधि के साथ जो उसे आगे लाती है', 'हमेशा आपकी: अपने खाते से कभी भी खोलें, PDF के रूप में सहेजें'],
+  },
+  match_report: {
+    name: 'कुंडली मिलान रिपोर्ट', base: '/hi/kundli-match-report', free: '/hi/kundli-milan/', freeLabel: 'मुफ़्त कुंडली मिलान करें',
+    seoTitle: 'कुंडली मिलान रिपोर्ट हिंदी में — सैंपल और मूल्य | BornClock',
+    seoDesc: 'कुंडली मिलान रिपोर्ट का हिंदी सैंपल: दोनों का सातवाँ भाव और नवांश, दो कुंडलियाँ कैसे मिलती हैं, और साल-दर-साल साझा समय-रेखा। एक बार का मूल्य।',
+    sampleLead: 'यह दो काल्पनिक लोगों (आरव, 11 फ़रवरी 1993, दिल्ली, और मीरा, 3 अक्टूबर 1995, पुणे) की पूरी रिपोर्ट है, ठीक वैसी जैसी ख़रीदार देखते हैं। आपकी रिपोर्ट इसी तरह दोनों के जन्म विवरण से बनती है — हर पंक्ति दोनों कुंडलियों से आती है; कुछ भी टेम्पलेट नहीं और कुछ भी AI से लिखा नहीं। पहले मुफ़्त मिलान करें, फिर वहीं से अपनी रिपोर्ट खोलें।',
+    lead: 'केवल दोनों कुंडलियों से बनी — सातवें भाव, नवांश, चंद्र और आप दोनों की चल रही दशाएँ। पारंपरिक मार्गदर्शन, कोई फ़ैसला नहीं; उपाय मिलान पेज पर मुफ़्त रहते हैं।',
+    bullets: ['दोनों का सातवाँ भाव, उसका स्वामी, शुक्र, गुरु और नवांश', 'आपके दो स्वभाव, और हर एक का चंद्र दूसरे की कुंडली में कहाँ पड़ता है', 'साल-दर-साल साझा समय-रेखा, उन सालों के साथ जो दोनों के लिए सहायक हैं', 'सबसे कम कूटों के लिए व्यावहारिक कदम; हमेशा आपकी, PDF के रूप में सहेजें'],
+  },
+  year_report: {
+    name: 'वार्षिक रिपोर्ट', base: '/hi/year-ahead-report', free: '/hi/kundali/', freeLabel: 'मेरी मुफ़्त कुंडली बनाएँ',
+    seoTitle: `${reportYear()} वार्षिक रिपोर्ट हिंदी में — सैंपल और मूल्य | BornClock`,
+    seoDesc: `${reportYear()} वार्षिक रिपोर्ट का हिंदी सैंपल: आपकी कुंडली से हर महीने का फल, करियर-धन-रिश्तों के सबसे अच्छे महीने, सावधानी वाले महीने और वर्षफल।`,
+    sampleLead: 'यह एक काल्पनिक व्यक्ति (21 अगस्त 1992, सुबह 6:45, मुंबई) की पूरी वार्षिक रिपोर्ट है, ठीक वैसी जैसी ख़रीदार देखते हैं। आपकी रिपोर्ट इसी तरह आपके जन्म विवरण से बनती है — हर महीने की दशा, आपकी चंद्र राशि से ग्रहों का गोचर, और आपका वर्षफल। कुछ भी टेम्पलेट नहीं और कुछ भी AI से लिखा नहीं।',
+    lead: 'केवल आपकी कुंडली से बनी — हर महीने चल रही दशा, आपकी चंद्र राशि से गुरु, शनि, राहु, केतु, सूर्य और मंगल का गोचर, और आपका वर्षफल। पारंपरिक मार्गदर्शन, निश्चितता कभी नहीं; उपाय मुफ़्त रहते हैं।',
+    bullets: ['साल का हर महीना: अच्छा, मिला-जुला या सावधानी वाला, और उसका मुख्य ध्यान', 'करियर, धन, रिश्ते, यात्रा और घर के सबसे अच्छे महीने', 'सावधानी वाले महीने, साफ़-साफ़, क्या करें के साथ', 'आपके लिए गुरु, शनि, राहु और केतु, और आपका वर्षफल'],
+  },
+  bundle: {
+    name: 'कुंडली बंडल', base: '/hi/kundli-report', free: '/hi/kundali/', freeLabel: 'मेरी मुफ़्त कुंडली बनाएँ',
+    seoTitle: 'कुंडली बंडल | BornClock', seoDesc: 'पूरी कुंडली रिपोर्ट, वार्षिक रिपोर्ट और एक कुंडली मिलान रिपोर्ट।',
+    sampleLead: '',
+    lead: 'एक मूल्य में तीन रिपोर्टें: इस व्यक्ति की पूरी कुंडली रिपोर्ट और वार्षिक रिपोर्ट, और किन्हीं दो लोगों के लिए कभी भी एक कुंडली मिलान रिपोर्ट।',
+    bullets: ['पूरी कुंडली रिपोर्ट — कुंडली का हर अध्याय, अगले 10 साल', 'वार्षिक रिपोर्ट — इस कुंडली से साल का हर महीना', 'एक कुंडली मिलान रिपोर्ट — जब भी दो कुंडलियाँ मिलाएँ, तब शुरू करें', 'हमेशा आपकी; काम की न लगे तो 7 दिन में रिफ़ंड'],
+  },
+};
+
+export default function KundliReportPage({ sampleKind, lang = 'en' }: { sampleKind?: 'match_report' | 'year_report'; lang?: Lang } = {}) {
+  const hi = lang === 'hi';
+  const T = U[lang];
+  const rp = hi ? '/hi' : '';
   const { slug } = useParams<{ slug?: string }>();
   const sample = !slug;
   const slugKind = kindOfSlug(slug);
   const kind: 'kundli_report' | 'match_report' | 'year_report' | 'bundle' = sample ? (sampleKind ?? 'kundli_report')
     : slugKind === 'match_report' || slugKind === 'year_report' || slugKind === 'bundle' ? slugKind : 'kundli_report';
-  const K = KIND_COPY[kind];
+  const K = hi ? { ...KIND_COPY[kind], ...KIND_COPY_HI[kind] } : KIND_COPY[kind];
   const { user, profile } = useAuth() as any;
   const { trackFunnel } = useAnalytics();
   const [data, setData] = useState<Resp | null>(null);
@@ -101,11 +189,11 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
 
   const load = useCallback(async () => {
     try {
-      const res = await fetch(sample ? K.sampleApi : `/api/kundli-report?slug=${encodeURIComponent(slug!)}`, { headers: await authJsonHeaders() });
+      const res = await fetch(`${sample ? K.sampleApi : `/api/kundli-report?slug=${encodeURIComponent(slug!)}`}&lang=${lang}`, { headers: await authJsonHeaders() });
       if (!res.ok) throw new Error(String(res.status));
       setData(await res.json());
     } catch { setFailed(true); }
-  }, [slug, sample, K.sampleApi]);
+  }, [slug, sample, K.sampleApi, lang]);
   useEffect(() => { void load(); }, [load, user?.id]);
   useEffect(() => { detectCountry().then(i => setCurrency(resolveCurrency(i.isIndia ? 'INR' : 'USD'))).catch(() => {}); }, []);
   useEffect(() => {
@@ -119,7 +207,7 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
     initiateOrderPayment({
       product: kind, reportSlug: slug, currency: sel.currency, userId: user.id, userEmail: user.email ?? '',
       buyerCountry: sel.buyerCountry, buyerState: sel.buyerState, buyerStateCode: sel.buyerStateCode, taxMode: sel.taxMode,
-      onSuccess: () => { trackFunnel('purchase_completed', { slug, product: kind, currency: sel.currency }); setMsg('Payment received — your full report is open below. A receipt is on its way to your email.'); void load(); },
+      onSuccess: () => { trackFunnel('purchase_completed', { slug, product: kind, currency: sel.currency }); setMsg(T.paid); void load(); },
       onError: m => setMsg(m),
       onDismiss: () => {},
     });
@@ -128,8 +216,8 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
     if (!slug) return;
     const res = await fetch('/api/redeem-credit', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ reportSlug: slug }) });
     const b = await res.json().catch(() => ({}));
-    if (res.ok) { setCredits(typeof b.creditsRemaining === 'number' ? b.creditsRemaining : Math.max(0, credits - 1)); setMsg('Unlocked with a report credit.'); void load(); }
-    else setMsg(b.error ?? 'Could not use a credit. Please try again.');
+    if (res.ok) { setCredits(typeof b.creditsRemaining === 'number' ? b.creditsRemaining : Math.max(0, credits - 1)); setMsg(T.unlockedCredit); void load(); }
+    else setMsg(b.error ?? T.creditFail);
   };
 
   const r = data?.report;
@@ -137,99 +225,102 @@ export default function KundliReportPage({ sampleKind }: { sampleKind?: 'match_r
   const price = paidPriceLabel(kind, currency);
   const activeSub = profile?.subscription_status === 'active' && kind !== 'bundle';
   const yr = data?.year ?? reportYear();
-  const shareUrl = typeof window !== 'undefined' && slug ? `${window.location.origin}/kundli-report/${slug}/` : '';
+  const shareUrl = typeof window !== 'undefined' && slug ? `${window.location.origin}${rp}/kundli-report/${slug}/` : '';
+  const otherLangUrl = slug ? `${hi ? '' : '/hi'}/kundli-report/${slug}/` : `${hi ? K.base.replace(/^\/hi/, '') : `/hi${K.base}`}/`;
 
   return (
     <PajPage
       theme="vedic" variant="editorial" testId="kundli-report-page"
       seo={sample
-        ? <SEO title={K.seoTitle} description={K.seoDesc} canonicalUrl={K.base} ogType="website" />
-        : <SEO title={`Your ${K.name} | BornClock`} description={`Your ${K.name}.`} canonicalUrl={`/kundli-report/${slug}`} noindex />}
-      breadcrumb={{ trail: [{ label: 'Vedic Astrology', to: '/vedic-astrology/' }, { label: kind === 'match_report' ? 'Kundli matching' : 'Kundali', to: K.free }], current: kind === 'year_report' ? `${yr} ${K.name}` : K.name, edition: 'One-time report' }}
+        ? <SEO title={K.seoTitle} description={K.seoDesc} canonicalUrl={K.base} ogType="website"
+            hreflang={kind === 'bundle' ? undefined : [{ lang: 'en', url: `https://bornclock.com${KIND_COPY[kind].base}/` }, { lang: 'hi', url: `https://bornclock.com${KIND_COPY_HI[kind].base}/` }]} />
+        : <SEO title={T.yourTitle(K.name)} description={T.yourTitle(K.name)} canonicalUrl={`${rp}/kundli-report/${slug}`} noindex />}
+      breadcrumb={{ trail: [{ label: T.crumbVedic, to: '/vedic-astrology/' }, { label: kind === 'match_report' ? T.crumbMatch : T.crumbKundali, to: K.free }], current: kind === 'year_report' ? `${yr} ${K.name}` : K.name, edition: T.edition }}
     >
       <section className="section">
         <div className="section-head">
-          <div><span className="eyebrow">{sample ? 'Full sample · fictional chart' : unlocked ? 'Your report' : 'Preview'}</span>
-            <h1 className="kundali-h1">{sample ? `The ${kind === 'year_report' ? `${yr} ` : ''}${K.name}` : kind === 'match_report' ? `${data?.name ? `${data.name}: ` : 'Your '}${K.name}` : `${data?.name ? `${data.name}’s` : 'Your'} ${kind === 'year_report' ? `${yr} ` : ''}${K.name}`}</h1></div>
+          <div><span className="eyebrow">{sample ? T.eyebrowSample : unlocked ? T.eyebrowMine : T.eyebrowPreview}</span>
+            <h1 className="kundali-h1">{sample ? T.the(`${kind === 'year_report' ? `${yr} ` : ''}${K.name}`) : kind === 'match_report' ? T.matchTitle(data?.name || undefined, K.name) : T.yours(data?.name || undefined, `${kind === 'year_report' ? `${yr} ` : ''}${K.name}`)}</h1></div>
           <p className="kundali-lead">
             {sample ? K.sampleLead : K.lead}
           </p>
         </div>
+        <p className="small" style={{ marginBottom: 8 }}><a className="underline" data-testid="kr-lang-switch" href={otherLangUrl} lang={hi ? 'en' : 'hi'}>{T.switchLang}</a></p>
         {r && (
           <p className="small" data-testid="kr-summary">{kind === 'match_report'
-            ? `${r.summary.lagna} Lagnas · ${r.summary.moonSign} Moons · ${r.summary.mahadasha} gunas (${r.summary.antardasha})`
-            : `${r.summary.lagna} Lagna · ${r.summary.moonSign} Moon · ${r.summary.nakshatra} Nakshatra (pada ${r.summary.pada})${r.summary.mahadasha ? ` · ${r.summary.mahadasha}–${r.summary.antardasha} Dasha` : ''}`}</p>
+            ? T.sumMatch(r.summary.lagna, r.summary.moonSign, String(r.summary.mahadasha), String(r.summary.antardasha))
+            : T.sum(r.summary.lagna, r.summary.moonSign, r.summary.nakshatra, r.summary.pada, r.summary.mahadasha ? `${r.summary.mahadasha}–${r.summary.antardasha}` : '')}</p>
         )}
         {msg && <p className="result-annotation" data-testid="kr-msg" style={{ marginTop: 12 }}>{msg}</p>}
         {data?.gift && (
           <div className="rounded-xl border-2 border-border p-4 bg-muted" data-testid="kr-gift-card" style={{ marginTop: 16 }}>
-            <p style={{ fontWeight: 700 }}>🎁 A gift{data.name ? ` for ${data.name}` : ''} from {data.gift.from}</p>
+            <p style={{ fontWeight: 700 }}>{T.giftFor(data.name ?? '', data.gift.from)}</p>
             {data.gift.note && <p style={{ marginTop: 6, fontStyle: 'italic' }}>“{data.gift.note}”</p>}
           </div>
         )}
         {data?.gift && data.is_owner && unlocked && (
           <div className="rounded-xl border border-border p-4" data-testid="kr-gift-share" style={{ marginTop: 12 }}>
-            <p className="small" style={{ marginBottom: 8 }}>Your gift is ready. Send this link to {data.name || 'them'} — it opens the full report with your note, no sign-in needed.</p>
+            <p className="small" style={{ marginBottom: 8 }}>{T.giftReady(data.name ?? '')}</p>
             <a className="btn" data-testid="kr-gift-whatsapp" target="_blank" rel="noopener noreferrer"
-              href={`https://wa.me/?text=${encodeURIComponent(`🎁 ${data.gift.from} has gifted you your ${kind === 'year_report' ? `${yr} Year-Ahead Report` : 'Complete Kundli Report'}: ${shareUrl}`)}`} style={{ marginRight: 8 }}>Send on WhatsApp</a>
-            <button type="button" className="btn secondary" data-testid="kr-gift-copy" onClick={() => { void navigator.clipboard?.writeText(shareUrl); setMsg('Link copied.'); }}>Copy link</button>
+              href={`https://wa.me/?text=${encodeURIComponent(T.giftWa(data.gift.from, kind === 'year_report' ? T.yr(yr) : T.kr, shareUrl))}`} style={{ marginRight: 8 }}>{T.wa}</a>
+            <button type="button" className="btn secondary" data-testid="kr-gift-copy" onClick={() => { void navigator.clipboard?.writeText(shareUrl); setMsg(T.copied); }}>{T.copy}</button>
           </div>
         )}
         {kind === 'bundle' && data && unlocked && data.parts && (
           <div className="rounded-xl border-2 border-border p-4" data-testid="kr-bundle-parts" style={{ marginTop: 16 }}>
-            <h2 style={{ fontSize: 20, marginBottom: 8 }}>Your three reports</h2>
+            <h2 style={{ fontSize: 20, marginBottom: 8 }}>{T.three}</h2>
             <ol style={{ listStyle: 'decimal', marginLeft: 18 }} className="space-y-2">
-              <li>{data.parts.kundli ? <Link className="underline" data-testid="kr-bundle-kundli" to={`/kundli-report/${data.parts.kundli}/`}>Complete Kundli Report →</Link> : 'Complete Kundli Report (preparing…)'}</li>
-              <li>{data.parts.year ? <Link className="underline" data-testid="kr-bundle-year" to={`/kundli-report/${data.parts.year}/`}>{data.year ?? yr} Year-Ahead Report →</Link> : 'Year-Ahead Report (preparing…)'}</li>
+              <li>{data.parts.kundli ? <Link className="underline" data-testid="kr-bundle-kundli" to={`${rp}/kundli-report/${data.parts.kundli}/`}>{T.kr} →</Link> : `${T.kr} ${T.preparing}`}</li>
+              <li>{data.parts.year ? <Link className="underline" data-testid="kr-bundle-year" to={`${rp}/kundli-report/${data.parts.year}/`}>{T.yr(data.year ?? yr)} →</Link> : `${T.yr(data.year ?? yr)} ${T.preparing}`}</li>
               <li>{data.parts.match
-                ? <Link className="underline" data-testid="kr-bundle-match" to={`/kundli-report/${data.parts.match}/`}>Kundli Matching Report →</Link>
-                : <span data-testid="kr-bundle-match-open">Kundli Matching Report — ready to use: <Link className="underline" to="/kundali-match/">match two Kundlis</Link> and open the report there; it will open without payment.</span>}</li>
+                ? <Link className="underline" data-testid="kr-bundle-match" to={`${rp}/kundli-report/${data.parts.match}/`}>{T.mr} →</Link>
+                : <span data-testid="kr-bundle-match-open">{T.matchOpen}</span>}</li>
             </ol>
           </div>
         )}
 
         {!sample && data && !unlocked && (
           <div className="rounded-xl border-2 border-border p-4" data-testid="kr-paywall" style={{ marginTop: 16 }}>
-            <h2 style={{ fontSize: 20 }}>{kind === 'bundle' ? `Get all three reports — ${price}, once` : `Open the full report — ${price}, once`}</h2>
+            <h2 style={{ fontSize: 20 }}>{kind === 'bundle' ? T.payAll(price) : T.payOne(price)}</h2>
             <ul className="small" style={{ margin: '8px 0 12px 18px', listStyle: 'disc' }}>
               {K.bullets.map(b => <li key={b}>{b}</li>)}
             </ul>
             {data.is_owner ? (
               <>
                 {activeSub && credits > 0 && (
-                  <button type="button" className="btn" data-testid="kr-use-credit" onClick={() => void useCredit()} style={{ marginRight: 8 }}>Use 1 report credit ({credits} left)</button>
+                  <button type="button" className="btn" data-testid="kr-use-credit" onClick={() => void useCredit()} style={{ marginRight: 8 }}>{T.credit(credits)}</button>
                 )}
-                <button type="button" className="btn" data-testid="kr-pay" onClick={() => setRegionOpen(true)}>Pay {price} and open my report</button>
+                <button type="button" className="btn" data-testid="kr-pay" onClick={() => setRegionOpen(true)}>{T.pay(price)}</button>
               </>
             ) : (
-              <p className="small">Only the person who made this report can open it. <Link className="underline" to={K.free}>{K.freeLabel} →</Link></p>
+              <p className="small">{T.onlyOwner} <Link className="underline" to={K.free}>{K.freeLabel} →</Link></p>
             )}
             <p className="small muted" style={{ marginTop: 8 }}>
-              {kind === 'kundli_report' && krIsLaunch() ? `Launch price until ${KR_LAUNCH_ENDS_LABEL.en}. ` : ''}One-time · includes GST · no subscription, no wallet. Not helpful? Write to hello@bornclock.com within 7 days for a full refund. Remedies are always free.
+              {kind === 'kundli_report' && krIsLaunch() ? T.launch(hi ? KR_LAUNCH_ENDS_LABEL.hi : KR_LAUNCH_ENDS_LABEL.en) : ''}{T.fine}
             </p>
           </div>
         )}
         {sample && (
-          <p style={{ marginTop: 12 }}><Link className="btn" to={K.free}>{K.freeLabel} — then get my report ({price}) →</Link></p>
+          <p style={{ marginTop: 12 }}><Link className="btn" to={K.free}>{K.freeLabel} — {T.thenGet(price)} →</Link></p>
         )}
-        {failed && <p className="subtle" style={{ marginTop: 12 }}>This report could not be loaded. Please check the link, or sign in with the account that made it.</p>}
+        {failed && <p className="subtle" style={{ marginTop: 12 }}>{T.failed}</p>}
       </section>
 
       {r && !(kind === 'bundle' && unlocked) && (
         <section className="section white">
           <div className="space-y-4" style={{ display: 'grid', gap: 16 }}>
-            {r.sections.map(s => <Section key={s.id} s={s} />)}
+            {r.sections.map(s => <Section key={s.id} s={s} lang={hi ? 'hi' : 'en'} />)}
           </div>
           {unlocked && (
-            <p style={{ marginTop: 16 }}><button type="button" className="btn secondary" data-testid="kr-print" onClick={() => window.print()}>Save as PDF / print</button></p>
+            <p style={{ marginTop: 16 }}><button type="button" className="btn secondary" data-testid="kr-print" onClick={() => window.print()}>{T.print}</button></p>
           )}
           <p className="small muted" style={{ marginTop: 16 }}>
-            Vedic astrology is a traditional system; this report is rigorously computed from your chart and offered as guidance, never as certainty. Timing windows are periods, not dates on which something must happen. Wellbeing notes are not medical advice.
+            {T.disclaimer}
           </p>
         </section>
       )}
 
-      <CheckoutRegionModal open={regionOpen} onOpenChange={setRegionOpen} priceForCurrency={c => paidPriceLabel(kind, c)}
+      <CheckoutRegionModal lang={lang} open={regionOpen} onOpenChange={setRegionOpen} priceForCurrency={c => paidPriceLabel(kind, c)}
         onConfirm={sel => { setRegionOpen(false); pay(sel); }} />
     </PajPage>
   );

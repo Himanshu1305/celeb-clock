@@ -15,6 +15,7 @@ import { birthRangeError, resolveRequestBirthTz } from './_birthParams.js';
 import { buildKundliReport, previewOf } from '../src/lib/vedic/kundliReport.js';
 import { krAmount, krIsLaunch, KR_LAUNCH_ENDS_ISO, paidAmount, kindOfSlug, SLUG_PREFIX, CHAT_PACK_QUESTIONS, reportYear, type PaidKind } from '../src/lib/kundliReportPrice.js';
 import { buildYearReport } from '../src/lib/vedic/yearReport.js';
+import type { ReportLang } from '../src/lib/vedic/reportHi.js';
 import { computeVarshphal } from '../src/lib/vedic/varshphal.js';
 import { buildOutlook } from '../src/lib/vedic/varshphalOutlook.js';
 import { buildMatchReport } from '../src/lib/vedic/matchReport.js';
@@ -39,17 +40,17 @@ function readBirth(src: Record<string, unknown>): Birth | { error: string } {
   return e ? { error: e } : b;
 }
 
-async function reportFor(b: Birth, now = new Date()) {
+async function reportFor(b: Birth, now = new Date(), lang: ReportLang = 'en') {
   const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (Number.isFinite(b.tz!) ? String(b.tz) : null) : null;
   const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
   if ('error' in btz) throw new Error(btz.error);
   const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { includeShadbala: true, refDate: now });
   const birthUtc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.h, b.min) - btz.tz * 3600_000);
-  return buildKundliReport(chart, now, { birth: birthUtc, tzHours: btz.tz });
+  return buildKundliReport(chart, now, { birth: birthUtc, tzHours: btz.tz, lang });
 }
 
 /** Dec 2026: the Year-Ahead Report for one calendar year (Varshphal of the birthday in that year included). */
-async function yearReportFor(b: Birth, year: number, now = new Date()) {
+async function yearReportFor(b: Birth, year: number, now = new Date(), lang: ReportLang = 'en') {
   const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (Number.isFinite(b.tz!) ? String(b.tz) : null) : null;
   const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
   if ('error' in btz) throw new Error(btz.error);
@@ -59,10 +60,10 @@ async function yearReportFor(b: Birth, year: number, now = new Date()) {
   try {
     if (year > b.y) {
       const v = computeVarshphal({ birthUTC: birthUtc, birthLat: b.lat, birthLon: b.lon, lat: b.lat, lon: b.lon, timezone: btz.birthTimezone.timezone, year });
-      varshphal = { outlook: buildOutlook(v, 'en'), pravesh: v.varshaPravesh.localDate };
+      varshphal = { outlook: buildOutlook(v, lang), pravesh: v.varshaPravesh.localDate };
     }
   } catch { /* the Varshphal chapter is optional */ }
-  return buildYearReport(chart, year, now, { birth: birthUtc, tzHours: btz.tz, varshphal });
+  return buildYearReport(chart, year, now, { birth: birthUtc, tzHours: btz.tz, varshphal, lang });
 }
 
 const priceInfo = () => ({ launch: krIsLaunch(), launchEnds: KR_LAUNCH_ENDS_ISO, INR: krAmount('INR'), USD: krAmount('USD') });
@@ -84,10 +85,10 @@ async function chartOf(b: Birth, now: Date) {
   const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { includeShadbala: true, refDate: now });
   return { chart, age: completedYears(new Date(b.y, b.m - 1, b.d), new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) };
 }
-async function matchReportFor(m: MatchBirth, now = new Date()) {
+async function matchReportFor(m: MatchBirth, now = new Date(), lang: ReportLang = 'en') {
   const [A, B] = await Promise.all([chartOf(m.a, now), chartOf(m.b, now)]);
   if (A.age < 18 || B.age < 18) throw new Error('The matching report is for adults (both 18 or older).');
-  return buildMatchReport(A.chart, B.chart, now, { nameA: m.a.name || 'Person A', nameB: m.b.name || 'Person B', groom: m.groom });
+  return buildMatchReport(A.chart, B.chart, now, { nameA: m.a.name || (lang === 'hi' ? '' : 'Person A'), nameB: m.b.name || (lang === 'hi' ? '' : 'Person B'), groom: m.groom, lang });
 }
 function readMatch(src: any): MatchBirth | { error: string } {
   const a = readBirth(src?.a ?? {}), b = readBirth(src?.b ?? {});
@@ -100,12 +101,14 @@ const matchKey = (m: MatchBirth) => `${birthKey(m.a)}#${birthKey(m.b)}#${m.groom
 async function get(request: Request): Promise<Response> {
   const sp = new URL(request.url, 'http://localhost').searchParams;
   try {
-    if (sp.get('sample') === '1') return json({ report: await reportFor(SAMPLE), sample: true, kind: 'kundli_report', birth: SAMPLE, price: priceInfo() });
-    if (sp.get('sample') === 'match') return json({ report: await matchReportFor(SAMPLE_MATCH), sample: true, kind: 'match_report', price: priceOf('match_report') });
-    if (sp.get('sample') === 'year') return json({ report: await yearReportFor(SAMPLE, reportYear()), sample: true, kind: 'year_report', year: reportYear(), price: priceOf('year_report') });
+    const lang: ReportLang | null = sp.get('lang') === 'hi' ? 'hi' : sp.get('lang') === 'en' ? 'en' : null;
+    const L = lang ?? 'en';
+    if (sp.get('sample') === '1') return json({ report: await reportFor(SAMPLE, new Date(), L), sample: true, kind: 'kundli_report', birth: SAMPLE, price: priceInfo() });
+    if (sp.get('sample') === 'match') return json({ report: await matchReportFor(L === 'hi' ? { ...SAMPLE_MATCH, a: { ...SAMPLE_MATCH.a, name: 'आरव (काल्पनिक)' }, b: { ...SAMPLE_MATCH.b, name: 'मीरा (काल्पनिक)' } } : SAMPLE_MATCH, new Date(), L), sample: true, kind: 'match_report', price: priceOf('match_report') });
+    if (sp.get('sample') === 'year') return json({ report: await yearReportFor(SAMPLE, reportYear(), new Date(), L), sample: true, kind: 'year_report', year: reportYear(), price: priceOf('year_report') });
     const slug = sp.get('slug') ?? '';
     const kind = kindOfSlug(slug);
-    if (kind === 'bundle') return bundleGet(request, slug);
+    if (kind === 'bundle') return bundleGet(request, slug, lang);
     if (kind !== 'kundli_report' && kind !== 'match_report' && kind !== 'year_report') return json({ error: 'Not found' }, 404);
     const db = serviceClient();
     const { data: row } = await db.from('birthday_reports').select('slug, user_id, report_data, is_paid, created_at').eq('slug', slug).maybeSingle();
@@ -114,9 +117,11 @@ async function get(request: Request): Promise<Response> {
     const viewer = await getAuthedUser(request, db);
     const isOwner = !!viewer && viewer.id === r.user_id;
     const admin = !!viewer?.email && isAdminEmail(viewer.email);
-    const full = kind === 'kundli_report' ? await reportFor(r.report_data.birth as Birth)
-      : kind === 'year_report' ? await yearReportFor(r.report_data.birth as Birth, Number(r.report_data.year) || reportYear())
-      : await matchReportFor(r.report_data.match as MatchBirth);
+    // The page's language wins; otherwise the language the report was bought in.
+    const rl: ReportLang = lang ?? (r.report_data.lang === 'hi' ? 'hi' : 'en');
+    const full = kind === 'kundli_report' ? await reportFor(r.report_data.birth as Birth, new Date(), rl)
+      : kind === 'year_report' ? await yearReportFor(r.report_data.birth as Birth, Number(r.report_data.year) || reportYear(), new Date(), rl)
+      : await matchReportFor(r.report_data.match as MatchBirth, new Date(), rl);
     const unlocked = !!r.is_paid || admin;
     const name = kind === 'match_report' ? `${r.report_data.match?.a?.name || 'Person A'} & ${r.report_data.match?.b?.name || 'Person B'}` : (r.report_data.birth?.name ?? '');
     const gift = r.report_data.gift ? { from: String(r.report_data.gift.from ?? ''), note: String(r.report_data.gift.note ?? '') } : null;
@@ -140,7 +145,7 @@ async function get(request: Request): Promise<Response> {
 // The bundle row (slug "bd…") is what is paid for. Once it is paid, opening it makes (or reuses)
 // the person's Kundli and Year-Ahead rows marked paid "via_bundle", and the first Matching
 // Report this account starts afterwards is opened by the bundle's matching credit.
-async function bundleGet(request: Request, slug: string): Promise<Response> {
+async function bundleGet(request: Request, slug: string, lang: ReportLang | null = null): Promise<Response> {
   const db = serviceClient();
   const { data: row } = await db.from('birthday_reports').select('slug, user_id, report_data, is_paid').eq('slug', slug).maybeSingle();
   const r = row as any;
@@ -156,7 +161,7 @@ async function bundleGet(request: Request, slug: string): Promise<Response> {
     parts.kundli = await ensurePaidPart(db, r.user_id, 'kundli_report', b, slug, { key: birthKey(b) });
     parts.year = await ensurePaidPart(db, r.user_id, 'year_report', b, slug, { key: `${birthKey(b)}#${year}`, year });
   }
-  const preview = previewOf(await reportFor(b));
+  const preview = previewOf(await reportFor(b, new Date(), lang ?? (r.report_data.lang === 'hi' ? 'hi' : 'en')));
   return json({ slug, kind: 'bundle', is_paid: !!r.is_paid, is_owner: isOwner, unlocked: !!r.is_paid, name: b.name ?? '', year, parts, report: preview, price: priceOf('bundle') });
 }
 async function ensurePaidPart(db: any, userId: string, kind: 'kundli_report' | 'year_report', b: Birth, bundleSlug: string, extra: { key: string; year?: number }): Promise<string | null> {
@@ -209,6 +214,7 @@ async function post(request: Request): Promise<Response> {
   let body: any;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body' }, 400); }
   const product: PaidKind = (['match_report', 'chat_pack', 'year_report', 'bundle'] as const).find(k => k === body?.product) ?? 'kundli_report';
+  const bodyLang: ReportLang = body?.lang === 'hi' ? 'hi' : 'en';
   try {
     if (product === 'chat_pack') {
       if (body.action !== 'create') return json({ error: 'Unknown action' }, 400);
@@ -226,7 +232,7 @@ async function post(request: Request): Promise<Response> {
     if (product === 'match_report') {
       const m = readMatch(body);
       if ('error' in m) return json({ error: m.error }, 400);
-      if (body.action === 'preview') return json({ report: previewOf(await matchReportFor(m)), price: priceOf('match_report') });
+      if (body.action === 'preview') return json({ report: previewOf(await matchReportFor(m, new Date(), bodyLang)), price: priceOf('match_report') });
       if (body.action !== 'create') return json({ error: 'Unknown action' }, 400);
       const db = serviceClient();
       const caller = await getAuthedUser(request, db);
@@ -243,7 +249,7 @@ async function post(request: Request): Promise<Response> {
         }
         return json({ slug: existing[0].slug, is_paid: !!existing[0].is_paid });
       }
-      const fields = { recipient_name: `${m.a.name || 'Person A'} & ${m.b.name || 'Person B'}`.slice(0, 120), recipient_dob: iso(m.a), report_data: { key, match: m } as Record<string, unknown> };
+      const fields = { recipient_name: `${m.a.name || 'Person A'} & ${m.b.name || 'Person B'}`.slice(0, 120), recipient_dob: iso(m.a), report_data: { key, match: m, ...(bodyLang === 'hi' ? { lang: 'hi' } : {}) } as Record<string, unknown> };
       if (bundleSlug) {
         const slug = await insertRow(db, caller.id, 'match_report', { ...fields, report_data: { ...fields.report_data, via_bundle: bundleSlug } }, true);
         if (slug && await claimBundleMatch(db, bundleSlug, slug)) return json({ slug, is_paid: true, via_bundle: true });
@@ -258,8 +264,8 @@ async function post(request: Request): Promise<Response> {
     if ('error' in b) return json({ error: b.error }, 400);
     const year = reportYear();
     if (body.action === 'preview') {
-      if (product === 'year_report') return json({ report: previewOf(await yearReportFor(b, year)), year, price: priceOf('year_report') });
-      return json({ report: previewOf(await reportFor(b)), price: product === 'bundle' ? priceOf('bundle') : priceInfo() });
+      if (product === 'year_report') return json({ report: previewOf(await yearReportFor(b, year, new Date(), bodyLang)), year, price: priceOf('year_report') });
+      return json({ report: previewOf(await reportFor(b, new Date(), bodyLang)), price: product === 'bundle' ? priceOf('bundle') : priceInfo() });
     }
     if (body.action !== 'create') return json({ error: 'Unknown action' }, 400);
 
@@ -283,7 +289,7 @@ async function post(request: Request): Promise<Response> {
     }
     // Already covered by a paid bundle for this person → open it now.
     const covering = !gift && product !== 'bundle' ? await bundleCovering(db, caller.id, baseKey, product === 'year_report' ? year : undefined) : null;
-    const extra: Record<string, unknown> = { key, birth: b, ...(product === 'year_report' || product === 'bundle' ? { year } : {}), ...(gift ? { gift } : {}), ...(covering ? { via_bundle: covering } : {}) };
+    const extra: Record<string, unknown> = { key, birth: b, ...(bodyLang === 'hi' ? { lang: 'hi' } : {}), ...(product === 'year_report' || product === 'bundle' ? { year } : {}), ...(gift ? { gift } : {}), ...(covering ? { via_bundle: covering } : {}) };
     const label = product === 'year_report' ? `${year} Year-Ahead report` : product === 'bundle' ? 'Kundli bundle' : 'Kundli report';
     const slug = await insertRow(db, caller.id, product, { recipient_name: b.name || label, recipient_dob: iso(b), report_data: extra }, !!covering);
     return slug ? json({ slug, is_paid: !!covering }) : json({ error: 'Could not start the report' }, 500);

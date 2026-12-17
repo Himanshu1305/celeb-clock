@@ -20,7 +20,7 @@ const T = {
   },
   hi: {
     eyebrow: 'मुफ़्त · महीने में एक बार', h2: 'आपका आने वाला महीना, ईमेल पर',
-    sub: 'हर महीने की 1 तारीख़ को: महीना आपके लिए कैसा है, आपकी चंद्र राशि से गुरु और शनि, और ज़रूरी तारीख़ें — इसी कुंडली से। कोई विज्ञापन नहीं, एक क्लिक में बंद करें। (ईमेल अभी अंग्रेज़ी में है।)',
+    sub: 'हर महीने की 1 तारीख़ को: महीना आपके लिए कैसा है, आपकी चंद्र राशि से गुरु और शनि, और ज़रूरी तारीख़ें — इसी कुंडली से। कोई विज्ञापन नहीं, एक क्लिक में बंद करें। ',
     cta: 'मुझे मेरा महीना ईमेल करें — मुफ़्त', on: 'सदस्यता हो गई। पहला ईमेल 1 तारीख़ को आएगा। इस महीने की झलक:',
     off: 'मासिक ईमेल बंद करें', working: 'एक पल…', err: 'सदस्यता नहीं हो सकी। फिर कोशिश करें।',
   },
@@ -56,7 +56,7 @@ export function MonthAheadSignup({ birth, lang = 'en' }: { birth: ReportBirth; l
     }
     setBusy(true); setErr('');
     try {
-      const r = await fetch('/api/month-ahead', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'subscribe', ...birthBody(birth) }) });
+      const r = await fetch('/api/month-ahead', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'subscribe', ...birthBody(birth), lang }) });
       const d = await r.json().catch(() => ({}));
       if (r.ok) { setSubscribed(true); setPreview(d.preview ?? null); trackFunnel('month_ahead_subscribed', {}); }
       else setErr(d.error && !/sign in/i.test(d.error) ? d.error : t.err);

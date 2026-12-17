@@ -1002,6 +1002,25 @@ export function getTitleForRoute(route) {
     title: 'Kundli Matching Report — Sample & Price | BornClock',
     description: 'A full sample of the Kundli Matching Report: both 7th houses and Navamsas, how two charts meet, and a shared year-by-year timeline. One-time price.',
   };
+  if (route === '/hi/kundli-report') return {
+    title: 'पूरी कुंडली रिपोर्ट हिंदी में — सैंपल और मूल्य | BornClock',
+    description: 'पूरी कुंडली रिपोर्ट का हिंदी सैंपल: आपकी कुंडली से जीवन का हर क्षेत्र, अगले 10 साल और आने वाला साल महीने-दर-महीने। एक बार का मूल्य।',
+  };
+  if (route === '/hi/kundli-match-report') return {
+    title: 'कुंडली मिलान रिपोर्ट हिंदी में — सैंपल और मूल्य | BornClock',
+    description: 'कुंडली मिलान रिपोर्ट का हिंदी सैंपल: दोनों का सातवाँ भाव और नवांश, दो कुंडलियाँ कैसे मिलती हैं, और साल-दर-साल साझा समय-रेखा। एक बार का मूल्य।',
+  };
+  if (route === '/hi/year-ahead-report') {
+    const y = new Date().getUTCFullYear() + (new Date().getUTCMonth() >= 10 ? 1 : 0);
+    return {
+      title: `${y} वार्षिक रिपोर्ट हिंदी में — सैंपल और मूल्य | BornClock`,
+      description: `${y} वार्षिक रिपोर्ट का हिंदी सैंपल: आपकी कुंडली से हर महीने का फल, करियर-धन-रिश्तों के सबसे अच्छे महीने, सावधानी वाले महीने और वर्षफल।`,
+    };
+  }
+  if (route === '/hi/gift-kundli-report') return {
+    title: 'कुंडली रिपोर्ट उपहार दें — जन्मदिन, शादी या नए शिशु के लिए | BornClock',
+    description: 'किसी को उनकी पूरी कुंडली रिपोर्ट या वार्षिक रिपोर्ट उपहार दें, उन्हीं के जन्म विवरण से बनी, आपके नाम और संदेश के साथ। WhatsApp पर भेजें।',
+  };
   if (route === '/kundli-report') return {
     title: 'Complete Kundli Report — Sample & Price | BornClock',
     description: 'A full sample of the Complete Kundli Report: each life area from your chart, your next 10 years and the coming year month by month. One-time price.',
