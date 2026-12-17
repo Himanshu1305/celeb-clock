@@ -24,3 +24,22 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
     });
   });
 }
+
+// Safety net (Dec 2026): if the main stylesheet failed to load (a chunk gone after a deploy, a flaky
+// network), the page shows unstyled. Reload once to fetch fresh files; the session flag stops loops.
+if (import.meta.env.PROD) {
+  const reloadOnce = () => {
+    try {
+      if (sessionStorage.getItem('bc-css-reload')) return;
+      sessionStorage.setItem('bc-css-reload', '1');
+    } catch { /* storage blocked: still try once per page load */ }
+    location.reload();
+  };
+  window.addEventListener("load", () => {
+    window.setTimeout(() => {
+      const styled = getComputedStyle(document.documentElement).getPropertyValue("--brand-navy").trim() !== "";
+      if (!styled) reloadOnce();
+    }, 300);
+  });
+  window.addEventListener("vite:preloadError", () => reloadOnce());
+}

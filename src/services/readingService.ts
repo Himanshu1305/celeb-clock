@@ -74,9 +74,23 @@ export async function fetchReading(
   // Optional marital status: 'married' swaps forward marriage-window wording for partnership wording.
   if (maritalStatus === 'married' || maritalStatus === 'single') params.set('ms', maritalStatus);
   if (lang === 'hi') params.set('lang', 'hi');
-  const res = await fetch(`/api/vedic-reading?${params.toString()}`);
-  if (!res.ok) throw new Error('Reading service unavailable');
-  const data = await res.json();
-  if (!data?.facts) throw new Error('Incomplete reading data');
-  return data as ReadingPayload;
+  const url = `/api/vedic-reading?${params.toString()}`;
+  // One automatic retry after 3 s when the service is busy (error, or no reading came back).
+  const once = async (): Promise<ReadingPayload | null> => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const data = await res.json();
+      if (!data?.facts) return null;
+      return data as ReadingPayload;
+    } catch { return null; }
+  };
+  let data = await once();
+  if (!data || (data.degraded && !data.reading)) {
+    await new Promise(r => setTimeout(r, 3000));
+    const again = await once();
+    if (again) data = again;
+  }
+  if (!data) throw new Error('Reading service unavailable');
+  return data;
 }

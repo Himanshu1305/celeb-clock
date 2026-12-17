@@ -404,7 +404,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
             ) : <p className="kundali-lead">Your Vedic birth chart — planetary positions, <TermTip id="lagna">Lagna</TermTip>, <TermTip id="nakshatra">Nakshatra</TermTip> and <TermTip id="dasha">Dasha</TermTip>, in accurate sidereal (<TermTip id="ayanamsa">Lahiri</TermTip>) astronomy. Free. Prefer Hindi? <a className="underline" href="/hi/kundali/">हिंदी में कुंडली</a></p>}
           </div>
 
-          <KundaliTabs active="kundali" />
+          <KundaliTabs active="kundali" lang={lang} />
 
           {loaded && isFull && (
             <div className="mb-4 space-y-3" style={{ marginTop: 16 }}>

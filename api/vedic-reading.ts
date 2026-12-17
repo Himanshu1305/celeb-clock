@@ -25,13 +25,13 @@ import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/
 import { selectReflectionQuestions } from '../src/lib/vedic/reflection.js';
 import { rephraseHarmfulPredictions } from '../src/lib/vedic/harmfulPredictions.js';
 import { normaliseMaritalStatus } from '../src/lib/vedic/chatNowContext.js';
-import { checkHindiReading, replaceIdioms, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
+import { checkHindiReading, replaceIdioms, transliterateLatin, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
 
 const GEMINI_MODEL = 'gemini-flash-latest';
 
-function json(body, status = 200) {
+function json(body, status = 200, noStore = false) {
   return new Response(JSON.stringify(body), {
-    status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=86400' },
+    status, headers: { 'Content-Type': 'application/json', 'Cache-Control': noStore ? 'no-store' : 'public, max-age=86400' },
   });
 }
 
@@ -148,19 +148,33 @@ async function translateReading(reading: Record<string, string>, extra = ''): Pr
   return parsed;
 }
 
-/** Hindi reading for a verified English payload: translate, check, retry once; null if it never passes. */
-export async function hindiReadingFor(payload: { reading: Record<string, string> | null; facts: any }, translate = translateReading): Promise<{ reading: Record<string, string>; checked: number } | null> {
+/** Hindi reading for a verified English payload: translate and check up to 3 times; null if it never passes.
+ *  `debug` (admin-only) collects each attempt's raw Hindi and the checker's problem list. */
+export async function hindiReadingFor(
+  payload: { reading: Record<string, string> | null; facts: any },
+  translate = translateReading,
+  debug?: Array<{ attempt: number; problems: string[]; raw?: Record<string, string>; error?: string }>,
+): Promise<{ reading: Record<string, string>; checked: number } | null> {
   if (!payload.reading) return null;
   let extra = '';
   let last: Record<string, string> | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const allProblems: string[] = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const hi = await translate(payload.reading, extra);
+      const hi = transliterateLatin(await translate(payload.reading, extra));
       const chk = checkHindiReading(hi as any, payload.reading as any, payload.facts);
+      if (debug) debug.push({ attempt, problems: chk.problems, raw: hi });
       if (chk.ok) return { reading: hi, checked: chk.checked };
+      // No personal data: only the checker's problem list (planet/house/year/word kinds).
+      console.warn('[hi-reading]', JSON.stringify({ attempt, problems: chk.problems.slice(0, 10) }));
       last = hi;
-      extra = ` Fix these problems from the last attempt: ${chk.problems.slice(0, 6).join('; ')}.`;
-    } catch { /* retry once */ }
+      for (const pr of chk.problems) if (!allProblems.includes(pr)) allProblems.push(pr);
+      // The third attempt is told every problem seen so far.
+      extra = ` Fix these problems from the earlier attempts: ${(attempt >= 2 ? allProblems : chk.problems).slice(0, 12).join('; ')}.`;
+    } catch (e: any) {
+      console.warn('[hi-reading]', JSON.stringify({ attempt, error: String(e?.message || e).slice(0, 120) }));
+      if (debug) debug.push({ attempt, problems: [], error: String(e?.message || e).slice(0, 200) });
+    }
   }
   // Last resort for wording only: swap any idiom left for its plain phrase, then re-check.
   // Accuracy, year and safety checks still have to pass — otherwise English is shown.
@@ -168,6 +182,7 @@ export async function hindiReadingFor(payload: { reading: Record<string, string>
     const plain = replaceIdioms(last);
     const chk = checkHindiReading(plain as any, payload.reading as any, payload.facts);
     if (chk.ok) return { reading: plain, checked: chk.checked };
+    console.warn('[hi-reading]', JSON.stringify({ final: true, problems: chk.problems.slice(0, 10) }));
   }
   return null;
 }
@@ -311,16 +326,22 @@ async function handler(request, env?) {
     const sourcesOf = (p: any) => { try { return buildReadingBasis(p?.reading, p?.facts); } catch { return {}; } };
     // Dec 2026: ?lang=hi — the verified English reading, translated and checked again in Hindi.
     const wantHi = searchParams.get('lang') === 'hi';
+    // Admin-only debug: header x-bc-debug must equal CRON_SECRET (never printed). Without it nothing changes.
+    const secret = (env && env.CRON_SECRET) || (typeof process !== 'undefined' ? process.env?.CRON_SECRET : undefined);
+    const debugOn = !!secret && request.headers.get('x-bc-debug') === secret;
     const withHindi = async (p: any, cacheState: string) => {
       const out = { ...p, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
-      if (!wantHi || p.degraded || !p.reading) return json(out);
-      const hiKey = `${cacheKey}:hi4`; // :hi4 = plain spoken Hindi, idioms checked and replaced (Dec 2026)
-      const cachedHi = await getCached(sb, hiKey);
+      if (!wantHi || p.degraded || !p.reading) return json(out, 200, wantHi);
+      const hiKey = `${cacheKey}:hi5`; // :hi5 = checker allows D-charts/AM-PM tokens, 3 attempts (Dec 2026)
+      const cachedHi = debugOn ? null : await getCached(sb, hiKey);
       if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, lang: 'hi' });
-      const hi = await hindiReadingFor(p).catch(() => null);
-      if (!hi) return json({ ...out, lang: 'en', langFallback: true });
+      const dbg: Array<{ attempt: number; problems: string[]; raw?: Record<string, string>; error?: string }> = [];
+      const hi = await hindiReadingFor(p, translateReading, debugOn ? dbg : undefined).catch(() => null);
+      const dbgOut = debugOn ? { hiProblems: dbg.map(d => ({ attempt: d.attempt, problems: d.problems, error: d.error })), hiRaw: dbg.map(d => d.raw ?? null) } : {};
+      // A failed Hindi attempt must not be frozen into the browser/edge cache for a day.
+      if (!hi) return json({ ...out, ...dbgOut, lang: 'en', langFallback: true }, 200, true);
       await setCached(sb, hiKey, { reading: hi.reading, checked: hi.checked });
-      return json({ ...out, reading: hi.reading, readingEn: p.reading, lang: 'hi' });
+      return json({ ...out, ...dbgOut, reading: hi.reading, readingEn: p.reading, lang: 'hi' }, 200, debugOn);
     };
     if (cached) return withHindi(cached, 'hit');
 
