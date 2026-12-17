@@ -44,6 +44,37 @@ export interface HindiCheck { ok: boolean; problems: string[]; checked: number }
 
 const RED_FLAGS_HI = /मृत्यु|मौत|मरने|मर जा|दुर्घटना होगी|आत्महत्या|कैंसर|अवश्य होगा|निश्चित रूप से होगा|ज़रूर होगा|तलाक होगा/;
 
+/**
+ * Idioms and folksy phrases we never want in the reading (the person asked for plain,
+ * direct Hindi). Each maps to a plain replacement used as a last resort when the
+ * translator still uses one after its retry — so the reader never falls back to English
+ * just because of a phrase.
+ */
+export const IDIOMS_HI: Array<[RegExp, string, string]> = [
+  [/रंग ला(ती|ता|ते|एगी|एगा|एँगे|एंगे)/g, 'फल दे$1', 'रंग लाना'],
+  [/ज़मीन से जुड़(ी|े|ा)/g, 'सीधी-सादी सोच वाल$1', 'ज़मीन से जुड़ा'],
+  [/बरकत देने वाल(ी|ा|े)/g, 'पैसे के लिए अच्छ$1', 'बरकत देने वाला'],
+  [/बरकत/g, 'फ़ायदा', 'बरकत'],
+  [/चार चाँद लगा(ते|ती|ता|एगा|एगी|एँगे)/g, 'और बढ़ा$1', 'चार चाँद लगाना'],
+  [/सोने (?:पे|पर) सुहागा/g, 'और भी अच्छा', 'सोने पे सुहागा'],
+  [/पौ बारह/g, 'बहुत फ़ायदा', 'पौ बारह'],
+  [/लोहा मनवा(ते|ती|ता|एँगे|एंगे|एगा|एगी)/g, 'अपनी काबिलियत दिखा$1', 'लोहा मनवाना'],
+  [/हाथ (?:पीले|पीले होने)/g, 'शादी', 'हाथ पीले'],
+  [/तारे (?:चमक|बुलंद)/g, 'समय अच्छा', 'तारे बुलंद'],
+];
+export function idiomsIn(t: string): string[] {
+  return IDIOMS_HI.filter(([re]) => { re.lastIndex = 0; return re.test(t); }).map(([, , name]) => name);
+}
+export function replaceIdioms<T extends Record<string, string>>(r: T): T {
+  const out = { ...r } as Record<string, string>;
+  for (const k of Object.keys(out)) {
+    let t = out[k] ?? '';
+    for (const [re, rep] of IDIOMS_HI) { re.lastIndex = 0; t = t.replace(re, rep); }
+    out[k] = t;
+  }
+  return out as T;
+}
+
 export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<GeneratedReading>, facts: HindiFacts): HindiCheck {
   const problems: string[] = [];
   let checked = 0;
@@ -56,6 +87,7 @@ export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<Gen
     if (e && !t.trim()) { problems.push(`${k}: missing`); continue; }
     if (/[A-Za-z]{5,}/.test(t.replace(/\b(?:D\d{1,2}|Navamsa|Dasamsa|KP)\b/g, ''))) problems.push(`${k}: English left in the Hindi text`);
     if (RED_FLAGS_HI.test(t)) problems.push(`${k}: safety word`);
+    for (const name of idiomsIn(t)) problems.push(`${k}: idiom "${name}" — say it plainly`);
     // Years: same set both ways.
     const ye = new Set(e.match(/\b(19|20)\d{2}\b/g) ?? []);
     const yh = new Set(t.match(/(19|20)\d{2}/g) ?? []);
