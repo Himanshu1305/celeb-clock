@@ -2,10 +2,12 @@
 
 You are working in the BornClock repo (React/Vite/TS, Cloudflare Worker `functions/_worker.ts`, Supabase `jwrpqiypvystivtqyhro`, Gemini via `geminiFetch`). Fix every item below **in both Hindi and English** where the same problem exists. Do not add Amazon/affiliate links (that comes later). Work autonomously; don't wait for review between items.
 
-## How to work — 3 rounds, each shipped and checked live before the next
+## How to work — 5 rounds, each shipped and checked live before the next
 - **Round A:** items 1 (Hindi reading never fails visibly) and 9 (mobile + leftover English).
 - **Round B:** items 5, 7 and 3 (real content for Chapters 7, 8, 10 and term explainers).
 - **Round C:** items 2, 4, 6 and 8 (wording).
+- **Round D:** item 10 (same fixes on every other page and report).
+- **Round E:** item 11 (site-wide issues from the live audit).
 For each round: implement → tests → local build + Playwright → commit (explicit files) → deploy → verify on production → sync develop → move on. If context runs low, finish and ship the current round cleanly and write what's left to `docs/HINDI-KUNDALI-FIXES-STATUS.md` instead of leaving half-done work.
 
 ## Standing rules (must follow)
@@ -84,6 +86,34 @@ Replace the current text with warm, respectful wording, e.g.:
 - Founder's phone screenshot of `/hi/kundali/` showed the page **unstyled** (header, logo box, breadcrumb and buttons with no styling, text edge to edge). Reproduce at 390×844 (Chromium + WebKit) on `/hi/kundali/` and `/kundali/`, normal and slow-3G, with and without an old cached build/service worker. Find why styles didn't apply (CSS chunk failing to load, lazy chunk race, cache mismatch after deploy) and fix. If you cannot reproduce it, say so plainly with what you tried — don't guess a fix — and add a safety net: if the main stylesheet fails to load, reload once. Also confirm normal side padding (`--pad`) on all cards and the reading section at 360px width.
 - Translate `src/components/KundaliTabs.tsx` buttons on Hindi pages: "Kundali" → "कुंडली", "Kundali Matching" → "कुंडली मिलान", "Ask your personal astrologer" → "अपने ज्योतिषी से पूछें" (pass `lang`).
 - Run a Latin-word survey (Playwright) on `/hi/kundali` with a real reading and on the Hindi report samples; anything user-visible in English (except proper nouns, place names, time-zone IDs, D9/D10) gets translated.
+
+
+## 10. Round D — apply the same fixes everywhere else
+1. **Older free Hindi pages** — `/hi/rashifal/*` and `/hi/rashifal/*/2027/` (12 rashi pages — top priority, it's 2027 rashifal season), `/hi/rashifal-2027/`, `/hi/varshphal/`, `/hi/sade-sati/*`, `/hi/panchang/*`, `/hi/vrat/*`, `/hi/upay/*`, `/hi/festivals/2027/*`, `/hi/kundli-milan/`, `/hi/naam-se-kundli-milan/`, `/hi/lal-kitab/`, and the shared engines behind them (`src/lib/vedic/rashifal*.ts`, `varshphal*.ts`, `sadeSati*.ts`, panchang/vrat/festival data). Same simple-spoken-Hindi pass (the rashi pages say "वृद्धि के कारक गुरु", "परिश्रम के कारक शनि", "साझेदारी", "उच्च शिक्षा" — rewrite plainly), no "पुरानी परंपरा", no idioms. Break the long "2027 संक्षेप में" text wall into short points (one per planet: what it means for this rashi + which months).
+2. **Free page remedies box** (`src/components/vedic/Remedies.tsx` and `src/lib/vedic/remedies/*`): same warm wording as item 8; remove "पैसे नहीं लिए जाते", "कभी ज़रूरी नहीं", "हम कभी पूजा या रत्न नहीं बेचते" style lines (EN too).
+3. **Matching report:** Chapter 6 (timeline) — a one-line meaning for every year row; Chapter 7 ("Making it work together") — real, chart-specific content (at least 5 points from the two charts); add ⓘ term explainers (गुण, कूट, नाड़ी, भकूट, गण, मांगलिक…).
+4. **Year-Ahead report:** check its months genuinely vary (same unit test as item 7) and its remedies chapter uses the item 8 wording.
+5. **Monthly "Your month ahead" email (Hindi + English, `api/month-ahead.ts`):** the new month format (mood, why, tip, key dates) and the wording rules.
+6. **Hindi Kundli Milan page:** only 3 ⓘ explainers vs 14 on the English match page — bring it to parity.
+7. **PDF/print and Google previews:** the saved PDF shows the new content; Hindi `<title>`/meta descriptions use simple words.
+
+## 11. Round E — site-wide issues from the live audit (246 pages at phone size, 17 Dec)
+1. **Hindi header bug:** on every `/hi/` page the language switcher box (EN · हि · 🌐) is taller than on English pages and a stray "+" icon shows cut off next to it (see `/hi/kundli-milan/` and `/hi/rashifal/karka/2027/` at 390px). Fix the header layout for Devanagari.
+2. **English left on Hindi pages** (translate or replace):
+   - Western sign names on Hindi pages ("Aries, Taurus, Cancer, Virgo, Libra, Scorpio, Sagittarius, Capricorn, Aquarius, Pisces") on `/hi/rashifal-2027/`, every `/hi/rashifal/*/2027/` and `/hi/sade-sati/*` — Hindi name first, Western only in brackets where useful, or drop.
+   - Mantras on Hindi pages in Roman letters ("Praam Preem Praum Sah Shanaishcharaya Namah", "Kraam Kreem Kraum…", "Dharani garbha sambhutam…") — show Devanagari as the main line on Hindi pages (Roman only as a small second line, or not at all).
+   - City picker on Hindi pages: "City search", "© OpenStreetMap contributors" → "शहर खोजें", attribution kept but in Hindi ("नक्शा डेटा © OpenStreetMap"). Affects `/hi/kundli-milan/`, `/hi/panchang/*`, `/hi/gift-kundli-report/`, `/hi/kundali/`.
+   - `/hi/vrat/*` and `/hi/panchang/*`: stray English ("vrat katha list vidhi", "View", "Glossary", "Panchang") — translate.
+   - `/hindu-calendar-2027/` is English but linked from Hindi pages — make `/hi/hindu-calendar-2027/` or label the link "(English)".
+   - "Kundali / Kundali Matching / Ask your personal astrologer" tabs (already in item 9).
+3. **Cookie banner** covers ~20% of the phone screen on first visit (EN + HI). Make it a slim one-line bottom bar ("हम कुकीज़ इस्तेमाल करते हैं · ठीक है · सेटिंग") that never covers the form or the first heading.
+4. **"Featured on" directory badges:** every page loads images from ~30 outside directory sites (deeplaunch.io, smollaunch.com, saaslineup.com, curlship.com, thesaasdir.com, indielineup.com…). That's ~30 extra requests per page, slows phones and looks spammy. Move all badges to one `/featured/` page; elsewhere keep at most the 2–3 that directories require on the homepage, `loading="lazy"`, and none on Hindi/vedic pages.
+5. **Thin pages** (<1,200 characters of real content): `/attitude-number/`, `/name-correction/`, `/business-name-numerology/`, `/mobile-number-numerology/`, `/house-number-numerology/`, `/gemstones/`, `/career-report/`, `/astrologer/`, `/life-report/`, `/mercury-retrograde/` and `/mercury-retrograde/2025/` (identical length — check for duplicate content), `/divisional-charts/d1-rashi/`, `/gift-kundli-report/` (EN+HI). Either add real, useful content (what it is, how it's calculated, an example, FAQ) or remove it from the sitemap until it has content.
+6. **Text touching the screen edge at 390px:** `/meri-umar-kitni-hai/`, `/numerology/`, `/life-expectancy/`, `/biological-age/` — fix side padding.
+7. **Text walls, no call to action:** the Hindi rashi 2027 pages show ~15,000 characters and no button above the fold. Under the H1 add a short "आपके लिए 2027 की 3 बड़ी बातें" box and a button "अपनी कुंडली से 2027 देखें (मुफ़्त)" → `/hi/kundali/`, and a card for the ₹149 सालाना रिपोर्ट further down. Same on English `/rashifal/*/2027/` and `/horoscope/*/2027/`.
+8. **Internal links to the 2027 pages:** the homepage, `/hi/` landing, the `/hi/kundali/` result and the `/rashifal-2027/` hubs must link to all 12 rashi 2027 pages (Hindi and English). Google says the Hindi rashi 2027 pages are "unknown to Google" — homepage links fix discovery.
+9. **Sitemap focus:** the sitemap lists ~3,760 URLs (2,126 are individual celebrity pages) for a very low-authority site; Google indexes only a fraction and hasn't discovered the important Hindi/2027/Kundli pages. Add `sitemap-priority.xml` (homepage, Kundli EN/HI, matching EN/HI, all rashifal 2027 EN/HI, reports, sade sati, varshphal, upay) listed FIRST in the index with fresh `lastmod`. Do NOT noindex anything; move individual `/celebrity/*` pages and `/born-on/*/<country>/` variants out of the sitemap for now (keep the hubs) so crawling goes to pages that can earn traffic. Write the reasoning in `docs/SEO-SITEMAP-NOTES.md`.
+10. After deploy, run `node scripts/indexnow-ping.mjs` for all changed URLs (Bing/Yandex).
 
 ---
 
