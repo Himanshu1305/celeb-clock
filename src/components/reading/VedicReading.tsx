@@ -31,7 +31,7 @@ function chipHi(label: string): string {
   if ((m = label.match(/^(\w+) in (\w+)$/))) return `${planetHi(m[1])} ${signHi(m[2])} में`;
   if ((m = label.match(/^(\d+)\w\w house: (\w+)$/))) return `${ORDN(m[1])} भाव: ${signHi(m[2])}`;
   if (/^Manglik: no$/.test(label)) return 'मांगलिक: नहीं';
-  if (/^Manglik: cancelled/.test(label)) return 'मांगलिक: निरस्त';
+  if (/^Manglik: cancelled/.test(label)) return 'मांगलिक: दोष कट गया';
   if (/^Manglik: /.test(label)) return 'मांगलिक: हाँ';
   if (/^Sade Sati: not now$/.test(label)) return 'साढ़ेसाती: अभी नहीं';
   if (/^Sade Sati: /.test(label)) return 'साढ़ेसाती: चल रही है';
@@ -292,13 +292,13 @@ function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
       : <p>{fallback}</p>;
   return (
     <div data-testid="vedic-reading" className="space-y-5" lang="hi">
-      {degraded && <div data-testid="reading-degraded-notice" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हमारा लिखित फल अभी थोड़ी देर के लिए उपलब्ध नहीं है, इसलिए तब तक आपकी कुंडली की पूरी जानकारी यहाँ है। लिखित फल के लिए थोड़ी देर बाद फिर देखें।</div>}
+      {degraded && <div data-testid="reading-degraded-notice" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हमारा लिखित फल अभी थोड़ी देर के लिए नहीं मिल रहा, इसलिए तब तक आपकी कुंडली की पूरी जानकारी यहाँ है। लिखित फल के लिए थोड़ी देर बाद फिर देखें।</div>}
       {!degraded && reading && !isHi && <div data-testid="reading-hi-fallback" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हिंदी में लिखित फल अभी जाँच में पास नहीं हुआ, इसलिए यहाँ कुंडली से सीधे बने मुख्य बिंदु दिए हैं। पूरा लिखित फल अंग्रेज़ी पेज पर पढ़ें: <a className="underline" href="/kundali/" lang="en">English</a>.</div>}
       <Section testid="reading-snapshot" title="आपकी झलक">{reading && isHi ? <><p>{reading.snapshot}</p><BasedOn chips={payload.sources?.snapshot} section="snapshot" hi /></> : <p>{fb.snapshot}</p>}</Section>
       <div data-testid="reading-life-areas" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {LIFE_AREAS.map(area => (
           <Section key={area.key} testid={`reading-area-${area.key}`} title={LIFE_HI[area.key]}>
-            {body(area.key, `${LIFE_HI[area.key]} का फल लिखित फल के साथ आएगा। इससे जुड़ी ग्रह-स्थितियाँ नीचे कुंडली विवरण में हैं।`)}
+            {body(area.key, `${LIFE_HI[area.key]} का फल लिखित फल के साथ आएगा। इससे जुड़ी ग्रह-स्थितियाँ नीचे कुंडली की डिटेल में हैं।`)}
           </Section>
         ))}
       </div>
@@ -309,11 +309,11 @@ function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
       </Section>
       <Section testid="reading-divisional" title="कुंडली की गहरी परतें">
         {body('divisional', fb.divisional)}
-        <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">षष्ट्यंश (D60) अलग-अलग परंपराओं में अलग तरह से गिना जाता है — इसे पक्का नतीजा नहीं, व्याख्या मानें।</p>
+        <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">षष्ट्यंश (D60) अलग-अलग परंपराओं में अलग तरह से गिना जाता है — इसे पक्का नतीजा नहीं, एक अंदाज़ा मानें।</p>
       </Section>
       <div>
         <button type="button" data-testid="reading-advanced-toggle" onClick={() => setShowAdvanced(v => !v)} className="text-sm font-medium text-brand-purple hover:text-brand-purple underline">
-          {showAdvanced ? 'कुंडली विवरण छिपाएँ' : 'कुंडली विवरण दिखाएँ (विस्तृत)'}
+          {showAdvanced ? 'कुंडली की डिटेल छिपाएँ' : 'कुंडली की पूरी डिटेल दिखाएँ'}
         </button>
         {(showAdvanced || degraded) && (
           <div className="mt-3" data-testid="reading-advanced">
@@ -330,10 +330,10 @@ function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
                 <div data-testid="reading-shadbala">
                   <div className="text-muted-foreground mb-1">ग्रह बल (षड्बल, विरूपा में — संकेत मात्र):</div>
                   <table className="w-full text-left">
-                    <thead className="text-muted-foreground"><tr><th className="py-1 pr-3 font-medium">ग्रह</th><th className="py-1 pr-3 font-medium">बल</th><th className="py-1 pr-3 font-medium">विरूपा</th><th className="py-1 font-medium">शास्त्रीय न्यूनतम</th></tr></thead>
+                    <thead className="text-muted-foreground"><tr><th className="py-1 pr-3 font-medium">ग्रह</th><th className="py-1 pr-3 font-medium">बल</th><th className="py-1 pr-3 font-medium">विरूपा</th><th className="py-1 font-medium">शास्त्र में कम से कम</th></tr></thead>
                     <tbody>{facts.planets.filter(p => p.shadbala).map(p => <tr key={p.planet} className="border-t border-border/60"><td className="py-1 pr-3">{planetHi(p.planet)}</td><td className="py-1 pr-3">{({ strong: 'बलवान', moderate: 'मध्यम', weak: 'कमज़ोर' } as Record<string, string>)[p.shadbala!.category] ?? p.shadbala!.category}</td><td className="py-1 pr-3">{p.shadbala!.total}</td><td className="py-1 text-muted-foreground">{p.shadbala!.required ?? '—'}</td></tr>)}</tbody>
                   </table>
-                  <p className="mt-1 text-xs text-muted-foreground">"कमज़ोर" = बृहत् पराशर होरा शास्त्र के शास्त्रीय न्यूनतम से कम; "मध्यम" = न्यूनतम के बराबर; "बलवान" = उससे एक-चौथाई या अधिक।</p>
+                  <p className="mt-1 text-xs text-muted-foreground">"कमज़ोर" = बृहत् पराशर होरा शास्त्र में दी गई कम से कम ताक़त से कम; "मध्यम" = उसके बराबर; "बलवान" = उससे एक-चौथाई या ज़्यादा।</p>
                 </div>
               )}
               {facts.yogas && facts.yogas.length > 0 && (

@@ -47,7 +47,7 @@ export function findingsFromKundali(data: KundaliLike): Finding[] {
       en: md.cancelled
         ? `Manglik by the rule (${md.severityLabel ?? 'present'}), but cancelled in your chart${md.cancellations?.length ? `: ${md.cancellations.join('; ')}` : ''}`
         : `Mangal Dosha (${md.severityLabel ?? 'present'})`,
-      hi: `मंगल दोष (${md.severityLabel === 'High' ? 'उच्च' : md.severityLabel === 'Low' ? 'निम्न' : 'उपस्थित'})${md.cancelled ? ' — आपकी कुंडली में शास्त्रीय परिहार लागू' : ''}`,
+      hi: `मंगल दोष (${md.severityLabel === 'High' ? 'ज़्यादा' : md.severityLabel === 'Low' ? 'हल्का' : 'है'})${md.cancelled ? ' — आपकी कुंडली में यह दोष कट जाता है' : ''}`,
     } });
   }
   // Founder decision: only FULL Kaal Sarp counts as present.
@@ -76,7 +76,7 @@ export function findingsFromKundali(data: KundaliLike): Finding[] {
   const lord = data.dasha?.mahadasha;
   if (lord && isPlanet(lord)) {
     // Not a problem — a running period with optional practices to work with it (audit: a Jupiter Mahadasha read as a "finding").
-    out.push({ key: planetRemedyKey(lord), label: { en: `${PLANET_BASE[lord].name.en} Mahadasha is running (optional practices for this period)`, hi: `${PLANET_BASE[lord].name.hi} की महादशा चल रही है (इस अवधि के लिए वैकल्पिक उपाय)` } });
+    out.push({ key: planetRemedyKey(lord), label: { en: `${PLANET_BASE[lord].name.en} Mahadasha is running (optional practices for this period)`, hi: `${PLANET_BASE[lord].name.hi} की महादशा चल रही है (इस दौर के लिए उपाय, आपकी मर्ज़ी)` } });
   }
   for (const p of data.planets ?? []) {
     if (!isPlanet(p.name)) continue;
@@ -84,7 +84,7 @@ export function findingsFromKundali(data: KundaliLike): Finding[] {
     if (d && p.signIndex === d && !out.some(f => f.key === planetRemedyKey(p.name))) {
       out.push({ key: planetRemedyKey(p.name), label: {
         en: `${PLANET_BASE[p.name].name.en} is in ${SIGN_EN[d - 1]}, its sign of debilitation (often cancelled — Neecha Bhanga)`,
-        hi: `${PLANET_BASE[p.name].name.hi} ${SIGN_HI[d - 1]} में — नीच राशि (प्रायः नीच भंग से निरस्त)`,
+        hi: `${PLANET_BASE[p.name].name.hi} ${SIGN_HI[d - 1]} में — नीच राशि (अक्सर नीच भंग से कट जाता है)`,
       } });
     }
   }
@@ -92,7 +92,7 @@ export function findingsFromKundali(data: KundaliLike): Finding[] {
 }
 
 function gradeHi(g: string): string {
-  return g === 'strong' ? 'प्रबल' : g === 'moderate' ? 'मध्यम' : g === 'mild' ? 'हल्का' : g;
+  return g === 'strong' ? 'बहुत अच्छा' : g === 'moderate' ? 'मध्यम' : g === 'mild' ? 'हल्का' : g;
 }
 
 /** Matching doshas that are present AND not cancelled, plus a one-sided Manglik. */
@@ -101,14 +101,14 @@ export function findingsFromMatch(
   manglikStatus?: string | null,
 ): Finding[] {
   const map: Record<string, { key: string; label: L10n }> = {
-    'Nadi Dosha': { key: 'nadi', label: { en: 'Nadi Dosha (not cancelled)', hi: 'नाड़ी दोष (निरस्त नहीं)' } },
+    'Nadi Dosha': { key: 'nadi', label: { en: 'Nadi Dosha (not cancelled)', hi: 'नाड़ी दोष (कटता नहीं)' } },
     'Bhakoot Dosha': { key: 'bhakoot', label: { en: 'Bhakoot Dosha', hi: 'भकूट दोष' } },
-    'Gana Dosha': { key: 'gana', label: { en: 'Gana Dosha (not cancelled)', hi: 'गण दोष (निरस्त नहीं)' } },
+    'Gana Dosha': { key: 'gana', label: { en: 'Gana Dosha (not cancelled)', hi: 'गण दोष (कटता नहीं)' } },
   };
   const out: Finding[] = [];
   for (const d of doshas) {
     if (d.present && !d.cancelled && map[d.name]) out.push(map[d.name]);
   }
-  if (manglikStatus === 'one-sided') out.push({ key: 'manglik', label: { en: 'Manglik in one chart only', hi: 'केवल एक कुंडली में मांगलिक' } });
+  if (manglikStatus === 'one-sided') out.push({ key: 'manglik', label: { en: 'Manglik in one chart only', hi: 'सिर्फ़ एक कुंडली में मांगलिक' } });
   return out;
 }

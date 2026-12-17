@@ -184,7 +184,7 @@ const dur = (x: { from: number; to: number }) => x.to - x.from;
  * the lead names the main theme, and either the shift to a new Antardasha inside the
  * period or the Pratyantar stretch that brings a different area forward.
  */
-const GRADE_PHRASE_HI: Record<ForecastGrade, string> = { strong: 'प्रबल रूप से सहायक', moderate: 'मध्यम रूप से सहायक', testing: 'कठिन', mild: 'धीमा, स्थिर करने वाला' };
+const GRADE_PHRASE_HI: Record<ForecastGrade, string> = { strong: 'बहुत अच्छा', moderate: 'ठीक-ठाक अच्छा', testing: 'कठिन', mild: 'धीमा, ठहराव वाला' };
 
 function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, startMs: number, endMs: number, nodes: NodePlacements, lang: ReportLang = 'en'): ForecastPeriod {
   const hi = lang === 'hi';
@@ -244,15 +244,15 @@ function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, st
     const h = [8, 6, 12].find(x => primary.houses.includes(x));
     const lordName = primaryRun?.lord ?? mid.antar;
     caution = hi
-      ? ` ${h ? CAUTION_BY_HOUSE_HI[h] : 'एक ही परिणाम के लिए ज़्यादा मेहनत लगेगी — बड़े फ़ैसलों में धीरे चलें।'}${lordName && PERIOD_REMEDY_HI[lordName] ? ` पारंपरिक उपाय: ${PERIOD_REMEDY_HI[lordName]}।` : ''}`
+      ? ` ${h ? CAUTION_BY_HOUSE_HI[h] : 'एक ही नतीजे के लिए ज़्यादा मेहनत लगेगी — बड़े फ़ैसलों में धीरे चलें।'}${lordName && PERIOD_REMEDY_HI[lordName] ? ` पारंपरिक उपाय: ${PERIOD_REMEDY_HI[lordName]}।` : ''}`
       : ` ${h ? CAUTION_BY_HOUSE[h] : 'Expect more effort for the same result — go slower on big decisions.'}${lordName && PERIOD_REMEDY[lordName] ? ` Traditional remedy: ${PERIOD_REMEDY[lordName]}.` : ''}`;
   }
   const chainLords = [primaryRun?.maha ?? mid.maha, primaryRun?.lord ?? mid.antar].filter(Boolean) as string[];
   const lead = hi
-    ? `${label}: ${GRADE_PHRASE_HI[grade]} समय, सबसे ज़्यादा ${primary.areaHi} में सक्रिय।${extra}${caution}`
+    ? `${label}: ${GRADE_PHRASE_HI[grade]} समय, सबसे ज़्यादा असर ${primary.areaHi} पर।${extra}${caution}`
     : `${label}: ${gradePhrase(grade)} period, most active in ${area}.${extra}${caution}`;
   const reason = hi
-    ? `वैदिक ज्योतिष यह आपकी चल रही दशा${chainLords.length ? ` (${chainLords.map(planetHi).join(' → ')})` : ''} से पढ़ता है, और इसके भीतर की छोटी उप-दशाओं को भी तौलता है।${primary.whyHi ? ` ${primary.whyHi}` : ''} इसे उस समय का मुख्य भाव और ऊर्जा समझें, कोई तय घटना नहीं।`
+    ? `वैदिक ज्योतिष यह आपकी चल रही दशा${chainLords.length ? ` (${chainLords.map(planetHi).join(' → ')})` : ''} से पढ़ता है, और इसके अंदर की छोटी उप-दशाओं को भी तौलता है।${primary.whyHi ? ` ${primary.whyHi}` : ''} इसे उस समय का मुख्य मूड और एनर्जी समझें, कोई तय घटना नहीं।`
     : `Vedic astrology reads this from your running Dasha${chainLords.length ? ` (${chainLords.join(' → ')})` : ''}${primary.why}, weighed with the shorter sub-periods inside it. Treat it as the prevailing theme and energy, not a fixed event.`;
   return { label, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), maha: primaryRun?.maha ?? mid.maha, antar: primaryRun?.lord ?? mid.antar, pratyantar: mid.pratyantar, grade, area, areaLocal: hi ? primary.areaHi : area, lead, reason };
 }
@@ -287,7 +287,7 @@ export function buildPeriodForecast(timeline: MahaPeriod[], lagnaSignIndex: numb
 
   return {
     yearly, quarterly, monthly,
-    note: hi ? 'हर अवधि आपकी चल रही विंशोत्तरी दशा बताती है और आपकी कुंडली से आँकती है कि वह कितनी सहायक है। "धीमा" का मतलब शांत, स्थिर करने वाला दौर है — कभी बुरा नहीं; "कठिन" अवधियाँ साफ़ बताई जाती हैं, क्या करें के साथ। ये विषय और समय हैं, कभी तय तारीख़ वाली घटनाएँ नहीं; विवाह, सेहत जैसे संवेदनशील मामले सिर्फ़ अनुकूल समय-खिड़कियों के रूप में बताए जाते हैं, कभी तय तारीख़ों के रूप में नहीं।' : 'Each period names your running Vimshottari Dasha (planetary period) and grades how supportive it is, from your chart. A "mild" grade means a gentler, consolidating phase — never a bad one. These are themes and timing, never specific dated events; marriage, health and similar sensitive matters are only ever described as favourable windows, never as fixed dates.',
+    note: hi ? 'हर समय आपकी चल रही विंशोत्तरी दशा बताती है और आपकी कुंडली से आँकती है कि वह कितना अच्छा है। "धीमा" का मतलब शांत, ठहराव वाला दौर है — बुरा नहीं; "मुश्किल" समय साफ़ बताया जाता है, क्या करें के साथ। ये विषय और समय हैं, तय तारीख़ वाली घटनाएँ नहीं; शादी, सेहत जैसे नाज़ुक मामले सिर्फ़ अच्छे मौकों के रूप में बताए जाते हैं, कभी तय तारीख़ों के रूप में नहीं।' : 'Each period names your running Vimshottari Dasha (planetary period) and grades how supportive it is, from your chart. A "mild" grade means a gentler, consolidating phase — never a bad one. These are themes and timing, never specific dated events; marriage, health and similar sensitive matters are only ever described as favourable windows, never as fixed dates.',
   };
 }
 

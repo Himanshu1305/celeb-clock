@@ -51,7 +51,7 @@ function upcoming(ws: ActivationWindow[], now: Date): ActivationWindow[] {
 function windowRows(ws: ActivationWindow[], lang: ReportLang = 'en'): ReportRow[] {
   if (lang === 'hi') return ws.slice(0, 6).map(w => ({
     label: `${planetHi(w.planet)} ${w.level === 'maha' ? 'महादशा' : `अंतर्दशा${w.withinMaha ? ` (${planetHi(w.withinMaha)} महादशा में)` : ''}`}`,
-    value: `${rangeHi(w)}${w.status === 'current' ? ' · अभी चल रही है' : ''}${w.doubleActivation ? ' · सबसे प्रबल' : ''}`,
+    value: `${rangeHi(w)}${w.status === 'current' ? ' · अभी चल रहा है' : ''}${w.doubleActivation ? ' · सबसे मज़बूत' : ''}`,
   }));
   return ws.slice(0, 6).map(w => ({
     label: `${w.planet} ${w.level === 'maha' ? 'Mahadasha' : `Antardasha${w.withinMaha ? ` (in ${w.withinMaha} Mahadasha)` : ''}`}`,
@@ -227,16 +227,16 @@ export function previewOf(r: KundliReport): KundliReport {
 
 // ── Dec 2026: the Complete Kundli Report in Hindi — same chapters, same facts, written natively.
 const CAT_NOTE_HI: Record<string, string> = {
-  wealth: 'धन का समय आपके दूसरे भाव के स्वामी (बचत), ग्यारहवें भाव के स्वामी (लाभ) और गुरु (धन के स्वाभाविक कारक) की दशाओं से देखा जाता है।',
+  wealth: 'पैसे का समय आपके दूसरे भाव के स्वामी (बचत), ग्यारहवें भाव के स्वामी (कमाई) और गुरु (पैसे के मुख्य ग्रह) की दशाओं से देखा जाता है।',
   career: 'करियर और नौकरी का समय आपके दसवें भाव के स्वामी (पेशा) और दसवें भाव में बैठे ग्रहों की दशाओं से देखा जाता है।',
   family: 'परिवार का समय आपके चौथे भाव के स्वामी (घर और माता) और नौवें भाव के स्वामी (पिता और भाग्य) की दशाओं से देखा जाता है।',
-  marriage: 'विवाह का समय आपके सातवें भाव के स्वामी (साझेदारी), शुक्र (विवाह का स्वाभाविक कारक) और गुरु की दशाओं से देखा जाता है — स्त्री-पुरुष दोनों के लिए एक ही तरह।',
+  marriage: 'शादी का समय आपके सातवें भाव के स्वामी (पार्टनरशिप), शुक्र (शादी का मुख्य ग्रह) और गुरु की दशाओं से देखा जाता है — लड़के-लड़की दोनों के लिए एक ही तरह।',
 };
-const PASSED_HI = ' इसके लिए आपकी सबसे मज़बूत परंपरागत अवधियाँ बीत चुकी हैं; अगली ऐसी अवधि गणना की सीमा से आगे है।';
+const PASSED_HI = ' इसके लिए आपका सबसे अच्छा समय निकल चुका है; अगला ऐसा समय हमारे हिसाब की सीमा से आगे है।';
 const noteHi = (cat: string, t: { next: unknown; current?: unknown }) => CAT_NOTE_HI[cat] + (!t.next && !t.current ? PASSED_HI : '');
 const firstSentenceHi = (s: string) => (s.match(/^.*?[।!?](\s|$)/)?.[0] ?? s).trim();
 const PADA_HI = ['', 'पहले', 'दूसरे', 'तीसरे', 'चौथे'];
-const SADE_SATI_HI = 'आपके चंद्र पर शनि का साढ़े सात साल का गोचर: ज़िम्मेदारियाँ भारी, नतीजे धीमे और थकान ज़्यादा, सबसे अधिक बीच के चरण में। यह धैर्य और टिकाऊ नतीजे भी देता है — दिनचर्या स्थिर रखें और शॉर्टकट न लें। पारंपरिक उपाय: शनिवार को हनुमान चालीसा और शनि तैलाभिषेक।';
+const SADE_SATI_HI = 'आपके चंद्र पर शनि का साढ़े सात साल का गोचर: ज़िम्मेदारियाँ भारी, नतीजे देर से और थकान ज़्यादा, सबसे ज़्यादा बीच के चरण में। यह धैर्य और पक्के नतीजे भी देता है — रोज़ का रूटीन एक-सा रखें और शॉर्टकट न लें। पुराना उपाय: शनिवार को हनुमान चालीसा और शनि को तेल चढ़ाना।';
 
 function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?: Date; tzHours?: number }): KundliReport {
   const cd = chart.currentDasha;
@@ -270,7 +270,7 @@ function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?:
     teaser: firstSentenceHi(career.verdict),
     paragraphs: [career.verdict, career.tenthHouse.analysis, career.dasamsa.analysis,
       ...(career.yogas.length ? [`आपकी कुंडली में करियर के योग: ${career.yogas.map(y => `${yogaHi(y.name)} (${YOGA_GRADE_HI[y.grade] ?? y.grade})`).join(', ')}।`] : []),
-      adult ? noteHi('career', careerT) : '18 वर्ष से कम आयु के व्यक्ति के लिए करियर का समय नहीं बताया जाता।'],
+      adult ? noteHi('career', careerT) : '18 साल से कम उम्र के लिए करियर का समय नहीं बताया जाता।'],
     rows: adult ? windowRows(upcoming(careerT.windows, now), 'hi') : [],
   });
 
@@ -292,21 +292,21 @@ function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?:
   const lord7 = marT.significators[0];
   const lord7P = chart.planets.find(p => p.name === lord7);
   sections.push({
-    id: 'partnership', title: 'अध्याय 7 · विवाह और साझेदारी', free: false,
+    id: 'partnership', title: 'अध्याय 7 · शादी और पार्टनरशिप', free: false,
     teaser: `आपका सातवाँ भाव ${signHi(h7)} राशि है, जिसका स्वामी ${planetHi(lord7)} है${lord7P ? ` और वह आपके ${houseIn(lord7P.house)} में बैठा है` : ''}।`,
     paragraphs: adult ? [
-      `साझेदारी का आपका सातवाँ भाव ${signHi(h7)} राशि है, जिसका स्वामी ${planetHi(lord7)}${lord7P ? ` आपके ${houseIn(lord7P.house)} में ${signHi(lord7P.sign)} राशि में है` : ' है'}।${lord7 === 'Venus' ? ' शुक्र प्रेम और विवाह का स्वाभाविक कारक भी है, इसलिए यह इस भाव का दोहरा वाहक है।' : ` प्रेम और विवाह का स्वाभाविक कारक शुक्र ${venus ? `आपके ${houseIn(venus.house)} में ${signHi(venus.sign)} राशि में` : 'आपकी कुंडली में'} है।`}`,
-      'नीचे की अवधियाँ वे हैं जिन्हें परंपरा प्रतिबद्धता, ज़रूरी बातचीत और साझेदारी के कदमों के लिए सहायक मानती है — ये समय-खिड़कियाँ हैं, ऐसी तारीख़ें नहीं जिन पर कुछ होना ही हो। अगर आप विवाहित हैं, तो इन्हें रिश्ते के लिए अच्छे समय की तरह पढ़ें।',
+      `शादी और साथ का आपका सातवाँ भाव ${signHi(h7)} राशि है, जिसका स्वामी ${planetHi(lord7)}${lord7P ? ` आपके ${houseIn(lord7P.house)} में ${signHi(lord7P.sign)} राशि में है` : ' है'}।${lord7 === 'Venus' ? ' शुक्र प्यार और शादी का मुख्य ग्रह भी है, इसलिए यह इस भाव के लिए दोगुना अहम है।' : ` प्यार और शादी का मुख्य ग्रह शुक्र ${venus ? `आपके ${houseIn(venus.house)} में ${signHi(venus.sign)} राशि में` : 'आपकी कुंडली में'} है।`}`,
+      'नीचे वे समय हैं जिन्हें परंपरा रिश्ता पक्का करने, ज़रूरी बातचीत और साथ के बड़े कदमों के लिए अच्छा मानती है — ये मौके हैं, ऐसी तारीख़ें नहीं जिन पर कुछ होना ही हो। अगर आपकी शादी हो चुकी है, तो इन्हें रिश्ते के लिए अच्छे समय की तरह पढ़ें।',
       noteHi('marriage', marT),
-    ] : ['18 वर्ष से कम आयु के व्यक्ति के लिए साझेदारी का समय नहीं बताया जाता।'],
+    ] : ['18 साल से कम उम्र के लिए शादी का समय नहीं बताया जाता।'],
     rows: adult ? windowRows(upcoming(marT.windows, now), 'hi') : [],
   });
 
   const famT = categoryTiming(chart, 'family', now);
   sections.push({
     id: 'family', title: 'अध्याय 8 · घर और परिवार', free: false,
-    teaser: `परिवार की अवधियाँ आपके चौथे और नौवें भाव के स्वामियों (${famT.significators.map(planetHi).join(' और ')}) से चलती हैं।`,
-    paragraphs: [noteHi('family', famT), 'ये वे अवधियाँ हैं जब घर, माता-पिता और परिवार के मामले सामने आते हैं — घर बदलने, पारिवारिक आयोजनों या बस साथ ज़्यादा समय बिताने की योजना के लिए अच्छा समय।'],
+    teaser: `परिवार का समय आपके चौथे और नौवें भाव के स्वामियों (${famT.significators.map(planetHi).join(' और ')}) से चलता है।`,
+    paragraphs: [noteHi('family', famT), 'यह वह समय है जब घर, माता-पिता और परिवार की बातें सामने आती हैं — घर बदलने, परिवार में कोई फ़ंक्शन या बस साथ ज़्यादा समय बिताने के लिए अच्छा समय।'],
     rows: windowRows(upcoming(famT.windows, now), 'hi'),
   });
 
@@ -321,7 +321,7 @@ function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?:
     const months = monthForecast(timeline, lagnaIdx0, y1, nodes, 'hi');
     sections.push({
       id: 'months', title: `अध्याय 10 · ${y1} महीने-दर-महीने`, free: false,
-      teaser: `${y1} के बारह महीने, हर एक में चल रही दशा और वह जीवन का कौन-सा क्षेत्र सक्रिय करती है।`,
+      teaser: `${y1} के बारह महीने, हर महीने में चल रही दशा और वह ज़िंदगी के किस हिस्से पर असर डालती है।`,
       rows: months.map(m => ({ label: m.label, value: `${[m.maha, m.antar, m.pratyantar].filter(Boolean).map(planetHi).join('–')} · ${m.areaLocal} · ${GRADE_HI[m.grade]}` })),
     });
   }
@@ -353,19 +353,19 @@ function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?:
     }
   } catch { /* optional */ }
   sections.push({
-    id: 'careful', title: 'अध्याय 12 · सावधानी वाली अवधियाँ', free: false,
-    teaser: careful.length ? `अगले दस वर्षों में ${careful.length === 1 ? 'एक अवधि' : `${careful.length} अवधियों`} में ज़्यादा सावधानी चाहिए — तारीख़ों और उपायों के साथ।` : 'अगले दस वर्षों में कोई कठिन अवधि अलग से नहीं दिखती; यह अध्याय बताता है कि फिर भी किस बात का ध्यान रखें।',
+    id: 'careful', title: 'अध्याय 12 · संभलकर चलने वाला समय', free: false,
+    teaser: careful.length ? `अगले दस सालों में ${careful.length === 1 ? 'एक अवधि' : `${careful.length} अवधियों`} में ज़्यादा ध्यान चाहिए — तारीख़ों और उपायों के साथ।` : 'अगले दस सालों में कोई मुश्किल समय अलग से नहीं दिखता; यह अध्याय बताता है कि फिर भी किस बात का ध्यान रखें।',
     paragraphs: careful.length
-      ? ['ये वे अवधियाँ हैं जिन्हें आपकी दशा कठिन बताती है — जिन पर मुख्य रूप से आपके छठे, आठवें या बारहवें भाव का असर है। इन्हें साफ़-साफ़ इसलिए बताया गया है ताकि आप तैयारी कर सकें: किस पर दबाव आता है, और हर एक का पारंपरिक उपाय। पहले मुफ़्त उपाय; कोई भी पूजा वैकल्पिक है।']
-      : ['आने वाले दस वर्षों में से कोई भी मुख्य रूप से आपके छठे, आठवें या बारहवें भाव के अधीन नहीं है, इसलिए कोई अवधि कठिन के रूप में अलग नहीं दिखती। महीने-दर-महीने अध्याय की धीमी अवधियों में भी बड़े जोखिम टालना अच्छा है।'],
+      ? ['ये वे समय हैं जिन्हें आपकी दशा मुश्किल बताती है — जब छठे, आठवें या बारहवें भाव का असर ज़्यादा है। इन्हें साफ़-साफ़ इसलिए बताया गया है ताकि आप पहले से तैयार रहें: किस बात पर दबाव आता है, और हर एक का पुराना उपाय। पहले मुफ़्त उपाय; कोई भी पूजा करना ज़रूरी नहीं।']
+      : ['आने वाले दस सालों में कोई भी समय छठे, आठवें या बारहवें भाव के असर में नहीं है, इसलिए कोई समय मुश्किल नहीं दिखता। फिर भी महीने-दर-महीने वाले अध्याय के धीमे महीनों में बड़े रिस्क टालना अच्छा है।'],
     rows: careful,
   });
 
   const yt = yogaTimings(chart, now).filter(t => t.next || t.current).slice(0, 8);
   sections.push({
-    id: 'yogas', title: 'अध्याय 13 · आपके योग और वे कब सक्रिय होते हैं', free: false,
-    teaser: yt.length ? `आपकी कुंडली में ${yt.length} योग, हर एक के साथ वह अवधि जो उसे आगे लाती है।` : 'आपकी कुंडली के योगों का समय कैसे देखा जाता है।',
-    rows: yt.map(t => ({ label: yogaHi(t.label), value: t.current ? `अभी सक्रिय · ${rangeHi(t.current)}` : t.next ? `अगली: ${planetHi(t.next.planet)} ${t.next.level === 'maha' ? 'महादशा' : 'अंतर्दशा'}, ${rangeHi(t.next)}` : '—' })),
+    id: 'yogas', title: 'अध्याय 13 · आपके योग और वे कब असर दिखाते हैं', free: false,
+    teaser: yt.length ? `आपकी कुंडली में ${yt.length} योग, हर एक के साथ वह समय जब वह असर दिखाता है।` : 'आपकी कुंडली के योगों का समय कैसे देखा जाता है।',
+    rows: yt.map(t => ({ label: yogaHi(t.label), value: t.current ? `अभी असर में · ${rangeHi(t.current)}` : t.next ? `अगली: ${planetHi(t.next.planet)} ${t.next.level === 'maha' ? 'महादशा' : 'अंतर्दशा'}, ${rangeHi(t.next)}` : '—' })),
   });
 
   sections.push({

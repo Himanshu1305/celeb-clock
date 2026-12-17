@@ -117,7 +117,7 @@ export function DashaDeepDive({ mahadashas, lang = 'en' }: DashaDeepDiveProps & 
       {open && (
         <div style={{ marginTop: 10 }}>
           {HI ? <p style={{ fontSize: 12.5, lineHeight: 1.5, color: `var(--muted, ${ui.mutedFallback})`, margin: '0 0 10px' }}>
-            किसी भी अवधि को खोलकर उसके नीचे का स्तर देखें। गहरे स्तर (प्रत्यंतर, सूक्ष्म और प्राण) कुछ <strong>दिनों से घंटों</strong> तक चलते हैं, इसलिए वे <strong>आपके सटीक जन्म समय पर बहुत निर्भर</strong> हैं — कुछ मिनट की ग़लती उन्हें खिसका सकती है। सबसे गहरे स्तरों को संकेत मानें, सटीक नहीं। हर स्तर की उप-अवधियाँ विंशोत्तरी के पारंपरिक अनुपात में हैं और जोड़ने पर ठीक मूल अवधि बनती हैं।
+            किसी भी दौर को खोलकर उसके नीचे का स्तर देखें। गहरे स्तर (प्रत्यंतर, सूक्ष्म और प्राण) कुछ <strong>दिनों से घंटों</strong> तक चलते हैं, इसलिए वे <strong>आपके एकदम सही जन्म समय पर बहुत टिके</strong> हैं — कुछ मिनट की ग़लती उन्हें खिसका सकती है। सबसे गहरे स्तरों को इशारा मानें, पक्की बात नहीं। हर स्तर के छोटे दौर विंशोत्तरी के पुराने अनुपात में हैं और जोड़ने पर ठीक ऊपर वाला दौर बनता है।
           </p> : <p style={{ fontSize: 12.5, lineHeight: 1.5, color: `var(--muted, ${ui.mutedFallback})`, margin: '0 0 10px' }}>
             Expand any period to see the level beneath it. The deeper levels
             (Pratyantardasha, Sookshma and Prana) last from a few <strong>days down to hours</strong>, so they are

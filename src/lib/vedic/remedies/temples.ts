@@ -36,7 +36,7 @@ export const TEMPLES: Record<string, Temple> = {
     town: 'Trimbak', district: 'Nashik', state: 'Maharashtra',
     association: {
       en: 'One of the twelve Jyotirlingas. Kalsarpa Shanti, Narayan Nagbali and Tripindi Vidhi are performed here; Narayan Bali is described as a rite for Pitru Dosha (ancestral affliction).',
-      hi: 'बारह ज्योतिर्लिंगों में से एक। यहाँ कालसर्प शांति, नारायण नागबलि और त्रिपिंडी विधि की जाती है; नारायण बलि को पितृ दोष के लिए किया जाने वाला अनुष्ठान बताया गया है।',
+      hi: 'बारह ज्योतिर्लिंगों में से एक। यहाँ कालसर्प शांति, नारायण नागबलि और त्रिपिंडी विधि की जाती है; नारायण बलि को पितृ दोष के लिए किया जाने वाला पूजा-पाठ बताया गया है।',
     },
     verifiedFrom: ['https://en.wikipedia.org/wiki/Trimbakeshwar_Shiva_Temple', 'https://en.wikipedia.org/wiki/Narayan_nagbali'],
   },
