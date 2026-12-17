@@ -93,8 +93,8 @@ export default function RemediesPage({ lang = 'en' }: { lang?: Lang }) {
             ))}
             <p className="text-xs text-amber-700">
               {lang === 'hi'
-                ? 'ये पारंपरिक प्रथाएँ हैं — कभी पक्की नहीं, कभी अनिवार्य नहीं, और चिकित्सीय सलाह नहीं। BornClock कोई पूजा या रत्न नहीं बेचता।'
-                : 'These are traditional customs — never guaranteed, never required, and not medical advice. BornClock sells no pujas or gemstones.'}
+                ? 'ये उपाय वैदिक ज्योतिष की किताबों पर आधारित हैं। अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपनाएँ। ये डॉक्टरी, क़ानूनी या पैसे की सलाह नहीं हैं। रत्न पहनने से पहले किसी अच्छे ज्योतिषी से पूरी कुंडली ज़रूर दिखाएँ।'
+                : 'These remedies are based on the Vedic astrology texts. Take up whichever suit your faith and routine. They are not medical, legal or financial advice. Before wearing any gemstone, have a good astrologer read your full chart.'}
             </p>
           </div>
         </section>

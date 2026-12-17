@@ -126,7 +126,21 @@ const PLANET_KARAKA: Record<string, string> = {
   Ketu: 'detachment, insight and spiritual release',
 };
 
-export interface InterpretationBlock { title: string; body: string }
+export interface InterpretationBlock { title: string; body: string; /** TermTip ids for the technical words in this block (first mention only). */ terms?: string[] }
+
+/** Dec 2026: which technical words a block uses, so the page can offer a tap-to-open explainer for each. */
+function termsForBlock(title: string): string[] | undefined {
+  const t = title.toLowerCase();
+  const out: string[] = [];
+  if (/lagna|लग्न/.test(t)) out.push('lagna');
+  if (/moon|चंद्र/.test(t)) out.push('rashi');
+  if (/nakshatra|नक्षत्र/.test(t)) out.push('nakshatra');
+  if (/house|भाव/.test(t)) out.push('bhava');
+  if (/dasha|दशा/.test(t)) out.push('vimshottari', 'mahadasha', 'antardasha');
+  if (/yoga|योग/.test(t)) out.push('yoga');
+  if (/navamsa|नवांश/.test(t)) out.push('navamsa');
+  return out.length ? out : undefined;
+}
 
 /**
  * Deterministic "Your chart, interpreted" summary (Part O Item 1.1). Each concept is
@@ -136,7 +150,9 @@ export interface InterpretationBlock { title: string; body: string }
  * by construction. Reuses Part G's Nakshatra meanings for the birth-star depth.
  */
 export function buildInterpretationBlocks(k: KundaliData, lang: 'en' | 'hi' = 'en'): InterpretationBlock[] {
-  if (lang === 'hi') return buildInterpretationBlocksHi(k);
+  return (lang === 'hi' ? buildInterpretationBlocksHi(k) : buildInterpretationBlocksEn(k)).map(b => ({ ...b, terms: termsForBlock(b.title) }));
+}
+function buildInterpretationBlocksEn(k: KundaliData): InterpretationBlock[] {
   const blocks: InterpretationBlock[] = [];
   const an = (w: string) => (/^[aeiou]/i.test(w) ? 'an' : 'a') + ' ' + w; // "an air", "a fire"
   const moon = k.planets.find(p => p.name === 'Moon');

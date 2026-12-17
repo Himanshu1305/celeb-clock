@@ -144,8 +144,8 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
     const cyc = [ss.currentCycle, ss.nextCycle].find(c => c && Date.parse(c.start) < yEnd.getTime() && Date.parse(c.end) > yStart.getTime());
     const mon = (iso: string) => `${MON[new Date(iso).getUTCMonth()]} ${new Date(iso).getUTCFullYear()}`;
     if (hi) {
-      if (cyc) sadeLine = `${Date.parse(cyc.start) >= yStart.getTime() ? `आपकी साढ़े साती ${monYearHi(cyc.start)} में शुरू होती है` : `${year} में आपकी साढ़े साती चल रही है`} (पूरा चक्र ${monYearHi(cyc.start)} – ${monYearHi(cyc.end)})। चंद्र पर शनि ज़िम्मेदारियाँ भारी, नतीजे देर से और थकान ज़्यादा लाता है; साथ ही धैर्य और पक्के नतीजे भी देता है। रोज़ का रूटीन एक-सा रखें और शॉर्टकट न लें। पुराना उपाय (चाहें तो): शनिवार को हनुमान चालीसा और शनि को तेल चढ़ाना।`;
-      else if (ss.dhaiya.active) sadeLine = `${year} में आपकी शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है: घर या बदलावों में थोड़ा ज़्यादा दबाव का समय। एक-सा रूटीन और धैर्य मदद करते हैं; पुराना उपाय (चाहें तो): शनिवार को शनि मंत्र।`;
+      if (cyc) sadeLine = `${Date.parse(cyc.start) >= yStart.getTime() ? `आपकी साढ़े साती ${monYearHi(cyc.start)} में शुरू होती है` : `${year} में आपकी साढ़े साती चल रही है`} (पूरा चक्र ${monYearHi(cyc.start)} – ${monYearHi(cyc.end)})। चंद्र पर शनि ज़िम्मेदारियाँ भारी, नतीजे देर से और थकान ज़्यादा लाता है; साथ ही धैर्य और पक्के नतीजे भी देता है। रोज़ का रूटीन एक-सा रखें और शॉर्टकट न लें। ज्योतिष में बताया गया उपाय (चाहें तो): शनिवार को हनुमान चालीसा और शनि को तेल चढ़ाना।`;
+      else if (ss.dhaiya.active) sadeLine = `${year} में आपकी शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है: घर या बदलावों में थोड़ा ज़्यादा दबाव का समय। एक-सा रूटीन और धैर्य मदद करते हैं; ज्योतिष में बताया गया उपाय (चाहें तो): शनिवार को शनि मंत्र।`;
       else sadeLine = `${year} में आपके लिए न साढ़े साती है, न ढैय्या।`;
     } else if (cyc) sadeLine = `${Date.parse(cyc.start) >= yStart.getTime() ? `Sade Sati begins for you in ${mon(cyc.start)}` : `Sade Sati is running for you in ${year}`} (the full cycle runs ${mon(cyc.start)} – ${mon(cyc.end)}). Saturn over your Moon brings heavier responsibility, slower results and more tiredness; it also builds patience and lasting results. Keep routines steady and avoid shortcuts. Traditional remedy: Hanuman Chalisa and Shani Tailabhishekam on Saturdays (optional).`;
     else if (ss.dhaiya.active) sadeLine = `Saturn’s Dhaiya (${ss.dhaiya.type}) is running for you in ${year}: a stretch of extra pressure at home or in changes. Steady routines and patience help; Shani mantra on Saturdays is the traditional remedy (optional).`;
@@ -219,7 +219,7 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   sections.push({
     id: 'months', title: hi ? `अध्याय 4 · ${year} महीने-दर-महीने` : `Chapter 4 · ${year} month by month`, free: false,
     teaser: hi ? `${year} के सभी बारह महीने: हर महीना आपके लिए अच्छा, मिला-जुला या संभलकर चलने वाला, उसका मुख्य ध्यान, और उस महीने की खगोलीय घटनाएँ।` : `All twelve months of ${year}: whether each is a good, mixed or careful month for you, what it focuses on, and the sky events of that month.`,
-    paragraphs: [hi ? 'हर महीना आपकी कुंडली की दो बातों को जोड़ता है: चल रही विंशोत्तरी दशा (महादशा–अंतर्दशा–प्रत्यंतर) और उस महीने सूर्य व मंगल आपकी चंद्र राशि से कहाँ हैं — मासिक फल पढ़ने का पारंपरिक तरीका। मिला-जुला महीना साधारण है, बुरा नहीं।' : 'Each month combines two readings from your chart: the Vimshottari period you are running (Mahadasha–Antardasha–Pratyantar) and where the Sun and Mars move from your Moon that month — the classical way a monthly forecast is read. A mixed month is ordinary, not bad.'],
+    paragraphs: [hi ? 'हर महीना आपकी कुंडली की दो बातों को जोड़ता है: चल रही विंशोत्तरी दशा (महादशा–अंतर्दशा–प्रत्यंतर) और उस महीने सूर्य व मंगल आपकी चंद्र राशि से कहाँ हैं — मासिक फल पढ़ने का ज्योतिष का तरीका। मिला-जुला महीना साधारण है, बुरा नहीं।' : 'Each month combines two readings from your chart: the Vimshottari period you are running (Mahadasha–Antardasha–Pratyantar) and where the Sun and Mars move from your Moon that month — the classical way a monthly forecast is read. A mixed month is ordinary, not bad.'],
     rows: monthRows,
   });
 
@@ -282,7 +282,7 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
       ? ['ये वे महीने हैं जिनमें आपकी चल रही दशा और महीने के ग्रह, दोनों मुश्किल की ओर इशारा करते हैं। इन्हें साफ़-साफ़ इसलिए बताया गया है ताकि आप पहले से तैयार रहें: बड़े रिस्क और नया कर्ज़ टालें, सेहत का रूटीन और काग़ज़ात ठीक रखें, और परिवार में बातचीत शांत रखें। पहले मुफ़्त उपाय (मंगलवार और शनिवार को हनुमान चालीसा, ग्रह के दिन दान); कोई भी पूजा करना ज़रूरी नहीं।']
       : ['किसी महीने में कठिन दशा और कठिन मासिक गोचर एक साथ नहीं हैं। मिले-जुले महीने भी बड़ी नई शुरुआत से ज़्यादा काम पूरे करने के लिए बेहतर हैं।'])
     : careful.length
-      ? ['These are the months where your running period and the monthly planets point the same hard way. They are said plainly so you can prepare: avoid big risks and new loans, keep health routines and paperwork tight, and keep family conversations calm. Free remedies first (Hanuman Chalisa on Tuesdays and Saturdays, daan on the day of the planet); any puja is optional.']
+      ? ['These are the months where your running period and the monthly planets point the same hard way. They are said plainly so you can prepare: avoid big risks and new loans, keep health routines and paperwork tight, and keep family conversations calm. Free remedies first (Hanuman Chalisa on Tuesdays and Saturdays, daan on the day of the planet); a puja only if you wish.']
       : ['No month combines a testing period with hard monthly transits. Mixed months are still better for finishing work than for starting big new things.'],
     rows: careful,
   });
@@ -307,7 +307,7 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   sections.push({
     id: 'remedies', title: hi ? 'उपाय' : 'Remedies', free: true,
     teaser: hi ? 'हर उपाय आपके कुंडली पेज पर मुफ़्त रहता है।' : 'Every remedy stays free on your Kundli page.',
-    paragraphs: [hi ? REMEDIES_FREE_HI : 'Remedies are never part of what you pay for. Your free Kundli page lists every finding in your chart with optional traditional remedies — simple, free ones first (mantra, daan, routine). Nothing is required, and we never sell pujas or gemstones.'],
+    paragraphs: [hi ? REMEDIES_FREE_HI : 'Remedies based on your chart are listed on your free Kundli page — mantra, daan (charity) and small daily habits. Take up whichever suit your faith and routine. Before wearing any gemstone, have a good astrologer read your full chart.'],
   });
 
   const cd = chart.currentDasha;
@@ -353,11 +353,53 @@ export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx:
   try {
     const ss = computeSadeSati(moonIdx0, mid, getSaturnSignIndex, birth);
     sadeSati = hi
-      ? (ss.active ? `साढ़े साती चल रही है (${SADE_PHASE_HI(ss.phase)})। रोज़ का रूटीन एक-सा रखें; शनिवार को हनुमान चालीसा पुराना उपाय है।` : ss.dhaiya.active ? `शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है — घर और बदलावों में धैर्य रखें।` : '')
-      : (ss.active ? `Sade Sati is running (${ss.phase}). Keep routines steady; Hanuman Chalisa on Saturdays is the traditional remedy.` : ss.dhaiya.active ? `Saturn’s Dhaiya (${ss.dhaiya.type}) is running — patience at home and in changes.` : '');
+      ? (ss.active ? `साढ़े साती चल रही है (${SADE_PHASE_HI(ss.phase)})। रोज़ का रूटीन एक-सा रखें; शनिवार को हनुमान चालीसा इसका बताया गया उपाय है।` : ss.dhaiya.active ? `शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है — घर और बदलावों में धैर्य रखें।` : '')
+      : (ss.active ? `Sade Sati is running (${ss.phase}). Keep routines steady; Hanuman Chalisa on Saturdays is the remedy given for it.` : ss.dhaiya.active ? `Saturn’s Dhaiya (${ss.dhaiya.type}) is running — patience at home and in changes.` : '');
   } catch { /* optional */ }
   return {
     monthLabel: hi ? `${MONTH_HI[monthIdx]} ${year}` : `${MONTH_FULL[monthIdx]} ${year}`, grade: m.grade, area: hi ? (m.areaLocal ?? m.area) : m.area,
     period: [m.maha, m.antar, m.pratyantar].filter(Boolean).map(x => (hi ? planetHi(x) : x)).join('–'), lead: stripLabel(m.lead), reason: m.reason, sky, transits, sadeSati,
   };
+}
+
+// ── Dec 2026: month cards (mood, why, tip, key dates) — shared by the Kundli report's Chapter 10. ──
+export interface MonthCard {
+  label: string; mood: 'good' | 'steady' | 'care'; moodLabel: string; why: string; tip: string; dates: string[]; score: number; index: number;
+}
+const MOOD_LABEL = { en: { good: 'Good', steady: 'Steady', care: 'Go carefully' }, hi: { good: 'अच्छा', steady: 'ठीक', care: 'संभलकर' } } as const;
+export function buildMonthCards(chart: BirthChartResult, year: number, lang: ReportLang = 'en'): MonthCard[] {
+  const hi = lang === 'hi';
+  const L = hi ? 'hi' : 'en';
+  const lagnaIdx0 = chart.lagna.rashiIndex;
+  const moonP = chart.planets.find(p => p.name === 'Moon');
+  const moonIdx0 = moonP ? moonP.signIndex - 1 : 0;
+  const nodes: NodePlacements = {};
+  for (const n of ['Rahu', 'Ketu'] as const) { const p = chart.planets.find(x => x.name === n); if (p) nodes[n] = { signIndex: p.signIndex - 1, house: p.house }; }
+  nodes._lords = lordPlacements(chart.planets);
+  const timeline = (chart.dashaTimeline ?? []) as unknown as MahaPeriod[];
+  if (!timeline.length) return [];
+  const months = monthForecast(timeline, lagnaIdx0, year, nodes, L);
+  const retros = computeMercuryRetrogrades(year);
+  const eclipses = eclipsesOfYear(year);
+  const TONE_PTS = { favourable: 1, mixed: 0, challenging: -1 } as const;
+  const DASHA_PTS = { strong: 2, moderate: 1, mild: 0, testing: -2 } as const;
+  return months.map((m, i) => {
+    const mid = new Date(Date.UTC(year, i, 15, 6));
+    const sun = readPlanetTransit('Sun' as PlanetName, moonIdx0, mid);
+    const mars = readPlanetTransit('Mars' as PlanetName, moonIdx0, mid);
+    const score = DASHA_PTS[m.grade] + TONE_PTS[sun.tone] + TONE_PTS[mars.tone];
+    const mood: MonthCard['mood'] = m.grade === 'testing' || score <= -1 ? 'care' : score >= 2 ? 'good' : 'steady';
+    const periods = [m.maha, m.antar].filter(Boolean) as string[];
+    const dates: string[] = [];
+    for (const r of retros) if (r.startISO.startsWith(String(year)) && Number(r.startISO.slice(5, 7)) - 1 === i) dates.push(hi ? `बुध वक्री ${dayMonHi(r.startISO)} – ${dayMonHi(r.endISO)}: काग़ज़ात और मैसेज दोबारा जाँचें` : `Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
+    for (const ec of eclipses) if (Number(ec.istDate.slice(5, 7)) - 1 === i) dates.push(hi ? `${dayMonHi(ec.istDate)} को ${eclipseHi(ec)}${ec.india ? ' (भारत में दिखेगा)' : ''}` : `${ec.name} on ${dayLabel(ec.istDate)}${ec.india ? ' (visible from India)' : ''}`);
+    const marsWarn = mars.tone === 'challenging';
+    const why = hi
+      ? `${periods.map(planetHi).join('–')} दशा चल रही है (${m.areaLocal ?? m.area}); सूर्य आपकी चंद्र राशि से ${HOUSE_ORD_HI[sun.house]} भाव में है (${HOUSE_SHORT_HI[sun.house]})।`
+      : `Running ${periods.join('–')} (${m.area}); the Sun is in your ${ORD[sun.house]} house from the Moon (${HOUSE_SHORT[sun.house]}).`;
+    const tip = hi
+      ? `${TIP_HI[sun.house][sun.tone]}${marsWarn ? ' मंगल के कारण ग़ुस्सा काबू में रखें और ध्यान से गाड़ी चलाएँ।' : ''}`
+      : `${sun.text.split('. ').slice(-1)[0].replace(/\.?$/, '.')}${marsWarn ? ' With Mars testing you, keep your temper and drive carefully.' : ''}`;
+    return { label: hi ? MONTH_HI[i] : MONTH_FULL[i], mood, moodLabel: MOOD_LABEL[L][mood], why, tip, dates, score, index: i };
+  });
 }

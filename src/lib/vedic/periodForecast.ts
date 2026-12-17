@@ -244,16 +244,17 @@ function build(timeline: MahaPeriod[], lagnaSignIndex: number, label: string, st
     const h = [8, 6, 12].find(x => primary.houses.includes(x));
     const lordName = primaryRun?.lord ?? mid.antar;
     caution = hi
-      ? ` ${h ? CAUTION_BY_HOUSE_HI[h] : 'एक ही नतीजे के लिए ज़्यादा मेहनत लगेगी — बड़े फ़ैसलों में धीरे चलें।'}${lordName && PERIOD_REMEDY_HI[lordName] ? ` पारंपरिक उपाय: ${PERIOD_REMEDY_HI[lordName]}।` : ''}`
+      ? ` ${h ? CAUTION_BY_HOUSE_HI[h] : 'एक ही नतीजे के लिए ज़्यादा मेहनत लगेगी — बड़े फ़ैसलों में धीरे चलें।'}${lordName && PERIOD_REMEDY_HI[lordName] ? ` ज्योतिष में बताया गया उपाय: ${PERIOD_REMEDY_HI[lordName]}।` : ''}`
       : ` ${h ? CAUTION_BY_HOUSE[h] : 'Expect more effort for the same result — go slower on big decisions.'}${lordName && PERIOD_REMEDY[lordName] ? ` Traditional remedy: ${PERIOD_REMEDY[lordName]}.` : ''}`;
   }
   const chainLords = [primaryRun?.maha ?? mid.maha, primaryRun?.lord ?? mid.antar].filter(Boolean) as string[];
   const lead = hi
     ? `${label}: ${GRADE_PHRASE_HI[grade]} समय, सबसे ज़्यादा असर ${primary.areaHi} पर।${extra}${caution}`
     : `${label}: ${gradePhrase(grade)} period, most active in ${area}.${extra}${caution}`;
+  const isYear = /^\d{4}$/.test(String(label).trim());
   const reason = hi
-    ? `वैदिक ज्योतिष यह आपकी चल रही दशा${chainLords.length ? ` (${chainLords.map(planetHi).join(' → ')})` : ''} से पढ़ता है, और इसके अंदर की छोटी उप-दशाओं को भी तौलता है।${primary.whyHi ? ` ${primary.whyHi}` : ''} इसे उस समय का मुख्य मूड और एनर्जी समझें, कोई तय घटना नहीं।`
-    : `Vedic astrology reads this from your running Dasha${chainLords.length ? ` (${chainLords.join(' → ')})` : ''}${primary.why}, weighed with the shorter sub-periods inside it. Treat it as the prevailing theme and energy, not a fixed event.`;
+    ? `${isYear ? 'यह साल' : 'यह समय'} आपकी चल रही दशा${chainLords.length ? ` (${chainLords.map(planetHi).join(' → ')})` : ''} और उसके अंदर के छोटे दौरों को देखकर बताया गया है।${primary.whyHi ? ` ${primary.whyHi}` : ''} इसे उस समय का मुख्य असर समझें, कोई तय घटना नहीं।`
+    : `This is read from your running Dasha${chainLords.length ? ` (${chainLords.join(' → ')})` : ''}${primary.why}, together with the shorter periods inside it. Treat it as the main influence of that time, not a fixed event.`;
   return { label, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), maha: primaryRun?.maha ?? mid.maha, antar: primaryRun?.lord ?? mid.antar, pratyantar: mid.pratyantar, grade, area, areaLocal: hi ? primary.areaHi : area, lead, reason };
 }
 

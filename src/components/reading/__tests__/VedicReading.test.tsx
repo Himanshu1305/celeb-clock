@@ -93,3 +93,28 @@ describe('VedicReading — polar chart renders the warning banner in the DOM', (
     expect(banner?.textContent).toMatch(/polar|approximate/i);
   });
 });
+
+describe('VedicReading (Hindi page) — never shows failure notices or empty boxes', () => {
+  const hiPayload = { ...withReading, lang: 'hi' } as ReadingPayload;
+  const enFallback = { ...withReading, lang: 'en', langFallback: true } as unknown as ReadingPayload;
+  const PLACEHOLDER = /फल के साथ आएगा|जाँच में पास नहीं/;
+
+  it('forced English fallback: shows the English text, one muted line, no failure notice', () => {
+    render(<VedicReading payload={enFallback} lang="hi" />);
+    expect(q('reading-hi-fallback')).toBeNull();
+    expect(q('reading-en-note')?.textContent).toContain('अंग्रेज़ी');
+    expect(q('reading-area-career')?.textContent).toContain('steady progress');
+    expect(document.body.textContent).not.toMatch(PLACEHOLDER);
+  });
+  it('degraded: one combined card, no empty section placeholders', () => {
+    render(<VedicReading payload={degraded} lang="hi" />);
+    expect(document.body.textContent).not.toMatch(PLACEHOLDER);
+    expect(q('reading-area-career')).toBeNull();
+    expect(q('reading-snapshot')?.textContent).toContain('चंद्र राशि');
+  });
+  it('a section with missing text is not rendered at all', () => {
+    render(<VedicReading payload={{ ...hiPayload, reading: { ...READING, money: '' } } as ReadingPayload} lang="hi" />);
+    expect(q('reading-area-money')).toBeNull();
+    expect(q('reading-area-career')).toBeTruthy();
+  });
+});

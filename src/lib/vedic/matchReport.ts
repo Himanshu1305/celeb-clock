@@ -177,7 +177,7 @@ export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartRes
   sections.push({
     id: 'remedies', title: 'Chapter 8 · Remedies', free: true,
     teaser: 'Remedies stay free on the matching and Manglik pages.',
-    paragraphs: ['Remedies are never part of what you pay for. The free matching page lists Manglik and Nadi remedies — simple, free ones first. Nothing is required, and we never sell pujas or gemstones.'],
+    paragraphs: ['Remedies for your match are listed on the free matching page — Manglik and Nadi remedies, simple ones first. Take up whichever suit your faith and routine. Before wearing any gemstone, have a good astrologer read both full charts.'],
   });
 
   return {
@@ -275,7 +275,7 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
     teaser: `${signHi(pa.moonIdx)} राशि के साथ ${signHi(pb.moonIdx)} राशि।`,
     paragraphs: [
       `मन से (चंद्र राशि): ${nA} ${signHi(pa.moonIdx)} (${ELEMENT_HI[pa.moonIdx % 4]} तत्व) हैं, ${nB} ${signHi(pb.moonIdx)} (${ELEMENT_HI[pb.moonIdx % 4]} तत्व) — ${ELEMENT_PAIR_HI[pairKey(eA, eB)] ?? 'एक-दूसरे को पूरा करने वाला मेल'}।`,
-      `नज़रिया (लग्न): ${nA} का लग्न ${signHi(pa.lagnaIdx)} (स्वामी ${planetHi(lA)}) है; ${nB} का ${signHi(pb.lagnaIdx)} (स्वामी ${planetHi(lB)})। ${r === 'friends' || r === 'the same planet' ? `दोनों लग्नेश ${r === 'friends' ? 'दोस्त' : 'एक ही ग्रह'} हैं, इसलिए आपके रोज़ के तरीके पारंपरिक रूप से बिना ज़्यादा मेहनत के मेल खाते हैं।` : r === 'natural rivals' ? 'पुरानी तालिकाओं में दोनों लग्नेश एक-दूसरे के विरोधी हैं, इसलिए आपका रोज़ का तरीका अलग है — काम बाँट लें तो यही ताक़त है, टकराव सिर्फ़ होड़ में होता है।' : 'दोनों लग्नेश एक-दूसरे के लिए न दोस्त न दुश्मन हैं: आपके तरीके न टकराते हैं, न एक जैसे हैं — इन्हें आप साथ मिलकर ढालेंगे।'}`,
+      `नज़रिया (लग्न): ${nA} का लग्न ${signHi(pa.lagnaIdx)} (स्वामी ${planetHi(lA)}) है; ${nB} का ${signHi(pb.lagnaIdx)} (स्वामी ${planetHi(lB)})। ${r === 'friends' || r === 'the same planet' ? `दोनों लग्नेश ${r === 'friends' ? 'दोस्त' : 'एक ही ग्रह'} हैं, इसलिए आपके रोज़ के तरीके ज्योतिष के हिसाब से बिना ज़्यादा मेहनत के मेल खाते हैं।` : r === 'natural rivals' ? 'पुरानी तालिकाओं में दोनों लग्नेश एक-दूसरे के विरोधी हैं, इसलिए आपका रोज़ का तरीका अलग है — काम बाँट लें तो यही ताक़त है, टकराव सिर्फ़ होड़ में होता है।' : 'दोनों लग्नेश एक-दूसरे के लिए न दोस्त न दुश्मन हैं: आपके तरीके न टकराते हैं, न एक जैसे हैं — इन्हें आप साथ मिलकर ढालेंगे।'}`,
     ],
   });
 
@@ -295,9 +295,9 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
     id: 'cross', title: 'अध्याय 5 · आपकी कुंडलियाँ कैसे मिलती हैं', free: false,
     teaser: `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है; ${nA} का ${nB} के ${houseIn(aMoonInB)} में।`,
     paragraphs: [
-      `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है — पारंपरिक रूप से ${nB} लाते हैं: ${MOON_IN_HOUSE_HI[bMoonInA]}।`,
+      `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है — ज्योतिष के हिसाब से ${nB} लाते हैं: ${MOON_IN_HOUSE_HI[bMoonInA]}।`,
       `${nA} का चंद्र ${nB} के ${houseIn(aMoonInB)} में पड़ता है — ${nA} लाते हैं: ${MOON_IN_HOUSE_HI[aMoonInB]}।`,
-      `आपके चंद्र ${moonDist === 1 ? 'एक ही राशि में हैं' : `एक-दूसरे से ${moonDist} और ${back} राशि की दूरी पर हैं`} (भकूट)। ${[6, 8].includes(moonDist) || [6, 8].includes(back) ? 'यह षडाष्टक (6–8) स्थिति है, जिसे परंपरा धैर्य से संभालने को कहती है — दोनों राशियों के स्वामी दोस्त हों तो इसका असर अक्सर कम हो जाता है, और गुण तालिका बताती है कि यह आप पर लागू होता है या नहीं।' : [2, 12].includes(moonDist) ? 'द्विर्द्वादश (2–12) स्थिति: परंपरा इसे पैसे की आदतों से जोड़ती है — शुरू में ही मिलकर बजट तय कर लें।' : 'पुराने नियमों के हिसाब से एक आसान स्थिति।'}`,
+      `आपके चंद्र ${moonDist === 1 ? 'एक ही राशि में हैं' : `एक-दूसरे से ${moonDist} और ${back} राशि की दूरी पर हैं`} (भकूट)। ${[6, 8].includes(moonDist) || [6, 8].includes(back) ? 'यह षडाष्टक (6–8) स्थिति है, जिसे परंपरा धैर्य से संभालने को कहती है — दोनों राशियों के स्वामी दोस्त हों तो इसका असर अक्सर कम हो जाता है, और गुण तालिका बताती है कि यह आप पर लागू होता है या नहीं।' : [2, 12].includes(moonDist) ? 'द्विर्द्वादश (2–12) स्थिति: ज्योतिष इसे पैसे की आदतों से जोड़ती है — शुरू में ही मिलकर बजट तय कर लें।' : 'पुराने नियमों के हिसाब से एक आसान स्थिति।'}`,
     ],
   });
 
@@ -325,8 +325,8 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
 
   sections.push({
     id: 'remedies', title: 'अध्याय 8 · उपाय', free: true,
-    teaser: 'उपाय मिलान और मांगलिक पेजों पर मुफ़्त रहते हैं।',
-    paragraphs: ['उपायों के लिए आपसे कभी पैसे नहीं लिए जाते। मुफ़्त मिलान पेज पर मांगलिक और नाड़ी के उपाय दिए हैं — पहले आसान, मुफ़्त उपाय। कुछ भी करना ज़रूरी नहीं है, और हम कभी पूजा या रत्न नहीं बेचते।'],
+    teaser: 'उपाय मिलान और मांगलिक पेजों पर दिए गए हैं।',
+    paragraphs: ['आपके मिलान के उपाय मुफ़्त मिलान पेज पर दिए गए हैं — मांगलिक और नाड़ी के उपाय, पहले आसान वाले। आप अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपना सकते हैं। रत्न पहनने से पहले किसी अच्छे ज्योतिषी से दोनों की पूरी कुंडली ज़रूर दिखाएँ।'],
   });
 
   return {

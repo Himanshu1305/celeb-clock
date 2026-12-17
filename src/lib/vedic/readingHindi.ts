@@ -75,6 +75,28 @@ export function replaceIdioms<T extends Record<string, string>>(r: T): T {
   return out as T;
 }
 
+/** Common astrology words the translator sometimes leaves in Latin letters → plain Devanagari. */
+export const LATIN_TO_DEVANAGARI: Array<[RegExp, string]> = [
+  [/\bNavamsa\b/gi, 'नवांश'], [/\bDasamsa\b/gi, 'दशमांश'], [/\bVimshottari\b/gi, 'विंशोत्तरी'],
+  [/\bMahadasha\b/gi, 'महादशा'], [/\bAntardasha\b/gi, 'अंतर्दशा'], [/\bPratyantardasha\b/gi, 'प्रत्यंतर दशा'], [/\bDasha\b/gi, 'दशा'],
+  [/\bLagna\b/gi, 'लग्न'], [/\bRashi\b/gi, 'राशि'], [/\bNakshatra\b/gi, 'नक्षत्र'], [/\bBhava\b/gi, 'भाव'], [/\bYoga\b/gi, 'योग'],
+  [/\bManglik\b/gi, 'मांगलिक'], [/\bSade\s*Sati\b/gi, 'साढ़ेसाती'], [/\bGochar\b/gi, 'गोचर'], [/\bKundali\b|\bKundli\b/gi, 'कुंडली'],
+  [/\bShadbala\b/gi, 'षड्बल'], [/\bSaturn\b/gi, 'शनि'], [/\bJupiter\b/gi, 'गुरु'], [/\bVenus\b/gi, 'शुक्र'], [/\bMercury\b/gi, 'बुध'],
+  [/\bMars\b/gi, 'मंगल'], [/\bMoon\b/gi, 'चंद्र'], [/\bSun\b/gi, 'सूर्य'], [/\bRahu\b/gi, 'राहु'], [/\bKetu\b/gi, 'केतु'],
+  [/\bAM\b/g, 'सुबह'], [/\bPM\b/g, 'शाम'],
+];
+export function transliterateLatin<T extends Record<string, string>>(r: T): T {
+  const out = { ...r } as Record<string, string>;
+  for (const k of Object.keys(out)) {
+    let t = out[k] ?? '';
+    for (const [re, rep] of LATIN_TO_DEVANAGARI) t = t.replace(re, rep);
+    out[k] = t;
+  }
+  return out as T;
+}
+/** Latin-letter words that are fine to keep: chart names like D9/D60, KP, and ordinary short tokens. */
+const LATIN_OK = /\b(?:D\d{1,2}|KP|AM|PM|ID|OK)\b/g;
+
 export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<GeneratedReading>, facts: HindiFacts): HindiCheck {
   const problems: string[] = [];
   let checked = 0;
@@ -85,20 +107,28 @@ export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<Gen
     const t = hi[k] ?? '';
     const e = en[k] ?? '';
     if (e && !t.trim()) { problems.push(`${k}: missing`); continue; }
-    if (/[A-Za-z]{5,}/.test(t.replace(/\b(?:D\d{1,2}|Navamsa|Dasamsa|KP)\b/g, ''))) problems.push(`${k}: English left in the Hindi text`);
+    if (/[A-Za-z]{5,}/.test(t.replace(LATIN_OK, '').replace(/\b(?:Navamsa|Dasamsa)\b/g, ''))) problems.push(`${k}: English left in the Hindi text`);
     if (RED_FLAGS_HI.test(t)) problems.push(`${k}: safety word`);
     for (const name of idiomsIn(t)) problems.push(`${k}: idiom "${name}" — say it plainly`);
     // Years: same set both ways.
-    const ye = new Set(e.match(/\b(19|20)\d{2}\b/g) ?? []);
-    const yh = new Set(t.match(/(19|20)\d{2}/g) ?? []);
-    for (const y of yh) if (!ye.has(y)) problems.push(`${k}: year ${y} not in the English reading`);
-    for (const y of ye) if (!yh.has(y)) problems.push(`${k}: year ${y} lost in translation`);
+    const ye = new Set(e.match(/\b(?:19|20)\d{2}\b/g) ?? []);
+    const yh = new Set(t.match(/(?:19|20)\d{2}/g) ?? []);
+    // "2027–28" in the English also stands for 2028 (the Hindi may write either form).
+    const yeAllowed = new Set(ye);
+    for (const r of e.matchAll(/\b((?:19|20)\d{2})\s*[–-]\s*(\d{2})\b/g)) yeAllowed.add(r[1].slice(0, 2) + r[2]);
+    for (const y of yh) if (!yeAllowed.has(y)) problems.push(`${k}: year ${y} not in the English reading`);
+    for (const y of ye) if (!yh.has(y) && !/\d{4}\s*[–-]\s*\d{2}/.test(t)) problems.push(`${k}: year ${y} lost in translation`);
     // Planet → house.
     for (const m of t.matchAll(new RegExp(`(${PLANET_ALT})${GAP}(${HOUSE_ALT})\\s*भाव`, 'g'))) {
       const after = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 25);
       const before = t.slice(Math.max(0, (m.index ?? 0) - 25), m.index ?? 0);
       if (new RegExp(`^(?:${PLANET_ALT})(?:\\s+राशि|\\s+लग्न)?\\s+से`).test(m[0])) continue; // "चंद्र से बारहवें भाव" counts from the Moon
       if (/^\s*(?:\(|,)?\s*(?:जो\s+)?(?:आपके\s+)?(?:चंद्र|चन्द्र|शुक्र|सूर्य)[^।]{0,12}से/.test(after) || /(?:चंद्र|चन्द्र)(?:\s+राशि|\s+लग्न)?\s+से\s*$/.test(before) || /से\s+गिन/.test(m[0])) continue;
+      // "गुरु सातवें भाव के स्वामी हैं" (lordship), "लग्न से सातवें भाव" (counted from somewhere), and
+      // D9/D10 mentions are not the planet's own house in the birth chart.
+      const tailAfter = t.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + 20);
+      if (/^\s*(?:के|का|की)\s*(?:स्वामी|मालिक|कारक|अधिपति)/.test(tailAfter) || /\sसे\s/.test(m[0]) || /स्वामी/.test(m[0])) continue;
+      if (/(?:नवांश|दशमांश|D9|D10|D60)/.test(t.slice(Math.max(0, (m.index ?? 0) - 40), m.index ?? 0))) continue;
       const planet = planetOf(m[1]); const h = houseNum(m[2]);
       const real = byName[planet]?.house;
       if (!planet || !h || !real) continue;
@@ -121,7 +151,7 @@ export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<Gen
 
 export const HINDI_TRANSLATE_SYSTEM = `You translate a verified Vedic astrology reading from English into simple, warm, everyday spoken Hindi (Devanagari script) — the way a family member talks at home in Delhi or Lucknow, not textbook or Sanskritised Hindi.
 Word choice (most important):
-- Use common spoken words: शादी (not विवाह), पैसा/कमाई (not धन/आय), सेहत (not स्वास्थ्य), मेहनत/कोशिश (not प्रयास/परिश्रम), फ़ैसला (not निर्णय), रिश्ता (not संबंध), समय/दौर (not अवधि), मदद/साथ (not सहयोग), ज़रूरी (not आवश्यक/अनिवार्य), सिर्फ़ (not केवल), ज़्यादा (not अधिक), अक्सर (not प्रायः), साफ़ (not स्पष्ट), खुद (not स्वयं), हिम्मत (not साहस), बच्चे (not संतान), इज़्ज़त (not सम्मान/प्रतिष्ठा), तरक्की (not उन्नति/प्रगति), नतीजा (not परिणाम), मुश्किल (not कठिन/चुनौतीपूर्ण), अच्छा समय (not अनुकूल समय).
+- Use common spoken words: शादी (not विवाह), पैसा/कमाई (not धन/आय), सेहत (not स्वास्थ्य), मेहनत/कोशिश (not प्रयास/परिश्रम), फ़ैसला (not निर्णय), रिश्ता (not संबंध), समय/दौर (not अवधि), मदद/साथ (not सहयोग), ज़रूरी (not आवश्यक/अनिवार्य), सिर्फ़ (not केवल), ज़्यादा (not अधिक), अक्सर (not प्रायः), साफ़ (not स्पष्ट), खुद (not स्वयं), हिम्मत (not साहस), बच्चे (not संतान), मान-सम्मान (not प्रतिष्ठा), तरक्की (not उन्नति/प्रगति), नतीजा (not परिणाम), मुश्किल (not कठिन/चुनौतीपूर्ण), अच्छा समय (not अनुकूल समय).
 - English words that Hindi speakers use every day are welcome, written in Devanagari: करियर, जॉब, बिज़नेस, पार्टनरशिप, एनर्जी, रूटीन, प्लान, टेंशन, बैलेंस.
 - Short, plain sentences. If a sentence sounds like a government notice, rewrite it the way people talk.
 - Plain, not poetic: no idioms, proverbs or flowery/folksy phrases (never "ज़मीन से जुड़ी", "बरकत देने वाली", "चार चाँद", "सोने पे सुहागा", "रंग लाना"). Say the point directly, the way a friendly astrologer explains a chart to a family in simple Hindi.

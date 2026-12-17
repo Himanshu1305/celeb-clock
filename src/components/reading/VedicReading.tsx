@@ -225,7 +225,7 @@ function DoshaDetails({ facts }: { facts: ReadingFactsClient }) {
           <p className="mt-1 text-sm text-foreground">{d.impact}</p>
           <p className="mt-1 text-sm text-muted-foreground">{d.why}</p>
           <div className="mt-2">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Free remedies (traditional customs — optional)</div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Remedies — mantra, daan and daily habits</div>
             <ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground space-y-1">
               {d.remedies.map((r, i) => <li key={i}>{r}</li>)}
             </ul>
@@ -233,7 +233,7 @@ function DoshaDetails({ facts }: { facts: ReadingFactsClient }) {
           </div>
         </div>
       ))}
-      <p className="text-xs text-amber-700">All remedies above are free, traditional customs offered for interest — never something you must pay for or do out of fear.</p>
+      <p className="text-xs text-amber-700">These remedies are based on the Vedic astrology texts. Take up whichever suit your faith and routine.</p>
     </div>
   );
 }
@@ -286,31 +286,58 @@ function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
       : 'आपकी कुंडली तीन मुख्य पारंपरिक दोषों (मंगल दोष, कालसर्प, साढ़ेसाती) से मुक्त है — एक शांत नींव।',
     divisional: `वर्ग कुंडलियाँ और गहराई देती हैं: नवांश (D9) में चंद्र ${signHi(facts.divisional.d9Moon)} में, दशमांश (D10) में सूर्य ${signHi(facts.divisional.d10Sun)} में।`,
   };
-  const body = (key: 'snapshot' | 'rightNow' | 'doshas' | 'divisional' | 'career' | 'relationships' | 'health' | 'money' | 'family', fallback: string) =>
-    reading && isHi
-      ? <><CollapsibleText text={reading[key]} section={key} hi /><BasedOn chips={payload.sources?.[key]} section={key} hi /></>
-      : <p>{fallback}</p>;
+  // A section is shown only when it has real text. If the Hindi check did not pass, the English
+  // text of the same reading is shown inside the Hindi page (with one small muted line on top).
+  const enFallback = !!reading && !isHi;
+  type Key = 'snapshot' | 'rightNow' | 'doshas' | 'divisional' | 'career' | 'relationships' | 'health' | 'money' | 'family';
+  const textOf = (key: Key) => (reading && typeof reading[key] === 'string' ? reading[key].trim() : '');
+  const body = (key: Key) => {
+    const t = textOf(key);
+    if (!t) return null;
+    return (
+      <div lang={enFallback ? 'en' : undefined}>
+        {key === 'snapshot' ? <p>{t}</p> : <CollapsibleText text={t} section={key} hi />}
+        <BasedOn chips={enFallback ? [] : payload.sources?.[key]} section={key} hi />
+      </div>
+    );
+  };
+  const hasReading = !!reading && (['snapshot', 'rightNow', 'doshas', 'divisional', ...LIFE_AREAS.map(a => a.key)] as Key[]).some(k => textOf(k));
   return (
     <div data-testid="vedic-reading" className="space-y-5" lang="hi">
       {degraded && <div data-testid="reading-degraded-notice" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हमारा लिखित फल अभी थोड़ी देर के लिए नहीं मिल रहा, इसलिए तब तक आपकी कुंडली की पूरी जानकारी यहाँ है। लिखित फल के लिए थोड़ी देर बाद फिर देखें।</div>}
-      {!degraded && reading && !isHi && <div data-testid="reading-hi-fallback" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हिंदी में लिखित फल अभी जाँच में पास नहीं हुआ, इसलिए यहाँ कुंडली से सीधे बने मुख्य बिंदु दिए हैं। पूरा लिखित फल अंग्रेज़ी पेज पर पढ़ें: <a className="underline" href="/kundali/" lang="en">English</a>.</div>}
-      <Section testid="reading-snapshot" title="आपकी झलक">{reading && isHi ? <><p>{reading.snapshot}</p><BasedOn chips={payload.sources?.snapshot} section="snapshot" hi /></> : <p>{fb.snapshot}</p>}</Section>
-      <div data-testid="reading-life-areas" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {LIFE_AREAS.map(area => (
-          <Section key={area.key} testid={`reading-area-${area.key}`} title={LIFE_HI[area.key]}>
-            {body(area.key, `${LIFE_HI[area.key]} का फल लिखित फल के साथ आएगा। इससे जुड़ी ग्रह-स्थितियाँ नीचे कुंडली की डिटेल में हैं।`)}
-          </Section>
-        ))}
-      </div>
-      <Section testid="reading-right-now" title="अभी आपके लिए">{body('rightNow', fb.rightNow)}</Section>
-      <Section testid="reading-doshas" title="दोष — ध्यान रखने वाले क्षेत्र">
-        {body('doshas', fb.doshas)}
-        <p className="text-xs text-muted-foreground">हर दोष का पूरा अर्थ और मुफ़्त उपाय नीचे "दोष और उपाय" में हैं।</p>
-      </Section>
-      <Section testid="reading-divisional" title="कुंडली की गहरी परतें">
-        {body('divisional', fb.divisional)}
-        <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">षष्ट्यंश (D60) अलग-अलग परंपराओं में अलग तरह से गिना जाता है — इसे पक्का नतीजा नहीं, एक अंदाज़ा मानें।</p>
-      </Section>
+      {enFallback && <p data-testid="reading-en-note" className="text-xs text-muted-foreground">यह फल अभी अंग्रेज़ी में है।</p>}
+      {hasReading ? (
+        <>
+          {textOf('snapshot') && <Section testid="reading-snapshot" title="आपकी झलक">{body('snapshot')}</Section>}
+          <div data-testid="reading-life-areas" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {LIFE_AREAS.filter(area => textOf(area.key)).map(area => (
+              <Section key={area.key} testid={`reading-area-${area.key}`} title={LIFE_HI[area.key]}>{body(area.key)}</Section>
+            ))}
+          </div>
+          {textOf('rightNow') && <Section testid="reading-right-now" title="अभी आपके लिए">{body('rightNow')}</Section>}
+          {textOf('doshas') && (
+            <Section testid="reading-doshas" title="दोष — ध्यान रखने वाले क्षेत्र">
+              {body('doshas')}
+              <p className="text-xs text-muted-foreground">हर दोष का पूरा अर्थ और मुफ़्त उपाय नीचे "दोष और उपाय" में हैं।</p>
+            </Section>
+          )}
+          {textOf('divisional') && (
+            <Section testid="reading-divisional" title="कुंडली की गहरी परतें">
+              {body('divisional')}
+              <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">षष्ट्यंश (D60) अलग-अलग परंपराओं में अलग तरह से गिना जाता है — इसे पक्का नतीजा नहीं, एक अंदाज़ा मानें।</p>
+            </Section>
+          )}
+        </>
+      ) : (
+        // No written reading at all: ONE combined card from chart facts, never eight empty boxes.
+        <Section testid="reading-snapshot" title="आपकी कुंडली एक नज़र में">
+          <p>{fb.snapshot}</p>
+          <p>{fb.rightNow}</p>
+          <p>{fb.doshas}</p>
+          <p>{fb.divisional}</p>
+          <p data-testid="reading-d60-disclaimer" className="text-xs text-muted-foreground italic">षष्ट्यंश (D60) अलग-अलग परंपराओं में अलग तरह से गिना जाता है — इसे पक्का नतीजा नहीं, एक अंदाज़ा मानें।</p>
+        </Section>
+      )}
       <div>
         <button type="button" data-testid="reading-advanced-toggle" onClick={() => setShowAdvanced(v => !v)} className="text-sm font-medium text-brand-purple hover:text-brand-purple underline">
           {showAdvanced ? 'कुंडली की डिटेल छिपाएँ' : 'कुंडली की पूरी डिटेल दिखाएँ'}

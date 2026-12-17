@@ -78,18 +78,18 @@ export function buildCareerReport(chart: BirthChartResult, now: Date = new Date(
     const SW: Record<string, string> = { strong: 'बलवान', gentle: 'हल्के बल वाला', 'moderately strong': 'मध्यम बली' };
     const lh = lordP?.house ?? 10;
     const occ = occupants.map(o => planetHi(o.planet)).join(' और ');
-    const tenthHi = `करियर और नाम-इज़्ज़त का आपका दसवाँ भाव ${signHi(tenthSign)} राशि है, जिसका स्वामी ${planetHi(lord)} है। ${planetHi(lord)} आपके ${houseIn(lh)} में ${signHi(lordP?.sign ?? tenthSign)} राशि में ${SW[lordStrength]} है — इसलिए आपके काम की दिशा सबसे ज़्यादा इसी से तय होती है कि ${planetHi(lord)} कहाँ काम कर रहा है${occupants.length ? `, और दसवें भाव में बैठे ${occ} अपना रंग जोड़ते हैं।` : '।'}`;
+    const tenthHi = `करियर और मान-सम्मान का आपका दसवाँ भाव ${signHi(tenthSign)} राशि है, जिसका स्वामी ${planetHi(lord)} है। ${planetHi(lord)} आपके ${houseIn(lh)} में ${signHi(lordP?.sign ?? tenthSign)} राशि में ${SW[lordStrength]} है — इसलिए आपके काम की दिशा सबसे ज़्यादा इसी से तय होती है कि ${planetHi(lord)} कहाँ काम कर रहा है${occupants.length ? `, और दसवें भाव में बैठे ${occ} अपना रंग जोड़ते हैं।` : '।'}`;
     const d10Hi = `करियर की ख़ास कुंडली दशमांश (D10) में आपका दशमेश ${planetHi(lord)} ${signHi(d10[lord])} में है और सूर्य (करियर और पद का मुख्य ग्रह) ${signHi(d10.Sun)} में। D10 मुख्य कुंडली के करियर वाले इशारे को और साफ़ करता है; इसे आख़िरी फ़ैसला नहीं, एक और परत की तरह देखा जाता है।`;
     const nextHi = (w: ActivationWindow) => `${planetHi(w.planet)} ${w.level === 'maha' ? 'महादशा' : 'अंतर्दशा'} (${rangeHi(w)})`;
     const verdictHi = [
       `इन सबको साथ पढ़ें तो: ${SW[lordStrength]} दशमेश ${planetHi(lord)} आपके ${houseIn(lh)} में${occupants.length ? ` और दसवें भाव में ${occ}` : ''} होने से आपकी कुंडली ${CAREER_LEAN_HI[lord] ?? 'अपने खास क्षेत्रों'}${HOUSE_LEAN_HI[lh] ? ` की ओर, ${HOUSE_LEAN_HI[lh]} के ज़रिए,` : ' की ओर'} झुकती है।`,
       strongYoga ? `${yogaHi(strongYoga.name)} (${YOGA_GRADE_HI[strongYoga.grade] ?? strongYoga.grade}) पद में तरक्की का पक्का इशारा है।` : yogas.length ? 'करियर से जुड़े योग हैं, पर मध्यम या आंशिक स्तर के — उन्हें वादा नहीं, सहारा समझें।' : 'करियर का कोई ख़ास मज़बूत योग नहीं दिखता, इसलिए यहाँ किसी एक इशारे से ज़्यादा लगातार मेहनत मायने रखती है।',
-      t.next ? `आपके करियर का अगला सबसे अच्छा समय ${nextHi(t.next)} है — परंपरा के हिसाब से बदलाव के लिए सबसे सही समय।` : 'करियर का सबसे अच्छा समय पास में नहीं है; अभी जमने और मज़बूत होने का समय है।',
+      t.next ? `आपके करियर का अगला सबसे अच्छा समय ${nextHi(t.next)} है — ज्योतिष के हिसाब से बदलाव के लिए सबसे सही समय।` : 'करियर का सबसे अच्छा समय पास में नहीं है; अभी जमने और मज़बूत होने का समय है।',
     ].join(' ');
     return {
       tenthHouse: { sign: tenthSign, lord, lordSign: lordP?.sign ?? tenthSign, lordHouse: lh, lordStrength, analysis: tenthHi },
       occupants, dasamsa: { ...dasamsa, analysis: d10Hi }, yogas, timing, verdict: verdictHi, methodology,
-      disclaimer: 'यह करियर के रुझान और समय की पुरानी पढ़ाई है — फ़ैसले में मदद, कोई गारंटी नहीं।',
+      disclaimer: 'यह करियर के रुझान और समय का ज्योतिष के नियमों से किया गया हिसाब है — फ़ैसले में मदद, कोई गारंटी नहीं।',
     };
   }
 

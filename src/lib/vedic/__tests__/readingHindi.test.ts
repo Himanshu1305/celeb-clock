@@ -81,3 +81,36 @@ describe('Hindi reading: idioms', () => {
     expect(await hindiReadingFor({ reading: { ...en }, facts }, async () => wrong)).toBeNull();
   });
 });
+
+describe('Hindi reading: looser, still accurate (Dec 2026)', () => {
+  it('allows D-chart tokens and a year range written as 2027–28 in the English', () => {
+    const e = { ...en, snapshot: 'In 2027–28 your Jupiter in the 11th house helps. Navamsa D9 adds depth.' };
+    const hi = { ...en, snapshot: '2027 से 2028 तक गुरु आपके ग्यारहवें भाव में मदद करता है। नवांश D9 गहराई देता है।' };
+    expect(checkHindiReading(hi as any, e as any, facts).ok).toBe(true);
+  });
+  it('does not treat house lordship or counting from the Lagna as a placement', () => {
+    const hi = { ...en, snapshot: 'गुरु आपके दसवें भाव के स्वामी हैं। 2027 से ध्यान बदलता है।' };
+    expect(checkHindiReading(hi as any, en as any, facts).ok).toBe(true);
+    const hi2 = { ...en, snapshot: 'शुक्र लग्न से दसवें भाव को देखता है। 2027 से ध्यान बदलता है।' };
+    expect(checkHindiReading(hi2 as any, en as any, facts).ok).toBe(true);
+  });
+  it('still catches a wrong house', () => {
+    const hi = { ...en, snapshot: 'गुरु आपके दसवें भाव में है। 2027 से ध्यान बदलता है।' };
+    expect(checkHindiReading(hi as any, en as any, facts).ok).toBe(false);
+  });
+  it('turns leftover Latin astrology words into Devanagari', async () => {
+    const { transliterateLatin } = await import('../readingHindi');
+    const out = transliterateLatin({ a: 'आपका Lagna और Mahadasha अच्छा है, Navamsa में Venus मज़बूत है।' });
+    expect(out.a).toBe('आपका लग्न और महादशा अच्छा है, नवांश में शुक्र मज़बूत है।');
+  });
+  it('makes three attempts and lists every problem on the last one', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const extras: string[] = [];
+    const dbg: any[] = [];
+    const out = await hindiReadingFor({ reading: { ...en }, facts }, async (_r, extra) => { extras.push(extra); return { ...en, snapshot: 'गुरु आपके दसवें भाव में है। 2027' }; }, dbg);
+    expect(out).toBeNull();
+    expect(extras.length).toBe(3);
+    expect(dbg.length).toBe(3);
+    expect(dbg[0].problems.join(' ')).toMatch(/Jupiter in house 10/);
+  });
+});

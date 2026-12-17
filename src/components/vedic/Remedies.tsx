@@ -6,7 +6,7 @@
  * Order is deliberate: meaning first (calm, honest about how common it is and that
  * cancellations exist), then free everyday remedies, then daan, puja, temples,
  * gemstone (always with the caution) and when to consult. Every item shows its
- * traditional source. BornClock sells no pujas or stones.
+ * traditional source. Remedies come with their traditional source.
  */
 import { Link } from '@/components/seo/CanonicalLink';
 import {
@@ -46,8 +46,8 @@ const T = {
   priest: { en: 'Needs a priest', hi: 'पंडित जी ज़रूरी' },
   homeOrPriest: { en: 'At home, or with a priest', hi: 'घर पर, या पंडित जी के साथ' },
   footer: {
-    en: 'These are traditional customs offered for reflection and comfort — never guaranteed, never required, and not medical, legal or financial advice. BornClock sells no pujas or gemstones.',
-    hi: 'ये पुरानी परंपराएँ सोचने और मन की शांति के लिए दी गई हैं — कभी पक्की नहीं, कभी ज़रूरी नहीं, और डॉक्टरी, क़ानूनी या पैसे की सलाह नहीं। BornClock कोई पूजा या रत्न नहीं बेचता।',
+    en: 'These remedies are based on the Vedic astrology texts. Take up whichever suit your faith and routine. They are not medical, legal or financial advice. Before wearing any gemstone, have a good astrologer read your full chart.',
+    hi: 'ये उपाय वैदिक ज्योतिष की किताबों पर आधारित हैं। अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपनाएँ। ये डॉक्टरी, क़ानूनी या पैसे की सलाह नहीं हैं। रत्न पहनने से पहले किसी अच्छे ज्योतिषी से पूरी कुंडली ज़रूर दिखाएँ।',
   },
   fullPage: { en: 'Full remedies page →', hi: 'पूरा उपाय पेज →' },
   findingsTitle: { en: 'What was found — and what you can do', hi: 'क्या मिला — और आप क्या कर सकते हैं' },
