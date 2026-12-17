@@ -29,7 +29,7 @@ function page(msg: string, status = 200): Response {
   return new Response(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>BornClock</title></head><body style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#FBF6EA;padding:40px 16px;text-align:center"><p style="max-width:480px;margin:0 auto;font-size:16px">${escapeHtml(msg)}</p><p><a href="${BASE_URL}/kundali/">Back to BornClock</a></p></body></html>`, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
-export interface MonthBirth { y: number; m: number; d: number; h: number; min: number; lat: number; lon: number; tz?: number; tzid?: string; name?: string }
+export interface MonthBirth { y: number; m: number; d: number; h: number; min: number; lat: number; lon: number; tz?: number; tzid?: string; name?: string; lang?: 'en' | 'hi' }
 
 function readBirth(src: Record<string, unknown>): MonthBirth | { error: string } {
   const num = (k: string) => { const v = src[k]; return v === null || v === undefined || v === '' ? NaN : Number(v); };
@@ -38,6 +38,7 @@ function readBirth(src: Record<string, unknown>): MonthBirth | { error: string }
   if (!Number.isFinite(b.tz!)) delete b.tz;
   if (typeof src.tzid === 'string' && src.tzid) b.tzid = src.tzid.slice(0, 64);
   if (typeof src.name === 'string' && src.name.trim()) b.name = src.name.trim().slice(0, 60);
+  if (src.lang === 'hi') b.lang = 'hi';
   const e = birthRangeError({ m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon, tz: b.tz ?? 5.5 });
   return e ? { error: e } : b;
 }
@@ -45,21 +46,26 @@ function readBirth(src: Record<string, unknown>): MonthBirth | { error: string }
 /** IST calendar parts of an instant. */
 function istParts(at: Date) { const x = new Date(at.getTime() + 5.5 * 3600_000); return { y: x.getUTCFullYear(), m: x.getUTCMonth(), d: x.getUTCDate() }; }
 
-export async function monthAheadFor(b: MonthBirth, year: number, monthIdx: number): Promise<MonthAhead> {
+export async function monthAheadFor(b: MonthBirth, year: number, monthIdx: number, lang: 'en' | 'hi' = b.lang ?? 'en'): Promise<MonthAhead> {
   const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (b.tz !== undefined ? String(b.tz) : null) : null;
   const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
   if ('error' in btz) throw new Error(btz.error);
   const ref = new Date(Date.UTC(year, monthIdx, 15));
   const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { refDate: ref });
   const birthUtc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.h, b.min) - btz.tz * 3600_000);
-  return buildMonthAhead(chart, year, monthIdx, birthUtc);
+  return buildMonthAhead(chart, year, monthIdx, birthUtc, lang);
 }
 
 const GRADE_LINE: Record<MonthAhead['grade'], string> = {
   strong: 'A strongly supported month', moderate: 'A steady, supported month', mild: 'A quieter, consolidating month', testing: 'A month to take care',
 };
 
-export function monthAheadHtml(ma: MonthAhead, name: string | undefined, unsubUrl: string, currencyIndia = true): string {
+const GRADE_LINE_HI: Record<MonthAhead['grade'], string> = {
+  strong: 'प्रबल सहयोग वाला महीना', moderate: 'स्थिर, सहायक महीना', mild: 'शांत, स्थिर करने वाला महीना', testing: 'सावधानी का महीना',
+};
+
+export function monthAheadHtml(ma: MonthAhead, name: string | undefined, unsubUrl: string, currencyIndia = true, lang: 'en' | 'hi' = 'en'): string {
+  if (lang === 'hi') return monthAheadHtmlHi(ma, name, unsubUrl, currencyIndia);
   const yr = reportYear();
   const li = (s: string) => `<li style="margin:0 0 6px">${escapeHtml(s)}</li>`;
   return `<!doctype html><html><body style="margin:0;background:#FBF6EA;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
@@ -104,9 +110,10 @@ export async function runMonthAhead(now = new Date(), opts: { force?: boolean } 
       const month = await monthAheadFor(ma.birth as MonthBirth, y, m);
       const unsub = `${BASE_URL}/api/month-ahead?unsub=${encodeURIComponent(ma.token)}`;
       const who = (ma.birth as MonthBirth).name || row.first_name || undefined;
+      const lang = (ma.birth as MonthBirth).lang === 'hi' ? 'hi' : 'en';
       const ok = await sendRawEmail({
-        to: row.email, subject: `Your month ahead — ${month.monthLabel}`,
-        html: monthAheadHtml(month, who, unsub, (row.country ?? 'India') === 'India'),
+        to: row.email, subject: lang === 'hi' ? `आपका आने वाला महीना — ${month.monthLabel}` : `Your month ahead — ${month.monthLabel}`,
+        html: monthAheadHtml(month, who, unsub, (row.country ?? 'India') === 'India', lang),
         headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
       });
       if (!ok) { out.failed++; continue; }
@@ -156,7 +163,7 @@ async function get(request: Request): Promise<Response> {
   if (!row) return page("This link is no longer valid, or you're already unsubscribed.");
   const ma = row.birth_profile.monthAhead;
   if (!ma.unsubscribedAt) await db.from('profiles').update({ birth_profile: { ...row.birth_profile, monthAhead: { ...ma, unsubscribedAt: new Date().toISOString() } } }).eq('user_id', row.user_id);
-  return page("Done — BornClock won't send you the monthly email any more. Your other BornClock emails, if any, are unchanged.");
+  return page("Done — BornClock won't send you the monthly email any more. Your other BornClock emails, if any, are unchanged. · हो गया — BornClock अब आपको मासिक ईमेल नहीं भेजेगा।");
 }
 
 export const GET = get;
@@ -168,4 +175,26 @@ export async function handler(request: Request): Promise<Response> {
   if (request.method === 'GET') return get(request);
   if (request.method === 'POST') return POST(request);
   return json({ error: 'Method not allowed' }, 405);
+}
+
+function monthAheadHtmlHi(ma: MonthAhead, name: string | undefined, unsubUrl: string, currencyIndia: boolean): string {
+  const yr = reportYear();
+  const li = (s: string) => `<li style="margin:0 0 6px">${escapeHtml(s)}</li>`;
+  return `<!doctype html><html lang="hi"><body style="margin:0;background:#FBF6EA;padding:24px;font-family:-apple-system,Segoe UI,Roboto,'Noto Sans Devanagari',Helvetica,Arial,sans-serif">
+  <div style="max-width:560px;margin:0 auto">
+    <div style="text-align:center;padding-bottom:20px"><img src="${LOGO_URL}" alt="BornClock" height="44" width="165" style="height:44px;width:165px;display:inline-block;border:0" border="0" /></div>
+    <div style="background:#fff;border-radius:12px;padding:28px;border:1px solid #E6D8B8;color:#1f2937;font-size:16px;line-height:1.7">
+      <p style="font-size:13px;color:#B8862F;margin:0 0 6px;font-weight:700">आपका आने वाला महीना · ${escapeHtml(ma.monthLabel)}</p>
+      <h1 style="font-size:22px;margin:0 0 12px;color:#103A5C">${escapeHtml(name ? `${name}, यह ${GRADE_LINE_HI[ma.grade]} है` : GRADE_LINE_HI[ma.grade])}</h1>
+      <p style="margin:0 0 12px">${escapeHtml(ma.lead)}</p>
+      <p style="margin:0 0 16px;color:#4b5563;font-size:14px">चल रही दशा: <strong>${escapeHtml(ma.period)}</strong>। ${escapeHtml(ma.reason)}</p>
+      <h2 style="font-size:17px;margin:16px 0 6px;color:#103A5C">इस महीने आपके लिए गुरु और शनि</h2>
+      <ul style="padding-left:18px;margin:0 0 12px">${ma.transits.map(t => li(t.text)).join('')}</ul>
+      ${ma.sadeSati ? `<p style="margin:0 0 12px">${escapeHtml(ma.sadeSati)}</p>` : ''}
+      ${ma.sky.length ? `<h2 style="font-size:17px;margin:16px 0 6px;color:#103A5C">ध्यान रखने वाली तारीख़ें</h2><ul style="padding-left:18px;margin:0 0 12px">${ma.sky.map(li).join('')}</ul>` : ''}
+      <p style="margin:18px 0 0;font-size:15px">${yr} के सभी महीने एक साथ चाहिए — करियर, धन और रिश्तों के सबसे अच्छे महीने, और सावधानी वाले महीने? <a href="${BASE_URL}/hi/year-ahead-report/" style="color:#103A5C;font-weight:700">${yr} वार्षिक रिपोर्ट देखें</a> (${currencyIndia ? paidPriceLabel('year_report', 'INR') : paidPriceLabel('year_report', 'USD')}, एक बार)।</p>
+      <p style="margin:12px 0 0;font-size:13px;color:#6b7280">आपकी जन्म कुंडली से गणना: विषय और समय, कभी तय घटनाएँ नहीं। उपाय हमेशा <a href="${BASE_URL}/hi/kundali/" style="color:#6b7280">आपके कुंडली पेज</a> पर मुफ़्त हैं।</p>
+      <p style="font-size:12px;color:#9DB0BF;margin-top:22px;text-align:center">आपने BornClock से महीने में एक बार यह ईमेल भेजने को कहा था। <a href="${unsubUrl}" style="color:#9DB0BF">सदस्यता बंद करें</a>।</p>
+    </div>
+  </div></body></html>`;
 }

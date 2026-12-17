@@ -13,6 +13,7 @@ import { TermTip } from '@/components/vedic/TermTip';
 import { AutoTranslatedNotice } from '@/components/AutoTranslatedNotice';
 import { CityPicker } from '@/components/CityPicker';
 import { GunaMilanResultView } from '@/components/vedic/GunaMilanResultView';
+import { MatchReportOffer } from '@/components/vedic/MatchReportOffer';
 import { birthQuery } from '@/lib/timezone/clientBirth';
 import { type SavedCity, sanitizeName, NAME_MAX } from '@/services/savedProfile';
 import type { GunaMilanResult } from '@/lib/vedic/matchmaking';
@@ -164,6 +165,12 @@ export default function HindiKundliMilanPage() {
               <br /><span className="font-medium text-foreground">{dispG}</span> (कन्या): {person(result.people.b)}
             </p>
             <GunaMilanResultView result={result.gunaMilan} lang="hi" manglikStatus={result.manglik?.status} testid="hkm" />
+            {/* Dec 2026: the paid Kundli Matching Report, in Hindi (adults only). */}
+            {cityB && cityG && !result.warnings?.minor && !result.warnings?.samePerson && (
+              <MatchReportOffer lang="hi" groom="A"
+                a={{ dob: dobB, time: timeB, loc: cityB, name: sanitizeName(nameB) || undefined }}
+                b={{ dob: dobG, time: timeG, loc: cityG, name: sanitizeName(nameG) || undefined }} />
+            )}
             {result.manglik && (
               <div data-testid="hkm-manglik" className={`rounded-xl border p-4 text-sm ${result.manglik.status === 'one-sided' ? 'bg-amber-50 border-amber-200 text-amber-900' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}`}>
                 <div className="font-semibold mb-1">{result.manglik.status === 'one-sided' ? '⚠️' : '✓'} <TermTip id="manglik" lang="hi">मांगलिक</TermTip> जाँच</div>

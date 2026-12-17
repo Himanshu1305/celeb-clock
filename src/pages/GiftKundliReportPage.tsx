@@ -21,7 +21,40 @@ import { paidPriceLabel, reportYear } from '@/lib/kundliReportPrice';
 type GiftProduct = 'kundli_report' | 'year_report';
 const PENDING_KEY = 'bc_gift_pending';
 
-export default function GiftKundliReportPage() {
+const C = {
+  en: {
+    seoTitle: 'Gift a Kundli Report — for a birthday, wedding or new baby | BornClock',
+    seoDesc: 'Gift someone their Complete Kundli Report or Year-Ahead Report, built from their own birth details, with your name and a note. Send it on WhatsApp.',
+    crumbs: ['Vedic Astrology', 'Kundali'], current: 'Gift a report', edition: 'One-time report',
+    eyebrow: 'For a birthday, wedding or new baby', h1: 'Gift a Kundli report',
+    lead: 'Built from their own birth details. You pay once, then send them a link with your name and note — it opens the full report, no sign-in needed for them.',
+    kr: 'Complete Kundli Report', krSub: 'Every life area from their chart and their next 10 years, with dates.',
+    yr: (y: number) => `${y} Year-Ahead Report`, yrSub: (y: number) => `Their ${y} month by month: good and careful months, best months for career, money and relationships.`,
+    from: 'Your name (shown on the gift card)', fromPh: 'e.g. Rohan', note: 'A short note (optional)', notePh: 'Happy birthday! Thought you’d enjoy this.',
+    theirs: 'Their birth details', theirName: 'Their name', go: 'Continue to payment', working: 'One moment…',
+    errFrom: 'Please add your name — it goes on the gift card.', errName: 'Please add the name of the person you are gifting this to.',
+    errGeneric: 'Could not start the gift. Please check the birth details and try again.',
+    fine: 'One-time · includes GST · 7-day refund if it doesn’t help. Remedies are always free.', sampleKr: 'See a sample Kundli report', sampleYr: 'See a sample Year-Ahead Report',
+  },
+  hi: {
+    seoTitle: 'कुंडली रिपोर्ट उपहार दें — जन्मदिन, शादी या नए शिशु के लिए | BornClock',
+    seoDesc: 'किसी को उनकी पूरी कुंडली रिपोर्ट या वार्षिक रिपोर्ट उपहार दें, उन्हीं के जन्म विवरण से बनी, आपके नाम और संदेश के साथ। WhatsApp पर भेजें।',
+    crumbs: ['वैदिक ज्योतिष', 'कुंडली'], current: 'रिपोर्ट उपहार दें', edition: 'एक बार की रिपोर्ट',
+    eyebrow: 'जन्मदिन, शादी या नए शिशु के लिए', h1: 'कुंडली रिपोर्ट उपहार दें',
+    lead: 'उन्हीं के जन्म विवरण से बनी। आप एक बार भुगतान करें, फिर उन्हें अपने नाम और संदेश के साथ एक लिंक भेजें — उससे पूरी रिपोर्ट खुलती है, उन्हें साइन-इन की ज़रूरत नहीं।',
+    kr: 'पूरी कुंडली रिपोर्ट', krSub: 'उनकी कुंडली से जीवन का हर क्षेत्र और अगले 10 साल, तारीख़ों के साथ।',
+    yr: (y: number) => `${y} वार्षिक रिपोर्ट`, yrSub: (y: number) => `उनका ${y} महीने-दर-महीने: अच्छे और सावधानी वाले महीने, करियर, धन और रिश्तों के सबसे अच्छे महीने।`,
+    from: 'आपका नाम (उपहार कार्ड पर दिखेगा)', fromPh: 'जैसे: रोहन', note: 'एक छोटा संदेश (वैकल्पिक)', notePh: 'जन्मदिन मुबारक! सोचा आपको यह पसंद आएगा।',
+    theirs: 'उनका जन्म विवरण', theirName: 'उनका नाम', go: 'भुगतान के लिए आगे बढ़ें', working: 'एक पल…',
+    errFrom: 'कृपया अपना नाम लिखें — यह उपहार कार्ड पर जाता है।', errName: 'कृपया उस व्यक्ति का नाम लिखें जिसे आप यह उपहार दे रहे हैं।',
+    errGeneric: 'उपहार शुरू नहीं हो सका। कृपया जन्म विवरण जाँचें और फिर कोशिश करें।',
+    fine: 'एक बार का भुगतान · GST सहित · काम की न लगे तो 7 दिन में रिफ़ंड। उपाय हमेशा मुफ़्त।', sampleKr: 'कुंडली रिपोर्ट का सैंपल देखें', sampleYr: 'वार्षिक रिपोर्ट का सैंपल देखें',
+  },
+};
+
+export default function GiftKundliReportPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}) {
+  const t = C[lang];
+  const rp = lang === 'hi' ? '/hi' : '';
   const { user } = useAuth();
   const navigate = useNavigate();
   const { trackFunnel } = useAnalytics();
@@ -39,8 +72,8 @@ export default function GiftKundliReportPage() {
     try {
       const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify(body) });
       const d = await res.json().catch(() => ({}));
-      if (res.ok && d.slug) { trackFunnel('paywall_opened', { product: String(body.product), gift: true }); navigate(`/kundli-report/${d.slug}/`); }
-      else setErr(d.error && d.error !== 'report-failed' ? d.error : 'Could not start the gift. Please check the birth details and try again.');
+      if (res.ok && d.slug) { trackFunnel('paywall_opened', { product: String(body.product), gift: true }); navigate(`${rp}/kundli-report/${d.slug}/`); }
+      else setErr(d.error && d.error !== 'report-failed' && lang === 'en' ? d.error : t.errGeneric);
     } finally { setBusy(false); }
   };
 
@@ -54,12 +87,12 @@ export default function GiftKundliReportPage() {
   }, [user]);
 
   const submit = (d: BirthDetails) => {
-    if (!from.trim()) { setErr('Please add your name — it goes on the gift card.'); return; }
-    if (!d.name) { setErr('Please add the name of the person you are gifting this to.'); return; }
-    const body = { action: 'create', product, ...birthBody({ dob: d.dob, time: d.time, loc: d.city, name: d.name }), gift: { from: from.trim(), note: note.trim() } };
+    if (!from.trim()) { setErr(t.errFrom); return; }
+    if (!d.name) { setErr(t.errName); return; }
+    const body = { action: 'create', product, lang, ...birthBody({ dob: d.dob, time: d.time, loc: d.city, name: d.name }), gift: { from: from.trim(), note: note.trim() } };
     if (!user) {
       try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(body)); } catch { /* ignore */ }
-      navigate(`/auth/?signup=true&returnTo=${encodeURIComponent('/gift-kundli-report/')}`);
+      navigate(`/auth/?signup=true&returnTo=${encodeURIComponent(`${rp}/gift-kundli-report/`)}`);
       return;
     }
     void create(body);
@@ -75,29 +108,30 @@ export default function GiftKundliReportPage() {
 
   return (
     <PajPage theme="vedic" variant="editorial" testId="gift-kundli-report-page"
-      seo={<SEO title="Gift a Kundli Report — for a birthday, wedding or new baby | BornClock" description={`Gift someone their Complete Kundli Report or Year-Ahead Report, built from their own birth details, with your name and a note. Send it on WhatsApp.`} canonicalUrl="/gift-kundli-report" ogType="website" />}
-      breadcrumb={{ trail: [{ label: 'Vedic Astrology', to: '/vedic-astrology/' }, { label: 'Kundali', to: '/kundali/' }], current: 'Gift a report', edition: 'One-time report' }}>
+      seo={<SEO title={t.seoTitle} description={t.seoDesc} canonicalUrl={`${rp}/gift-kundli-report`} ogType="website"
+        hreflang={[{ lang: 'en', url: 'https://bornclock.com/gift-kundli-report/' }, { lang: 'hi', url: 'https://bornclock.com/hi/gift-kundli-report/' }]} />}
+      breadcrumb={{ trail: [{ label: t.crumbs[0], to: '/vedic-astrology/' }, { label: t.crumbs[1], to: `${rp}/kundali/` }], current: t.current, edition: t.edition }}>
       <section className="section">
         <div className="section-head">
-          <div><span className="eyebrow">For a birthday, wedding or new baby</span><h1 className="kundali-h1">Gift a Kundli report</h1></div>
-          <p className="kundali-lead">Built from their own birth details. You pay once, then send them a link with your name and note — it opens the full report, no sign-in needed for them.</p>
+          <div><span className="eyebrow">{t.eyebrow}</span><h1 className="kundali-h1">{t.h1}</h1></div>
+          <p className="kundali-lead">{t.lead}</p>
         </div>
         <div className="space-y-3" style={{ display: 'grid', gap: 10, maxWidth: 640 }}>
-          {opt('kundli_report', 'Complete Kundli Report', 'Every life area from their chart and their next 10 years, with dates. ')}
-          {opt('year_report', `${year} Year-Ahead Report`, `Their ${year} month by month: good and careful months, best months for career, money and relationships.`)}
+          {opt('kundli_report', t.kr, t.krSub)}
+          {opt('year_report', t.yr(year), t.yrSub(year))}
         </div>
         <div style={{ maxWidth: 640, marginTop: 16, display: 'grid', gap: 10 }}>
-          <label className="block text-xs text-muted-foreground" htmlFor="gift-from">Your name (shown on the gift card)</label>
-          <input id="gift-from" data-testid="gift-from" className="border border-border rounded-md p-2" value={from} maxLength={60} onChange={e => setFrom(e.target.value)} placeholder="e.g. Rohan" />
-          <label className="block text-xs text-muted-foreground" htmlFor="gift-note">A short note (optional)</label>
-          <textarea id="gift-note" data-testid="gift-note" className="border border-border rounded-md p-2" value={note} maxLength={280} rows={2} onChange={e => setNote(e.target.value)} placeholder="Happy birthday! Thought you’d enjoy this." />
+          <label className="block text-xs text-muted-foreground" htmlFor="gift-from">{t.from}</label>
+          <input id="gift-from" data-testid="gift-from" className="border border-border rounded-md p-2" value={from} maxLength={60} onChange={e => setFrom(e.target.value)} placeholder={t.fromPh} />
+          <label className="block text-xs text-muted-foreground" htmlFor="gift-note">{t.note}</label>
+          <textarea id="gift-note" data-testid="gift-note" className="border border-border rounded-md p-2" value={note} maxLength={280} rows={2} onChange={e => setNote(e.target.value)} placeholder={t.notePh} />
         </div>
-        <h2 style={{ fontSize: 18, margin: '20px 0 8px' }}>Their birth details</h2>
+        <h2 style={{ fontSize: 18, margin: '20px 0 8px' }}>{t.theirs}</h2>
         <div style={{ maxWidth: 640 }}>
-          <BirthDetailsForm testIdPrefix="gift" nameLabel="Their name" submitLabel={busy ? 'One moment…' : 'Continue to payment'} loading={busy} onSubmit={submit} />
+          <BirthDetailsForm testIdPrefix="gift" lang={lang} nameLabel={t.theirName} submitLabel={busy ? t.working : t.go} loading={busy} onSubmit={submit} />
         </div>
         {err && <p className="result-annotation" data-testid="gift-error" style={{ marginTop: 12 }}>{err}</p>}
-        <p className="small muted" style={{ marginTop: 12 }}>One-time · includes GST · 7-day refund if it doesn’t help. Remedies are always free. <Link className="underline" to="/kundli-report/">See a sample Kundli report</Link> · <Link className="underline" to="/year-ahead-report/">See a sample Year-Ahead Report</Link></p>
+        <p className="small muted" style={{ marginTop: 12 }}>{t.fine} <Link className="underline" to={`${rp}/kundli-report/`}>{t.sampleKr}</Link> · <Link className="underline" to={`${rp}/year-ahead-report/`}>{t.sampleYr}</Link></p>
       </section>
     </PajPage>
   );

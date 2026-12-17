@@ -15,6 +15,7 @@ import { calculateGunaMilan, type PersonInput } from './matchmaking';
 import { FRIENDS, ENEMIES, SIGN_LORDS } from './engine/sthanaBala';
 import { calendarYearForecast, lordPlacements, type MahaPeriod, type NodePlacements } from './periodForecast';
 import type { KundliReport, ReportSection, ReportRow } from './kundliReport';
+import { planetHi, signHi, nakHi, houseIn, HOUSE_NOM_HI, type ReportLang } from './reportHi';
 
 const SIGNS = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
 const ELEMENT = ['fire', 'earth', 'air', 'water'];
@@ -82,7 +83,8 @@ function nodesOf(c: BirthChartResult): NodePlacements {
   return n;
 }
 
-export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartResult, now: Date = new Date(), opts: { nameA?: string; nameB?: string; groom?: 'A' | 'B' } = {}): KundliReport {
+export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartResult, now: Date = new Date(), opts: { nameA?: string; nameB?: string; groom?: 'A' | 'B'; lang?: ReportLang } = {}): KundliReport {
+  if (opts.lang === 'hi') return buildMatchReportHi(chartA, chartB, now, opts);
   const A: PersonCtx = { label: opts.nameA || 'Person A', chart: chartA };
   const B: PersonCtx = { label: opts.nameB || 'Person B', chart: chartB };
   const groom = opts.groom === 'B' ? 'B' : 'A';
@@ -182,6 +184,155 @@ export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartRes
     version: 1,
     generatedAt: now.toISOString(),
     summary: { lagna: `${SIGNS[pa.lagnaIdx]} & ${SIGNS[pb.lagnaIdx]}`, moonSign: `${SIGNS[pa.moonIdx]} & ${SIGNS[pb.moonIdx]}`, nakshatra: `${chartA.nakshatra.nakshatra} & ${chartB.nakshatra.nakshatra}`, pada: 0, mahadasha: `${gm.total}/36`, antardasha: gm.compatibility },
+    sections,
+  };
+}
+
+// ── Dec 2026: the Kundli Matching Report in Hindi — same chapters and facts, written natively.
+const KOOTA_HI: Record<string, string> = { varna: 'वर्ण', vashya: 'वश्य', tara: 'तारा', yoni: 'योनि', graha_maitri: 'ग्रह मैत्री', gana: 'गण', bhakoot: 'भकूट', nadi: 'नाड़ी' };
+const COMPAT_HI: Record<string, string> = { Excellent: 'उत्तम', Good: 'अच्छा', Acceptable: 'स्वीकार्य', Challenging: 'चुनौतीपूर्ण' };
+const ELEMENT_HI = ['अग्नि', 'पृथ्वी', 'वायु', 'जल'];
+const ELEMENT_PAIR_HI: Record<string, string> = {
+  'fire|fire': 'दो जोशीले स्वभाव — भरपूर ऊर्जा और उत्साह; बारी-बारी से आगे रहें',
+  'earth|earth': 'दो ज़मीन से जुड़े स्वभाव — स्थिर, व्यावहारिक और वफ़ादार; मौज-मस्ती के लिए जान-बूझकर समय निकालें',
+  'air|air': 'दो बातूनी स्वभाव — विचार और बातचीत ख़ूब चलती है; शांति और भावनाओं के लिए भी जगह रखें',
+  'water|water': 'दो गहरे भावुक स्वभाव — एक-दूसरे को सहज समझते हैं; एक-दूसरे को मूड से बचाएँ',
+  'air|fire': 'वायु अग्नि को बढ़ाती है — एक विचार लाता है, दूसरा जोश; जीवंत और हौसला देने वाला मेल',
+  'earth|water': 'जल पृथ्वी को सींचता है — देखभाल और स्थिरता एक-दूसरे का सहारा; स्वाभाविक रूप से पोषण करने वाली जोड़ी',
+  'earth|fire': 'अग्नि और पृथ्वी — एक आगे बढ़ाता है, एक स्थिर रखता है; रफ़्तार पर सहमति बनाएँ',
+  'fire|water': 'अग्नि और जल — जुनून और संवेदनशीलता का मेल; यहाँ नरम शब्द और भी ज़रूरी हैं',
+  'air|earth': 'वायु और पृथ्वी — विचार और व्यावहारिकता; एक-दूसरे के फ़ैसले लेने के तरीके को सही मानें',
+  'air|water': 'वायु और जल — दिमाग़ और दिल का मेल; भावनाएँ खुलकर कहें और पूरा सुनें',
+};
+const MOON_IN_HOUSE_HI: Record<number, string> = {
+  1: 'गहरा निजी जुड़ाव — वे आपके अपने हिस्से जैसे लगते हैं', 2: 'परिवार और साझा साधन', 3: 'सहज बातचीत, साहस और साझा शौक',
+  4: 'घर और भावनात्मक सुकून', 5: 'प्रेम, मौज और रचनात्मकता', 6: 'रोज़ की मदद और दिनचर्या (और कभी-कभार असहमति)',
+  7: 'स्वयं साझेदारी — विवाह की पारंपरिक धुरी', 8: 'गहराई और तीव्रता; भरोसा धीरे-धीरे बनता है', 9: 'साझा मूल्य, आस्था और सौभाग्य',
+  10: 'साथ मिलकर काम, महत्वाकांक्षा और सार्वजनिक जीवन', 11: 'दोस्ती, साझा लक्ष्य और लाभ', 12: 'शांत समर्पण, यात्रा और एकांत',
+};
+const TIPS_HI: Record<string, string> = {
+  varna: 'कर्तव्य और काम के प्रति एक-दूसरे के तरीके का सम्मान करें; कोई भी तरीका “ऊँचा” नहीं है।',
+  vashya: 'हर बात पर खींचतान की बजाय तय करें कि किस क्षेत्र में कौन आगे रहेगा।',
+  tara: 'ज़रूरी साझा कदम ऐसे दिनों में उठाएँ जो दोनों को शांत लगें; बड़े फ़ैसलों में जल्दबाज़ी न करें।',
+  yoni: 'स्नेह और निजी जगह की ज़रूरतें अलग होती हैं — इन पर खुलकर बात करें।',
+  graha_maitri: 'दोस्ती ही नींव है: एक साझा शौक और सिर्फ़ आप दोनों का समय बनाए रखें।',
+  gana: 'स्वभाव अलग हैं — बहस होने से पहले ही तय कर लें कि उसे कैसे संभालेंगे।',
+  bhakoot: 'पैसे और परिवार के लक्ष्यों की साझा योजना जल्दी बनाएँ और हर साल उसकी समीक्षा करें।',
+  nadi: 'एक-दूसरे की सेहत की दिनचर्या का ध्यान रखें; बहुत से परिवार नाड़ी का सरल उपाय भी करते हैं (मुफ़्त उपाय उपाय-पेज पर हैं)।',
+};
+
+function personRowsHi(label: string, c: BirthChartResult) {
+  const lagnaIdx = c.lagna.rashiIndex;
+  const moon = c.planets.find(x => x.name === 'Moon')!;
+  const venus = c.planets.find(x => x.name === 'Venus')!;
+  const jup = c.planets.find(x => x.name === 'Jupiter')!;
+  const h7 = (lagnaIdx + 6) % 12;
+  const lord7 = SIGN_LORDS[h7];
+  const l7 = c.planets.find(x => x.name === lord7);
+  const in7 = c.planets.filter(x => x.house === 7 && x.name !== lord7).map(x => planetHi(x.name));
+  const d9 = c.divisionalCharts?.d9 ?? {};
+  const seventhText = `${label} का साझेदारी वाला सातवाँ भाव ${signHi(h7)} राशि है, जिसका स्वामी ${planetHi(lord7)}${l7 ? ` ${houseIn(l7.house)} (${signHi(idx0(l7.signIndex))}) में है` : ' है'}।${in7.length ? ` सातवें भाव में ही ${in7.join(' और ')} ${in7.length > 1 ? 'बैठे हैं' : 'बैठा है'}, जो ${label} के साथी बनने के ढंग को रंग देता है।` : ''} ${lord7 === 'Venus' ? 'शुक्र प्रेम का स्वाभाविक कारक भी है, इसलिए यह इस भाव का दोहरा वाहक है' : `प्रेम का स्वाभाविक कारक शुक्र ${houseIn(venus.house)} में है`}; आशीर्वाद और प्रतिबद्धता का कारक गुरु ${houseIn(jup.house)} में।`;
+  const d9Text = d9.Lagna ? `नवांश (D9) में, जो पारंपरिक रूप से विवाह के लिए पढ़ी जाने वाली कुंडली है, ${label} का नवांश लग्न ${signHi(d9.Lagna)} है${d9.Venus ? `, शुक्र ${signHi(d9.Venus)} में है` : ''}${d9[lord7] && lord7 !== 'Venus' ? ` और सप्तमेश ${planetHi(lord7)} ${signHi(d9[lord7])} में है` : ''}।` : '';
+  return {
+    lagnaIdx, moonIdx: idx0(moon.signIndex), seventhText, d9Text,
+    rows: [
+      { label: 'सातवाँ भाव', value: `${signHi(h7)} · स्वामी ${planetHi(lord7)}${l7 ? `, ${houseIn(l7.house)} में` : ''}` },
+      { label: 'शुक्र', value: `${signHi(idx0(venus.signIndex))} · ${HOUSE_NOM_HI[venus.house]} भाव` },
+      { label: 'गुरु', value: `${signHi(idx0(jup.signIndex))} · ${HOUSE_NOM_HI[jup.house]} भाव` },
+      ...(d9.Lagna ? [{ label: 'नवांश लग्न', value: signHi(d9.Lagna) }] : []),
+      ...(d9.Venus ? [{ label: 'नवांश शुक्र', value: signHi(d9.Venus) }] : []),
+      ...(d9[lord7] && lord7 !== 'Venus' ? [{ label: `नवांश ${planetHi(lord7)} (सप्तमेश)`, value: signHi(d9[lord7]) }] : []),
+    ] as ReportRow[],
+  };
+}
+
+function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, now: Date, opts: { nameA?: string; nameB?: string; groom?: 'A' | 'B' }): KundliReport {
+  const nA = opts.nameA || 'पहला व्यक्ति', nB = opts.nameB || 'दूसरा व्यक्ति';
+  const groom = opts.groom === 'B' ? 'B' : 'A';
+  const [g, b] = groom === 'A' ? [chartA, chartB] : [chartB, chartA];
+  const gm = calculateGunaMilan(personInput(g), personInput(b), groom === 'A' ? { groom: nA, bride: nB } : { groom: nB, bride: nA });
+  const pa = personRowsHi(nA, chartA), pb = personRowsHi(nB, chartB);
+  const sections: ReportSection[] = [];
+  const kHi = (k: { key: string; label: string }) => KOOTA_HI[k.key] ?? k.label;
+
+  const strong = gm.kootas.filter(k => k.score >= k.max * 0.75).map(kHi);
+  const work = gm.kootas.filter(k => k.score <= k.max * 0.25 && k.max >= 3).map(kHi);
+  const compat = COMPAT_HI[gm.compatibility] ?? gm.compatibility;
+  sections.push({
+    id: 'glance', title: 'अध्याय 1 · आपका मिलान एक नज़र में', free: true,
+    teaser: `36 में से ${gm.total} गुण — ${compat}।`,
+    paragraphs: [
+      `${nA} और ${nB} के 36 में से ${gm.total} गुण मिलते हैं (${compat})।${strong.length ? ` सबसे मज़बूत: ${strong.join(', ')}।` : ''}${work.length ? ` साथ मिलकर जिन पर काम करना है: ${work.join(', ')}।` : ''}`,
+      'गुण मिलान सिर्फ़ पहली परत है। आगे के अध्याय दोनों की पूरी कुंडलियाँ पढ़ते हैं — सातवाँ भाव, नवांश, आपके लग्न और चंद्र का आपसी संबंध, और आपकी दशाएँ कहाँ मिलती हैं — यही ज्योतिषी गुण के बाद देखते हैं।',
+    ],
+  });
+
+  const eA = ELEMENT[pa.moonIdx % 4], eB = ELEMENT[pb.moonIdx % 4];
+  const lA = SIGN_LORDS[pa.lagnaIdx], lB = SIGN_LORDS[pb.lagnaIdx];
+  const r = rel(lA, lB);
+  sections.push({
+    id: 'temperament', title: 'अध्याय 2 · दो स्वभाव', free: false,
+    teaser: `${signHi(pa.moonIdx)} राशि के साथ ${signHi(pb.moonIdx)} राशि।`,
+    paragraphs: [
+      `भावनात्मक रूप से (चंद्र राशि): ${nA} ${signHi(pa.moonIdx)} (${ELEMENT_HI[pa.moonIdx % 4]} तत्व) हैं, ${nB} ${signHi(pb.moonIdx)} (${ELEMENT_HI[pb.moonIdx % 4]} तत्व) — ${ELEMENT_PAIR_HI[pairKey(eA, eB)] ?? 'एक-दूसरे को पूरा करने वाला मेल'}।`,
+      `नज़रिया (लग्न): ${nA} का लग्न ${signHi(pa.lagnaIdx)} (स्वामी ${planetHi(lA)}) है; ${nB} का ${signHi(pb.lagnaIdx)} (स्वामी ${planetHi(lB)})। ${r === 'friends' || r === 'the same planet' ? `दोनों लग्नेश ${r === 'friends' ? 'मित्र' : 'एक ही ग्रह'} हैं, इसलिए आपके रोज़ के तरीके पारंपरिक रूप से बिना ज़्यादा मेहनत के मेल खाते हैं।` : r === 'natural rivals' ? 'पारंपरिक तालिकाओं में दोनों लग्नेश स्वाभाविक शत्रु हैं, इसलिए आपकी रोज़ की शैली अलग है — भूमिकाएँ बाँटने पर यह ताक़त है, और सिर्फ़ होड़ में ही टकराव बनती है।' : 'दोनों लग्नेश एक-दूसरे के प्रति सम हैं: आपकी शैलियाँ न टकराती हैं, न एक जैसी हैं — इन्हें आप साथ मिलकर ढालेंगे।'}`,
+    ],
+  });
+
+  for (const [name, rr, id, n] of [[nA, pa, 'seventhA', 3], [nB, pb, 'seventhB', 4]] as const) {
+    sections.push({
+      id, title: `अध्याय ${n} · ${name}: कुंडली में साझेदारी`, free: false,
+      teaser: `${name} का सातवाँ भाव, उसका स्वामी, शुक्र, गुरु और नवांश।`,
+      paragraphs: [rr.seventhText, rr.d9Text].filter(Boolean),
+      rows: rr.rows,
+    });
+  }
+
+  const bMoonInA = houseFrom(pa.lagnaIdx, pb.moonIdx), aMoonInB = houseFrom(pb.lagnaIdx, pa.moonIdx);
+  const moonDist = houseFrom(pa.moonIdx, pb.moonIdx);
+  const back = ((12 - moonDist + 2) % 12) || 12;
+  sections.push({
+    id: 'cross', title: 'अध्याय 5 · आपकी कुंडलियाँ कैसे मिलती हैं', free: false,
+    teaser: `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है; ${nA} का ${nB} के ${houseIn(aMoonInB)} में।`,
+    paragraphs: [
+      `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है — पारंपरिक रूप से ${nB} लाते हैं: ${MOON_IN_HOUSE_HI[bMoonInA]}।`,
+      `${nA} का चंद्र ${nB} के ${houseIn(aMoonInB)} में पड़ता है — ${nA} लाते हैं: ${MOON_IN_HOUSE_HI[aMoonInB]}।`,
+      `आपके चंद्र ${moonDist === 1 ? 'एक ही राशि में हैं' : `एक-दूसरे से ${moonDist} और ${back} राशि की दूरी पर हैं`} (भकूट संबंध)। ${[6, 8].includes(moonDist) || [6, 8].includes(back) ? 'यह षडाष्टक (6–8) स्थिति है, जिसे परंपरा धैर्य से संभालने को कहती है — दोनों राशियों के स्वामी मित्र हों तो यह अक्सर नरम हो जाती है, और गुण तालिका बताती है कि यह आप पर लागू होता है या नहीं।' : [2, 12].includes(moonDist) ? 'द्विर्द्वादश (2–12) स्थिति: परंपरा इसे पैसे की आदतों से जोड़ती है — शुरू में ही साझा बजट पर सहमति बनाएँ।' : 'पारंपरिक नियमों से एक सहज स्थिति।'}`,
+    ],
+  });
+
+  const y0 = now.getUTCFullYear() + (now.getUTCMonth() >= 10 ? 1 : 0);
+  const years = Array.from({ length: 6 }, (_, i) => y0 + i);
+  const ta = chartA.dashaTimeline?.length ? calendarYearForecast(chartA.dashaTimeline as unknown as MahaPeriod[], pa.lagnaIdx, years, nodesOf(chartA), 'hi') : [];
+  const tb = chartB.dashaTimeline?.length ? calendarYearForecast(chartB.dashaTimeline as unknown as MahaPeriod[], pb.lagnaIdx, years, nodesOf(chartB), 'hi') : [];
+  if (ta.length && tb.length) {
+    const both = years.filter((_, i) => ta[i].grade !== 'mild' && (ta[i].grade === 'strong' || tb[i].grade === 'strong') && tb[i].grade !== 'mild');
+    const chain = (f: { maha: string | null; antar: string | null }) => [f.maha, f.antar].filter(Boolean).map(planetHi).join('–');
+    sections.push({
+      id: 'timeline', title: `अध्याय 6 · आपकी साझा समय-रेखा, ${years[0]}–${years[years.length - 1]}`, free: false,
+      teaser: both.length ? `${both.length} ${both.length > 1 ? 'साल' : 'साल'} जिनमें आप दोनों को अच्छा सहयोग है।` : 'साल-दर-साल, साथ-साथ।',
+      paragraphs: ['साल-दर-साल हर साथी की चल रही दशा और वह जीवन का कौन-सा क्षेत्र आगे लाती है। जिन सालों को दोनों के लिए सहायक बताया गया है, वे साझा कदमों के लिए अच्छे हैं — घर बदलना, कोई बड़ी ख़रीद, परिवार की योजना।'],
+      rows: years.map((y, i) => ({ label: String(y), value: `${nA}: ${ta[i].areaLocal} (${chain(ta[i])}) · ${nB}: ${tb[i].areaLocal} (${chain(tb[i])})${both.includes(y) ? ' · दोनों के लिए सहायक' : ''}` })),
+    });
+  }
+
+  const weak = [...gm.kootas].sort((x, y) => x.score / x.max - y.score / y.max).slice(0, 3);
+  sections.push({
+    id: 'together', title: 'अध्याय 7 · साथ मिलकर रिश्ते को मज़बूत बनाना', free: false,
+    teaser: `आपके तीन सबसे कम कूटों (${weak.map(kHi).join(', ')}) के लिए व्यावहारिक कदम।`,
+    rows: weak.map(k => ({ label: `${kHi(k)} (${k.score}/${k.max})`, value: TIPS_HI[k.key] ?? 'खुलकर बात करें और एक-दूसरे को समय दें।' })),
+  });
+
+  sections.push({
+    id: 'remedies', title: 'अध्याय 8 · उपाय', free: true,
+    teaser: 'उपाय मिलान और मांगलिक पेजों पर मुफ़्त रहते हैं।',
+    paragraphs: ['उपाय कभी भी उस चीज़ का हिस्सा नहीं हैं जिसके लिए आप भुगतान करते हैं। मुफ़्त मिलान पेज पर मांगलिक और नाड़ी के उपाय दिए हैं — पहले सरल, मुफ़्त उपाय। कुछ भी अनिवार्य नहीं है, और हम कभी पूजा या रत्न नहीं बेचते।'],
+  });
+
+  return {
+    version: 1, lang: 'hi',
+    generatedAt: now.toISOString(),
+    summary: { lagna: `${signHi(pa.lagnaIdx)} और ${signHi(pb.lagnaIdx)}`, moonSign: `${signHi(pa.moonIdx)} और ${signHi(pb.moonIdx)}`, nakshatra: `${nakHi(chartA.nakshatra.nakshatra)} और ${nakHi(chartB.nakshatra.nakshatra)}`, pada: 0, mahadasha: `${gm.total}/36`, antardasha: compat },
     sections,
   };
 }

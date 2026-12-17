@@ -79,6 +79,8 @@ export const CookieConsent = () => {
     return <div style={{ display: 'none' }} data-safeguard="true" />;
   }
 
+  // Dec 2026: Hindi on /hi/… pages.
+  const hi = typeof window !== 'undefined' && /^\/hi(\/|$)/.test(window.location.pathname);
   return (
     <div key="cookie-consent-safeguard-root">
       {isVisible && (
@@ -92,15 +94,17 @@ export const CookieConsent = () => {
               </div>
               <div className="flex-1 space-y-2 sm:space-y-3">
                 <p className="text-xs sm:text-sm text-muted-foreground leading-snug">
-                  <span className="font-semibold text-foreground">Cookies:</span> we use essential cookies, plus optional analytics and marketing cookies only if you accept.{' '}
-                  <a href="/privacy/#cookies" className="underline underline-offset-2">Privacy Policy</a>
+                  {hi
+                    ? <><span className="font-semibold text-foreground">कुकीज़:</span> हम ज़रूरी कुकीज़ इस्तेमाल करते हैं; एनालिटिक्स और मार्केटिंग कुकीज़ सिर्फ़ आपकी अनुमति से।{' '}</>
+                    : <><span className="font-semibold text-foreground">Cookies:</span> we use essential cookies, plus optional analytics and marketing cookies only if you accept.{' '}</>}
+                  <a href="/privacy/#cookies" className="underline underline-offset-2">{hi ? 'गोपनीयता नीति' : 'Privacy Policy'}</a>
                 </p>
                 <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  <Button size="sm" onClick={handleAcceptAll}>Accept All</Button>
-                  <Button size="sm" variant="outline" onClick={handleRejectAll}>Reject All</Button>
+                  <Button size="sm" onClick={handleAcceptAll}>{hi ? 'सब स्वीकार करें' : 'Accept All'}</Button>
+                  <Button size="sm" variant="outline" onClick={handleRejectAll}>{hi ? 'सब अस्वीकार करें' : 'Reject All'}</Button>
                   <Button size="sm" variant="ghost" onClick={() => setShowPreferences(true)} className="gap-1.5 px-2">
                     <Settings className="h-3.5 w-3.5" />
-                    Customize
+                    {hi ? 'अपनी पसंद चुनें' : 'Customize'}
                   </Button>
                 </div>
               </div>

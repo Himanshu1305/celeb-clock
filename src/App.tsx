@@ -505,6 +505,12 @@ const App = () => (
               <Route path="/kundli-match-report" element={<KundliReportPage sampleKind="match_report" />} />
               <Route path="/year-ahead-report" element={<KundliReportPage sampleKind="year_report" />} />
               <Route path="/gift-kundli-report" element={<GiftKundliReportPage />} />
+              {/* Dec 2026: the paid reports in Hindi. */}
+              <Route path="/hi/kundli-report" element={<KundliReportPage lang="hi" />} />
+              <Route path="/hi/kundli-report/:slug" element={<KundliReportPage lang="hi" />} />
+              <Route path="/hi/kundli-match-report" element={<KundliReportPage sampleKind="match_report" lang="hi" />} />
+              <Route path="/hi/year-ahead-report" element={<KundliReportPage sampleKind="year_report" lang="hi" />} />
+              <Route path="/hi/gift-kundli-report" element={<GiftKundliReportPage lang="hi" />} />
               <Route path="/kundali-match" element={<KundaliMatchPage />} />
               {/* B18: free Varshphal (Tajik annual chart), English + Hindi. */}
               <Route path="/varshphal" element={<VarshphalPage />} />

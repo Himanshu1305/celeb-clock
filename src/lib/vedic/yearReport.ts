@@ -23,6 +23,33 @@ import { eclipsesOfYear } from './eclipses';
 import { computeSadeSati } from './sadeSati';
 import { getSaturnSignIndex } from './engine/vedicEngine';
 import type { Outlook } from './varshphalOutlook';
+import { nakHi as nakHiName, planetHi, signHi, dayMonHi, monYearHi, MONTH_HI, HOUSE_ORD_HI, HOUSE_SHORT_HI, REMEDIES_FREE_HI, type ReportLang } from './reportHi';
+
+// ── Dec 2026: Hindi strings for the Year-Ahead Report and the monthly email (written natively).
+const TIP_HI: Record<number, Record<'favourable' | 'mixed' | 'challenging', string>> = {
+  1: { favourable: 'अपनी योजनाओं के साथ आगे बढ़ें — ऊर्जा और व्यक्तित्व आपके साथ हैं।', mixed: 'अपनी रफ़्तार संभालें और सेहत का ध्यान रखें।', challenging: 'अपने साथ नरमी बरतें — आराम करें, ठीक से खाएँ और तुरंत प्रतिक्रिया से बचें।' },
+  2: { favourable: 'बचत बढ़ाने और अपनी बात साफ़ रखने का अच्छा समय।', mixed: 'खर्च सोच-समझकर करें और वाणी मीठी रखें।', challenging: 'खर्च पर नज़र रखें और शब्द सावधानी से चुनें।' },
+  3: { favourable: 'अपनी पहल पर भरोसा करें — साहसी, ईमानदार प्रयास को साथ मिलता है।', mixed: 'काम करें, पर नया लेने से पहले पुराना पूरा करें।', challenging: 'ज़बरदस्ती न करें; संदेश और छोटी यात्राएँ सरल और साफ़ रखें।' },
+  4: { favourable: 'घर-परिवार का आनंद लें — घर के काम निपटाने का अच्छा समय।', mixed: 'घर की ज़िम्मेदारियों और अपने आराम में संतुलन रखें।', challenging: 'घर का ध्यान रखें और अपने आराम की रक्षा करें।' },
+  5: { favourable: 'खेल, प्रेम और पढ़ाई के लिए समय निकालें।', mixed: 'रचनात्मक समय का आनंद लें, पर सट्टे वाले जोखिम छोटे रखें।', challenging: 'प्रेम और संतान के मामलों में नरमी रखें, और सट्टे से दूर रहें।' },
+  6: { favourable: 'प्रतिस्पर्धा से आगे निकलने और आदतें सुधारने का अच्छा समय।', mixed: 'दिनचर्या व्यवस्थित रखें और छोटी स्वास्थ्य परेशानियों को जल्दी संभालें।', challenging: 'काम का दबाव काबू में रखें, विरोधियों से टकराव टालें और आराम न छोड़ें।' },
+  7: { favourable: 'साझेदारी और समझौतों का अच्छा समय — बीच का रास्ता निकालें।', mixed: 'आमने-सामने के रिश्ते और समझौते सोच-समझकर संभालें।', challenging: 'जीवनसाथी के साथ धैर्य रखें और हस्ताक्षर से पहले समझौते ध्यान से पढ़ें।' },
+  8: { favourable: 'शोध और पर्दे के पीछे के शांत काम के लिए समय का उपयोग करें।', mixed: 'बदलाव की उम्मीद रखें — साझा पैसे और बड़े जोखिम में धीरे चलें।', challenging: 'बड़े जोखिम और नई साझा आर्थिक प्रतिबद्धताएँ टालें; योजनाएँ लचीली रखें।' },
+  9: { favourable: 'पढ़ाई, गुरुजनों और सोची-समझी यात्राओं को हाँ कहें।', mixed: 'पढ़ाई और यात्रा स्पष्ट योजना के साथ बेहतर चलती हैं।', challenging: 'सिर्फ़ भाग्य पर न टिकें — यात्रा ध्यान से तय करें और अच्छी सलाह सुनें।' },
+  10: { favourable: 'अपना सबसे अच्छा काम वहाँ रखें जहाँ वह दिखे।', mixed: 'काम में स्थिर रहें और श्रेय के लिए ज़ोर देने के बजाय नतीजों को बोलने दें।', challenging: 'दबाव में भी पेशेवर बने रहें और वरिष्ठों से टकराव टालें।' },
+  11: { favourable: 'आय, संपर्कों और पुराने लक्ष्यों पर काम आगे बढ़ाएँ।', mixed: 'लाभ मेहनत से आता है — आगे बढ़ें, पर ज़्यादा वादे न करें।', challenging: 'आय की उम्मीदें यथार्थ रखें और एहसान सोच-समझकर करें।' },
+  12: { favourable: 'आराम, एकांत और दान का अच्छा समय।', mixed: 'खर्च का बजट रखें और नींद व शांत समय की रक्षा करें।', challenging: 'खर्च पर कड़ी नज़र रखें और नींद का ध्यान रखें।' },
+};
+const TONE_HI_SHORT = { favourable: 'शुभ', mixed: 'मिला-जुला', challenging: 'सावधानी वाला' } as const;
+const eclipseHi = (e: { body: string; type: string }) => {
+  const kind: Record<string, string> = { Total: 'पूर्ण', Annular: 'वलयाकार', Partial: 'आंशिक', Penumbral: 'उपच्छाया', Hybrid: 'संकर' };
+  return `${kind[e.type] ?? ''} ${e.body === 'solar' ? 'सूर्य ग्रहण' : 'चंद्र ग्रहण'}`.trim();
+};
+/** Hindi transit line for a slow planet from the Moon. */
+const transitHi = (planet: string, house: number, tone: 'favourable' | 'mixed' | 'challenging') =>
+  `${planetHi(planet)} आपकी चंद्र राशि से ${HOUSE_ORD_HI[house]} भाव (${HOUSE_SHORT_HI[house]}) में — ${TONE_HI_SHORT[tone]} प्रभाव। ${TIP_HI[house][tone]}`;
+const DHAIYA_HI = (t: string | null) => t?.startsWith('Kantaka') ? 'कंटक ढैय्या (चंद्र से चौथा)' : 'अष्टम ढैय्या (चंद्र से आठवाँ)';
+const SADE_PHASE_HI = (p: string | null) => p?.startsWith('Rising') ? 'पहला चरण' : p?.startsWith('Peak') ? 'बीच का चरण' : 'अंतिम चरण';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -39,6 +66,7 @@ const AREA_CATEGORY: Record<string, Array<'career' | 'money' | 'relationships' |
   'fortune, travel & higher learning': ['travel'], 'retreat, expenses & foreign lands': ['travel'], 'home & comfort': ['home'],
   'self & vitality': ['career'],
 };
+const CATEGORY_LABEL_HI = { career: 'करियर और काम', money: 'धन और बचत', relationships: 'प्रेम और रिश्ते', travel: 'यात्रा और पढ़ाई', home: 'घर और परिवार' } as const;
 const CATEGORY_LABEL = { career: 'Career and work', money: 'Money and savings', relationships: 'Love and relationships', travel: 'Travel and learning', home: 'Home and family' } as const;
 type Cat = keyof typeof CATEGORY_LABEL;
 
@@ -46,11 +74,16 @@ export interface YearReportOpts {
   birth?: Date; tzHours?: number;
   /** Varshphal outlook of the birthday in this year (computed by the caller; optional). */
   varshphal?: { outlook: Outlook; pravesh: string } | null;
+  lang?: ReportLang;
 }
 
 function overlaps(w: ActivationWindow, s: number, e: number) { return Date.parse(w.start) < e && Date.parse(w.end) > s; }
 
 export function buildYearReport(chart: BirthChartResult, year: number, now: Date = new Date(), opts: YearReportOpts = {}): KundliReport {
+  const hi = opts.lang === 'hi';
+  const L = hi ? 'hi' : 'en';
+  const dl = (iso: string) => (hi ? dayMonHi(iso) : dayLabel(iso));
+  const mName = (i: number) => (hi ? MONTH_HI[i] : MONTH_FULL[i]);
   const age = opts.birth ? ageInYears(opts.birth, new Date(Date.UTC(year, 6, 1)), opts.tzHours ?? 0) : 99;
   const adult = age >= ADULT_TIMING_AGE;
   const lagnaIdx0 = chart.lagna.rashiIndex;
@@ -66,8 +99,8 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   const sections: ReportSection[] = [];
   const yStart = new Date(Date.UTC(year, 0, 1, 6)), yEnd = new Date(Date.UTC(year, 11, 31, 6));
 
-  const [yr] = timeline.length ? calendarYearForecast(timeline, lagnaIdx0, [year], nodes) : [];
-  const months = timeline.length ? monthForecast(timeline, lagnaIdx0, year, nodes) : [];
+  const [yr] = timeline.length ? calendarYearForecast(timeline, lagnaIdx0, [year], nodes, L) : [];
+  const months = timeline.length ? monthForecast(timeline, lagnaIdx0, year, nodes, L) : [];
 
   // ── Slow-planet transits from the person's own Moon (sign changes inside the year included).
   const SLOW: PlanetName[] = ['Jupiter', 'Saturn', 'Rahu', 'Ketu'];
@@ -77,6 +110,12 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
     const segs = signSegments(planet, yStart, yEnd);
     segs.forEach((sg, i) => {
       const reading = readPlanetTransit(planet, moonIdx0, new Date((sg.startMs + sg.endMs) / 2));
+      if (hi) {
+        const span = segs.length === 1 ? `पूरे ${year}` : `${i === 0 ? '1 जनवरी' : dl(sg.fromISO)} – ${i === segs.length - 1 ? '31 दिसंबर' : dl(sg.toISO)}`;
+        transitRows.push({ label: `${planetHi(planet)} ${signHi(sg.signIndex)} में (${span})`, value: transitHi(planet, reading.house, reading.tone) });
+        if (i > 0) skyByMonth[Number(sg.fromISO.slice(5, 7)) - 1].push(`${dl(sg.fromISO)} को ${planetHi(planet)} आपकी चंद्र राशि से ${HOUSE_ORD_HI[reading.house]} भाव में प्रवेश करता है`);
+        return;
+      }
       const span = segs.length === 1 ? `all of ${year}` : `${i === 0 ? '1 Jan' : dayLabel(sg.fromISO)} – ${i === segs.length - 1 ? '31 Dec' : dayLabel(sg.toISO)}`;
       transitRows.push({ label: `${planet} in ${RASHIS[sg.signIndex].sanskrit} (${span})`, value: reading.text });
       if (i > 0) {
@@ -89,12 +128,12 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   // ── Mercury retrogrades and eclipses of the year (computed), placed by month.
   for (const r of computeMercuryRetrogrades(year)) {
     const m = Number(r.startISO.slice(5, 7)) - 1;
-    if (r.startISO.slice(0, 4) === String(year)) skyByMonth[m].push(`Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
+    if (r.startISO.slice(0, 4) === String(year)) skyByMonth[m].push(hi ? `बुध वक्री ${dl(r.startISO)} – ${dl(r.endISO)}: काग़ज़ात और संदेश दोबारा जाँचें` : `Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
   }
   const eclipses = eclipsesOfYear(year);
   for (const e of eclipses) {
     const m = Number(e.istDate.slice(5, 7)) - 1;
-    skyByMonth[m].push(`${e.name} on ${dayLabel(e.istDate)}${e.india ? ' (visible from India)' : ' (not visible from India)'}`);
+    skyByMonth[m].push(hi ? `${dl(e.istDate)} को ${eclipseHi(e)}${e.india ? ' (भारत में दिखेगा)' : ' (भारत में नहीं दिखेगा)'}` : `${e.name} on ${dayLabel(e.istDate)}${e.india ? ' (visible from India)' : ' (not visible from India)'}`);
   }
 
   // ── Sade Sati / Dhaiya during the year.
@@ -104,38 +143,43 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
     const ss = computeSadeSati(moonIdx0, mid, getSaturnSignIndex, opts.birth);
     const cyc = [ss.currentCycle, ss.nextCycle].find(c => c && Date.parse(c.start) < yEnd.getTime() && Date.parse(c.end) > yStart.getTime());
     const mon = (iso: string) => `${MON[new Date(iso).getUTCMonth()]} ${new Date(iso).getUTCFullYear()}`;
-    if (cyc) sadeLine = `${Date.parse(cyc.start) >= yStart.getTime() ? `Sade Sati begins for you in ${mon(cyc.start)}` : `Sade Sati is running for you in ${year}`} (the full cycle runs ${mon(cyc.start)} – ${mon(cyc.end)}). Saturn over your Moon brings heavier responsibility, slower results and more tiredness; it also builds patience and lasting results. Keep routines steady and avoid shortcuts. Traditional remedy: Hanuman Chalisa and Shani Tailabhishekam on Saturdays (optional).`;
+    if (hi) {
+      if (cyc) sadeLine = `${Date.parse(cyc.start) >= yStart.getTime() ? `आपकी साढ़े साती ${monYearHi(cyc.start)} में शुरू होती है` : `${year} में आपकी साढ़े साती चल रही है`} (पूरा चक्र ${monYearHi(cyc.start)} – ${monYearHi(cyc.end)})। चंद्र पर शनि ज़िम्मेदारियाँ भारी, नतीजे धीमे और थकान ज़्यादा लाता है; साथ ही धैर्य और टिकाऊ नतीजे भी देता है। दिनचर्या स्थिर रखें और शॉर्टकट न लें। पारंपरिक उपाय (वैकल्पिक): शनिवार को हनुमान चालीसा और शनि तैलाभिषेक।`;
+      else if (ss.dhaiya.active) sadeLine = `${year} में आपकी शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है: घर या बदलावों में अतिरिक्त दबाव का समय। स्थिर दिनचर्या और धैर्य मदद करते हैं; पारंपरिक उपाय (वैकल्पिक): शनिवार को शनि मंत्र।`;
+      else sadeLine = `${year} में आपके लिए न साढ़े साती है, न ढैय्या।`;
+    } else if (cyc) sadeLine = `${Date.parse(cyc.start) >= yStart.getTime() ? `Sade Sati begins for you in ${mon(cyc.start)}` : `Sade Sati is running for you in ${year}`} (the full cycle runs ${mon(cyc.start)} – ${mon(cyc.end)}). Saturn over your Moon brings heavier responsibility, slower results and more tiredness; it also builds patience and lasting results. Keep routines steady and avoid shortcuts. Traditional remedy: Hanuman Chalisa and Shani Tailabhishekam on Saturdays (optional).`;
     else if (ss.dhaiya.active) sadeLine = `Saturn’s Dhaiya (${ss.dhaiya.type}) is running for you in ${year}: a stretch of extra pressure at home or in changes. Steady routines and patience help; Shani mantra on Saturdays is the traditional remedy (optional).`;
     else sadeLine = `No Sade Sati or Dhaiya for you in ${year}.`;
   } catch { /* optional */ }
 
   // ── Chapter 1 — the year at a glance (free).
   sections.push({
-    id: 'glance', title: `Chapter 1 · Your ${year} at a glance`, free: true,
-    teaser: yr ? yr.lead : `${year} from your chart.`,
+    id: 'glance', title: hi ? `अध्याय 1 · आपका ${year} एक नज़र में` : `Chapter 1 · Your ${year} at a glance`, free: true,
+    teaser: yr ? yr.lead : hi ? `आपकी कुंडली से ${year}।` : `${year} from your chart.`,
     paragraphs: [
       yr ? yr.lead : '',
       yr ? yr.reason : '',
       sadeLine,
-      `This report reads ${year} from your own chart: the planetary periods (Dasha) you are running each month, where Jupiter, Saturn, Rahu and Ketu move from your Moon, and your birthday-year chart (Varshphal). Themes and timing — never fixed events.`,
+      hi ? `यह रिपोर्ट ${year} को आपकी अपनी कुंडली से पढ़ती है: हर महीने चल रही दशा, आपकी चंद्र राशि से गुरु, शनि, राहु और केतु का गोचर, और आपका वर्षफल। ये विषय और समय हैं — कभी तय घटनाएँ नहीं।`
+        : `This report reads ${year} from your own chart: the planetary periods (Dasha) you are running each month, where Jupiter, Saturn, Rahu and Ketu move from your Moon, and your birthday-year chart (Varshphal). Themes and timing — never fixed events.`,
     ].filter(Boolean),
   });
 
   // ── Chapter 2 — key sky dates of the year (free; the same for everyone, placed from your Moon in the paid chapters).
   const skyRows: ReportRow[] = [];
-  MON.forEach((m, i) => { for (const line of skyByMonth[i]) skyRows.push({ label: `${MONTH_FULL[i]}`, value: line }); });
+  MON.forEach((m, i) => { for (const line of skyByMonth[i]) skyRows.push({ label: mName(i), value: line }); });
   sections.push({
-    id: 'sky', title: `Chapter 2 · Key sky dates of ${year}`, free: true,
-    teaser: `${eclipses.length} eclipses, every Mercury retrograde and every sign change of Jupiter, Saturn, Rahu and Ketu in ${year}.`,
-    paragraphs: ['Computed from real planetary positions. The house numbers are counted from your own Moon sign.'],
+    id: 'sky', title: hi ? `अध्याय 2 · ${year} की ख़ास खगोलीय तारीख़ें` : `Chapter 2 · Key sky dates of ${year}`, free: true,
+    teaser: hi ? `${year} के ${eclipses.length} ग्रहण, हर बुध वक्री, और गुरु, शनि, राहु व केतु का हर राशि परिवर्तन।` : `${eclipses.length} eclipses, every Mercury retrograde and every sign change of Jupiter, Saturn, Rahu and Ketu in ${year}.`,
+    paragraphs: [hi ? 'ग्रहों की वास्तविक स्थिति से गणना। भाव आपकी अपनी चंद्र राशि से गिने गए हैं।' : 'Computed from real planetary positions. The house numbers are counted from your own Moon sign.'],
     rows: skyRows,
   });
 
   // ── Chapter 3 — the big transits for you (locked).
   sections.push({
-    id: 'transits', title: `Chapter 3 · Jupiter, Saturn, Rahu and Ketu for you in ${year}`, free: false,
-    teaser: `Where the four slow planets move from your ${RASHIS[moonIdx0].sanskrit} Moon through ${year}, and what each brings.`,
-    paragraphs: [`Your Moon sign is ${RASHIS[moonIdx0].sanskrit}. Slow planets set the background of the year: Jupiter shows where growth comes easily, Saturn where effort is asked for, Rahu and Ketu where restlessness and release show up.`],
+    id: 'transits', title: hi ? `अध्याय 3 · ${year} में आपके लिए गुरु, शनि, राहु और केतु` : `Chapter 3 · Jupiter, Saturn, Rahu and Ketu for you in ${year}`, free: false,
+    teaser: hi ? `${year} में चार धीमे ग्रह आपकी ${signHi(moonIdx0)} चंद्र राशि से कहाँ चलते हैं, और हर एक क्या लाता है।` : `Where the four slow planets move from your ${RASHIS[moonIdx0].sanskrit} Moon through ${year}, and what each brings.`,
+    paragraphs: [hi ? `आपकी चंद्र राशि ${signHi(moonIdx0)} है। धीमे ग्रह साल की पृष्ठभूमि तय करते हैं: गुरु दिखाता है कि बढ़त कहाँ आसानी से आती है, शनि कहाँ मेहनत माँगता है, और राहु-केतु कहाँ बेचैनी और छोड़ना दिखाते हैं।` : `Your Moon sign is ${RASHIS[moonIdx0].sanskrit}. Slow planets set the background of the year: Jupiter shows where growth comes easily, Saturn where effort is asked for, Rahu and Ketu where restlessness and release show up.`],
     rows: transitRows,
   });
 
@@ -156,7 +200,16 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   });
   const TONE_WORD = { good: 'A good month', mixed: 'A mixed month', care: 'A month to take care' } as const;
   const tipOf = (t: { text: string }) => t.text.split('. ').slice(-1)[0];
-  const monthRows: ReportRow[] = monthInfo.map(({ m, i, sun, mars, tone }) => ({
+  const TONE_WORD_HI = { good: 'अच्छा महीना', mixed: 'मिला-जुला महीना', care: 'सावधानी का महीना' } as const;
+  const GRADE_WORD_HI = { strong: 'प्रबल सहयोग', moderate: 'स्थिर', mild: 'धीमा', testing: 'कठिन' } as const;
+  const MARS_HI = (t: string) => (t === 'favourable' ? 'ऊर्जा आपके साथ' : t === 'challenging' ? 'ग़ुस्सा काबू में रखें और सावधानी से गाड़ी चलाएँ' : 'काम करें, पर जल्दबाज़ी नहीं');
+  const monthRows: ReportRow[] = hi ? monthInfo.map(({ m, i, sun, mars, tone }) => ({
+    label: MONTH_HI[i],
+    value: `${TONE_WORD_HI[tone]}। दशा: ${[m.maha, m.antar, m.pratyantar].filter(Boolean).map(planetHi).join('–')} (${GRADE_WORD_HI[m.grade]}, सबसे ज़्यादा ${m.areaLocal} में सक्रिय)। `
+      + `ध्यान: सूर्य आपकी चंद्र राशि से ${HOUSE_ORD_HI[sun.house]} भाव में है — ${HOUSE_SHORT_HI[sun.house]}। ${TIP_HI[sun.house][sun.tone]} `
+      + `मंगल ${HOUSE_ORD_HI[mars.house]} भाव में है — ${HOUSE_SHORT_HI[mars.house]} (${MARS_HI(mars.tone)})।`
+      + `${skyByMonth[i].length ? ` खगोलीय: ${skyByMonth[i].join('; ')}।` : ''}`,
+  })) : monthInfo.map(({ m, i, sun, mars, tone }) => ({
     label: MONTH_FULL[i],
     value: `${TONE_WORD[tone]}. Period: ${[m.maha, m.antar, m.pratyantar].filter(Boolean).join('–')} (${gradeWord(m.grade)}, most active in ${m.area}). `
       + `Focus: the Sun moves through your ${ORD[sun.house]} house from the Moon — ${HOUSE_SHORT[sun.house]}. ${tipOf(sun)} `
@@ -164,9 +217,9 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
       + `${skyByMonth[i].length ? ` Sky: ${skyByMonth[i].join('; ')}.` : ''}`,
   }));
   sections.push({
-    id: 'months', title: `Chapter 4 · ${year} month by month`, free: false,
-    teaser: `All twelve months of ${year}: whether each is a good, mixed or careful month for you, what it focuses on, and the sky events of that month.`,
-    paragraphs: ['Each month combines two readings from your chart: the Vimshottari period you are running (Mahadasha–Antardasha–Pratyantar) and where the Sun and Mars move from your Moon that month — the classical way a monthly forecast is read. A mixed month is ordinary, not bad.'],
+    id: 'months', title: hi ? `अध्याय 4 · ${year} महीने-दर-महीने` : `Chapter 4 · ${year} month by month`, free: false,
+    teaser: hi ? `${year} के सभी बारह महीने: हर महीना आपके लिए अच्छा, मिला-जुला या सावधानी वाला, उसका मुख्य ध्यान, और उस महीने की खगोलीय घटनाएँ।` : `All twelve months of ${year}: whether each is a good, mixed or careful month for you, what it focuses on, and the sky events of that month.`,
+    paragraphs: [hi ? 'हर महीना आपकी कुंडली की दो बातों को जोड़ता है: चल रही विंशोत्तरी दशा (महादशा–अंतर्दशा–प्रत्यंतर) और उस महीने सूर्य व मंगल आपकी चंद्र राशि से कहाँ हैं — मासिक फल पढ़ने का पारंपरिक तरीका। मिला-जुला महीना साधारण है, बुरा नहीं।' : 'Each month combines two readings from your chart: the Vimshottari period you are running (Mahadasha–Antardasha–Pratyantar) and where the Sun and Mars move from your Moon that month — the classical way a monthly forecast is read. A mixed month is ordinary, not bad.'],
     rows: monthRows,
   });
 
@@ -190,12 +243,16 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
       if ((AREA_CATEGORY[x.m.area] ?? []).includes(c)) pts += 1;
       return { x, pts: pts + x.score * 0.5 };
     }).filter(y => y.pts >= 2.5).sort((a, b) => b.pts - a.pts).slice(0, 3).sort((a, b) => a.x.i - b.x.i);
+    if (hi) return { label: CATEGORY_LABEL_HI[c], value: scored.length ? scored.map(y => MONTH_HI[y.x.i]).join(', ') : `${year} में कोई महीना अलग से नहीं दिखता; यहाँ समय से ज़्यादा पूरे साल की लगातार मेहनत मायने रखती है।` };
     return { label: CATEGORY_LABEL[c], value: scored.length ? scored.map(y => MONTH_FULL[y.x.i]).join(', ') : `No month stands out in ${year}; steady effort through the year counts more than timing.` };
   });
   sections.push({
-    id: 'best', title: `Chapter 5 · Best months of ${year} for each part of life`, free: false,
-    teaser: 'Up to three months each for career, money, relationships, travel and home — so you can plan big steps.',
-    paragraphs: [
+    id: 'best', title: hi ? `अध्याय 5 · जीवन के हर क्षेत्र के लिए ${year} के सबसे अच्छे महीने` : `Chapter 5 · Best months of ${year} for each part of life`, free: false,
+    teaser: hi ? 'करियर, धन, रिश्ते, यात्रा और घर — हर एक के लिए तीन तक महीने, ताकि आप बड़े कदमों की योजना बना सकें।' : 'Up to three months each for career, money, relationships, travel and home — so you can plan big steps.',
+    paragraphs: hi ? [
+      'कोई महीना तब चुना जाता है जब सूर्य (और गुरु) आपकी चंद्र राशि से कुंडली के उस हिस्से को रोशन करते हैं, उस क्षेत्र की आपकी अपनी समय-खिड़की खुली हो, और महीना सावधानी वाला न हो। ये ज़रूरी कदमों के लिए अच्छा समय हैं, ऐसी तारीख़ें नहीं जिन पर कुछ होना ही हो।',
+      ...(adult ? [] : ['18 वर्ष से कम आयु के व्यक्ति के लिए करियर, धन और रिश्तों का समय नहीं बताया जाता।']),
+    ] : [
       'A month is picked when the Sun (and Jupiter) light up that part of your chart counted from your Moon, your own timing window for it is open, and the month is not a careful one. Good windows for important steps, not dates on which something must happen.',
       ...(adult ? [] : ['Career, money and relationship timing is not given for anyone under 18.']),
     ],
@@ -205,15 +262,26 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   // ── Chapter 6 — months to be careful (locked; said plainly).
   const careful: ReportRow[] = monthInfo.filter(x => x.tone === 'care').map(x => {
     const why: string[] = [];
+    if (hi) {
+      if (x.m.grade === 'testing') why.push(stripLabel(x.m.lead));
+      if (x.sun.tone === 'challenging') why.push(`सूर्य आपकी चंद्र राशि से ${HOUSE_ORD_HI[x.sun.house]} भाव (${HOUSE_SHORT_HI[x.sun.house]}) में: ${TIP_HI[x.sun.house].challenging}`);
+      if (x.mars.tone === 'challenging') why.push(`मंगल ${HOUSE_ORD_HI[x.mars.house]} भाव (${HOUSE_SHORT_HI[x.mars.house]}) में: ग़ुस्सा काबू में रखें, जोखिम भरी ड्राइविंग और पैसों के जल्दबाज़ फ़ैसलों से बचें।`);
+      return { label: MONTH_HI[x.i], value: why.join(' ') };
+    }
     if (x.m.grade === 'testing') why.push(stripLabel(x.m.lead));
     if (x.sun.tone === 'challenging') why.push(`The Sun in your ${ORD[x.sun.house]} house from the Moon (${HOUSE_SHORT[x.sun.house]}): ${tipOf(x.sun)}`);
     if (x.mars.tone === 'challenging') why.push(`Mars in your ${ORD[x.mars.house]} house (${HOUSE_SHORT[x.mars.house]}): keep your temper, avoid risky driving and quick decisions about money.`);
     return { label: MONTH_FULL[x.i], value: why.join(' ') };
   });
   sections.push({
-    id: 'careful', title: `Chapter 6 · Months to be careful in ${year}`, free: false,
-    teaser: careful.length ? `${careful.length} month${careful.length > 1 ? 's' : ''} of ${year} need extra care — named, with why and what to do.` : `No month of ${year} stands out as testing for you; the chapter explains what to watch anyway.`,
-    paragraphs: careful.length
+    id: 'careful', title: hi ? `अध्याय 6 · ${year} में सावधानी वाले महीने` : `Chapter 6 · Months to be careful in ${year}`, free: false,
+    teaser: hi
+      ? (careful.length ? `${year} के ${careful.length === 1 ? 'एक महीने' : `${careful.length} महीनों`} में ज़्यादा सावधानी चाहिए — नाम, कारण और क्या करें के साथ।` : `${year} का कोई महीना आपके लिए कठिन के रूप में अलग नहीं दिखता; यह अध्याय बताता है कि फिर भी किस बात का ध्यान रखें।`)
+      : careful.length ? `${careful.length} month${careful.length > 1 ? 's' : ''} of ${year} need extra care — named, with why and what to do.` : `No month of ${year} stands out as testing for you; the chapter explains what to watch anyway.`,
+    paragraphs: hi ? (careful.length
+      ? ['ये वे महीने हैं जिनमें आपकी चल रही दशा और महीने के ग्रह एक ही कठिन दिशा दिखाते हैं। इन्हें साफ़-साफ़ इसलिए बताया गया है ताकि आप तैयारी कर सकें: बड़े जोखिम और नया कर्ज़ टालें, सेहत की दिनचर्या और काग़ज़ात दुरुस्त रखें, और परिवार में बातचीत शांत रखें। पहले मुफ़्त उपाय (मंगलवार और शनिवार को हनुमान चालीसा, ग्रह के दिन दान); कोई भी पूजा वैकल्पिक है।']
+      : ['किसी महीने में कठिन दशा और कठिन मासिक गोचर एक साथ नहीं हैं। मिले-जुले महीने भी बड़ी नई शुरुआत से ज़्यादा काम पूरे करने के लिए बेहतर हैं।'])
+    : careful.length
       ? ['These are the months where your running period and the monthly planets point the same hard way. They are said plainly so you can prepare: avoid big risks and new loans, keep health routines and paperwork tight, and keep family conversations calm. Free remedies first (Hanuman Chalisa on Tuesdays and Saturdays, daan on the day of the planet); any puja is optional.']
       : ['No month combines a testing period with hard monthly transits. Mixed months are still better for finishing work than for starting big new things.'],
     rows: careful,
@@ -221,30 +289,34 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
 
   // ── Chapter 7 — the birthday-year chart (Varshphal) (locked).
   if (opts.varshphal) {
-    const o = opts.varshphal.outlook;
+    const fixOrd = (t: string) => (hi ? t.replace(/(\d+)वें भाव/g, (_, n) => `${HOUSE_ORD_HI[Number(n)] ?? `${n}वें`} भाव`) : t);
+    const raw = opts.varshphal.outlook;
+    const o = { ...raw, headline: fixOrd(raw.headline), blocks: raw.blocks.map(b => ({ ...b, impact: fixOrd(b.impact), todo: fixOrd(b.todo) })) };
     sections.push({
-      id: 'varshphal', title: `Chapter 7 · Your birthday year (Varshphal) from ${dayLabel(opts.varshphal.pravesh)} ${year}`, free: false,
+      id: 'varshphal', title: hi ? `अध्याय 7 · आपका जन्मदिन-वर्ष (वर्षफल), ${dl(opts.varshphal.pravesh)} ${year} से` : `Chapter 7 · Your birthday year (Varshphal) from ${dayLabel(opts.varshphal.pravesh)} ${year}`, free: false,
       teaser: o.headline,
-      paragraphs: [o.headline, 'The Varshphal is the chart cast for the moment the Sun returns to its birth position each year (Tajik system). It is read alongside your Dasha, as a second view of the same year.'],
+      paragraphs: [o.headline, hi ? 'वर्षफल वह कुंडली है जो हर साल सूर्य के अपनी जन्म-स्थिति में लौटने के क्षण पर बनती है (ताजिक पद्धति)। इसे आपकी दशा के साथ, उसी साल की दूसरी दृष्टि के रूप में पढ़ा जाता है।' : 'The Varshphal is the chart cast for the moment the Sun returns to its birth position each year (Tajik system). It is read alongside your Dasha, as a second view of the same year.'],
       rows: [
         ...o.blocks.filter(b => adult || (b.key !== 'career' && b.key !== 'relationships')).map(b => ({ label: b.title, value: `${b.impact} ${b.todo}` })),
-        ...o.bestWindows.slice(0, 4).map(w => ({ label: `Good window: ${w.lord}`, value: `${dayLabel(w.start)} ${w.start.slice(0, 4)} – ${dayLabel(w.end)} ${w.end.slice(0, 4)} · ${w.goodFor}` })),
+        ...o.bestWindows.slice(0, 4).map(w => ({ label: hi ? `अच्छा समय: ${planetHi(w.lord)}` : `Good window: ${w.lord}`, value: `${dl(w.start)} ${w.start.slice(0, 4)} – ${dl(w.end)} ${w.end.slice(0, 4)} · ${w.goodFor}` })),
       ],
     });
   }
 
   // ── Remedies (free, always).
   sections.push({
-    id: 'remedies', title: 'Remedies', free: true,
-    teaser: 'Every remedy stays free on your Kundli page.',
-    paragraphs: ['Remedies are never part of what you pay for. Your free Kundli page lists every finding in your chart with optional traditional remedies — simple, free ones first (mantra, daan, routine). Nothing is required, and we never sell pujas or gemstones.'],
+    id: 'remedies', title: hi ? 'उपाय' : 'Remedies', free: true,
+    teaser: hi ? 'हर उपाय आपके कुंडली पेज पर मुफ़्त रहता है।' : 'Every remedy stays free on your Kundli page.',
+    paragraphs: [hi ? REMEDIES_FREE_HI : 'Remedies are never part of what you pay for. Your free Kundli page lists every finding in your chart with optional traditional remedies — simple, free ones first (mantra, daan, routine). Nothing is required, and we never sell pujas or gemstones.'],
   });
 
   const cd = chart.currentDasha;
   return {
-    version: 1,
+    version: 1, ...(hi ? { lang: 'hi' as const } : {}),
     generatedAt: now.toISOString(),
-    summary: { lagna: chart.lagna.sign, moonSign: chart.rashi, nakshatra: chart.nakshatra.nakshatra, pada: chart.nakshatra.pada, mahadasha: cd?.mahadasha ?? null, antardasha: cd?.antardasha ?? null },
+    summary: hi
+      ? { lagna: signHi(lagnaIdx0), moonSign: signHi(chart.rashi), nakshatra: nakHiName(chart.nakshatra.nakshatra), pada: chart.nakshatra.pada, mahadasha: cd?.mahadasha ? planetHi(cd.mahadasha) : null, antardasha: cd?.antardasha ? planetHi(cd.antardasha) : null }
+      : { lagna: chart.lagna.sign, moonSign: chart.rashi, nakshatra: chart.nakshatra.nakshatra, pada: chart.nakshatra.pada, mahadasha: cd?.mahadasha ?? null, antardasha: cd?.antardasha ?? null },
     sections: sections.map(s => ({ ...s, paragraphs: s.paragraphs?.filter(Boolean) })),
   };
 }
@@ -254,7 +326,8 @@ export interface MonthAhead {
   monthLabel: string; grade: ForecastPeriod['grade']; area: string; period: string; lead: string; reason: string;
   sky: string[]; transits: Array<{ planet: string; house: number; text: string }>; sadeSati: string;
 }
-export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx: number, birth?: Date): MonthAhead {
+export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx: number, birth?: Date, lang: ReportLang = 'en'): MonthAhead {
+  const hi = lang === 'hi';
   const lagnaIdx0 = chart.lagna.rashiIndex;
   const moonP = chart.planets.find(p => p.name === 'Moon');
   const moonIdx0 = moonP ? moonP.signIndex - 1 : 0;
@@ -262,24 +335,29 @@ export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx:
   for (const n of ['Rahu', 'Ketu'] as const) { const p = chart.planets.find(x => x.name === n); if (p) nodes[n] = { signIndex: p.signIndex - 1, house: p.house }; }
   nodes._lords = lordPlacements(chart.planets);
   const timeline = (chart.dashaTimeline ?? []) as unknown as MahaPeriod[];
-  const m = monthForecast(timeline, lagnaIdx0, year, nodes)[monthIdx];
+  const m = monthForecast(timeline, lagnaIdx0, year, nodes, lang)[monthIdx];
   const s = new Date(Date.UTC(year, monthIdx, 1, 6)), e = new Date(Date.UTC(year, monthIdx + 1, 0, 6));
   const mid = new Date((s.getTime() + e.getTime()) / 2);
   const sky: string[] = [];
   for (const planet of ['Jupiter', 'Saturn', 'Rahu', 'Ketu'] as PlanetName[]) {
     const segs = signSegments(planet, s, e);
-    for (const sg of segs.slice(1)) sky.push(`${planet} changes sign on ${dayLabel(sg.fromISO)} — into your ${ORD[readPlanetTransit(planet, moonIdx0, new Date(sg.startMs + 864e5)).house]} house from the Moon`);
+    for (const sg of segs.slice(1)) {
+      const h = readPlanetTransit(planet, moonIdx0, new Date(sg.startMs + 864e5)).house;
+      sky.push(hi ? `${dayMonHi(sg.fromISO)} को ${planetHi(planet)} राशि बदलता है — आपकी चंद्र राशि से ${HOUSE_ORD_HI[h]} भाव में` : `${planet} changes sign on ${dayLabel(sg.fromISO)} — into your ${ORD[h]} house from the Moon`);
+    }
   }
-  for (const r of computeMercuryRetrogrades(year)) if (Number(r.startISO.slice(5, 7)) - 1 === monthIdx && r.startISO.startsWith(String(year))) sky.push(`Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
-  for (const ec of eclipsesOfYear(year)) if (Number(ec.istDate.slice(5, 7)) - 1 === monthIdx) sky.push(`${ec.name} on ${dayLabel(ec.istDate)}${ec.india ? ' (visible from India)' : ''}`);
-  const transits = (['Jupiter', 'Saturn'] as PlanetName[]).map(p => { const r = readPlanetTransit(p, moonIdx0, mid); return { planet: p, house: r.house, text: r.text }; });
+  for (const r of computeMercuryRetrogrades(year)) if (Number(r.startISO.slice(5, 7)) - 1 === monthIdx && r.startISO.startsWith(String(year))) sky.push(hi ? `बुध वक्री ${dayMonHi(r.startISO)} – ${dayMonHi(r.endISO)}: काग़ज़ात और संदेश दोबारा जाँचें` : `Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
+  for (const ec of eclipsesOfYear(year)) if (Number(ec.istDate.slice(5, 7)) - 1 === monthIdx) sky.push(hi ? `${dayMonHi(ec.istDate)} को ${eclipseHi(ec)}${ec.india ? ' (भारत में दिखेगा)' : ''}` : `${ec.name} on ${dayLabel(ec.istDate)}${ec.india ? ' (visible from India)' : ''}`);
+  const transits = (['Jupiter', 'Saturn'] as PlanetName[]).map(p => { const r = readPlanetTransit(p, moonIdx0, mid); return { planet: p, house: r.house, text: hi ? transitHi(p, r.house, r.tone) : r.text }; });
   let sadeSati = '';
   try {
     const ss = computeSadeSati(moonIdx0, mid, getSaturnSignIndex, birth);
-    sadeSati = ss.active ? `Sade Sati is running (${ss.phase}). Keep routines steady; Hanuman Chalisa on Saturdays is the traditional remedy.` : ss.dhaiya.active ? `Saturn’s Dhaiya (${ss.dhaiya.type}) is running — patience at home and in changes.` : '';
+    sadeSati = hi
+      ? (ss.active ? `साढ़े साती चल रही है (${SADE_PHASE_HI(ss.phase)})। दिनचर्या स्थिर रखें; शनिवार को हनुमान चालीसा पारंपरिक उपाय है।` : ss.dhaiya.active ? `शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है — घर और बदलावों में धैर्य रखें।` : '')
+      : (ss.active ? `Sade Sati is running (${ss.phase}). Keep routines steady; Hanuman Chalisa on Saturdays is the traditional remedy.` : ss.dhaiya.active ? `Saturn’s Dhaiya (${ss.dhaiya.type}) is running — patience at home and in changes.` : '');
   } catch { /* optional */ }
   return {
-    monthLabel: `${MONTH_FULL[monthIdx]} ${year}`, grade: m.grade, area: m.area,
-    period: [m.maha, m.antar, m.pratyantar].filter(Boolean).join('–'), lead: stripLabel(m.lead), reason: m.reason, sky, transits, sadeSati,
+    monthLabel: hi ? `${MONTH_HI[monthIdx]} ${year}` : `${MONTH_FULL[monthIdx]} ${year}`, grade: m.grade, area: hi ? (m.areaLocal ?? m.area) : m.area,
+    period: [m.maha, m.antar, m.pratyantar].filter(Boolean).map(x => (hi ? planetHi(x) : x)).join('–'), lead: stripLabel(m.lead), reason: m.reason, sky, transits, sadeSati,
   };
 }

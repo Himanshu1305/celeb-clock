@@ -210,6 +210,12 @@ const EN_TO_HI: Record<string, string> = {
   '/vedic-zodiac': '/rashifal-by-date-of-birth',
   '/vrat': '/hi/vrat',
   '/remedies': '/hi/upay',
+  // Dec 2026: the paid reports in Hindi.
+  '/kundli-report': '/hi/kundli-report',
+  '/kundli-match-report': '/hi/kundli-match-report',
+  '/year-ahead-report': '/hi/year-ahead-report',
+  '/gift-kundli-report': '/hi/gift-kundli-report',
+  '/kundali-match': '/hi/kundli-milan',
 };
 const HI_TO_EN: Record<string, string> = {
   ...Object.fromEntries(Object.entries(EN_TO_HI).map(([en, hi]) => [hi, en])),
@@ -228,6 +234,9 @@ export function equivalentPath(pathname: string, lang: UiLang, readDocument = fa
   }
   if (lang === 'hi' && EN_TO_HI[p]) return EN_TO_HI[p];
   if (lang === 'en' && HI_TO_EN[p]) return HI_TO_EN[p];
+  // A person's own report: /kundli-report/<slug> ↔ /hi/kundli-report/<slug>.
+  const rep = p.match(/^(\/hi)?\/kundli-report\/([a-z0-9]{6,40})$/);
+  if (rep) return lang === 'hi' ? `/hi/kundli-report/${rep[2]}` : `/kundli-report/${rep[2]}`;
   // The CURRENT page's declared translations (<link rel="alternate" hreflang>) — sade sati,
   // upay, vrat and festival pages. Only for the page being viewed (the language switch).
   if (readDocument && typeof document !== 'undefined') {

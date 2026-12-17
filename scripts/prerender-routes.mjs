@@ -432,6 +432,10 @@ export const STATIC_ROUTES = [
   '/kundli-match-report',
   '/year-ahead-report',
   '/gift-kundli-report',
+  '/hi/kundli-report',
+  '/hi/kundli-match-report',
+  '/hi/year-ahead-report',
+  '/hi/gift-kundli-report',
   '/kundali-match',
   // B18: Varshphal (Tajik annual chart) — English + Hindi tool pages.
   '/varshphal',
