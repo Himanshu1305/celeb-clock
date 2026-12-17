@@ -1,0 +1,91 @@
+# BornClock — Hindi Kundli & Report fixes (founder review, 17 Dec 2026)
+
+You are working in the BornClock repo (React/Vite/TS, Cloudflare Worker `functions/_worker.ts`, Supabase `jwrpqiypvystivtqyhro`, Gemini via `geminiFetch`). Fix every item below **in both Hindi and English** where the same problem exists. Do not add Amazon/affiliate links (that comes later). Work autonomously; don't wait for review between items.
+
+## Standing rules (must follow)
+- Tone: honest, not sugar-coated, never fear-selling. No death/lifespan words, no disease names, no "will happen" certainty. Remedies: free ones first; pujas/gems only as "if you wish".
+- Hindi must be **simple spoken Hindi** (शादी, पैसा, सेहत, समय, पेमेंट, गिफ़्ट…), no Sanskritised words, no idioms/folksy phrases. Keep standard astrology terms (लग्न, राशि, भाव, नक्षत्र, दशा, योग, गोचर, नवांश).
+- Never "scientifically validated"; "rigorously computed" is fine. No "best"/"No. 1".
+- Never `git add -A` — add explicit file lists. After any `npx vite build`, run `git checkout -- scripts/celebrity-meta.json`.
+- DDL goes into a NOTES file, never a direct migration.
+- Founder stays anonymous.
+- Commits end with:
+  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
+  `Claude-Session: https://claude.ai/code/session_01UtVBG41xA6dfjvpHtY5ftH`
+
+---
+
+## 1. Never show "Hindi reading failed" or empty placeholder boxes (highest priority)
+**Problem:** On `/hi/kundali/`, when the Hindi AI reading fails its check, the page shows "हिंदी में लिखित फल अभी जाँच में पास नहीं हुआ… English" and every section (करियर, रिश्ते, सेहत, धन, परिवार, अभी आपके लिए, दोष…, कुंडली की गहरी परतें) shows a useless placeholder ("…का फल लिखित फल के साथ आएगा"). Live test: about 1 in 6 new charts fell back to English; 2 more returned no reading at all when 6 were requested at once.
+
+**Fix:**
+1. `src/components/reading/VedicReading.tsx` (`VedicReadingHi`):
+   - Delete the `reading-hi-fallback` notice entirely.
+   - If the response is English (`langFallback`), render the English text of each section inside the Hindi page, with one small muted line at the top of the reading: "यह फल अभी अंग्रेज़ी में है।" — nothing about checks failing.
+   - Never render a section whose text is missing. Remove the placeholder sentences (`…का फल लिखित फल के साथ आएगा…`) and the bare-fallback cards. A section shows only when it has real text. The snapshot line built from facts may stay only if there is no reading at all (degraded), and then show one combined card, not 8 empty ones.
+2. `api/vedic-reading.ts` (`hindiReadingFor` / `withHindi`) and `src/lib/vedic/readingHindi.ts` (`checkHindiReading`):
+   - Log every failed attempt's problem list (`console.warn('[hi-reading]', …)`, no personal data) so failures can be seen in Worker logs.
+   - Find out **why** charts fail: write a script that runs the English reading + translator for 20 varied charts against production-like settings (or replay saved English readings with a fake translator built from real Gemini outputs if you can capture them), collect the problem reasons, and fix the checker where it is too strict. Likely suspects: the "no Latin letters" rule (allow common tokens: D1/D9/D10/D60, AM/PM, %, numbers), sign/house regex false positives (e.g. "से" phrases, house counted from Lagna lord, Navamsa/Dasamsa mentions), and year-set mismatch when the English writes "2027–28".
+   - Accuracy rules stay: planet→house/sign facts and years must still match; safety words still blocked.
+   - Raise attempts to 3 (third attempt gets all remaining problems listed), keep the idiom last-resort replacement.
+   - Investigate the "no reading returned" case under parallel load (rate limit / timeout?). Make the client retry once after 3 s and show a spinner text "फल तैयार हो रहा है…" instead of nothing.
+   - Pre-warm: right after the English reading is generated for a `lang=hi` request, start the Hindi translation without waiting for the user to scroll (it's already one request — just make sure the UI shows progress).
+3. Bump the Hindi cache key (`:hi4` → `:hi5`).
+4. **Target:** ≥ 19 of 20 test charts return a Hindi reading; 0 empty boxes on the page in any case. Report the before/after pass rate.
+
+## 2. Header line wording
+`src/pages/KundaliPage.tsx` (`readingNote`) and similar lines (`KundliReportPage.tsx` leads at ~lines 143/151/159):
+- "ज़िंदगी के हर हिस्से का फल — पुरानी परंपरा से सलाह, पक्का होने के दावे के बिना।" → "ज़िंदगी के हर हिस्से का फल — वैदिक ज्योतिष के नियमों पर आधारित।"
+- Across all Hindi report/page/remedy copy, replace "पुराना/पुरानी परंपरा/पुराना उपाय/परंपरा के हिसाब से" with "ज्योतिष में माना जाता है", "शास्त्रों में बताया गया उपाय", "ज्योतिष के हिसाब से" etc. (pick naturally per sentence). Don't make it sound uncertain or apologetic. English: replace "traditional guidance, never certainty"-style lines with "based on the rules of Vedic astrology".
+
+## 3. Explain every technical term where it appears (no separate glossary page)
+Simple Hindi + English explanations already exist in `src/lib/vedic/termDefinitions.ts` (≈230 terms incl. vimshottari, mahadasha, antardasha, pratyantardasha, lagna, rashi, nakshatra, pada, bhava, gochar, navamsa, dasamsa, yoga, sadeSati, manglik…) and the `TermTip` component.
+- Add a tap-to-open ⓘ explainer (TermTip, `lang` aware, works on touch) next to each technical term on: `/hi/kundali` and `/kundali` (e.g. the "चल रही दशा (विंशोत्तरी)" block in `kundaliService.ts` ~line 263 — make विंशोत्तरी, महादशा, अंतर्दशा tappable), the reading, Dasha deep dive, planet tables, and **all paid report pages** (`KundliReportPage.tsx` / `ReportView` — currently zero TermTips): chapter titles, table labels ("शनि अंतर्दशा (शुक्र महादशा में)"), योग names.
+- Use the first mention per section only (not every repeat).
+- Chapter 1 of the Kundli report gets a small "इन शब्दों का मतलब" / "Words used in this report" box: लग्न, राशि, नक्षत्र, भाव, दशा (महादशा → अंतर्दशा → प्रत्यंतर), योग — one simple line each, from `termDefinitions`.
+- Check every Hindi definition used reads as simple spoken Hindi (same rules as above); fix any that don't.
+
+## 4. इज़्ज़त → मान-सम्मान
+Replace "नाम-इज़्ज़त" / "इज़्ज़त" in career/status contexts with "मान-सम्मान" (e.g. "करियर और मान-सम्मान"). Keep इज़्ज़त only where it means "respect someone" in a remedy line ("बड़ों की इज़्ज़त करें" is fine — or use "आदर" if more natural).
+
+## 5. Chapters 7 (शादी और पार्टनरशिप) and 8 (घर और परिवार) are too thin — both languages
+`src/lib/vedic/kundliReport.ts` (en + `buildKundliReportHi`). Build real content from the chart (no AI, no templates that read the same for everyone):
+- **Ch 7:** 7th-house sign + what it says about the kind of partner/relationship style; 7th lord's house & strength and what that means; Venus (sign, house, dignity) and Jupiter's support; D9 (Navamsa) Lagna and Venus in 1–2 lines; Manglik status in one plain line (with cancellation if any); 2–3 strengths and 1–2 watch-outs for married life; for married users (marital status from the page) frame as relationship quality, not "when will I marry".
+- **Ch 8:** 4th house (home, mother, property, peace of mind) sign/lord/planets; Moon's condition (mind, mother); 9th (father, blessings) and 2nd (family values, speech) in a line each; property/vehicle indications; family strengths and one watch-out.
+- **Every timing table row** (in these and all chapters) gets a one-line plain meaning under/next to it, e.g. "इस दौर में घर या प्रॉपर्टी से जुड़े फ़ैसलों के लिए अच्छा समय" / "a good window for home or property decisions", derived from the lord's houses and the period grade. No bare dasha-name + date rows.
+- Respect tone rules (no "will marry on", no disease names).
+
+## 6. Chapter 9 wording
+Rewrite "वैदिक ज्योतिष यह आपकी चल रही दशा (शुक्र → शनि) से पढ़ता है, और इसके अंदर की छोटी उप-दशाओं को भी तौलता है।" → "यह साल आपकी चल रही दशा (शुक्र → शनि) और उसके अंदर के छोटे दौरों को देखकर बताया गया है।" Also fix "इसे उस समय का मुख्य मूड और एनर्जी समझें, कोई तय घटना नहीं" → "इसे उस समय का मुख्य असर समझें, कोई तय घटना नहीं।" Fix the English equivalents to be equally plain. Check `periodForecast.ts` (`whyHi`, notes) for similar stiff lines.
+
+## 7. Chapter 10 (month by month) is useless — both languages
+Currently every month reads like "शुक्र–शनि–राहु · घर और सुख · स्थिर" — same for 12 months.
+Reuse the Year-Ahead engine (`src/lib/vedic/yearReport.ts` — `buildMonthAhead`, month tone from Dasha grade + Sun/Mars gochar, eclipses, Mercury retrograde) to give each month:
+- a mood badge: अच्छा / ठीक / संभलकर (Good / Steady / Go carefully) — must vary when the underlying signals vary;
+- 1 line "क्यों" (why: the month's dasha + main transit in plain words);
+- 1 practical tip (do / avoid);
+- key dates in that month if any (ग्रहण, बुध वक्री).
+Then a short "सबसे अच्छे 2 महीने" and "संभलकर चलने वाले 2 महीने" summary at the top of the chapter, and a link to the full Year-Ahead report ("पूरे साल की डिटेल: सालाना रिपोर्ट →") — the Kundli report stays the shorter version. Add a unit test that the 12 months are not all identical for 5 sample charts.
+
+## 8. Chapter 14 (उपाय) wording + bring remedies into the report
+Replace the current text with warm, respectful wording, e.g.:
+"आपकी कुंडली के हिसाब से उपाय नीचे दिए गए हैं — मंत्र, दान और रोज़ की छोटी आदतें। आप अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपना सकते हैं।"
+- Remove "उपायों के लिए आपसे कभी पैसे नहीं लिए जाते", "पुराने", "कुछ भी करना ज़रूरी नहीं है", "हम कभी पूजा या रत्न नहीं बेचते" (and the English equivalents in the same chapter). Keep one gentle line for gems: "रत्न पहनने से पहले किसी अच्छे ज्योतिषी से पूरी कुंडली ज़रूर दिखाएँ।"
+- Show the person's actual top remedies inside the chapter (from the existing remedies engine for their findings: running Mahadasha lord, doshas, weak planets) — mantra, दान, day, simple habit — instead of only pointing to the free page. Keep the link to the free page for the full list.
+- Apply the same tone fix to the Matching report remedies chapter and the Year-Ahead remedies chapter, and to similar lines in `src/lib/vedic/remedies/*` hi/en copy where they sound defensive ("कभी ज़रूरी नहीं", "पैसे नहीं लिए जाते").
+
+## 9. Mobile layout and leftover English on the Hindi page
+- Founder's phone screenshot of `/hi/kundali/` showed the page **unstyled** (header, logo box, breadcrumb and buttons with no styling, text edge to edge). Reproduce at 390×844 (Chromium + WebKit) on `/hi/kundali/` and `/kundali/`, normal and slow-3G, with and without an old cached build/service worker. Find why styles didn't apply (CSS chunk failing to load, lazy chunk race, cache mismatch after deploy) and fix; also confirm normal side padding (`--pad`) on all cards and the reading section at 360px width.
+- Translate `src/components/KundaliTabs.tsx` buttons on Hindi pages: "Kundali" → "कुंडली", "Kundali Matching" → "कुंडली मिलान", "Ask your personal astrologer" → "अपने ज्योतिषी से पूछें" (pass `lang`).
+- Run a Latin-word survey (Playwright) on `/hi/kundali` with a real reading and on the Hindi report samples; anything user-visible in English (except proper nouns, place names, time-zone IDs, D9/D10) gets translated.
+
+---
+
+## Verification (do all of this yourself before reporting — the founder must not be the first tester)
+1. `npm run -s typecheck`, full `npx vitest run` green (update tests for changed wording; add tests for: no empty sections, month variety, chapter 7/8 content present per chart, TermTips render on report pages).
+2. `npx vite build` (then restore `scripts/celebrity-meta.json`), serve locally, Playwright at 390px and 1280px on `/hi/kundali` (with a real/mocked Hindi reading AND a forced English fallback), `/hi/kundli-report/` sample, `/kundli-report/` sample: screenshot each, check no placeholder text, no failure notice, side padding present, ⓘ explainers open on tap.
+3. Deploy (`git fetch; git rebase origin/main; git push origin HEAD:main`), wait for the GitHub Action, then on production:
+   - 20 varied charts via `/api/vedic-reading?...&lang=hi` → report how many returned Hindi (target ≥ 19/20).
+   - Open the Hindi report sample and confirm Chapter 7, 8 and 10 now have real content and Chapter 14 has the new wording.
+4. Sync develop: `git checkout -B develop-sync origin/develop && git merge --no-edit origin/main && git push origin HEAD:develop`.
+5. Report back crisply: what changed per item (1–9), the Hindi pass rate before/after, and anything not done with the reason.
