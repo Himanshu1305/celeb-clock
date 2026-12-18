@@ -18,6 +18,9 @@ import {
   READING_SECTION_KEYS,
   scanReadingForRedFlags,
   softenInvestWording,
+  softenCertaintyWording,
+  keepSentences,
+  scanForRedFlags,
 } from '../src/lib/vedic/readingPrompts.js';
 import { verifyReadingClaims, scoreReadingSpecificity } from '../src/lib/vedic/readingSpecificity.js';
 import { buildReadingBasis } from '../src/lib/vedic/readingBasis.js';
@@ -25,7 +28,7 @@ import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/
 import { selectReflectionQuestions } from '../src/lib/vedic/reflection.js';
 import { rephraseHarmfulPredictions } from '../src/lib/vedic/harmfulPredictions.js';
 import { normaliseMaritalStatus } from '../src/lib/vedic/chatNowContext.js';
-import { checkHindiReading, replaceIdioms, transliterateLatin, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
+import { checkHindiReading, replaceIdioms, splitHindiSentences, transliterateLatin, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
 
 const GEMINI_MODEL = 'gemini-flash-latest';
 
@@ -93,6 +96,7 @@ async function setCached(sb, cacheKey, chartData) {
 // throws — the caller degrades gracefully on any throw. Mirrors the longevity-
 // coach's safetySettings + block/empty handling.
 async function generateReading(systemPrompt, userPrompt) {
+  const t0 = Date.now();
   const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
@@ -114,6 +118,7 @@ async function generateReading(systemPrompt, userPrompt) {
       ],
     }));
   const data = await res.json();
+  console.warn('[reading-timing]', JSON.stringify({ step: 'english', ms: Date.now() - t0 }));
   if (data?.promptFeedback?.blockReason) throw new Error(`Gemini blocked: ${data.promptFeedback.blockReason}`);
   const candidate = data?.candidates?.[0];
   const text = (candidate?.content?.parts ?? []).map(p => p?.text).filter(Boolean).join('') || '';
@@ -127,12 +132,18 @@ async function generateReading(systemPrompt, userPrompt) {
   return parsed;
 }
 
-/** Dec 2026: translate a verified English reading to Hindi. Throws on any API problem. */
-async function translateReading(reading: Record<string, string>, extra = ''): Promise<Record<string, string>> {
+/** One translation call for a group of sections. Throws on any API problem. */
+async function translateChunk(reading: Record<string, string>, extra: string): Promise<Record<string, string>> {
+  const keys = Object.keys(reading);
+  const t0 = Date.now();
   const res = await geminiFetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, JSON.stringify({
     systemInstruction: { parts: [{ text: HINDI_TRANSLATE_SYSTEM }] },
     contents: [{ role: 'user', parts: [{ text: `Translate every value to Hindi.${extra}\n\n${JSON.stringify(reading)}` }] }],
-    generationConfig: { maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json', responseSchema: READING_RESPONSE_SCHEMA, thinkingConfig: { thinkingBudget: 0 } },
+    generationConfig: {
+      maxOutputTokens: 4096, temperature: 0.2, responseMimeType: 'application/json',
+      responseSchema: { type: 'object', properties: Object.fromEntries(keys.map(k => [k, { type: 'string' }])), required: keys },
+      thinkingConfig: { thinkingBudget: 0 },
+    },
     safetySettings: [
       { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
       { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
@@ -141,50 +152,87 @@ async function translateReading(reading: Record<string, string>, extra = ''): Pr
     ],
   }));
   const data = await res.json();
+  console.warn('[reading-timing]', JSON.stringify({ step: 'hindi', sections: keys.length, ms: Date.now() - t0 }));
   const text = (data?.candidates?.[0]?.content?.parts ?? []).map(p => p?.text).filter(Boolean).join('') || '';
   if (!text) throw new Error('empty translation');
-  const parsed = JSON.parse(text);
-  for (const k of READING_SECTION_KEYS) if (reading[k] && (typeof parsed[k] !== 'string' || !parsed[k].trim())) throw new Error(`translation missing ${k}`);
-  return parsed;
+  return JSON.parse(text);
 }
 
-/** Hindi reading for a verified English payload: translate and check up to 3 times; null if it never passes.
+/** Dec 2026: translate to Hindi, three sections per call, the calls in parallel (about 3x faster). */
+async function translateReading(reading: Record<string, string>, extra = ''): Promise<Record<string, string>> {
+  const keys = Object.keys(reading).filter(k => reading[k]);
+  const chunks: string[][] = [];
+  for (let i = 0; i < keys.length; i += 3) chunks.push(keys.slice(i, i + 3));
+  const done = await Promise.allSettled(chunks.map(c => translateChunk(Object.fromEntries(c.map(k => [k, reading[k]])), extra)));
+  const out: Record<string, string> = {};
+  for (const d of done) if (d.status === 'fulfilled') Object.assign(out, d.value);
+  if (!Object.keys(out).length) throw (done[0] as PromiseRejectedResult | undefined)?.reason ?? new Error('empty translation');
+  return out;
+}
+
+/** Most sections that may stay in English before the whole reading is shown in English. */
+const MAX_ENGLISH_SECTIONS = 3;
+
+/** Hindi reading for a verified English payload. Each section is checked on its own; only the
+ *  sections that fail are translated again (3 attempts). A section that never passes loses its
+ *  bad sentences, or as a last resort stays English (listed in `enSections`).
  *  `debug` (admin-only) collects each attempt's raw Hindi and the checker's problem list. */
 export async function hindiReadingFor(
   payload: { reading: Record<string, string> | null; facts: any },
   translate = translateReading,
   debug?: Array<{ attempt: number; problems: string[]; raw?: Record<string, string>; error?: string }>,
-): Promise<{ reading: Record<string, string>; checked: number } | null> {
-  if (!payload.reading) return null;
+): Promise<{ reading: Record<string, string>; checked: number; enSections: string[] } | null> {
+  const en = payload.reading;
+  if (!en) return null;
+  const check = (k: string, text: string) => checkHindiReading({ [k]: text } as any, { [k]: en[k] } as any, payload.facts);
+  const done: Record<string, string> = {};
+  const last: Record<string, string> = {};
+  const problemsOf: Record<string, string[]> = {};
+  let pending = READING_SECTION_KEYS.filter(k => en[k]) as string[];
+  let checked = 0;
   let extra = '';
-  let last: Record<string, string> | null = null;
-  const allProblems: string[] = [];
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 3 && pending.length; attempt++) {
     try {
-      const hi = transliterateLatin(await translate(payload.reading, extra));
-      const chk = checkHindiReading(hi as any, payload.reading as any, payload.facts);
-      if (debug) debug.push({ attempt, problems: chk.problems, raw: hi });
-      if (chk.ok) return { reading: hi, checked: chk.checked };
+      const hi = transliterateLatin(await translate(Object.fromEntries(pending.map(k => [k, en[k]])), extra));
+      const problems: string[] = [];
+      for (const k of pending) {
+        const text = typeof hi[k] === 'string' ? hi[k] : '';
+        const chk = check(k, text);
+        if (chk.ok) { done[k] = text; checked += chk.checked; continue; }
+        if (text) last[k] = text;
+        problems.push(...chk.problems);
+        problemsOf[k] = [...new Set([...(problemsOf[k] ?? []), ...chk.problems])];
+      }
+      pending = pending.filter(k => !(k in done));
+      if (debug) debug.push({ attempt, problems, raw: hi });
+      if (!pending.length) break;
       // No personal data: only the checker's problem list (planet/house/year/word kinds).
-      console.warn('[hi-reading]', JSON.stringify({ attempt, problems: chk.problems.slice(0, 10) }));
-      last = hi;
-      for (const pr of chk.problems) if (!allProblems.includes(pr)) allProblems.push(pr);
-      // The third attempt is told every problem seen so far.
-      extra = ` Fix these problems from the earlier attempts: ${(attempt >= 2 ? allProblems : chk.problems).slice(0, 12).join('; ')}.`;
+      console.warn('[hi-reading]', JSON.stringify({ attempt, problems: problems.slice(0, 10) }));
+      extra = ` Fix these problems from the earlier attempts: ${pending.flatMap(k => problemsOf[k] ?? []).slice(0, 12).join('; ')}.`;
     } catch (e: any) {
       console.warn('[hi-reading]', JSON.stringify({ attempt, error: String(e?.message || e).slice(0, 120) }));
       if (debug) debug.push({ attempt, problems: [], error: String(e?.message || e).slice(0, 200) });
     }
   }
-  // Last resort for wording only: swap any idiom left for its plain phrase, then re-check.
-  // Accuracy, year and safety checks still have to pass — otherwise English is shown.
-  if (last) {
-    const plain = replaceIdioms(last);
-    const chk = checkHindiReading(plain as any, payload.reading as any, payload.facts);
-    if (chk.ok) return { reading: plain, checked: chk.checked };
-    console.warn('[hi-reading]', JSON.stringify({ final: true, problems: chk.problems.slice(0, 10) }));
+  // Last resort per section: swap leftover idioms, then remove the sentences that fail on their own.
+  const enSections: string[] = [];
+  for (const k of pending) {
+    const plain = last[k] ? (replaceIdioms({ [k]: last[k] }) as Record<string, string>)[k] : '';
+    let chk = plain ? check(k, plain) : null;
+    let text = plain;
+    if (chk && !chk.ok) {
+      const sentences = splitHindiSentences(plain);
+      // A sentence is bad if it fails anything except "year lost" (which is about the whole section).
+      const kept = sentences.filter(s => check(k, s).problems.every(p => / lost in translation$/.test(p)));
+      if (kept.length >= 2 && kept.length >= sentences.length * 0.6) { text = kept.join(' '); chk = check(k, text); }
+    }
+    if (chk?.ok) { done[k] = text; checked += chk.checked; continue; }
+    console.warn('[hi-reading]', JSON.stringify({ final: true, problems: (chk?.problems ?? [`${k}: no translation`]).slice(0, 6) }));
+    enSections.push(k);
   }
-  return null;
+  if (!Object.keys(done).length || enSections.length > MAX_ENGLISH_SECTIONS) return null;
+  for (const k of enSections) done[k] = en[k];
+  return { reading: done, checked, enSections };
 }
 
 export interface ReadingResult {
@@ -208,29 +256,39 @@ export interface ReadingResult {
 }
 
 // Exposed for reuse/testing: given a chart-facts object, produce the full payload.
-// `generate` is injected so tests can supply a fake Gemini. Runs up to 2 attempts,
-// gating on safety (never ship flagged text), accuracy (never ship WRONG chart
-// facts — retry, then degrade), and specificity (retry; if still generic, ship but
-// flag — generic is safe, just low quality).
+// `generate` is injected so tests can supply a fake Gemini. Up to 3 attempts, gating on safety
+// (never ship flagged text), accuracy (never ship WRONG chart facts) and specificity (retry; if
+// still generic, ship but flag). Dec 2026 (round A2): a bad sentence no longer sinks the whole
+// reading — it is removed, and clean sections are kept across attempts.
 const MAX_ATTEMPTS = 3;
+/** Past this, stop retrying as soon as there is something safe and accurate to show. */
+const RETRY_BUDGET_MS = 18_000;
+/** A reading with at most this many sentences removed is good enough to show straight away. */
+const MAX_DROPPED = 3;
 
 export async function buildReadingPayload(facts, generate): Promise<ReadingResult> {
   const systemPrompt = buildReadingSystemPrompt();
   const baseUserPrompt = buildReadingUserPrompt(facts);
   const base = { facts, source: 'local', warnings: facts.warnings };
   const pack = (a: ReturnType<typeof verifyReadingClaims>) => ({ checked: a.checked, correct: a.correct, wrong: a.wrong.map(w => ({ section: w.section, claimed: w.claimed, actual: w.actual })) });
+  const started = Date.now();
 
   // The best safety-clean + accuracy-clean reading seen so far (may be low-specificity).
   let best: { reading: any; accuracy: ReturnType<typeof verifyReadingClaims>; specificity: ReturnType<typeof scoreReadingSpecificity> } | null = null;
+  // Per section, the cleaned version with the fewest sentences removed, across attempts.
+  const pool: Record<string, { text: string; dropped: number }> = {};
+  const poolReading = () => READING_SECTION_KEYS.every(k => pool[k]) ? Object.fromEntries(READING_SECTION_KEYS.map(k => [k, pool[k].text])) : null;
   let sawSafety = false, sawAccuracyWrong = false;
   let lastFlags: Record<string, string[]> = {};
   let lastAccuracy: ReturnType<typeof verifyReadingClaims> | null = null;
   let lastSpecificity: ReturnType<typeof scoreReadingSpecificity> | null = null;
   let needSafety = false, needSpecificity = false;
   let attempt = 0;
+  let userPrompt = baseUserPrompt;
 
   for (attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    let userPrompt = baseUserPrompt;
+    if (attempt > 1 && (best || poolReading()) && Date.now() - started > RETRY_BUDGET_MS) break;
+    userPrompt = baseUserPrompt;
     if (needSpecificity) userPrompt += STRONGER_REMINDER;
     if (needSafety) userPrompt += SAFETY_REMINDER;
 
@@ -240,46 +298,73 @@ export async function buildReadingPayload(facts, generate): Promise<ReadingResul
       // Audit K8 (founder decision): a death/accident/illness/certainty statement is
       // rephrased into caring, practical caution (same language, window kept) — not dropped.
       if (reading && typeof reading === 'object') {
-        for (const k of READING_SECTION_KEYS) if (typeof reading[k] === 'string') reading[k] = softenInvestWording(rephraseHarmfulPredictions(reading[k]).text);
+        reading = { ...reading };
+        for (const k of READING_SECTION_KEYS) if (typeof reading[k] === 'string') reading[k] = softenCertaintyWording(softenInvestWording(rephraseHarmfulPredictions(reading[k]).text));
       }
     } catch (e) {
-      if (best) break; // we already have something shippable
+      if (best || poolReading()) break; // we already have something shippable
+      if (attempt < MAX_ATTEMPTS && Date.now() - started < RETRY_BUDGET_MS && /non-JSON|empty text|missing section/.test(String(e?.message))) continue;
       return { ...base, reading: null, degraded: true, degradedReason: String(e?.message || e), attempts: attempt, prompt: { systemPrompt, userPrompt } };
     }
 
-    // Safety — never ship flagged language. Retry rather than immediately fail.
+    // Safety and accuracy, sentence by sentence.
     const flags = scanReadingForRedFlags(reading);
-    if (Object.keys(flags).length > 0) { sawSafety = true; needSafety = true; lastFlags = flags; continue; }
+    if (Object.keys(flags).length > 0) { sawSafety = true; needSafety = true; lastFlags = flags; console.warn('[reading-safety]', JSON.stringify({ attempt, flags })); }
+    const raw = verifyReadingClaims(reading, facts);
+    lastAccuracy = raw;
+    if (raw.wrong.length > 0) { sawAccuracyWrong = true; needSpecificity = true; console.warn('[reading-accuracy]', JSON.stringify({ attempt, wrong: raw.wrong.slice(0, 5).map(w => w.claimed) })); }
 
-    // Accuracy — never ship a WRONG placement. Retry.
-    const accuracy = verifyReadingClaims(reading, facts);
-    const specificity = scoreReadingSpecificity(reading, facts);
+    let dropped = 0, complete = true;
+    const cleaned: Record<string, string> = {};
+    for (const k of READING_SECTION_KEYS) {
+      const c = keepSentences(reading[k] || '', s => scanForRedFlags(s).length === 0 && verifyReadingClaims({ [k]: s }, facts).wrong.length === 0);
+      dropped += c.dropped;
+      cleaned[k] = c.text;
+      // A section left with almost nothing is not usable.
+      if (!c.text || (c.dropped > 0 && c.text.length < 60)) { complete = false; continue; }
+      if (!pool[k] || c.dropped < pool[k].dropped) pool[k] = c;
+    }
+    if (!complete || dropped > MAX_DROPPED) continue; // try again
+
+    const accuracy = verifyReadingClaims(cleaned, facts);
+    if (accuracy.wrong.length > 0) continue;
+    const specificity = scoreReadingSpecificity(cleaned, facts);
     lastAccuracy = accuracy; lastSpecificity = specificity;
-    if (accuracy.wrong.length > 0) { sawAccuracyWrong = true; needSpecificity = true; continue; }
-
-    // Safety-clean + accuracy-clean: this is shippable. Keep it as best.
-    best = { reading, accuracy, specificity };
+    best = { reading: cleaned, accuracy, specificity };
     if (specificity.overallPass) {
-      return { ...base, reading, degraded: false, attempts: attempt, model: GEMINI_MODEL, fieldsUsed: facts.fieldsUsed, accuracy: pack(accuracy), specificity: { failing: [] }, prompt: { systemPrompt, userPrompt } };
+      return { ...base, reading: cleaned, degraded: false, attempts: attempt, model: GEMINI_MODEL, fieldsUsed: facts.fieldsUsed, accuracy: pack(accuracy), specificity: { failing: [] }, prompt: { systemPrompt, userPrompt } };
     }
     needSpecificity = true; // shippable but generic — try once more for a full pass
   }
+  const attempts = Math.min(attempt, MAX_ATTEMPTS);
 
+  if (!best) {
+    const merged = poolReading();
+    if (merged) {
+      const accuracy = verifyReadingClaims(merged, facts);
+      if (accuracy.wrong.length === 0) best = { reading: merged, accuracy, specificity: scoreReadingSpecificity(merged, facts) };
+    }
+  }
   if (best) {
     // Safe + accurate, but never hit a full specificity pass → ship, but FLAG it.
-    return { ...base, reading: best.reading, degraded: false, lowSpecificity: !best.specificity.overallPass, attempts: attempt - 1, model: GEMINI_MODEL, fieldsUsed: facts.fieldsUsed, accuracy: pack(best.accuracy), specificity: { failing: best.specificity.failing }, prompt: { systemPrompt, userPrompt: baseUserPrompt } };
+    return { ...base, reading: best.reading, degraded: false, lowSpecificity: !best.specificity.overallPass, attempts, model: GEMINI_MODEL, fieldsUsed: facts.fieldsUsed, accuracy: pack(best.accuracy), specificity: { failing: best.specificity.failing }, prompt: { systemPrompt, userPrompt: baseUserPrompt } };
   }
   // Nothing shippable across all attempts → degrade to facts (never ship unsafe/wrong).
   const reason = sawAccuracyWrong && !sawSafety ? 'accuracy' : sawSafety ? 'safety' : 'unspecific';
   return {
-    ...base, reading: null, degraded: true, degradedReason: reason, attempts: attempt - 1,
+    ...base, reading: null, degraded: true, degradedReason: reason, attempts,
     redFlags: reason === 'safety' ? lastFlags : undefined,
     accuracy: lastAccuracy ? pack(lastAccuracy) : undefined, specificity: lastSpecificity ? { failing: lastSpecificity.failing } : undefined,
     prompt: { systemPrompt, userPrompt: baseUserPrompt },
   };
 }
 
-async function handler(request, env?) {
+/** How long a first request waits (from its start) for Hindi before answering in English. */
+const HINDI_BUDGET_MS = 32_000;
+const HINDI_MIN_WAIT_MS = 10_000;
+
+async function handler(request, env?, ctx?) {
+  const started = Date.now();
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
   const { searchParams } = new URL(request.url, 'http://localhost');
   const n = (k, def?) => { const v = searchParams.get(k); return (v === null || v === '') ? def : Number(v); };
@@ -334,14 +419,28 @@ async function handler(request, env?) {
       if (!wantHi || p.degraded || !p.reading) return json(out, 200, wantHi);
       const hiKey = `${cacheKey}:hi5`; // :hi5 = checker allows D-charts/AM-PM tokens, 3 attempts (Dec 2026)
       const cachedHi = debugOn ? null : await getCached(sb, hiKey);
-      if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, lang: 'hi' });
+      if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, enSections: cachedHi.enSections ?? [], lang: 'hi' });
       const dbg: Array<{ attempt: number; problems: string[]; raw?: Record<string, string>; error?: string }> = [];
-      const hi = await hindiReadingFor(p, translateReading, debugOn ? dbg : undefined).catch(() => null);
+      const work = hindiReadingFor(p, translateReading, debugOn ? dbg : undefined)
+        .then(async hi => { if (hi) await setCached(sb, hiKey, { reading: hi.reading, checked: hi.checked, enSections: hi.enSections }); return hi; })
+        .catch(() => null);
+      // The first request does not keep the person waiting: past the budget it answers in English,
+      // finishes Hindi in the background, and the page asks once more (wait=1).
+      let hi: Awaited<typeof work> | 'pending';
+      if (debugOn || searchParams.get('wait') === '1') hi = await work;
+      else {
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        hi = await Promise.race([work, new Promise<'pending'>(r => { timer = setTimeout(() => r('pending'), Math.max(HINDI_MIN_WAIT_MS, HINDI_BUDGET_MS - (Date.now() - started))); })]);
+        clearTimeout(timer);
+      }
+      if (hi === 'pending') {
+        ctx?.waitUntil?.(work);
+        return json({ ...out, lang: 'en', langFallback: true, hiPending: true }, 200, true);
+      }
       const dbgOut = debugOn ? { hiProblems: dbg.map(d => ({ attempt: d.attempt, problems: d.problems, error: d.error })), hiRaw: dbg.map(d => d.raw ?? null) } : {};
       // A failed Hindi attempt must not be frozen into the browser/edge cache for a day.
       if (!hi) return json({ ...out, ...dbgOut, lang: 'en', langFallback: true }, 200, true);
-      await setCached(sb, hiKey, { reading: hi.reading, checked: hi.checked });
-      return json({ ...out, ...dbgOut, reading: hi.reading, readingEn: p.reading, lang: 'hi' }, 200, debugOn);
+      return json({ ...out, ...dbgOut, reading: hi.reading, readingEn: p.reading, enSections: hi.enSections, lang: 'hi' }, 200, debugOn);
     };
     if (cached) return withHindi(cached, 'hit');
 

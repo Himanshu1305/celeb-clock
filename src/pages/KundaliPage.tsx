@@ -26,7 +26,7 @@ import { DashaDeepDive } from '@/components/vedic/DashaDeepDive';
 import { WhatsAhead } from '@/components/vedic/WhatsAhead';
 import { PeriodForecast } from '@/components/vedic/PeriodForecast';
 import { printHtmlViaIframe } from '@/lib/pdf/printHtml';
-import { fetchReading, type ReadingPayload } from '@/services/readingService';
+import { fetchReading, fetchHindiUpdate, type ReadingPayload } from '@/services/readingService';
 import { useAnalytics } from '@/hooks/useAnalytics';
 const VedicReading = lazy(() => import('@/components/reading/VedicReading').then(m => ({ default: m.VedicReading })));
 const PastPeriodReflection = lazy(() => import('@/components/reading/PastPeriodReflection').then(m => ({ default: m.PastPeriodReflection })));
@@ -328,6 +328,18 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, carried.full, isFull, profile, location.state]);
+
+  // Hindi still being written: ask once more after 10 s. If it does not come, stop saying it will.
+  useEffect(() => {
+    if (!reading?.hiPending || !reading.pollUrl) return;
+    let live = true;
+    const { pollUrl } = reading;
+    const t = setTimeout(async () => {
+      const update = await fetchHindiUpdate(pollUrl);
+      if (live) setReading(prev => update ?? (prev ? { ...prev, hiPending: false } : prev));
+    }, 10_000);
+    return () => { live = false; clearTimeout(t); };
+  }, [reading]);
 
   const changeMaritalStatus = async (v: MaritalStatusChoice) => {
     setMaritalStatus(v); msRef.current = v;

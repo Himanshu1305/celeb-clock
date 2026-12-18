@@ -20,18 +20,29 @@ export function geminiKey(): string | undefined {
   return geminiKeys()[0]?.key;
 }
 
-/** POST a generateContent body, trying each key in order; returns the first OK response. */
-export async function geminiFetch(url: string, body: string): Promise<Response> {
-  const keys = geminiKeys();
+/** Busy or briefly broken: worth another try on the same key after a short wait. */
+const RETRIABLE = new Set([429, 500, 502, 503, 504]);
+const BACKOFF_MS = [1000, 3000];
+
+/** POST a generateContent body: each key in turn; if they were only busy (429/5xx), wait and go round again. */
+export async function geminiFetch(url: string, body: string, backoff: number[] = BACKOFF_MS): Promise<Response> {
+  let keys = geminiKeys();
   if (!keys.length) throw new Error('GEMINI_API_KEY / NEW_GEMINI_API_KEY not configured');
   let lastErr: Error | null = null;
-  for (const { name, key } of keys) {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body });
-    if (res.ok) return res;
-    let detail = '';
-    try { detail = (await res.text()).replace(/\s+/g, ' ').slice(0, 300); } catch { /* ignore */ }
-    console.error(`[gemini] ${name} -> ${res.status} ${detail}`);
-    lastErr = new Error(`Gemini API error: ${res.status} [${name}] ${detail.slice(0, 200)}`);
+  for (let round = 0; keys.length; round++) {
+    const busy: NamedKey[] = [];
+    for (const k of keys) {
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': k.key }, body });
+      if (res.ok) return res;
+      let detail = '';
+      try { detail = (await res.text()).replace(/\s+/g, ' ').slice(0, 300); } catch { /* ignore */ }
+      console.error(`[gemini] ${k.name} -> ${res.status} ${detail}`);
+      lastErr = new Error(`Gemini API error: ${res.status} [${k.name}] ${detail.slice(0, 200)}`);
+      if (RETRIABLE.has(res.status)) busy.push(k);
+    }
+    if (round >= backoff.length) break;
+    keys = busy;
+    if (keys.length) await new Promise(r => setTimeout(r, backoff[round] + Math.floor(Math.random() * 400)));
   }
   throw lastErr!;
 }

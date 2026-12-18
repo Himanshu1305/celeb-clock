@@ -486,6 +486,9 @@ const worker = {
     }
 
 
+    // The reading finishes its Hindi translation after answering, so it needs ctx.waitUntil.
+    if (pathname === '/api/vedic-reading') return vedicReading(request, undefined, ctx);
+
     const handler = apiRoutes[pathname];
     if (!handler) {
       return new Response(JSON.stringify({ error: 'Not found' }), {

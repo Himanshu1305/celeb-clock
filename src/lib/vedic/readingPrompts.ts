@@ -416,6 +416,37 @@ export function softenInvestWording(text: string): string {
     .replace(/\binvest\b/gi, m => cap(m, 'put'));
 }
 
+/**
+ * Dec 2026 (round A2): one stray "will"/"must" used to throw the whole reading away after three
+ * retries (about 4 in 10 new charts got no reading). Rewrite those words deterministically; the
+ * scanner still runs afterwards, and anything it flags is removed sentence by sentence.
+ */
+export function softenCertaintyWording(text: string): string {
+  if (!text) return text;
+  return text
+    // Western sign name "Cancer" is not the disease: use the Vedic sign name.
+    .replace(/\b(in|of|your|the) Cancer\b/g, '$1 Karka')
+    .replace(/\bCancer(?= (?:sign|ascendant|rising|Moon|Lagna|Navamsa))/g, 'Karka')
+    // "will" the noun ("strong will", "will power").
+    .replace(/\bwill[ -]power\b/gi, 'willpower')
+    .replace(/\b(strong|free|own|iron|good|inner) will\b/gi, '$1 willpower')
+    .replace(/\bWill (you|this|it|there)\b/g, 'May $1')
+    .replace(/\bwill definitely\b/gi, 'may well')
+    .replace(/\bwill\b/g, 'may').replace(/\bWill\b/g, 'May')
+    .replace(/\ba must\b/gi, 'important')
+    .replace(/\bmust\b/g, 'should').replace(/\bMust\b/g, 'Should')
+    .replace(/\s*\bdefinitely\b/gi, '');
+}
+
+const sentencesOf = (t: string) => t.match(/[^.!?]+(?:\.(?=\d)[^.!?]*)*(?:[.!?]+["')\]]*|$)\s*/g) ?? [t];
+
+/** Remove every sentence that fails `ok`. Returns the kept text and how many were removed. */
+export function keepSentences(text: string, ok: (sentence: string) => boolean): { text: string; dropped: number } {
+  const all = sentencesOf(text);
+  const kept = all.filter(s => ok(s));
+  return { text: kept.join('').trim(), dropped: all.length - kept.length };
+}
+
 export function scanForRedFlags(text: string): string[] {
   if (!text) return [];
   return RED_FLAG_PATTERNS.filter(p => p.re.test(text)).map(p => p.label);

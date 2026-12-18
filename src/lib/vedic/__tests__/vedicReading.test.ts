@@ -172,3 +172,18 @@ describe('Reading — CONTENT SAFETY: red-flag phrases are caught and never show
     expect(payload.redFlags).toBeDefined();
   });
 });
+
+describe('Round A2: a stray certainty word or bad sentence does not empty the reading', () => {
+  it('rewrites "will"/"must" and ships', async () => {
+    const facts = await factsFor(REFERENCE);
+    const p = await buildReadingPayload(facts, async () => ({ ...CLEAN_READING, career: 'Your strong will helps. This phase will bring steady work, and you must pace yourself.' }));
+    expect(p.degraded).toBe(false);
+    expect(p.reading!.career).toBe('Your strong willpower helps. This phase may bring steady work, and you should pace yourself.');
+  });
+  it('removes only the unsafe sentence', async () => {
+    const facts = await factsFor(REFERENCE);
+    const p = await buildReadingPayload(facts, async () => ({ ...CLEAN_READING, money: `${CLEAN_READING.money} Buy gold this month.` }));
+    expect(p.degraded).toBe(false);
+    expect(p.reading!.money).toBe(CLEAN_READING.money);
+  });
+});
