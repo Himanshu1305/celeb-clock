@@ -46,6 +46,19 @@ const MOON_IN_HOUSE: Record<number, string> = {
   10: 'work, ambition and public life together', 11: 'friendship, shared goals and gains', 12: 'quiet devotion, travel and retreat',
 };
 
+/** One plain line under each year of the shared timeline. */
+function yearNote(a: string, b: string, gradeA: string, gradeB: string, both: boolean, hi: boolean): string {
+  if (both) return hi ? 'साथ के बड़े कदमों के लिए अच्छा साल — घर, बड़ी ख़रीद या परिवार की प्लानिंग।' : 'A good year for shared steps — a move, a big purchase or family plans.';
+  if (gradeA !== 'mild' && gradeB === 'mild') return hi ? `इस साल ${a} का समय ज़्यादा साथ दे रहा है — बड़े कामों में वे आगे रहें, ${b} आराम से साथ दें।` : `${a} has more support this year — let them lead the bigger tasks while ${b} takes an easier pace.`;
+  if (gradeB !== 'mild' && gradeA === 'mild') return hi ? `इस साल ${b} का समय ज़्यादा साथ दे रहा है — बड़े कामों में वे आगे रहें, ${a} आराम से साथ दें।` : `${b} has more support this year — let them lead the bigger tasks while ${a} takes an easier pace.`;
+  if (gradeA === 'mild' && gradeB === 'mild') return hi ? 'दोनों के लिए शांत साल — बचत करें, रूटीन ठीक रखें और अधूरे काम पूरे करें।' : 'A quieter year for both — save, keep routines steady and finish what is already started.';
+  return hi ? 'दोनों के लिए ठीक-ठाक साल — सोचकर, एक-एक कदम आगे बढ़ें।' : 'A steady year for both — move ahead one planned step at a time.';
+}
+
+/** What a partner looks for, from the element of their 7th house sign. */
+const NEED = ['encouragement, honesty and room to act', 'reliability and practical support', 'good conversation and a fair hearing', 'emotional closeness and reassurance'];
+const NEED_HI = ['हौसला, साफ़ बात और अपने ढंग से काम करने की छूट', 'भरोसा और रोज़ के कामों में साथ', 'खुलकर बातचीत और अपनी बात सुनी जाना', 'अपनापन और यह भरोसा कि आप साथ हैं'];
+
 interface PersonCtx { label: string; chart: BirthChartResult }
 
 function personRows(p: PersonCtx): { lagnaIdx: number; moonIdx: number; seventh: ReportRow[]; d9: ReportRow[]; seventhText: string; d9Text: string } {
@@ -97,7 +110,7 @@ export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartRes
   const strong = gm.kootas.filter(k => k.score >= k.max * 0.75).map(k => k.label);
   const work = gm.kootas.filter(k => k.score <= k.max * 0.25 && k.max >= 3).map(k => k.label);
   sections.push({
-    id: 'glance', title: 'Chapter 1 · Your match at a glance', free: true,
+    id: 'glance', title: 'Chapter 1 · Your match at a glance', free: true, terms: ['ashtakoota', 'koota'],
     teaser: `${gm.total} of 36 gunas — ${gm.compatibility}.`,
     paragraphs: [
       `${A.label} and ${B.label} score ${gm.total} of 36 gunas (${gm.compatibility}).${strong.length ? ` Strongest: ${strong.join(', ')}.` : ''}${work.length ? ` Areas to work on together: ${work.join(', ')}.` : ''}`,
@@ -131,7 +144,7 @@ export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartRes
   const bMoonInA = houseFrom(pa.lagnaIdx, pb.moonIdx), aMoonInB = houseFrom(pb.lagnaIdx, pa.moonIdx);
   const moonDist = houseFrom(pa.moonIdx, pb.moonIdx);
   sections.push({
-    id: 'cross', title: 'Chapter 5 · How your charts meet', free: false,
+    id: 'cross', title: 'Chapter 5 · How your charts meet', free: false, terms: ['bhakoot', 'bhava'],
     teaser: `${B.label}'s Moon falls in ${A.label}'s ${ord(bMoonInA)} house; ${A.label}'s in ${B.label}'s ${ord(aMoonInB)}.`,
     paragraphs: [
       `${B.label}'s Moon falls in ${A.label}'s ${ord(bMoonInA)} house — classically, ${B.label} brings ${MOON_IN_HOUSE[bMoonInA]}.`,
@@ -151,7 +164,8 @@ export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartRes
       id: 'timeline', title: `Chapter 6 · Your shared timeline, ${years[0]}–${years[years.length - 1]}`, free: false,
       teaser: both.length ? `${both.length} year${both.length > 1 ? 's' : ''} where both of you are well supported.` : 'Year by year, side by side.',
       paragraphs: ['Each partner’s running period and the life area it brings forward, year by year. Years marked as supportive for both are good for shared steps — a move, a big purchase, family plans.'],
-      rows: years.map((y, i) => ({ label: String(y), value: `${A.label}: ${ta[i].area} (${ta[i].antar ? `${ta[i].maha}–${ta[i].antar}` : ta[i].maha}) · ${B.label}: ${tb[i].area} (${tb[i].antar ? `${tb[i].maha}–${tb[i].antar}` : tb[i].maha})${both.includes(y) ? ' · supportive for both' : ''}` })),
+      rows: years.map((y, i) => ({ label: String(y), note: yearNote(A.label, B.label, ta[i].grade, tb[i].grade, both.includes(y), false), value: `${A.label}: ${ta[i].area} (${ta[i].antar ? `${ta[i].maha}–${ta[i].antar}` : ta[i].maha}) · ${B.label}: ${tb[i].area} (${tb[i].antar ? `${tb[i].maha}–${tb[i].antar}` : tb[i].maha})${both.includes(y) ? ' · supportive for both' : ''}` })),
+      terms: ['dasha'],
     });
   }
 
@@ -167,15 +181,24 @@ export function buildMatchReport(chartA: BirthChartResult, chartB: BirthChartRes
     nadi: 'Look after each other’s health routines; many families also do a simple Nadi remedy (free ones are on the Remedies page).',
   };
   const weak = [...gm.kootas].sort((x, y) => x.score / x.max - y.score / y.max).slice(0, 3);
+  const best = [...gm.kootas].sort((x, y) => y.score / y.max - x.score / x.max || y.max - x.max)[0];
+  const styles = rel(lagnaLordA, lagnaLordB);
   sections.push({
     id: 'together', title: 'Chapter 7 · Making it work together', free: false,
-    teaser: `Practical steps for your three lowest kootas (${weak.map(k => k.label).join(', ')}).`,
-    rows: weak.map(k => ({ label: `${k.label} (${k.score}/${k.max})`, value: TIPS[k.key] ?? 'Talk openly and give each other time.' })),
+    teaser: `Practical steps from both charts, starting with your three lowest kootas (${weak.map(k => k.label).join(', ')}).`,
+    terms: ['koota', 'bhava'],
+    rows: [
+      { label: `Your strength: ${best.label} (${best.score}/${best.max})`, value: 'This is where you already fit well. Lean on it when something else feels difficult.' },
+      ...weak.map(k => ({ label: `${k.label} (${k.score}/${k.max})`, value: TIPS[k.key] ?? 'Talk openly and give each other time.' })),
+      { label: `What ${A.label} looks for`, value: `From the 7th house (${SIGNS[(pa.lagnaIdx + 6) % 12]}): ${NEED[(pa.lagnaIdx + 6) % 4]}.` },
+      { label: `What ${B.label} looks for`, value: `From the 7th house (${SIGNS[(pb.lagnaIdx + 6) % 12]}): ${NEED[(pb.lagnaIdx + 6) % 4]}.` },
+      { label: 'Daily decisions', value: styles === 'natural rivals' ? 'You handle things differently. Divide the areas each of you decides, and ask before changing the other’s way.' : 'Your ways of doing things sit comfortably together. Still, agree once on money, family visits and chores.' },
+    ],
   });
 
   // 8 — Remedies: always free.
   sections.push({
-    id: 'remedies', title: 'Chapter 8 · Remedies', free: true,
+    id: 'remedies', title: 'Chapter 8 · Remedies', free: true, terms: ['nadi', 'gana', 'manglik'],
     teaser: 'Remedies stay free on the matching and Manglik pages.',
     paragraphs: ['Remedies for your match are listed on the free matching page — Manglik and Nadi remedies, simple ones first. Take up whichever suit your faith and routine. Before wearing any gemstone, have a good astrologer read both full charts.'],
   });
@@ -259,7 +282,7 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
   const work = gm.kootas.filter(k => k.score <= k.max * 0.25 && k.max >= 3).map(kHi);
   const compat = COMPAT_HI[gm.compatibility] ?? gm.compatibility;
   sections.push({
-    id: 'glance', title: 'अध्याय 1 · आपका मिलान एक नज़र में', free: true,
+    id: 'glance', title: 'अध्याय 1 · आपका मिलान एक नज़र में', free: true, terms: ['ashtakoota', 'koota'],
     teaser: `36 में से ${gm.total} गुण — ${compat}।`,
     paragraphs: [
       `${nA} और ${nB} के 36 में से ${gm.total} गुण मिलते हैं (${compat})।${strong.length ? ` सबसे मज़बूत: ${strong.join(', ')}।` : ''}${work.length ? ` साथ मिलकर जिन पर काम करना है: ${work.join(', ')}।` : ''}`,
@@ -292,7 +315,7 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
   const moonDist = houseFrom(pa.moonIdx, pb.moonIdx);
   const back = ((12 - moonDist + 2) % 12) || 12;
   sections.push({
-    id: 'cross', title: 'अध्याय 5 · आपकी कुंडलियाँ कैसे मिलती हैं', free: false,
+    id: 'cross', title: 'अध्याय 5 · आपकी कुंडलियाँ कैसे मिलती हैं', free: false, terms: ['bhakoot', 'bhava'],
     teaser: `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है; ${nA} का ${nB} के ${houseIn(aMoonInB)} में।`,
     paragraphs: [
       `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है — ज्योतिष के हिसाब से ${nB} लाते हैं: ${MOON_IN_HOUSE_HI[bMoonInA]}।`,
@@ -312,19 +335,28 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
       id: 'timeline', title: `अध्याय 6 · आपकी साझा समय-रेखा, ${years[0]}–${years[years.length - 1]}`, free: false,
       teaser: both.length ? `${both.length} साल जिनमें आप दोनों का समय अच्छा है।` : 'साल-दर-साल, साथ-साथ।',
       paragraphs: ['साल-दर-साल दोनों की चल रही दशा और वह ज़िंदगी के किस हिस्से पर असर डालती है। जिन सालों को दोनों के लिए अच्छा बताया गया है, वे साथ के बड़े कदमों के लिए सही हैं — घर बदलना, कोई बड़ी ख़रीद, परिवार की प्लानिंग।'],
-      rows: years.map((y, i) => ({ label: String(y), value: `${nA}: ${ta[i].areaLocal} (${chain(ta[i])}) · ${nB}: ${tb[i].areaLocal} (${chain(tb[i])})${both.includes(y) ? ' · दोनों के लिए अच्छा' : ''}` })),
+      rows: years.map((y, i) => ({ label: String(y), note: yearNote(nA, nB, ta[i].grade, tb[i].grade, both.includes(y), true), value: `${nA}: ${ta[i].areaLocal} (${chain(ta[i])}) · ${nB}: ${tb[i].areaLocal} (${chain(tb[i])})${both.includes(y) ? ' · दोनों के लिए अच्छा' : ''}` })),
+      terms: ['dasha'],
     });
   }
 
   const weak = [...gm.kootas].sort((x, y) => x.score / x.max - y.score / y.max).slice(0, 3);
+  const best = [...gm.kootas].sort((x, y) => y.score / y.max - x.score / x.max || y.max - x.max)[0];
   sections.push({
     id: 'together', title: 'अध्याय 7 · साथ मिलकर रिश्ते को मज़बूत बनाना', free: false,
-    teaser: `आपके तीन सबसे कम कूटों (${weak.map(kHi).join(', ')}) के लिए व्यावहारिक कदम।`,
-    rows: weak.map(k => ({ label: `${kHi(k)} (${k.score}/${k.max})`, value: TIPS_HI[k.key] ?? 'खुलकर बात करें और एक-दूसरे को समय दें।' })),
+    teaser: `दोनों कुंडलियों से आसान कदम, पहले आपके तीन सबसे कम कूट (${weak.map(kHi).join(', ')})।`,
+    terms: ['koota', 'bhava'],
+    rows: [
+      { label: `आपकी ताक़त: ${kHi(best)} (${best.score}/${best.max})`, value: 'इस बात में आप दोनों का मेल पहले से अच्छा है। कोई और बात मुश्किल लगे तो इसी का सहारा लें।' },
+      ...weak.map(k => ({ label: `${kHi(k)} (${k.score}/${k.max})`, value: TIPS_HI[k.key] ?? 'खुलकर बात करें और एक-दूसरे को समय दें।' })),
+      { label: `${nA} को साथी से क्या चाहिए`, value: `सातवें भाव (${signHi((pa.lagnaIdx + 6) % 12)}) के हिसाब से: ${NEED_HI[(pa.lagnaIdx + 6) % 4]}।` },
+      { label: `${nB} को साथी से क्या चाहिए`, value: `सातवें भाव (${signHi((pb.lagnaIdx + 6) % 12)}) के हिसाब से: ${NEED_HI[(pb.lagnaIdx + 6) % 4]}।` },
+      { label: 'रोज़ के फ़ैसले', value: r === 'natural rivals' ? 'आप दोनों के काम करने के तरीके अलग हैं। तय कर लें कि किस बात का फ़ैसला कौन लेगा, और दूसरे का तरीका बदलने से पहले पूछें।' : 'आप दोनों के तरीके आपस में आराम से चलते हैं। फिर भी पैसे, मायके-ससुराल और घर के कामों पर एक बार साथ बैठकर तय कर लें।' },
+    ],
   });
 
   sections.push({
-    id: 'remedies', title: 'अध्याय 8 · उपाय', free: true,
+    id: 'remedies', title: 'अध्याय 8 · उपाय', free: true, terms: ['nadi', 'gana', 'manglik'],
     teaser: 'उपाय मिलान और मांगलिक पेजों पर दिए गए हैं।',
     paragraphs: ['आपके मिलान के उपाय मुफ़्त मिलान पेज पर दिए गए हैं — मांगलिक और नाड़ी के उपाय, पहले आसान वाले। आप अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपना सकते हैं। रत्न पहनने से पहले किसी अच्छे ज्योतिषी से दोनों की पूरी कुंडली ज़रूर दिखाएँ।'],
   });
