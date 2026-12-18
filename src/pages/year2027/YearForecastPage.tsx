@@ -115,7 +115,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
         { label: 'Strongest months', value: r.lucky.months.join(', ') },
       ]
     : [
-        { label: t.moonSign, value: lang === 'en' ? `${rashi.sanskrit} (${rashi.english}), ruled by ${rashi.lord}` : `${rashi.hindi} (${rashi.english}), स्वामी ${rashi.lordHindi}` },
+        { label: t.moonSign, value: lang === 'en' ? `${rashi.sanskrit} (${rashi.english}), ruled by ${rashi.lord}` : `${rashi.hindi}, स्वामी ${rashi.lordHindi}` },
         { label: lang === 'en' ? 'Sade Sati / Dhaiya' : 'साढ़ेसाती / ढैया', value: r.saturn.status === 'sadeSati' ? (lang === 'en' ? 'Sade Sati in 2027' : '2027 में साढ़ेसाती') : r.saturn.status === 'dhaiya' ? (lang === 'en' ? 'Shani Dhaiya in 2027' : '2027 में शनि ढैया') : (lang === 'en' ? 'None in 2027' : '2027 में नहीं') },
         { label: lang === 'en' ? 'Best stretch' : 'सबसे अच्छा समय', value: r.best[0] ? range(r.best[0].from, r.best[0].to, L) : '—' },
         { label: lang === 'en' ? 'Needs most care' : 'सबसे ज़्यादा सावधानी', value: r.challenging[0] ? range(r.challenging[0].from, r.challenging[0].to, L) : '—' },
@@ -337,7 +337,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
                 <Card key={e.key}>
                   <h3 className="font-semibold text-brand-ink !mb-2">{e.name[lang]}</h3>
                   <KV rows={[
-                    ...(mantra ? [{ label: t.mantra, value: <><span lang="sa">{mantra.devanagari}</span><br /><em>{mantra.transliteration}</em> — {mantra.count[lang]}, {mantra.when[lang]}</> }] : []),
+                    ...(mantra ? [{ label: t.mantra, value: <><span lang="sa">{mantra.devanagari}</span>{lang === 'en' ? <><br /><em>{mantra.transliteration}</em></> : null} — {mantra.count[lang]}, {mantra.when[lang]}</> }] : []),
                     { label: t.fasting, value: e.free.fasting.text[lang] },
                     ...(e.daan[0] ? [{ label: t.daan, value: `${e.daan[0].what[lang]} — ${e.daan[0].toWhom[lang]}, ${e.daan[0].day[lang]}` }] : []),
                     ...(temple ? [{ label: t.temple, value: lang === 'hi' ? `${temple.name.hi} (${PLACE_HI[temple.town] ?? temple.town}, ${PLACE_HI[temple.state] ?? temple.state})` : `${temple.name[lang]} (${temple.town}, ${temple.state})` }] : []),
@@ -371,7 +371,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
         <p className="text-sm text-brand-muted !mt-4" data-testid="year2027-also">
           {t.also}: <Link to={`${hubPath}/`} className="underline">{western ? 'Horoscope 2027 (all signs)' : lang === 'hi' ? 'राशिफल 2027 (सभी राशियाँ)' : 'Rashifal 2027 (all rashis)'}</Link>
           {' · '}<Link to={western ? `/zodiac/${SIGN_SLUGS_2027[idx]}/` : lang === 'hi' ? `/hi/rashifal/${RASHI_SLUGS_HI_2027[idx]}/` : `/rashifal/${RASHI_SLUGS_2027[idx]}/today/`} className="underline">{western ? `${name} sign guide` : lang === 'hi' ? `आज का ${name} राशिफल` : `${name} rashifal today`}</Link>
-          {' · '}<Link to="/hindu-calendar-2027/" className="underline">{lang === 'hi' && !western ? 'हिंदू कैलेंडर 2027' : 'Hindu calendar 2027'}</Link>
+          {' · '}<Link to="/hindu-calendar-2027/" className="underline">{lang === 'hi' && !western ? 'हिंदू कैलेंडर 2027 (अंग्रेज़ी में)' : 'Hindu calendar 2027'}</Link>
           {' · '}<Link to="/numerology-2027/" className="underline">{lang === 'hi' && !western ? 'अंक ज्योतिष 2027' : 'Numerology 2027'}</Link>
           {!western && <>{' · '}<Link to={`${p2027.horoscope(idx)}/`} className="underline">{lang === 'hi' ? 'पश्चिमी होरोस्कोप 2027 (अंग्रेज़ी में)' : `${SIGN_EN[idx]} horoscope 2027 (Western)`}</Link></>}
         </p>

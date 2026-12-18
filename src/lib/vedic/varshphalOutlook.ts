@@ -138,7 +138,7 @@ export function buildOutlook(r: VarshphalResult, lang: Lang): Outlook {
       ? (relTone === 'supportive' ? 'रिश्तों में गर्माहट और आपसी समझ बढ़ाने के अच्छे अवसर; अविवाहित हों तो रिश्ते की बातचीत के लिए अनुकूल अवधियाँ नीचे हैं।' : relTone === 'mixed' ? 'रिश्ते स्थिर रह सकते हैं; खुली बातचीत और साथ बिताया समय सबसे ज़्यादा मदद करेगा।' : 'रिश्तों में ग़लतफ़हमी जल्दी हो सकती है — धैर्य रखें और बड़े फ़ैसले जल्दबाज़ी में न लें।')
       : (relTone === 'supportive' ? 'Good chances to deepen warmth and understanding; if you are single, the windows below suit relationship steps.' : relTone === 'mixed' ? 'Relationships can stay steady; open conversation and time together help most.' : 'Misunderstandings may come up more easily — be patient and avoid rushing big decisions.'),
     reason: hi
-      ? `सप्तम (साझेदारी) भाव का स्वामी ${P(l7)} ${st(l7)} है (${ord(houseOf(r, l7), lang)} भाव में); शुक्र ${st('Venus')} है। विवाह सहम ${ord(viv.house, lang)} भाव में है (स्वामी ${P(viv.lord)})।${ith7 === 'ithasala' ? ' लग्नेश और सप्तमेश में इत्थशाल है — साझेदारी के विषय आगे बढ़ते हैं।' : ''}`
+      ? `सप्तम (पार्टनरशिप) भाव का स्वामी ${P(l7)} ${st(l7)} है (${ord(houseOf(r, l7), lang)} भाव में); शुक्र ${st('Venus')} है। विवाह सहम ${ord(viv.house, lang)} भाव में है (स्वामी ${P(viv.lord)})।${ith7 === 'ithasala' ? ' लग्नेश और सप्तमेश में इत्थशाल है — पार्टनरशिप के विषय आगे बढ़ते हैं।' : ''}`
       : `Your 7th-house (partnership) lord ${P(l7)} is ${st(l7)} (in the ${ord(houseOf(r, l7), lang)} house); Venus is ${st('Venus')}. The Vivaha Saham (marriage point) falls in the ${ord(viv.house, lang)} house, ruled by ${P(viv.lord)}.${ith7 === 'ithasala' ? ' The Lagna lord and the 7th lord form an Ithasala — partnership matters tend to move forward.' : ''}`,
     todo: hi
       ? 'कोई भी कुंडली विवाह की तारीख़ नहीं बताती — नीचे दी गई अवधियाँ केवल अहम बातचीत, परिवारों के मिलने या प्रतिबद्धता के लिए अनुकूल समय-खिड़कियाँ हैं।'
@@ -201,7 +201,7 @@ export function buildOutlook(r: VarshphalResult, lang: Lang): Outlook {
     [ll, hi ? 'वर्ष लग्न का स्वामी' : 'lord of the year’s ascendant'],
     [r.muntha.lord, hi ? 'मुंथा का स्वामी' : 'Muntha lord'],
     [l10, hi ? 'करियर भाव का स्वामी' : 'career (10th) lord'],
-    [l7, hi ? 'साझेदारी भाव का स्वामी' : 'partnership (7th) lord'],
+    [l7, hi ? 'पार्टनरशिप भाव का स्वामी' : 'partnership (7th) lord'],
   ];
   const remedies: RemedyPick[] = [];
   for (const [p, role] of keys) {

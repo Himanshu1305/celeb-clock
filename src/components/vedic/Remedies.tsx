@@ -70,7 +70,7 @@ function MantraCard({ m, lang }: { m: Mantra; lang: Lang }) {
     <div data-testid="remedy-mantra" className="rounded-lg border border-border bg-background p-3">
       <div className="text-xs font-semibold text-foreground">{tx(m.name, lang)}</div>
       <p lang="sa" className="mt-1 text-base leading-relaxed text-foreground">{m.devanagari}</p>
-      <p className="text-sm italic text-muted-foreground">{m.transliteration}</p>
+      {lang === 'en' && <p className="text-sm italic text-muted-foreground">{m.transliteration}</p>}
       <p className="mt-1 text-xs text-muted-foreground"><strong className="text-foreground">{t('count', lang)}:</strong> {tx(m.count, lang)} · <strong className="text-foreground">{t('when', lang)}:</strong> {tx(m.when, lang)}</p>
       <Src s={m.source} lang={lang} />
     </div>

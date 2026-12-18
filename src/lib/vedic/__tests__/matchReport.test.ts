@@ -14,7 +14,8 @@ describe('Kundli Matching Report', () => {
     const ids = r.sections.map(s => s.id);
     expect(ids).toEqual(['glance', 'temperament', 'seventhA', 'seventhB', 'cross', 'timeline', 'together', 'remedies']);
     expect(r.sections.find(s => s.id === 'timeline')!.rows).toHaveLength(6);
-    expect(r.sections.find(s => s.id === 'together')!.rows).toHaveLength(3);
+    expect(r.sections.find(s => s.id === 'together')!.rows!.length).toBeGreaterThanOrEqual(5);
+    expect(r.sections.find(s => s.id === 'timeline')!.rows!.every(x => !!x.note)).toBe(true);
     const text = JSON.stringify(r);
     expect(text).not.toMatch(/undefined|NaN|\[object/);
     expect(text).not.toMatch(/\b(death|divorce|widow|accident|disease|danger|will fail|doomed)\b/i);

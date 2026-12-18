@@ -75,6 +75,7 @@ export function monthAheadHtml(ma: MonthAhead, name: string | undefined, unsubUr
       <p style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#B8862F;margin:0 0 6px;font-weight:700">Your month ahead · ${escapeHtml(ma.monthLabel)}</p>
       <h1 style="font-size:22px;margin:0 0 12px;color:#103A5C">${escapeHtml(name ? `${name}, ${GRADE_LINE[ma.grade].charAt(0).toLowerCase()}${GRADE_LINE[ma.grade].slice(1)}` : GRADE_LINE[ma.grade])}</h1>
       <p style="margin:0 0 12px">${escapeHtml(ma.lead.charAt(0).toUpperCase() + ma.lead.slice(1))}</p>
+      ${ma.card ? `<div style="background:#FBF6EA;border-radius:8px;padding:12px 14px;margin:0 0 14px"><p style="margin:0 0 6px"><strong>This month’s mood: ${escapeHtml(ma.card.moodLabel)}</strong></p><p style="margin:0 0 6px"><strong>Why:</strong> ${escapeHtml(ma.card.why)}</p><p style="margin:0"><strong>Tip:</strong> ${escapeHtml(ma.card.tip)}</p></div>` : ''}
       <p style="margin:0 0 16px;color:#4b5563;font-size:13px">Running period: <strong>${escapeHtml(ma.period)}</strong>. ${escapeHtml(ma.reason)}</p>
       <h2 style="font-size:16px;margin:16px 0 6px;color:#103A5C">Jupiter and Saturn for you this month</h2>
       <ul style="padding-left:18px;margin:0 0 12px">${ma.transits.map(t => li(t.text)).join('')}</ul>
@@ -187,6 +188,7 @@ function monthAheadHtmlHi(ma: MonthAhead, name: string | undefined, unsubUrl: st
       <p style="font-size:13px;color:#B8862F;margin:0 0 6px;font-weight:700">आपका आने वाला महीना · ${escapeHtml(ma.monthLabel)}</p>
       <h1 style="font-size:22px;margin:0 0 12px;color:#103A5C">${escapeHtml(name ? `${name}, यह ${GRADE_LINE_HI[ma.grade]} है` : GRADE_LINE_HI[ma.grade])}</h1>
       <p style="margin:0 0 12px">${escapeHtml(ma.lead)}</p>
+      ${ma.card ? `<div style="background:#FBF6EA;border-radius:8px;padding:12px 14px;margin:0 0 14px"><p style="margin:0 0 6px"><strong>इस महीने का मिज़ाज: ${escapeHtml(ma.card.moodLabel)}</strong></p><p style="margin:0 0 6px"><strong>क्यों:</strong> ${escapeHtml(ma.card.why)}</p><p style="margin:0"><strong>सलाह:</strong> ${escapeHtml(ma.card.tip)}</p></div>` : ''}
       <p style="margin:0 0 16px;color:#4b5563;font-size:14px">चल रही दशा: <strong>${escapeHtml(ma.period)}</strong>। ${escapeHtml(ma.reason)}</p>
       <h2 style="font-size:17px;margin:16px 0 6px;color:#103A5C">इस महीने आपके लिए गुरु और शनि</h2>
       <ul style="padding-left:18px;margin:0 0 12px">${ma.transits.map(t => li(t.text)).join('')}</ul>

@@ -166,7 +166,7 @@ export default function FestivalDatePage({ lang = 'en' }: { lang?: Lang }) {
         <H2 id="more">{en ? 'More festival dates in 2027' : '2027 के और त्योहार'}</H2>
         <LinkChips testId="festival2027-others" items={others} />
         <p className="text-sm text-brand-muted !mt-4">
-          <Link to="/hindu-calendar-2027/" className="underline">{en ? 'Hindu calendar 2027' : 'हिंदू कैलेंडर 2027'}</Link>
+          <Link to="/hindu-calendar-2027/" className="underline">{en ? 'Hindu calendar 2027' : 'हिंदू कैलेंडर 2027 (अंग्रेज़ी में)'}</Link>
           {' · '}<Link to="/festivals/2027/" className="underline">{en ? 'Full festival & vrat calendar 2027' : 'पूरा त्योहार व व्रत कैलेंडर 2027'}</Link>
           {' · '}<Link to="/ekadashi-2027/" className="underline">{en ? 'Ekadashi 2027' : 'एकादशी 2027'}</Link>
           {' · '}<Link to={en ? '/rashifal-2027/' : '/hi/rashifal-2027/'} className="underline">{en ? 'Rashifal 2027' : 'राशिफल 2027'}</Link>

@@ -1041,7 +1041,7 @@ export const VEDIC_TERMS: Record<string, TermDef> = {
     impact: 'The dedicated career-and-public-life chart.',
     why: 'The Dasamsa (tenth divisional chart) refines what the main chart shows about profession and status.',
     inline: 'the D10 divisional chart, read for career',
-    hi: 'करियर और सामाजिक प्रतिष्ठा का वर्ग।',
+    hi: 'करियर और सामाजिक पहचान का वर्ग।',
     aliases: ['D10', 'Dashamsha'], link: '/divisional-charts/d10-dasamsa/',
   },
   dwadashamsha: {
@@ -1141,7 +1141,7 @@ export const VEDIC_TERMS: Record<string, TermDef> = {
     term: 'Gaja Kesari Yoga', category: 'yoga', hiTerm: 'गजकेसरी योग',
     impact: 'Linked to wisdom, good name and the ability to overcome problems.',
     why: 'Forms when Jupiter is in a Kendra (1st, 4th, 7th or 10th) from the Moon.',
-    hi: 'जब गुरु चंद्रमा से केंद्र में हो — बुद्धि, प्रतिष्ठा और बाधाओं पर विजय।',
+    hi: 'जब गुरु चंद्रमा से केंद्र में हो — बुद्धि, पहचान और बाधाओं पर विजय।',
     link: '/yoga/gaja-kesari-yoga/',
   },
   budhaAditya: {

@@ -133,7 +133,7 @@ export const ADVANCED_TERMS: Record<string, TermDef> = {
     term: 'Varga (name letter group)', category: 'basics', hiTerm: 'वर्ग',
     impact: 'The letter family of your name syllable, used to check name harmony with a partner or business.',
     why: 'Devanagari letters fall into eight groups, each with a symbol: vowels Garuda, क-group Marjar (cat), च-group Simha (lion), ट-group Shwan (dog), त-group Sarpa (snake), प-group Mooshak (rat), य-र-ल-व Mriga (deer), श-ष-स-ह Mesha (ram).',
-    hi: 'वर्ग आपके नाम अक्षर का अक्षर-समूह है — नाम या साझेदारी के मेल देखने में प्रयोग होता है।',
+    hi: 'वर्ग आपके नाम अक्षर का अक्षर-समूह है — नाम या पार्टनरशिप के मेल देखने में प्रयोग होता है।',
     aliases: ['Varga', 'Akshar varga', 'name varga'],
   },
   prastarashtakavarga: {

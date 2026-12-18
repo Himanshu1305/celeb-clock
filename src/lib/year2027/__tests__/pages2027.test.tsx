@@ -101,7 +101,7 @@ describe('B14 — rendered pages', () => {
   it('Hindi rashifal 2027 page renders in Hindi (lang="hi") with its H1', () => {
     const { container } = renderAt('/hi/rashifal/mesha/2027', '/hi/rashifal/:sign/2027', <YearForecastPage system="vedic" lang="hi" />);
     expect(container.querySelector('section[lang="hi"]')).toBeTruthy();
-    expect(container.querySelector('[data-testid="year2027-h1"]')?.textContent).toBe('मेष राशिफल 2027 — वार्षिक भविष्यफल');
+    expect(container.querySelector('[data-testid="year2027-h1"]')?.textContent).toBe('मेष राशिफल 2027 — पूरे साल का हाल');
     expect(container.querySelector('[data-testid="year2027-lang-switch"]')?.getAttribute('href')).toMatch(/^\/rashifal\/mesh\/2027/);
     expect(container.querySelectorAll('[data-testid="year2027-months"] h3')).toHaveLength(12);
   });

@@ -76,7 +76,7 @@ export default function RashifalPage() {
       )}
       breadcrumb={{ trail: [{ label: 'राशिफल', to: '/hi/rashifal/' }], current: meta.hindi }}
       h1={<DailyH1 entry={entry} fallback={`${meta.hindi} राशिफल`} />}
-      lead={<>स्वामी ग्रह: {meta.lordHindi} · {meta.english} · <DailyDate entry={entry} /></>}
+      lead={<>स्वामी ग्रह: {meta.lordHindi} · <DailyDate entry={entry} /></>}
     >
       <section className="section">
         <div className="container mx-auto px-4 py-6 max-w-3xl" lang="hi">
