@@ -175,7 +175,7 @@ export const HOUSE_AREA: Record<number, { area: string; areaHi: string; tips: Re
     favourable: 'This is a good window to out-work competition and fix habits.',
     mixed: 'Keep routines tidy and deal with small health niggles early.',
     challenging: 'Keep work pressure in check, avoid clashes with rivals and don’t skip rest.' } },
-  7: { area: 'partnership, marriage and deals with others', areaHi: 'साझेदारी व विवाह', tips: {
+  7: { area: 'partnership, marriage and deals with others', areaHi: 'पार्टनरशिप व शादी', tips: {
     favourable: 'A good time for partnerships and agreements — meet people halfway.',
     mixed: 'Handle one-to-one relationships and agreements consciously.',
     challenging: 'Be patient with your partner and read agreements carefully before you sign.' } },
@@ -183,11 +183,11 @@ export const HOUSE_AREA: Record<number, { area: string; areaHi: string; tips: Re
     favourable: 'Use the time for research and quiet, behind-the-scenes work.',
     mixed: 'Expect shifts — go slow on joint finances and big risks.',
     challenging: 'Avoid big risks and new joint financial commitments; keep plans flexible.' } },
-  9: { area: 'fortune, higher learning, travel and belief', areaHi: 'भाग्य, उच्च शिक्षा व यात्रा', tips: {
+  9: { area: 'fortune, higher learning, travel and belief', areaHi: 'भाग्य, आगे की पढ़ाई व यात्रा', tips: {
     favourable: 'Say yes to learning, mentors and well-planned journeys.',
     mixed: 'Learning and travel go better with a clear plan.',
     challenging: 'Don’t lean on luck — plan journeys carefully and listen to good advice.' } },
-  10: { area: 'career, status and reputation', areaHi: 'करियर, पद व प्रतिष्ठा', tips: {
+  10: { area: 'career, status and reputation', areaHi: 'करियर, पद व पहचान', tips: {
     favourable: 'Put your best work where it will be seen.',
     mixed: 'Stay steady at work and let results speak rather than pushing for credit.',
     challenging: 'Stay professional under pressure and avoid clashes with seniors.' } },

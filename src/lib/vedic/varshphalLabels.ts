@@ -18,7 +18,7 @@ export const HOUSE_THEME: Record<Lang, string[]> = {
     'career, status and responsibility', 'income, gains, friends and goals met', 'expenses, rest, foreign links and letting go'],
   hi: ['', 'स्वयं, ऊर्जा और आत्मविश्वास', 'बचत, परिवार और वाणी', 'साहस, पहल, भाई-बहन और छोटी यात्राएँ',
     'घर, संपत्ति, माता और मन की शांति', 'पढ़ाई, संतान, रचनात्मकता और प्रेम', 'रोज़ का काम, प्रतियोगिता, ऋण और सेहत की आदतें',
-    'साझेदारी, विवाह और ग्राहक', 'अचानक बदलाव, शोध, साझा धन और बीमा', 'भाग्य, गुरु, पिता, उच्च शिक्षा और लंबी यात्राएँ',
+    'पार्टनरशिप, शादी और ग्राहक', 'अचानक बदलाव, शोध, साझा धन और बीमा', 'भाग्य, गुरु, पिता, आगे की पढ़ाई और लंबी यात्राएँ',
     'करियर, पद और ज़िम्मेदारी', 'आय, लाभ, मित्र और लक्ष्य-पूर्ति', 'खर्च, विश्राम, विदेश संबंध और छोड़ना'],
 };
 
@@ -38,10 +38,10 @@ export const toneLabel = (t: Tone, lang: Lang) => T[lang].tone[t];
 export const SAHAM_LABEL: Record<string, Record<Lang, { name: string; area: string }>> = {
   punya: { en: { name: 'Punya Saham', area: 'merit, good fortune and blessings' }, hi: { name: 'पुण्य सहम', area: 'पुण्य, सौभाग्य और आशीर्वाद' } },
   vidya: { en: { name: 'Vidya Saham', area: 'learning, exams and knowledge' }, hi: { name: 'विद्या सहम', area: 'पढ़ाई, परीक्षा और ज्ञान' } },
-  yasha: { en: { name: 'Yasha Saham', area: 'reputation and recognition' }, hi: { name: 'यश सहम', area: 'प्रतिष्ठा और पहचान' } },
+  yasha: { en: { name: 'Yasha Saham', area: 'reputation and recognition' }, hi: { name: 'यश सहम', area: 'मान-सम्मान और पहचान' } },
   mitra: { en: { name: 'Mitra Saham', area: 'friends, allies and support' }, hi: { name: 'मित्र सहम', area: 'मित्र, सहयोगी और समर्थन' } },
-  mahatmya: { en: { name: 'Mahatmya Saham', area: 'standing, dignity and influence' }, hi: { name: 'माहात्म्य सहम', area: 'प्रतिष्ठा, गरिमा और प्रभाव' } },
-  vivaha: { en: { name: 'Vivaha Saham', area: 'marriage and committed partnership' }, hi: { name: 'विवाह सहम', area: 'विवाह और प्रतिबद्ध साझेदारी' } },
+  mahatmya: { en: { name: 'Mahatmya Saham', area: 'standing, dignity and influence' }, hi: { name: 'माहात्म्य सहम', area: 'पहचान, गरिमा और प्रभाव' } },
+  vivaha: { en: { name: 'Vivaha Saham', area: 'marriage and committed partnership' }, hi: { name: 'विवाह सहम', area: 'शादी और प्रतिबद्ध पार्टनरशिप' } },
   karyasiddhi: { en: { name: 'Karya-siddhi Saham', area: 'success in work and plans completed' }, hi: { name: 'कार्य-सिद्धि सहम', area: 'काम में सफलता और योजनाओं की पूर्ति' } },
 };
 export const ROLE_LABEL: Record<string, Record<Lang, string>> = {
