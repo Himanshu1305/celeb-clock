@@ -129,3 +129,19 @@ Tests can't judge wording, so read it yourself: generate the Hindi and English K
 4. Sync develop: `git checkout -B develop-sync origin/develop && git merge --no-edit origin/main && git push origin HEAD:develop`.
 5. Remove nothing from the admin debug option, but double-check it returns nothing extra without the correct header (test with a wrong header).
 6. Report back crisply: what changed per item (1–9), the Hindi pass rate before/after, and anything not done with the reason.
+
+---
+
+## 12. Round A2 — production results after Round A (measured 18 Dec, do this FIRST in the next run)
+20 new charts on production, sent 3 at a time:
+- **7 of 20 got NO reading at all** (`degraded: true`, empty reading). Re-sent one at a time, the same charts returned a reading → the AI reading breaks under small concurrent load (Gemini rate limit/timeout, or the 3 Hindi attempts pushing the request past the Worker's time limit). A WhatsApp share bringing 10 visitors at once would show many of them no reading.
+- **Hindi: only 7 of 13 readings came back in Hindi** (rest fell back to English) — worse than before Round A (~4 of 6).
+
+Fix:
+1. Find the cause with the admin debug header and `npx wrangler tail` while sending 10 charts at once. Check Gemini 429/503 responses, Worker CPU/wall-time limits, and total request time with 3 Hindi attempts.
+2. Never return an empty reading: retry Gemini with backoff (e.g. 1 s, 3 s) on 429/5xx; if Hindi attempts would exceed the time budget, return the English reading immediately and finish the Hindi translation in the background (`ctx.waitUntil`) into the `:hi5` cache, so the next load is Hindi. The page should poll once after ~10 s for the Hindi version.
+3. Cache the English reading as soon as it's verified, so Hindi retries never regenerate it.
+4. Raise the Hindi pass rate: log and group the checker problems across 20 charts, fix the top causes (prompt and checker), and show the before/after numbers.
+5. Target, measured on production with 20 new charts sent 5 at a time: 0 empty readings, ≥ 18/20 Hindi.
+
+Small fix: Chapter 8 says "चौथे और नौवें भाव के स्वामियों (मंगल)" when both houses have the same lord — say "चौथे और नौवें भाव के स्वामी मंगल" in that case (EN too).
