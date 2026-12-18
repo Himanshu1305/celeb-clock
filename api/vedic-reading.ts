@@ -277,7 +277,13 @@ export async function buildReadingPayload(facts, generate): Promise<ReadingResul
   let best: { reading: any; accuracy: ReturnType<typeof verifyReadingClaims>; specificity: ReturnType<typeof scoreReadingSpecificity> } | null = null;
   // Per section, the cleaned version with the fewest sentences removed, across attempts.
   const pool: Record<string, { text: string; dropped: number }> = {};
-  const poolReading = () => READING_SECTION_KEYS.every(k => pool[k]) ? Object.fromEntries(READING_SECTION_KEYS.map(k => [k, pool[k].text])) : null;
+  // Only counts as shippable if the stitched text passes the same accuracy check the final step uses;
+  // otherwise we would stop retrying and then throw it away.
+  const poolReading = () => {
+    if (!READING_SECTION_KEYS.every(k => pool[k])) return null;
+    const merged = Object.fromEntries(READING_SECTION_KEYS.map(k => [k, pool[k].text]));
+    return verifyReadingClaims(merged, facts).wrong.length === 0 ? merged : null;
+  };
   let sawSafety = false, sawAccuracyWrong = false;
   let lastFlags: Record<string, string[]> = {};
   let lastAccuracy: ReturnType<typeof verifyReadingClaims> | null = null;
@@ -340,10 +346,7 @@ export async function buildReadingPayload(facts, generate): Promise<ReadingResul
 
   if (!best) {
     const merged = poolReading();
-    if (merged) {
-      const accuracy = verifyReadingClaims(merged, facts);
-      if (accuracy.wrong.length === 0) best = { reading: merged, accuracy, specificity: scoreReadingSpecificity(merged, facts) };
-    }
+    if (merged) best = { reading: merged, accuracy: verifyReadingClaims(merged, facts), specificity: scoreReadingSpecificity(merged, facts) };
   }
   if (best) {
     // Safe + accurate, but never hit a full specificity pass → ship, but FLAG it.
