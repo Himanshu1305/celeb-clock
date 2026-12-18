@@ -113,7 +113,7 @@ export default function HindiPanchangPage() {
             <h2 className="font-semibold text-foreground">यह पंचांग कैसे बनता है</h2>
             <p>पंचांग ("पाँच अंग") किसी दिन की तिथि, नक्षत्र, योग, करण और वार बताता है। ये पाँचों अंग स्थानीय सूर्योदय के समय पढ़े जाते हैं, और निरयण (लाहिड़ी अयनांश) सूर्य-चंद्र से गणना होते हैं — वही इंजन जो आपकी कुंडली के पीछे है।</p>
             <p>सूर्योदय-सूर्यास्त {cityName} के अक्षांश-देशांतर के लिए सूर्य की वास्तविक स्थिति से निकाले गए हैं। राहु काल, गुलिक और यमगण्ड दिन के आठ बराबर भागों में से एक-एक भाग हैं; अभिजित, दुर्मुहूर्त और ब्रह्म मुहूर्त दिन या रात के पंद्रहवें भाग हैं; अमृत काल और वर्ज्यम् दिन के नक्षत्र के तय हिस्से हैं। समय निकटतम मिनट तक गोल किए गए हैं।</p>
-            <p><Link to={ctl.linkTo('panchang')} className="underline" data-testid="hi-panchang-english-link">View in English ({place.name}) →</Link> · <Link to="/glossary/" className="underline">शब्दकोश (Glossary) →</Link></p>
+            <p><Link to={ctl.linkTo('panchang')} className="underline" data-testid="hi-panchang-english-link">अंग्रेज़ी में देखें ({place.name}) →</Link> · <Link to="/glossary/" className="underline">शब्दकोश (अंग्रेज़ी में) →</Link></p>
           </div>
 
           <div className="bg-primary/10 border border-primary/20 rounded-xl p-6 text-center">

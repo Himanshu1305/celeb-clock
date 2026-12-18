@@ -25,8 +25,8 @@ export const HI_RASHIFAL_FAQ: FaqItem[] = [
 
 const LINKS_HI: GuideLink[] = [
   { to: '/hi/rashifal-2027/', label: 'राशिफल 2027', note: 'सभी 12 राशियों का वार्षिक राशिफल।' },
-  { to: '/rashifal-2027/', label: 'Rashifal 2027 (English)', note: 'The year ahead for every Moon sign.' },
-  { to: '/horoscope-2027/', label: 'Horoscope 2027', note: 'Your 2027 yearly horoscope.' },
+  { to: '/rashifal-2027/', label: 'राशिफल 2027 (अंग्रेज़ी में)', note: 'हर चंद्र राशि का पूरा साल।' },
+  { to: '/horoscope-2027/', label: 'होरोस्कोप 2027 (अंग्रेज़ी में)', note: 'सूर्य राशि से 2027 का साल।' },
   { to: '/hi/kundli-milan/', label: 'कुंडली मिलान (36 गुण)', note: 'जन्म विवरण से अष्टकूट मिलान।' },
   { to: '/hi/naam-se-kundli-milan/', label: 'नाम से कुंडली मिलान', note: 'जन्म समय न हो तो अनुमान।' },
   { to: '/hi/panchang/', label: 'आज का पंचांग', note: 'तिथि, नक्षत्र, राहु काल।' },
