@@ -38,14 +38,14 @@ export const HI_MILAN_EXTRA_FAQ: FaqItem[] = [
 
 const LINKS: GuideLink[] = [
   { to: '/hi/naam-se-kundli-milan/', label: 'नाम से कुंडली मिलान', note: 'जन्म समय न हो तो एक अनुमान।' },
-  { to: '/kundali-match/', label: 'Kundli Matching (English)', note: 'Porutham and marriage-timing windows too.' },
+  { to: '/kundali-match/', label: 'कुंडली मिलान (अंग्रेज़ी में)', note: 'पोरुथम और शादी का अच्छा समय भी।' },
   { to: '/hi/rashifal/', label: 'आज का राशिफल', note: 'सभी 12 राशियों का दैनिक राशिफल।' },
   { to: '/hi/upay/', label: 'उपाय', note: 'नाड़ी, भकूट, मांगलिक — सरल उपाय।' },
-  { to: '/manglik/', label: 'Manglik Dosh Check', note: 'मंगल की स्थिति लग्न और चंद्र से।' },
+  { to: '/manglik/', label: 'मांगलिक दोष जाँच (अंग्रेज़ी में)', note: 'मंगल की स्थिति लग्न और चंद्र से।' },
   { to: '/kundali/', label: 'मुफ़्त कुंडली (Free Kundli)', note: 'अपनी पूरी जन्म कुंडली।' },
   { to: '/hi/rashifal-2027/', label: 'राशिफल 2027', note: 'सभी 12 राशियों का वार्षिक राशिफल।' },
-  { to: '/rashifal-2027/', label: 'Rashifal 2027 (English)', note: 'The year ahead for every Moon sign.' },
-  { to: '/horoscope-2027/', label: 'Horoscope 2027', note: 'Your 2027 yearly horoscope.' },
+  { to: '/rashifal-2027/', label: 'राशिफल 2027 (अंग्रेज़ी में)', note: 'हर चंद्र राशि का पूरा साल।' },
+  { to: '/horoscope-2027/', label: 'होरोस्कोप 2027 (अंग्रेज़ी में)', note: 'सूर्य राशि से 2027 का साल।' },
 ];
 
 export function HiKundliMilanGuide({ baseFaq }: { baseFaq: FaqItem[] }) {

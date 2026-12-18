@@ -88,7 +88,7 @@ function PersonForm({ who, name, setName, dob, setDob, time, setTime, city, setC
         <input data-testid={`hkm-time-${who}`} type="time" value={time} onChange={e => { setTime(e.target.value); reset(); }}
                className="w-full px-3 py-2 border border-border rounded-lg bg-background text-foreground" />
       </label>
-      <CityPicker testid={`hkm-city-${who}`} value={city} dob={dob} time={time} placeholder="जन्म स्थान (जैसे दिल्ली)" ariaLabel={`${title} — जन्म स्थान`} onPick={c => { setCity(c); reset(); }} />
+      <CityPicker lang="hi" testid={`hkm-city-${who}`} value={city} dob={dob} time={time} placeholder="जन्म स्थान (जैसे दिल्ली)" ariaLabel={`${title} — जन्म स्थान`} onPick={c => { setCity(c); reset(); }} />
     </div>
   );
 }

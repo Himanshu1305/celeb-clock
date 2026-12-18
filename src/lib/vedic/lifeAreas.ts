@@ -95,7 +95,7 @@ export function buildLifeAreas(chart: BirthChartResult, lang: ReportLang = 'en')
     out.push({
       key: 'wealth', label: 'Wealth & finances', grade: a.grade,
       lead: `Vedic astrology reads ${gradeWord(a.grade)} indication for wealth-building in your chart.`,
-      reason: `Your 2nd house of accumulated wealth (lord ${houseLord(chart, 2)}) and 11th house of gains (lord ${houseLord(chart, 11)}) carry ${a.grade} support${a.benefics.length ? `, helped by ${a.benefics.join(' and ')}` : ''}${a.malefics.length ? `; ${a.malefics.join(' and ')} ask for discipline` : ''}.`,
+      reason: `Your 2nd house of accumulated wealth (lord ${houseLord(chart, 2)}) and 11th house of gains (lord ${houseLord(chart, 11)}) carry ${a.grade} support${a.benefics.length ? `, helped by ${a.benefics.join(' and ')}` : ''}${a.malefics.length ? `; ${a.malefics.join(' and ')} ${a.malefics.length > 1 ? 'ask' : 'asks'} for discipline` : ''}.`,
       meaning: a.grade === 'strong'
         ? 'The tradition reads this as a natural capacity to earn and hold wealth — the work is to channel it with a plan, not to chase it.'
         : a.grade === 'moderate'

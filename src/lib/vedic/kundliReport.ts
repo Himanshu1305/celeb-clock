@@ -207,7 +207,7 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
   // 12 — Periods to be careful.
   sections.push({
     id: 'careful', title: 'Chapter 12 · Periods to be careful', free: false,
-    teaser: careful.length ? `${careful.length} period${careful.length > 1 ? 's' : ''} in the next ten years need extra care — with dates and what to do.` : 'No testing period stands out in the next ten years; the chapter explains what to watch anyway.',
+    teaser: careful.length ? `${careful.length} period${careful.length > 1 ? 's' : ''} in the next ten years ${careful.length > 1 ? 'need' : 'needs'} extra care — with dates and what to do.` : 'No testing period stands out in the next ten years; the chapter explains what to watch anyway.',
     paragraphs: careful.length
       ? ['These are the stretches your Dasha marks as testing — ruled mainly by your 6th, 8th or 12th house. They are said plainly so you can prepare: what tends to come under pressure, and a remedy for each. Free remedies first; a puja only if you wish.']
       : ['None of the coming ten years is ruled mainly by your 6th, 8th or 12th house, so no period stands out as testing. Slower stretches in the month-by-month chapter are still good times to avoid big risks.'],

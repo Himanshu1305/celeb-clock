@@ -72,6 +72,7 @@ export function PanchangControls({ ctl, shared = false, lang = 'en' }: { ctl: Ct
           <div className="mt-1">
             <CityPicker
               testid="panchang-place-search"
+              lang={lang}
               mode="place"
               value={picked}
               placeholder={L.placeholder}
