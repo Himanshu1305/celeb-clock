@@ -1,19 +1,31 @@
 # Hindi Kundli fixes — status (18 Dec 2026)
 
-## Shipped to main
-- **Round A** (85a8f000): Hindi reading never shows a failure notice or empty boxes; retries; Latin→Devanagari transliteration; admin debug header; no-store on degraded responses; cache key `:hi5`; Hindi tabs; CSS safety-net reload.
-- **Round B + parts of C** (9ad67eed): real Ch 7/8/10, timing-row meanings, ⓘ explainers, Ch 14 own remedies, warm remedy wording.
-- **Round A2** (df2a23eb, item 12): one bad word no longer empties a reading; per-section Hindi retry; time budget with a follow-up fetch; Gemini key fallback and backoff. Production measurement pending.
+## Done and deployed
+- **A2 reading reliability (item 12):** 20 new charts, 5 at a time, on production: 0 empty, 20/20 Hindi.
+  Before: 4/10 empty, 4/10 Hindi. 10 of 20 first replies were still English and turned Hindi on the follow-up call.
+- **Round D:** remedy wording, matching report (Ch 6 per-year notes, Ch 7 chart-specific rows, term explainers),
+  Year-Ahead months differ (unit test), monthly email mood/why/tip/key dates, Hindi matching-page explainers,
+  simpler Hindi words and 2027 titles.
+- **Round E:** header language switch, slim cookie bar, /featured/, priority sitemap, edge padding,
+  2027 top-3 box and report card, 12 rashi 2027 links, Hindi city-search and link labels, IndexNow (68 URLs, 200/202).
+- **Language review:** house grammar, gender-neutral match lines, small Hindi and English agreement fixes.
+- **Debug header:** a wrong `x-bc-debug` returns the same keys as no header.
 
-## In progress (next push)
-- Wording (5025a43e): warm remedy lines everywhere, no "BornClock sells nothing".
-- 11.1 header switcher, 11.3 slim cookie bar, 11.4 badges on /featured/ (3 kept on homepage), 11.6 Hindi age-calculator padding and Hindi labels.
-- 11.5 + 11.9: thin pages, celebrity profiles and born-on country pages left out of the sitemap; `sitemap-priority.xml`; docs/SEO-SITEMAP-NOTES.md. Thin pages were not rewritten.
-- 11.7 "3 big things" box and ₹149 card on 2027 pages; 11.8 links to the 12 Hindi 2027 pages.
-- 10.1 (2027 rashi pages only): short points instead of one paragraph, simpler words.
+## Checked
+- 390px and 1280px on 10 Hindi pages (production, Chromium): no sideways scroll, no page errors.
+- Unstyled mobile page on /hi/kundali/ and /kundali/: not reproduced (Chromium 390×844, normal, slow, reload).
 
-## Not done yet
-- 11.2 English left on Hindi pages; 11.10 IndexNow ping (after deploy).
-- Round D: rest of 10.1 (other Hindi pages/engines), 10.3–10.7.
-- Round A leftovers: mobile unstyled-page repro, Playwright 390/1280, Latin-word survey; production check of Ch 7/8/10/14.
-- Language self-review dump (3 charts).
+## Not done
+- WebKit check: WebKit does not launch on this machine.
+- Old service-worker cache case: no service worker took control during the test.
+- 360px `--pad` check.
+- Print/PDF check of the new report content (term pop-ups are not printed).
+- Thin pages: left out of the sitemap, not rewritten (see SEO-SITEMAP-NOTES.md).
+- English still on Hindi pages: titles of cited sources (Drik Panchang, Wikipedia) on vrat pages,
+  one "BornClock festival calendar" source label, links that lead to English pages.
+- Language review read sample 1 in part and the differing lines of samples 2–3 in part, not every line.
+
+## For the owner to know
+- `/api/vedic-reading` returns a `prompt` field (system + user prompt) to everyone. Older than this work; unchanged.
+- Removing badges from most pages may get some directory listings dropped.
+- Possible speed-up: salvage right after the first attempt so fewer first replies are English.

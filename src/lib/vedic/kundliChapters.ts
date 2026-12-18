@@ -32,8 +32,8 @@ const DIGNITY_EN: Record<Dignity, string> = {
   neutral: 'in a neutral sign (steady, neither helped nor held back)', enemy: 'in an unfriendly sign (it works harder for results)', debilitated: 'in its weak sign (results come slower and need patience)',
 };
 const DIGNITY_HI: Record<Dignity, string> = {
-  exalted: 'उच्च राशि में (सबसे ज़्यादा ताक़त में)', own: 'अपनी राशि में (सहज और मज़बूत)', friend: 'दोस्त राशि में (अच्छा साथ मिलता है)',
-  neutral: 'सम राशि में (न साथ, न रुकावट)', enemy: 'शत्रु राशि में (नतीजों के लिए ज़्यादा मेहनत करता है)', debilitated: 'नीच राशि में (नतीजे देर से आते हैं और धैर्य माँगते हैं)',
+  exalted: 'उच्च राशि में (सबसे ज़्यादा ताक़त में)', own: 'अपनी राशि में (सहज और मज़बूत)', friend: 'दोस्त की राशि में (अच्छा साथ मिलता है)',
+  neutral: 'सम राशि में (न साथ, न रुकावट)', enemy: 'शत्रु की राशि में (नतीजों के लिए ज़्यादा मेहनत करता है)', debilitated: 'नीच राशि में (नतीजे देर से आते हैं और धैर्य माँगते हैं)',
 };
 
 function lordsOf(chart: BirthChartResult, planet: string): number[] {

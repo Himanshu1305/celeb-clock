@@ -115,7 +115,7 @@ export const PLANET_BASE: Record<PlanetName, PlanetBase> = {
       { text: { en: 'A small saffron or turmeric tilak on Thursdays is a common custom.', hi: 'गुरुवार को केसर या हल्दी का छोटा तिलक लगाना प्रचलित प्रथा है।' }, source: SRC.lalKitab },
     ],
     seva: [{ text: { en: 'Support education — fees, books or time for a student who needs it.', hi: 'पढ़ाई में मदद करें — किसी ज़रूरतमंद बच्चे की फ़ीस, किताबें या समय।' }, source: SRC.sense }],
-    daan: { what: { en: 'Chana dal, turmeric, yellow cloth, bananas, books', hi: 'चना दाल, हल्दी, पीला कपड़े, केले, पुस्तकें' }, toWhom: { en: 'A temple, a teacher or priest, or students', hi: 'मंदिर, गुरु या पंडित जी, या पढ़ने वाले बच्चों को' }, day: { en: 'Thursday', hi: 'गुरुवार' }, source: SRC.daan },
+    daan: { what: { en: 'Chana dal, turmeric, yellow cloth, bananas, books', hi: 'चना दाल, हल्दी, पीले कपड़े, केले, पुस्तकें' }, toWhom: { en: 'A temple, a teacher or priest, or students', hi: 'मंदिर, गुरु या पंडित जी, या पढ़ने वाले बच्चों को' }, day: { en: 'Thursday', hi: 'गुरुवार' }, source: SRC.daan },
     puja: [
       { name: { en: 'Vishnu / Brihaspati puja', hi: 'विष्णु / बृहस्पति पूजा' }, when: { en: 'Thursdays', hi: 'गुरुवार' }, where: 'home', note: { en: 'Simple to do at home.', hi: 'घर पर आसानी से कर सकते हैं।' }, source: SRC.devata },
       { name: { en: 'Guru graha shanti (japa and havan)', hi: 'गुरु ग्रह शांति (जप और हवन)' }, when: { en: 'A Thursday chosen with a priest', hi: 'पंडित जी का चुना हुआ गुरुवार' }, where: 'priest', note: { en: 'Optional.', hi: 'आपकी मर्ज़ी।' }, source: SRC.grahaShanti },
