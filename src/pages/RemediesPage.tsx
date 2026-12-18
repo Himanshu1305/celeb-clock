@@ -70,8 +70,8 @@ export default function RemediesPage({ lang = 'en' }: { lang?: Lang }) {
         eyebrow={lang === 'hi' ? 'उपाय' : 'Remedies'}
         h1={lang === 'hi' ? 'ज्योतिषीय उपाय — सरल, शांत और स्रोत-सहित' : 'Vedic remedies — plain, calm and sourced'}
         lead={lang === 'hi'
-          ? 'जब BornClock आपकी कुंडली में कुछ पाता है, तो यहाँ बताया गया है कि उसका अर्थ क्या है और आप क्या कर सकते हैं — पहले निःशुल्क उपाय। कोई भी उपाय अनिवार्य नहीं और कोई भी परिणाम की गारंटी नहीं देता।'
-          : 'When BornClock finds something in your chart, this is what it means and what you can do — free remedies first. None is required, and none guarantees a result.'}
+          ? 'जब BornClock आपकी कुंडली में कुछ पाता है, तो यहाँ बताया गया है कि उसका अर्थ क्या है और आप क्या कर सकते हैं — पहले निःशुल्क उपाय। आप अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपना सकते हैं।'
+          : 'When BornClock finds something in your chart, this is what it means and what you can do — free remedies first. Take up whichever suit your faith and routine.'}
       >
         <section className="section">
           <div className="container mx-auto px-4 py-6 max-w-4xl">

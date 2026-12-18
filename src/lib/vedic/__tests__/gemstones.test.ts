@@ -75,7 +75,7 @@ describe('Gemstone rebuild (Part J) — Lagna-based hierarchy', () => {
 
   it('keeps the cautious framing (no sales, non-medical) intact', async () => {
     const r = buildGemstoneReport(await chart(CHARTS.makara));
-    expect(r.disclaimer).toMatch(/not medical|sells nothing|no seller/i);
+    expect(r.disclaimer).toMatch(/not medical/i);
     expect(r.disclaimer).toMatch(/trial/i);
   });
 });

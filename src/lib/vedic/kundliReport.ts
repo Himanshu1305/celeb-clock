@@ -139,7 +139,7 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
   const famT = categoryTiming(chart, 'family', now);
   sections.push({
     id: 'family', title: 'Chapter 8 · Home and family', free: false,
-    teaser: `Family periods follow your 4th and 9th house lords (${famT.significators.join(' and ')}).`,
+    teaser: famT.significators.length === 1 ? `Family periods follow ${famT.significators[0]}, the lord of both your 4th and 9th houses.` : `Family periods follow your 4th and 9th house lords (${famT.significators.join(' and ')}).`,
     paragraphs: [...familyParagraphs(chart, 'en'), famT.note ?? ''].filter(Boolean),
     rows: windowRows(upcoming(famT.windows, now), 'en', chart, 'family'),
     terms: ['bhava', 'rashi'],
@@ -324,7 +324,7 @@ function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?:
   const famT = categoryTiming(chart, 'family', now);
   sections.push({
     id: 'family', title: 'अध्याय 8 · घर और परिवार', free: false,
-    teaser: `परिवार का समय आपके चौथे और नौवें भाव के स्वामियों (${famT.significators.map(planetHi).join(' और ')}) से चलता है।`,
+    teaser: famT.significators.length === 1 ? `परिवार का समय आपके चौथे और नौवें भाव के स्वामी ${planetHi(famT.significators[0])} से चलता है।` : `परिवार का समय आपके चौथे और नौवें भाव के स्वामियों (${famT.significators.map(planetHi).join(' और ')}) से चलता है।`,
     paragraphs: [...familyParagraphs(chart, 'hi'), noteHi('family', famT)],
     rows: windowRows(upcoming(famT.windows, now), 'hi', chart, 'family'),
     terms: ['bhava', 'rashi'],

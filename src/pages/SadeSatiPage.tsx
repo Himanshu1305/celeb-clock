@@ -242,7 +242,7 @@ export default function SadeSatiPage() {
 
             {/* Part AI — calm, optional upay/remedies section (non-fear-based). */}
             <div data-testid="sadesati-upay" className="rounded-xl border border-border p-5">
-              <div className="font-semibold text-foreground mb-1">Traditional upay (remedies) — optional, not required</div>
+              <div className="font-semibold text-foreground mb-1">Upay (remedies), as your faith and routine allow</div>
               <p className="text-sm text-muted-foreground mb-2">
                 First, the honest part: <strong className="text-foreground">nothing here is necessary to "avoid harm"</strong> — Sade Sati is a period to move through steadily, not a threat to defend against. These are simply the customs people have found grounding during Saturn periods, offered for interest.
               </p>
