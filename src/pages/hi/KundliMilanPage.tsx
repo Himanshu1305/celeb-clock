@@ -139,6 +139,12 @@ export default function HindiKundliMilanPage() {
           <p data-testid="hkm-answer">लड़के और लड़की की जन्म तिथि, जन्म समय और जन्म स्थान डालें — 36 में से कितने गुण मिलते हैं, आठों कूट, नाड़ी-भकूट दोष, मांगलिक जाँच और सरल उपाय, सब हिंदी में। 18 या अधिक गुण पारंपरिक रूप से स्वीकार्य माने जाते हैं।</p>
         </div>
         <AutoTranslatedNotice lang="hi" />
+        <p className="text-sm text-muted-foreground" data-testid="hkm-terms" style={{ marginBottom: 8, lineHeight: 2.2 }}>
+          शब्दों का मतलब जानें:{' '}
+          {([['ashtakoota', 'गुण मिलान'], ['koota', 'कूट'], ['nadi', 'नाड़ी'], ['bhakoot', 'भकूट'], ['gana', 'गण'], ['manglik', 'मांगलिक'], ['rashi', 'राशि'], ['nakshatra', 'नक्षत्र'], ['pada', 'चरण'], ['lagna', 'लग्न'], ['doshaCancellation', 'दोष का कटना']] as const).map(([id, word]) => (
+            <span key={id} style={{ marginRight: 10 }}><TermTip id={id} lang="hi">{word}</TermTip></span>
+          ))}
+        </p>
         <p className="text-sm text-muted-foreground" style={{ marginBottom: 12 }}>
           वही गणना जो हमारे अंग्रेज़ी <Link to="/kundali-match/" className="textlink" lang="en">Kundali Matching</Link> पेज पर है; अक्टूबर 2026 के हमारे परीक्षण में 7 में से 7 जोड़ों का कुल AstroSage से मेल खाया (<Link to="/accuracy/" className="textlink">हम सटीकता कैसे जाँचते हैं</Link>)।
           जन्म समय नहीं पता? <Link to="/hi/naam-se-kundli-milan/" className="textlink">नाम से कुंडली मिलान</Link> (अनुमान) देखें।
