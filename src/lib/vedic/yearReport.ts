@@ -325,6 +325,8 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
 export interface MonthAhead {
   monthLabel: string; grade: ForecastPeriod['grade']; area: string; period: string; lead: string; reason: string;
   sky: string[]; transits: Array<{ planet: string; house: number; text: string }>; sadeSati: string;
+  /** Dec 2026: the month's mood, why and one tip (same card as the Kundli report). */
+  card?: { moodLabel: string; why: string; tip: string };
 }
 export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx: number, birth?: Date, lang: ReportLang = 'en'): MonthAhead {
   const hi = lang === 'hi';
@@ -356,7 +358,9 @@ export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx:
       ? (ss.active ? `साढ़े साती चल रही है (${SADE_PHASE_HI(ss.phase)})। रोज़ का रूटीन एक-सा रखें; शनिवार को हनुमान चालीसा इसका बताया गया उपाय है।` : ss.dhaiya.active ? `शनि की ${DHAIYA_HI(ss.dhaiya.type)} चल रही है — घर और बदलावों में धैर्य रखें।` : '')
       : (ss.active ? `Sade Sati is running (${ss.phase}). Keep routines steady; Hanuman Chalisa on Saturdays is the remedy given for it.` : ss.dhaiya.active ? `Saturn’s Dhaiya (${ss.dhaiya.type}) is running — patience at home and in changes.` : '');
   } catch { /* optional */ }
+  const card = buildMonthCards(chart, year, lang)[monthIdx];
   return {
+    ...(card ? { card: { moodLabel: card.moodLabel, why: card.why, tip: card.tip } } : {}),
     monthLabel: hi ? `${MONTH_HI[monthIdx]} ${year}` : `${MONTH_FULL[monthIdx]} ${year}`, grade: m.grade, area: hi ? (m.areaLocal ?? m.area) : m.area,
     period: [m.maha, m.antar, m.pratyantar].filter(Boolean).map(x => (hi ? planetHi(x) : x)).join('–'), lead: stripLabel(m.lead), reason: m.reason, sky, transits, sadeSati,
   };

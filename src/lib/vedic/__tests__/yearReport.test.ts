@@ -53,6 +53,18 @@ describe('Year-Ahead Report', () => {
     expect(m.period).toMatch(/–/);
     expect(m.transits.map(t => t.planet)).toEqual(['Jupiter', 'Saturn']);
     expect(JSON.stringify(m)).not.toMatch(/undefined|NaN/);
+    expect(m.card?.why && m.card.tip && m.card.moodLabel).toBeTruthy();
+  });
+
+  it('the twelve month notes are not copies of each other', async () => {
+    for (const lang of ['en', 'hi'] as const) {
+      const r = buildYearReport(await chart(), 2027, NOW, { birth: BIRTH, tzHours: 5.5, lang });
+      const rows = r.sections.find(s => s.id === 'months')!.rows!;
+      expect(rows).toHaveLength(12);
+      expect(new Set(rows.map(x => x.value)).size).toBe(12);
+      // The advice itself must vary too, not only dates and period names.
+      expect(new Set(rows.map(x => x.value.replace(/^[^.।]*[.।]/, '').slice(-90))).size).toBeGreaterThanOrEqual(8);
+    }
   });
 });
 
