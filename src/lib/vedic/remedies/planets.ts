@@ -19,7 +19,7 @@ export interface PlanetBase {
   gem: { en: string; hi: string };
 }
 
-const MALA: L10n = { en: '108 times (one mala) a day; the traditional full japa is {N}', hi: 'प्रतिदिन 108 बार (एक माला); पारंपरिक पूर्ण जप संख्या {N}' };
+const MALA: L10n = { en: '108 times (one mala) a day; the traditional full japa is {N}', hi: 'रोज़ 108 बार (एक माला); पारंपरिक पूर्ण जप संख्या {N}' };
 const count = (n: string): L10n => ({ en: MALA.en.replace('{N}', n), hi: MALA.hi.replace('{N}', n) });
 const ONCE_DAILY: L10n = { en: 'Once or three times a day — 11 or 108 recitations on the planet’s weekday are also common', hi: 'दिन में एक या तीन बार — ग्रह के वार पर 11 या 108 बार पाठ भी प्रचलित है' };
 

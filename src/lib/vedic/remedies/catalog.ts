@@ -28,7 +28,7 @@ const MMJ = {
   name: { en: 'Maha Mrityunjaya mantra', hi: 'महामृत्युंजय मंत्र' },
   devanagari: 'ॐ त्र्यम्बकं यजामहे सुगन्धिं पुष्टिवर्धनम्। उर्वारुकमिव बन्धनान्मृत्योर्मुक्षीय माऽमृतात्॥',
   transliteration: 'Om Tryambakam Yajamahe Sugandhim Pushtivardhanam, Urvarukamiva Bandhanan Mrityor Mukshiya Mamritat',
-  count: { en: '108 times (one mala) a day, or 11 times if you are short of time', hi: 'प्रतिदिन 108 बार (एक माला), या समय कम हो तो 11 बार' },
+  count: { en: '108 times (one mala) a day, or 11 times if you are short of time', hi: 'रोज़ 108 बार (एक माला), या समय कम हो तो 11 बार' },
   when: { en: 'Mornings, or Mondays; Nag Panchami and Maha Shivaratri are traditional days', hi: 'सुबह, या सोमवार; नाग पंचमी और महाशिवरात्रि पारंपरिक दिन हैं' },
   source: SRC.mahaMrityunjaya,
 };
@@ -37,7 +37,7 @@ const PANCHAKSHARI = {
   devanagari: 'ॐ नमः शिवाय',
   transliteration: 'Om Namah Shivaya',
   count: { en: '108 times (one mala), any time of day', hi: '108 बार (एक माला), दिन में कभी भी' },
-  when: { en: 'Daily, or on Mondays', hi: 'प्रतिदिन, या सोमवार को' },
+  when: { en: 'Daily, or on Mondays', hi: 'रोज़, या सोमवार को' },
   source: SRC.panchakshari,
 };
 const GANESHA = {
@@ -49,7 +49,7 @@ const GANESHA = {
   source: SRC.ganesha,
 };
 
-const HANUMAN_CHALISA: Practice = { text: { en: 'Hanuman Chalisa — once a day, or on Tuesdays and Saturdays.', hi: 'हनुमान चालीसा — प्रतिदिन एक बार, या मंगलवार और शनिवार को।' }, source: SRC.hanumanChalisa };
+const HANUMAN_CHALISA: Practice = { text: { en: 'Hanuman Chalisa — once a day, or on Tuesdays and Saturdays.', hi: 'हनुमान चालीसा — रोज़ एक बार, या मंगलवार और शनिवार को।' }, source: SRC.hanumanChalisa };
 const ADITYA_HRIDAYAM: Practice = { text: { en: 'Aditya Hridayam — recited at sunrise, especially on Sundays.', hi: 'आदित्य हृदय स्तोत्र — सूर्योदय पर, विशेषकर रविवार को।' }, source: SRC.adityaHridayam };
 const DASHARATHA_SHANI: Practice = { text: { en: 'Shani Stotra attributed to King Dasharatha — on Saturday evenings.', hi: 'राजा दशरथ कृत शनि स्तोत्र — शनिवार शाम को।' }, source: SRC.dasharathaShani };
 const SHIVA_PRAYER: Practice = { text: { en: 'A short prayer to Shiva and Parvati together (Uma–Maheshwar) — couples often do this side by side.', hi: 'शिव और पार्वती (उमा–महेश्वर) की संयुक्त छोटी प्रार्थना — दंपति अक्सर साथ बैठकर करते हैं।' }, source: SRC.devata };
@@ -542,7 +542,7 @@ function planetEntry(pl: PlanetName): RemedyEntry {
     },
     free: {
       mantras: [b.beej, b.stotra],
-      prayers: pl === 'Sun' ? [ADITYA_HRIDAYAM] : pl === 'Saturn' ? [HANUMAN_CHALISA, DASHARATHA_SHANI] : pl === 'Mars' ? [HANUMAN_CHALISA] : pl === 'Moon' ? [{ text: { en: 'Om Namah Shivaya, or a Shiva prayer on Mondays.', hi: 'ॐ नमः शिवाय, या सोमवार को शिव प्रार्थना।' }, source: SRC.panchakshari }] : [{ text: { en: `The Navagraha Stotra — all nine verses — once a day; it honours every planet together.`, hi: 'नवग्रह स्तोत्र — सभी नौ श्लोक — प्रतिदिन एक बार; इसमें सभी ग्रहों का एक साथ वंदन है।' }, source: SRC.navagrahaStotra }],
+      prayers: pl === 'Sun' ? [ADITYA_HRIDAYAM] : pl === 'Saturn' ? [HANUMAN_CHALISA, DASHARATHA_SHANI] : pl === 'Mars' ? [HANUMAN_CHALISA] : pl === 'Moon' ? [{ text: { en: 'Om Namah Shivaya, or a Shiva prayer on Mondays.', hi: 'ॐ नमः शिवाय, या सोमवार को शिव प्रार्थना।' }, source: SRC.panchakshari }] : [{ text: { en: `The Navagraha Stotra — all nine verses — once a day; it honours every planet together.`, hi: 'नवग्रह स्तोत्र — सभी नौ श्लोक — रोज़ एक बार; इसमें सभी ग्रहों का एक साथ वंदन है।' }, source: SRC.navagrahaStotra }],
       fasting: b.fasting,
       lifestyle: b.lifestyle,
       seva: b.seva,

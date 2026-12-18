@@ -66,6 +66,10 @@ export const MANGLIK_STATUS_HI: Record<ManglikMatch['status'], string> = {
 };
 const MANGLIK_CONVENTION_HI = 'पद्धति: मंगल को लग्न और चंद्र, दोनों से देखा जाता है — भाव 1, 4, 7, 8 और 12 (दूसरा भाव नहीं गिना जाता)। दोनों से हो तो उच्च, एक से हो तो निम्न।';
 
+/** Words explained above the form (ids are glossary keys). */
+const HKM_WORDS: Record<string, string> = { ashtakoota: 'गुण मिलान', koota: 'कूट', nadi: 'नाड़ी', bhakoot: 'भकूट', gana: 'गण', manglik: 'मांगलिक', rashi: 'राशि', nakshatra: 'नक्षत्र', pada: 'चरण', lagna: 'लग्न', doshaCancellation: 'दोष का कटना' };
+const HKM_TERM: Record<string, string> = Object.fromEntries(Object.keys(HKM_WORDS).map(k => [k, k]));
+
 function PersonForm({ who, name, setName, dob, setDob, time, setTime, city, setCity, today, reset }: {
   who: 'boy' | 'girl'; name: string; setName: (s: string) => void; dob: string; setDob: (s: string) => void;
   time: string; setTime: (s: string) => void; city: SavedCity | null; setCity: (c: SavedCity) => void; today: string; reset: () => void;
@@ -141,8 +145,8 @@ export default function HindiKundliMilanPage() {
         <AutoTranslatedNotice lang="hi" />
         <p className="text-sm text-muted-foreground" data-testid="hkm-terms" style={{ marginBottom: 8, lineHeight: 2.2 }}>
           शब्दों का मतलब जानें:{' '}
-          {([['ashtakoota', 'गुण मिलान'], ['koota', 'कूट'], ['nadi', 'नाड़ी'], ['bhakoot', 'भकूट'], ['gana', 'गण'], ['manglik', 'मांगलिक'], ['rashi', 'राशि'], ['nakshatra', 'नक्षत्र'], ['pada', 'चरण'], ['lagna', 'लग्न'], ['doshaCancellation', 'दोष का कटना']] as const).map(([id, word]) => (
-            <span key={id} style={{ marginRight: 10 }}><TermTip id={id} lang="hi">{word}</TermTip></span>
+          {Object.entries(HKM_WORDS).map(([key, word]) => (
+            <span key={key} style={{ marginRight: 10 }}><TermTip id={HKM_TERM[key]} lang="hi">{word}</TermTip></span>
           ))}
         </p>
         <p className="text-sm text-muted-foreground" style={{ marginBottom: 12 }}>

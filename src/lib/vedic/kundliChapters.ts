@@ -10,7 +10,7 @@ import type { BirthChartResult } from './calculateBirthChart';
 import type { ActivationWindow } from './yogaTiming';
 import { SIGN_LORDS, FRIENDS, ENEMIES } from './engine/sthanaBala';
 import { shadbalaCategory } from './strengthScale';
-import { planetHi, signHi, houseIn, HOUSE_NOM_HI, type ReportLang } from './reportHi';
+import { planetHi, signHi, houseIn, HOUSE_NOM_HI, HOUSE_ORD_HI, type ReportLang } from './reportHi';
 
 const SIGNS = ['Mesha', 'Vrisha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrischika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
 const ord = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : n % 10 === 1 ? 'st' : n % 10 === 2 ? 'nd' : n % 10 === 3 ? 'rd' : 'th'}`;
@@ -187,7 +187,7 @@ export function partnershipParagraphs(chart: BirthChartResult, lang: ReportLang 
 
   // 1 — the 7th house sign: what kind of partner and relationship.
   out.push(hi
-    ? `आपका सातवाँ भाव ${signHi(s7)} राशि है। यह ${PARTNER_HI[s7]}, ऐसा बताता है।`
+    ? `आपका सातवाँ भाव ${signHi(s7)} राशि है। इससे इन बातों का पता चलता है: ${PARTNER_HI[s7]}।`
     : `Your 7th house is ${SIGNS[s7]}. It points to ${PARTNER_EN[s7]}.`);
 
   // 2 — the 7th lord: where it sits and how strong it is.
@@ -266,7 +266,7 @@ export function familyParagraphs(chart: BirthChartResult, lang: ReportLang = 'en
 
   const in4 = chart.planets.filter(p => p.house === 4).map(p => p.name);
   out.push(hi
-    ? `आपका चौथा भाव (घर, माँ, प्रॉपर्टी, मन की शांति) ${signHi(s4)} राशि है, जिसका स्वामी ${planetHi(lord4)} है। यह ${HOME_HI[s4]}, ऐसा बताता है।${in4.length ? ` चौथे भाव में ${in4.map(planetHi).join(' और ')} बैठे हैं, जो घर के माहौल में अपना रंग जोड़ते हैं।` : ''}`
+    ? `आपका चौथा भाव (घर, माँ, प्रॉपर्टी, मन की शांति) ${signHi(s4)} राशि है, जिसका स्वामी ${planetHi(lord4)} है। इससे इन बातों का पता चलता है: ${HOME_HI[s4]}।${in4.length ? ` चौथे भाव में ${in4.map(planetHi).join(' और ')} बैठे हैं, जो घर के माहौल में अपना रंग जोड़ते हैं।` : ''}`
     : `Your 4th house (home, mother, property, peace of mind) is ${SIGNS[s4]}, ruled by ${lord4}. It points to ${HOME_EN[s4]}.${in4.length ? ` ${in4.join(' and ')} sit${in4.length === 1 ? 's' : ''} in the 4th, adding ${in4.length === 1 ? 'its' : 'their'} tone to the atmosphere at home.` : ''}`);
   if (lord4P) {
     const dig = dignityOf(lord4, lord4P.signIndex - 1);
@@ -340,7 +340,7 @@ export function windowMeaning(w: ActivationWindow, cat: Cat, chart: BirthChartRe
   const strongest = !!w.doubleActivation;
   if (hi) {
     const base = `${lvl ? 'लंबा दौर' : 'छोटा दौर'}: ${CAT_GOOD_HI[cat]} के लिए ${strongest ? 'सबसे अच्छा समय' : hard ? 'थोड़ा धीमा समय' : st === 'strong' ? 'अच्छा समय' : 'ठीक-ठाक समय'}`;
-    const why = `${planetHi(w.planet)}${houses.length ? ` ${houses.map(h => HOUSE_NOM_HI[h]).join(' और ')} भाव के स्वामी हैं` : ''}${p ? ` और आपके ${houseIn(p.house)} में हैं` : ''}`;
+    const why = `${planetHi(w.planet)}${houses.length ? ` ${houses.map(h => HOUSE_ORD_HI[h]).join(' और ')} भाव के स्वामी हैं` : ''}${p ? ` और आपके ${houseIn(p.house)} में हैं` : ''}`;
     const tail = hard ? ' — नतीजों के लिए ज़्यादा धैर्य रखें और बड़े जोखिम न लें।' : mixed ? ' — साथ मिलता है, पर बीच-बीच में रुकावट भी आ सकती है।' : st === 'weak' ? ' — नतीजे देर से आ सकते हैं।' : '।';
     return `${base} (${why})${tail}`;
   }

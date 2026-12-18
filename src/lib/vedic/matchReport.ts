@@ -318,9 +318,9 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
     id: 'cross', title: 'अध्याय 5 · आपकी कुंडलियाँ कैसे मिलती हैं', free: false, terms: ['bhakoot', 'bhava'],
     teaser: `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है; ${nA} का ${nB} के ${houseIn(aMoonInB)} में।`,
     paragraphs: [
-      `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है — ज्योतिष के हिसाब से ${nB} लाते हैं: ${MOON_IN_HOUSE_HI[bMoonInA]}।`,
-      `${nA} का चंद्र ${nB} के ${houseIn(aMoonInB)} में पड़ता है — ${nA} लाते हैं: ${MOON_IN_HOUSE_HI[aMoonInB]}।`,
-      `आपके चंद्र ${moonDist === 1 ? 'एक ही राशि में हैं' : `एक-दूसरे से ${moonDist} और ${back} राशि की दूरी पर हैं`} (भकूट)। ${[6, 8].includes(moonDist) || [6, 8].includes(back) ? 'यह षडाष्टक (6–8) स्थिति है, जिसे परंपरा धैर्य से संभालने को कहती है — दोनों राशियों के स्वामी दोस्त हों तो इसका असर अक्सर कम हो जाता है, और गुण तालिका बताती है कि यह आप पर लागू होता है या नहीं।' : [2, 12].includes(moonDist) ? 'द्विर्द्वादश (2–12) स्थिति: ज्योतिष इसे पैसे की आदतों से जोड़ती है — शुरू में ही मिलकर बजट तय कर लें।' : 'पुराने नियमों के हिसाब से एक आसान स्थिति।'}`,
+      `${nB} का चंद्र ${nA} के ${houseIn(bMoonInA)} में पड़ता है — ज्योतिष के हिसाब से ${nB} के साथ से ${nA} को मिलता है: ${MOON_IN_HOUSE_HI[bMoonInA]}।`,
+      `${nA} का चंद्र ${nB} के ${houseIn(aMoonInB)} में पड़ता है — ${nA} के साथ से ${nB} को मिलता है: ${MOON_IN_HOUSE_HI[aMoonInB]}।`,
+      `आपके चंद्र ${moonDist === 1 ? 'एक ही राशि में हैं' : `एक-दूसरे से ${moonDist === back ? moonDist : `${moonDist} और ${back}`} राशि की दूरी पर हैं`} (भकूट)। ${[6, 8].includes(moonDist) || [6, 8].includes(back) ? 'यह षडाष्टक (6–8) स्थिति है, जिसे परंपरा धैर्य से संभालने को कहती है — दोनों राशियों के स्वामी दोस्त हों तो इसका असर अक्सर कम हो जाता है, और गुण तालिका बताती है कि यह आप पर लागू होता है या नहीं।' : [2, 12].includes(moonDist) ? 'द्विर्द्वादश (2–12) स्थिति: ज्योतिष इसे पैसे की आदतों से जोड़ती है — शुरू में ही मिलकर बजट तय कर लें।' : 'पुराने नियमों के हिसाब से एक आसान स्थिति।'}`,
     ],
   });
 
@@ -333,7 +333,7 @@ function buildMatchReportHi(chartA: BirthChartResult, chartB: BirthChartResult, 
     const chain = (f: { maha: string | null; antar: string | null }) => [f.maha, f.antar].filter(Boolean).map(planetHi).join('–');
     sections.push({
       id: 'timeline', title: `अध्याय 6 · आपकी साझा समय-रेखा, ${years[0]}–${years[years.length - 1]}`, free: false,
-      teaser: both.length ? `${both.length} साल जिनमें आप दोनों का समय अच्छा है।` : 'साल-दर-साल, साथ-साथ।',
+      teaser: both.length ? both.length === 1 ? '1 साल ऐसा है जिसमें आप दोनों का समय अच्छा है।' : `${both.length} साल ऐसे हैं जिनमें आप दोनों का समय अच्छा है।` : 'साल-दर-साल, साथ-साथ।',
       paragraphs: ['साल-दर-साल दोनों की चल रही दशा और वह ज़िंदगी के किस हिस्से पर असर डालती है। जिन सालों को दोनों के लिए अच्छा बताया गया है, वे साथ के बड़े कदमों के लिए सही हैं — घर बदलना, कोई बड़ी ख़रीद, परिवार की प्लानिंग।'],
       rows: years.map((y, i) => ({ label: String(y), note: yearNote(nA, nB, ta[i].grade, tb[i].grade, both.includes(y), true), value: `${nA}: ${ta[i].areaLocal} (${chain(ta[i])}) · ${nB}: ${tb[i].areaLocal} (${chain(tb[i])})${both.includes(y) ? ' · दोनों के लिए अच्छा' : ''}` })),
       terms: ['dasha'],
