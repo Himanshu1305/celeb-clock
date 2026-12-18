@@ -290,14 +290,16 @@ function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
   // text of the same reading is shown inside the Hindi page (with one small muted line on top).
   const enFallback = !!reading && !isHi;
   type Key = 'snapshot' | 'rightNow' | 'doshas' | 'divisional' | 'career' | 'relationships' | 'health' | 'money' | 'family';
+  // A section or two the translator could not get right stays in English.
+  const enKeys = new Set((payload as unknown as { enSections?: string[] }).enSections ?? []);
   const textOf = (key: Key) => (reading && typeof reading[key] === 'string' ? reading[key].trim() : '');
   const body = (key: Key) => {
     const t = textOf(key);
     if (!t) return null;
     return (
-      <div lang={enFallback ? 'en' : undefined}>
+      <div lang={enFallback || enKeys.has(key) ? 'en' : undefined}>
         {key === 'snapshot' ? <p>{t}</p> : <CollapsibleText text={t} section={key} hi />}
-        <BasedOn chips={enFallback ? [] : payload.sources?.[key]} section={key} hi />
+        <BasedOn chips={enFallback || enKeys.has(key) ? [] : payload.sources?.[key]} section={key} hi />
       </div>
     );
   };
@@ -305,7 +307,7 @@ function VedicReadingHi({ payload }: { payload: ReadingPayload }) {
   return (
     <div data-testid="vedic-reading" className="space-y-5" lang="hi">
       {degraded && <div data-testid="reading-degraded-notice" className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">हमारा लिखित फल अभी थोड़ी देर के लिए नहीं मिल रहा, इसलिए तब तक आपकी कुंडली की पूरी जानकारी यहाँ है। लिखित फल के लिए थोड़ी देर बाद फिर देखें।</div>}
-      {enFallback && <p data-testid="reading-en-note" className="text-xs text-muted-foreground">यह फल अभी अंग्रेज़ी में है।</p>}
+      {enFallback && <p data-testid="reading-en-note" className="text-xs text-muted-foreground">{payload.hiPending ? 'हिंदी अनुवाद तैयार हो रहा है, थोड़ी देर में यहीं दिखेगा।' : 'यह फल अभी अंग्रेज़ी में है।'}</p>}
       {hasReading ? (
         <>
           {textOf('snapshot') && <Section testid="reading-snapshot" title="आपकी झलक">{body('snapshot')}</Section>}

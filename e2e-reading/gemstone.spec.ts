@@ -14,7 +14,7 @@ const REPORT = {
   ],
   methodology: { text: 'This recommendation is based on your Ascendant (Lagna), which multiple classical sources identify as the correct foundation for gemstone selection — not your Moon sign (Rashi) alone, which is a common but less precise shortcut. We considered: your Ascendant Makara and its lord Saturn; your Yogakaraka Venus (rules houses 5, 10); the current strength of Venus (strong per Shadbala); and your current planetary period (Rahu / Moon). The primary suggestion is Diamond for Venus (Yogakaraka).' },
   classificationNote: 'Functional benefic/malefic status here is computed from your Ascendant’s whole-sign house rulerships. Traditions differ on some edge cases (the kendradhipati nuance), so treat the "avoid" list as the mainstream conservative view.',
-  disclaimer: 'These are TRADITIONAL/CLASSICAL associations only — not medical advice, not a guaranteed effect, and not a product recommendation. Please consult a qualified astrologer; BornClock sells nothing and links to no seller.',
+  disclaimer: 'These are TRADITIONAL/CLASSICAL associations only — not medical advice, not a guaranteed effect, and not a product recommendation. Please consult a qualified astrologer.',
 };
 const SAVED = { dob: '1988-11-05', time: '12:30', city: { name: 'Delhi', lat: 28.6139, lon: 77.209, tz: 5.5 }, savedAt: '2026-01-01T00:00:00Z' };
 async function seed(page: Page) { await page.addInitScript(p => localStorage.setItem('bornclock-birth-profile', JSON.stringify(p)), SAVED); }

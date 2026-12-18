@@ -29,6 +29,7 @@ import '@/styles/homepage.css';
 import '@/styles/central/themes.css';
 import { palette, brandVar, ui } from '../theme/palette';
 import { FeaturedOnLinks } from '@/components/FeaturedOnLinks';
+import { Rashi2027Links } from '@/components/Rashi2027Links';
 import { lazy, Suspense } from 'react';
 import type { BirthDetails } from '@/components/BirthDetailsForm';
 // Dec 2026 (item 7): the Kundli form is the homepage's front door. Its own chunk so the
@@ -412,6 +413,11 @@ export default function Index() {
           </div>
         </div>
 
+        <div style={{ padding: '14px 24px' }}>
+          <Rashi2027Links lang="en" />
+          <Rashi2027Links lang="hi" />
+        </div>
+
         {/* FOOTER SITEMAP (real routes; extended so every current-homepage link stays reachable) */}
         <div style={{ background: brandVar.navy, padding: '22px 24px 16px' }}>
           <div className="foot" style={{ display: 'flex', gap: 28 }}>
@@ -423,7 +429,8 @@ export default function Index() {
           </div>
           <nav aria-label="Featured on" data-testid="footer-featured-on" style={{ fontSize: 11, marginTop: 12, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 12px' }}>
             <span style={{ fontWeight: 700, color: 'white' }}>Featured on:</span>
-            <FeaturedOnLinks linkStyle={{ color: ui.homeFooterLink }} />
+            <FeaturedOnLinks limit={3} linkStyle={{ color: ui.homeFooterLink }} />
+            <a href="/featured/" style={{ color: ui.homeFooterLink }}>All listings →</a>
           </nav>
         </div>
       </div>

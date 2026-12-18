@@ -158,6 +158,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/energy-forecast/?$",
  "^/family/?$",
  "^/faq/?$",
+ "^/featured/?$",
  "^/festivals/2027/[^/]+/?$",
  "^/festivals/?$",
  "^/festivals/[^/]+/?$",

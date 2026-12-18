@@ -1,6 +1,6 @@
 /**
  * "Featured on" links required by free directory listings.
- * Rendered site-wide: homepage footer (src/pages/Index.tsx), SiteFooter and Footer.
+ * The homepage footer shows the first three (lazy-loaded); the full list is on /featured/ (src/pages/Featured.tsx).
  * All links are followed (no rel nofollow/ugc/sponsored) — the directories check for that.
  *
  * - Entries WITH `img`: the directory checks the homepage for its own badge image → rendered as the badge.

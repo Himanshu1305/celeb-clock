@@ -82,7 +82,7 @@ const DOSHAS: RemedyEntry[] = [
     meaning: {
       plain: {
         en: 'Mars sits in the 1st, 4th, 7th, 8th or 12th house from your Lagna or from your Moon. The tradition reads this as extra heat and drive in close partnerships — something to weigh in matching, not a defect in you and not a reason a marriage cannot work.',
-        hi: 'आपकी कुंडली में मंगल लग्न या चंद्र से 1, 4, 7, 8 या 12वें भाव में है। परंपरा इसे करीबी रिश्तों में ज़्यादा जोश और एनर्जी की तरह देखती है — मिलान में ध्यान देने की बात, आपकी कोई कमी नहीं, और शादी न चल पाने की वजह भी नहीं।',
+        hi: 'आपकी कुंडली में मंगल लग्न या चंद्र से 1, 4, 7, 8 या 12वें भाव में है। ज्योतिष में इसे करीबी रिश्तों में ज़्यादा जोश और एनर्जी माना जाता है — मिलान में ध्यान देने की बात, आपकी कोई कमी नहीं, और शादी न चल पाने की वजह भी नहीं।',
       },
       howCommon: {
         en: 'Very common. Five of the twelve houses count, so on each check alone about 5 in 12 charts qualify — and more people qualify by at least one of the two checks.',
@@ -90,7 +90,7 @@ const DOSHAS: RemedyEntry[] = [
       },
       cancellations: {
         en: 'The tradition has many built-in cancellations: both partners Manglik, Mars in its own or exalted sign, benefic aspects on Mars, and many families give it far less weight after about 28. The Manglik page shows which apply to your chart.',
-        hi: 'परंपरा में कई हालात में यह दोष कट जाता है: दोनों मांगलिक हों, मंगल अपनी या उच्च राशि में हो, मंगल पर शुभ ग्रह की नज़र हो, और कई परिवार लगभग 28 साल के बाद इसे बहुत कम अहमियत देते हैं। मांगलिक पेज बताता है कि आपकी कुंडली में कौन-सी बात लागू है।',
+        hi: 'ज्योतिष के हिसाब से कई हालात में यह दोष कट जाता है: दोनों मांगलिक हों, मंगल अपनी या उच्च राशि में हो, मंगल पर शुभ ग्रह की नज़र हो, और कई परिवार लगभग 28 साल के बाद इसे बहुत कम अहमियत देते हैं। मांगलिक पेज बताता है कि आपकी कुंडली में कौन-सी बात लागू है।',
       },
     },
     free: {
@@ -121,7 +121,7 @@ const DOSHAS: RemedyEntry[] = [
     meaning: {
       plain: {
         en: 'All seven classical planets sit on one side of the Rahu–Ketu axis. The traditional reading is "effort first, reward later" — progress can feel slow or hard-won before it opens up. It is about delay, not danger.',
-        hi: 'सातों ग्रह राहु–केतु के एक ही तरफ़ हैं। पुराना मतलब है "पहले मेहनत, फिर फल" — आगे बढ़ने से पहले चीज़ें धीमी या मुश्किल लग सकती हैं। यह देरी की बात है, ख़तरे की नहीं।',
+        hi: 'सातों ग्रह राहु–केतु के एक ही तरफ़ हैं। शास्त्रों के हिसाब से इसका मतलब है "पहले मेहनत, फिर फल" — आगे बढ़ने से पहले चीज़ें धीमी या मुश्किल लग सकती हैं। यह देरी की बात है, ख़तरे की नहीं।',
       },
       howCommon: {
         en: 'The full form is much less common than its reputation suggests. BornClock reports only the full form (every planet strictly inside the axis by degree); near-misses, often sold as "partial Kaal Sarp", are not counted.',
@@ -158,7 +158,7 @@ const DOSHAS: RemedyEntry[] = [
     },
     consult: {
       en: 'Consult an astrologer if you want the whole chart read — Kaal Sarp alone says little. Be wary of anyone charging a large fee to "remove" it urgently; that exploits fear rather than following tradition.',
-      hi: 'पूरी कुंडली पढ़वानी हो तो ज्योतिषी से मिलें — अकेला कालसर्प बहुत कम बताता है। जो कोई इसे "हटाने" के लिए तुरंत बड़ी फ़ीस माँगे, उससे सावधान रहें; यह परंपरा नहीं, डर का दुरुपयोग है।',
+      hi: 'पूरी कुंडली पढ़वानी हो तो ज्योतिषी से मिलें — अकेला कालसर्प बहुत कम बताता है। जो कोई इसे "हटाने" के लिए तुरंत बड़ी फ़ीस माँगे, उससे सावधान रहें; यह शास्त्रों की बात नहीं, डर का फ़ायदा उठाना है।',
     },
   },
   {
@@ -167,7 +167,7 @@ const DOSHAS: RemedyEntry[] = [
     meaning: {
       plain: {
         en: 'A classical reading of the Sun, Rahu, Saturn and the 9th house — the chart’s line of father, ancestors and dharma. The tradition treats it as an invitation to honour your ancestors and family duties, not as a curse.',
-        hi: 'सूर्य, राहु, शनि और नौवाँ भाव — पिता, पूर्वजों और धर्म की लाइन — इनका शास्त्रों वाला पढ़ना। परंपरा इसे पूर्वजों और परिवार के फ़र्ज़ की इज़्ज़त करने का बुलावा मानती है, कोई श्राप नहीं।',
+        hi: 'सूर्य, राहु, शनि और नौवाँ भाव — पिता, पूर्वजों और धर्म की लाइन — इनका शास्त्रों वाला पढ़ना। ज्योतिष में इसे पूर्वजों का आदर करने और परिवार का फ़र्ज़ निभाने का इशारा माना जाता है, कोई श्राप नहीं।',
       },
       howCommon: {
         en: 'A fairly common pattern: Rahu alone sits in the 9th house in about 1 in 12 charts, and the Sun shares its sign with Rahu in about another 1 in 12.',
@@ -264,7 +264,7 @@ const DOSHAS: RemedyEntry[] = [
       },
       cancellations: {
         en: 'The tradition treats the gandanta-junction padas as the most significant and the rest as milder; many families simply do one Mool Shanti and consider the matter settled.',
-        hi: 'परंपरा गंडांत-संधि वाले पादों को सबसे महत्वपूर्ण और शेष को हल्का मानती है; कई परिवार एक बार मूल शांति करके इसे पूर्ण मान लेते हैं।',
+        hi: 'ज्योतिष में गंडांत-संधि वाले पादों को सबसे अहम और बाक़ी को हल्का माना जाता है; कई परिवार एक बार मूल शांति करके इसे पूर्ण मान लेते हैं।',
       },
     },
     free: {
@@ -424,7 +424,7 @@ const DOSHAS: RemedyEntry[] = [
     meaning: {
       plain: {
         en: 'The two Moon signs sit 2/12, 5/9 or 6/8 from each other, so Bhakoot scores 0 of 7. The tradition reads it as an area of emotional and financial rhythm for the couple to tend — not a verdict.',
-        hi: 'दोनों की चंद्र राशियाँ एक-दूसरे से 2/12, 5/9 या 6/8 पर हैं, इसलिए भकूट को 7 में से 0 अंक मिलते हैं। परंपरा इसे पति-पत्नी के मन और पैसे के तालमेल की बात मानती है — कोई फ़ैसला नहीं।',
+        hi: 'दोनों की चंद्र राशियाँ एक-दूसरे से 2/12, 5/9 या 6/8 पर हैं, इसलिए भकूट को 7 में से 0 अंक मिलते हैं। ज्योतिष में इसे पति-पत्नी के मन और पैसे के तालमेल की बात माना जाता है — कोई फ़ैसला नहीं।',
       },
       howCommon: {
         en: 'Very common — about half of random pairs, since 6 of the 12 relative sign positions count.',
@@ -463,7 +463,7 @@ const DOSHAS: RemedyEntry[] = [
     meaning: {
       plain: {
         en: 'One partner is Rakshasa gana and the other Deva or Manushya. The tradition reads this as a difference in temperament — one more intense, one gentler — that the couple can work with consciously.',
-        hi: 'एक साथी राक्षस गण और दूसरा देव या मनुष्य गण है। परंपरा इसे स्वभाव का अंतर मानती है — एक ज़्यादा तेज़, एक ज़्यादा नरम — जिसके साथ दंपति समझदारी से चल सकते हैं।',
+        hi: 'एक साथी राक्षस गण और दूसरा देव या मनुष्य गण है। ज्योतिष में इसे स्वभाव का अंतर माना जाता है — एक ज़्यादा तेज़, एक ज़्यादा नरम — जिसके साथ दंपति समझदारी से चल सकते हैं।',
       },
       howCommon: {
         en: 'Common — about 4 in 9 random pairs, since each gana covers 9 of the 27 nakshatras.',
@@ -477,7 +477,7 @@ const DOSHAS: RemedyEntry[] = [
     free: {
       mantras: [PANCHAKSHARI],
       prayers: [SHIVA_PRAYER, HANUMAN_CHALISA],
-      fasting: { text: { en: 'Not needed. A Monday vrat together is a common optional custom — skip it if you are pregnant, unwell, elderly or on medication.', hi: 'ज़रूरी नहीं। साथ में सोमवार व्रत रखना एक आम रीत है, आपकी मर्ज़ी — प्रेग्नेंसी, बीमारी, बुढ़ापे या दवा चलने पर न करें।' }, source: SRC.devata },
+      fasting: { text: { en: 'A Monday vrat together is a common custom — skip it if you are pregnant, unwell, elderly or on medication.', hi: 'साथ में सोमवार का व्रत रखना एक आम रिवाज है — प्रेग्नेंसी, बीमारी, बुढ़ापे या दवा चलने पर न रखें।' }, source: SRC.devata },
       lifestyle: [
         { text: { en: 'Learn each other’s pace: agree how you handle disagreements before they happen.', hi: 'एक-दूसरे की रफ़्तार समझें: अनबन कैसे सँभालेंगे, यह पहले ही तय कर लें।' }, source: SRC.sense },
       ],
@@ -553,7 +553,7 @@ function planetEntry(pl: PlanetName): RemedyEntry {
     gemstone: {
       planet: pl,
       note: planetGemNote(pl, POWERFUL_STONE.has(pl)
-        ? { en: 'It is one of the most powerful stones and is traditionally worn only after a short trial.', hi: 'यह सबसे तेज़ असर वाले रत्नों में है और परंपरा से कुछ दिन आज़माने के बाद ही पहना जाता है।' }
+        ? { en: 'It is one of the most powerful stones and is traditionally worn only after a short trial.', hi: 'यह सबसे तेज़ असर वाले रत्नों में है और इसे कुछ दिन आज़माने के बाद ही पहना जाता है।' }
         : { en: 'A running Dasha alone is not a reason to wear it.', hi: 'सिर्फ़ दशा चलना इसे पहनने का कारण नहीं है।' }),
     },
     consult: {

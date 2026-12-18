@@ -7,7 +7,7 @@ import { tmpdir } from 'os';
 import { execFileSync } from 'child_process';
 import {
   sectionOf, SECTIONS, contentHash, pageContentForHash, resolveLastmod, parseManifest, HASH_VERSION,
-  sitemapProblems, readSitemapUrls, locPath,
+  sitemapProblems, readSitemapUrls, locPath, isPriority, leftOutOfSitemap,
   // @ts-expect-error — plain ESM build script, no type declarations
 } from '../lib/sitemap.mjs';
 
@@ -27,8 +27,15 @@ describe('sectionOf', () => {
     const routes: string[] = await getAllRoutes();
     const ids = new Set(SECTIONS.map((s: { id: string }) => s.id));
     const count: Record<string, number> = {};
-    for (const r of routes) { const s = sectionOf(r); expect(ids.has(s), r).toBe(true); count[s] = (count[s] || 0) + 1; }
+    for (const r of routes) { const s = isPriority(r) ? 'priority' : sectionOf(r); expect(ids.has(s), r).toBe(true); count[s] = (count[s] || 0) + 1; }
     for (const id of ids) expect(count[id as string] ?? 0, id as string).toBeGreaterThan(0);
+    // Dec 2026: the pages that can earn traffic are all present and prioritised.
+    for (const r of ['/', '/kundali', '/hi/kundali', '/hi/rashifal/karka/2027', '/horoscope/aries/2027', '/sade-sati']) {
+      expect(routes, r).toContain(r);
+      expect(isPriority(r), r).toBe(true);
+    }
+    for (const r of ['/celebrity/virat-kohli', '/born-on/august-6/india', '/gemstones']) expect(leftOutOfSitemap(r), r).toBe(true);
+    for (const r of ['/celebrity', '/celebrity/cricket', '/born-on/india', '/born-on/august-6']) expect(leftOutOfSitemap(r), r).toBe(false);
   }, 60_000);
 });
 
@@ -103,7 +110,7 @@ describe('scripts/generate-sitemap.mjs', () => {
     expect(urls).toContain('https://bornclock.com/kundali/');
     expect(urls).not.toContain('https://bornclock.com/upgrade/'); // noindex → left out
     expect(new Set(urls).size).toBe(urls.length);
-    expect(readFileSync(join(dist, 'sitemap-vedic.xml'), 'utf8')).toContain('https://bornclock.com/kundali/');
+    expect(readFileSync(join(dist, 'sitemap-priority.xml'), 'utf8')).toContain('https://bornclock.com/kundali/');
     expect(readFileSync(join(dist, 'sitemap-core.xml'), 'utf8')).toContain('https://bornclock.com/privacy/');
     expect(sitemapProblems(dist, '2026-10-30')).toEqual([]);
 

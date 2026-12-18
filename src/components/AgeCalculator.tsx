@@ -10,6 +10,7 @@ import PageTagline from '@/components/PageTagline';
 interface AgeCalculatorProps {
   onBirthDateChange?: (date: Date | null) => void;
   initialDate?: Date | null;
+  lang?: 'en' | 'hi';
 }
 
 const CounterCard = ({ value, label, unit }: { value: number; label: string; unit?: string }) => (
@@ -21,7 +22,8 @@ const CounterCard = ({ value, label, unit }: { value: number; label: string; uni
   </div>
 );
 
-export const AgeCalculator = ({ onBirthDateChange, initialDate }: AgeCalculatorProps) => {
+export const AgeCalculator = ({ onBirthDateChange, initialDate, lang = 'en' }: AgeCalculatorProps) => {
+  const L = (en: string, hi: string) => (lang === 'hi' ? hi : en);
   const [birthDate, setBirthDate] = useState<Date | null>(initialDate || null);
   const ageData = useAgeCalculator(birthDate);
   const { trackFeatureUse } = useAnalytics();
@@ -56,11 +58,11 @@ export const AgeCalculator = ({ onBirthDateChange, initialDate }: AgeCalculatorP
         {/* Part AO: h2 — this widget is always embedded under a page-level <h1>, so it must
             not introduce a second <h1> (single-h1 SEO rule). */}
         <h2 className="text-4xl md:text-6xl font-bold gradient-text-primary">
-          Age Calculator
+          {L('Age Calculator', 'उम्र कैलकुलेटर')}
         </h2>
-        <PageTagline />
+        {lang === 'en' && <PageTagline />}
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          Discover your precise age and see the time ticking by in real-time
+          {L('Discover your precise age and see the time ticking by in real-time', 'अपनी सही उम्र जानें और समय को हर सेकंड चलते देखें')}
         </p>
       </div>
 
@@ -69,7 +71,7 @@ export const AgeCalculator = ({ onBirthDateChange, initialDate }: AgeCalculatorP
         <div className="space-y-2">
           <Label htmlFor="dob-day" className="text-base font-semibold flex items-center gap-2">
             <CalendarIcon className="h-4 w-4" />
-            Enter Your Birth Date
+            {L('Enter Your Birth Date', 'अपनी जन्म तारीख़ डालें')}
           </Label>
           <DobInput label="" onValidChange={handleDob} value={initialDate ? { day: String(initialDate.getDate()).padStart(2, '0'), month: String(initialDate.getMonth() + 1).padStart(2, '0'), year: String(initialDate.getFullYear()) } : undefined} />
         </div>
@@ -84,26 +86,26 @@ export const AgeCalculator = ({ onBirthDateChange, initialDate }: AgeCalculatorP
               {ageData.years}
             </div>
             <div className="text-2xl text-muted-foreground">
-              Years Old
+              {L('Years Old', 'साल')}
             </div>
           </div>
 
           {/* Detailed Breakdown */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            <CounterCard value={ageData.years} label="Years" />
-            <CounterCard value={ageData.months} label="Months" />
-            <CounterCard value={ageData.days} label="Days" />
-            <CounterCard value={ageData.hours} label="Hours" />
-            <CounterCard value={ageData.minutes} label="Minutes" />
-            <CounterCard value={ageData.seconds} label="Seconds" />
+            <CounterCard value={ageData.years} label={L('Years', 'साल')} />
+            <CounterCard value={ageData.months} label={L('Months', 'महीने')} />
+            <CounterCard value={ageData.days} label={L('Days', 'दिन')} />
+            <CounterCard value={ageData.hours} label={L('Hours', 'घंटे')} />
+            <CounterCard value={ageData.minutes} label={L('Minutes', 'मिनट')} />
+            <CounterCard value={ageData.seconds} label={L('Seconds', 'सेकंड')} />
           </div>
 
           {/* Total Stats */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            <CounterCard value={ageData.totalDays} label="Total Days Lived" />
-            <CounterCard value={ageData.totalHours} label="Total Hours" />
-            <CounterCard value={ageData.totalMinutes} label="Total Minutes" />
-            <CounterCard value={ageData.totalSeconds} label="Total Seconds" />
+            <CounterCard value={ageData.totalDays} label={L('Total Days Lived', 'कुल दिन')} />
+            <CounterCard value={ageData.totalHours} label={L('Total Hours', 'कुल घंटे')} />
+            <CounterCard value={ageData.totalMinutes} label={L('Total Minutes', 'कुल मिनट')} />
+            <CounterCard value={ageData.totalSeconds} label={L('Total Seconds', 'कुल सेकंड')} />
           </div>
         </div>
       )}
@@ -112,7 +114,7 @@ export const AgeCalculator = ({ onBirthDateChange, initialDate }: AgeCalculatorP
         <div className="text-center py-12">
           <div className="text-6xl mb-4 animate-float">⏰</div>
           <p className="text-xl text-muted-foreground">
-            Enter your birth date to see the magic happen!
+            {L('Enter your birth date to see the magic happen!', 'अपनी जन्म तारीख़ डालें और तुरंत नतीजा देखें।')}
           </p>
         </div>
       )}

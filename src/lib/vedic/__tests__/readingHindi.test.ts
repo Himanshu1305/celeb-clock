@@ -114,3 +114,27 @@ describe('Hindi reading: looser, still accurate (Dec 2026)', () => {
     expect(dbg[0].problems.join(' ')).toMatch(/Jupiter in house 10/);
   });
 });
+
+describe('Round A2: one bad section or sentence no longer loses the whole reading', () => {
+  const two = { ...en, snapshot: 'Your Jupiter in the 11th house supports gains. From 2027 the focus shifts.', doshas: 'No major dosha. Stay calm. Keep a routine. Walk daily.' };
+  const goodSnap = 'गुरु आपके ग्यारहवें भाव में है। 2027 से ध्यान बदलता है।';
+  it('retries only the failing section, naming the flagged word', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const asked: string[][] = []; const extras: string[] = [];
+    const out = await hindiReadingFor({ reading: two, facts }, async (r, extra) => {
+      asked.push(Object.keys(r)); extras.push(extra);
+      return { snapshot: goodSnap, doshas: asked.length === 1 ? 'कोई बड़ा दोष नहीं। मौत का डर न रखें।' : 'कोई बड़ा दोष नहीं है। शांत रहें।' };
+    });
+    expect(asked[1]).toEqual(['doshas']);
+    expect(extras[1]).toContain('मौत');
+    expect(out?.enSections).toEqual([]);
+  });
+  it('drops the one bad sentence, or keeps only that section in English', async () => {
+    const { hindiReadingFor } = await import('../../../../api/vedic-reading');
+    const dropped = await hindiReadingFor({ reading: two, facts }, async () => ({ snapshot: goodSnap, doshas: 'कोई बड़ा दोष नहीं है। शांत रहें। मौत का डर न रखें। रोज़ टहलें।' }));
+    expect(dropped?.reading.doshas).toBe('कोई बड़ा दोष नहीं है। शांत रहें। रोज़ टहलें।');
+    const mixed = await hindiReadingFor({ reading: two, facts }, async () => ({ snapshot: goodSnap, doshas: 'मौत।' }));
+    expect(mixed?.enSections).toEqual(['doshas']);
+    expect(mixed?.reading.doshas).toBe(two.doshas);
+  });
+});

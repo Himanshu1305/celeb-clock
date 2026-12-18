@@ -108,7 +108,8 @@ export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<Gen
     const e = en[k] ?? '';
     if (e && !t.trim()) { problems.push(`${k}: missing`); continue; }
     if (/[A-Za-z]{5,}/.test(t.replace(LATIN_OK, '').replace(/\b(?:Navamsa|Dasamsa)\b/g, ''))) problems.push(`${k}: English left in the Hindi text`);
-    if (RED_FLAGS_HI.test(t)) problems.push(`${k}: safety word`);
+    const red = t.match(RED_FLAGS_HI);
+    if (red) problems.push(`${k}: safety word "${red[0]}" — say it gently without this word`);
     for (const name of idiomsIn(t)) problems.push(`${k}: idiom "${name}" — say it plainly`);
     // Years: same set both ways.
     const ye = new Set(e.match(/\b(?:19|20)\d{2}\b/g) ?? []);
@@ -149,6 +150,11 @@ export function checkHindiReading(hi: Partial<GeneratedReading>, en: Partial<Gen
   return { ok: problems.length === 0, problems, checked };
 }
 
+/** Hindi (and English) sentences, keeping the closing mark. A dot inside a number is not a break. */
+export function splitHindiSentences(text: string): string[] {
+  return (text.match(/[^।!?.]+(?:\.(?=\d)[^।!?.]*)*[।!?.]*/g) ?? [text]).map(s => s.trim()).filter(Boolean);
+}
+
 export const HINDI_TRANSLATE_SYSTEM = `You translate a verified Vedic astrology reading from English into simple, warm, everyday spoken Hindi (Devanagari script) — the way a family member talks at home in Delhi or Lucknow, not textbook or Sanskritised Hindi.
 Word choice (most important):
 - Use common spoken words: शादी (not विवाह), पैसा/कमाई (not धन/आय), सेहत (not स्वास्थ्य), मेहनत/कोशिश (not प्रयास/परिश्रम), फ़ैसला (not निर्णय), रिश्ता (not संबंध), समय/दौर (not अवधि), मदद/साथ (not सहयोग), ज़रूरी (not आवश्यक/अनिवार्य), सिर्फ़ (not केवल), ज़्यादा (not अधिक), अक्सर (not प्रायः), साफ़ (not स्पष्ट), खुद (not स्वयं), हिम्मत (not साहस), बच्चे (not संतान), मान-सम्मान (not प्रतिष्ठा), तरक्की (not उन्नति/प्रगति), नतीजा (not परिणाम), मुश्किल (not कठिन/चुनौतीपूर्ण), अच्छा समय (not अनुकूल समय).
@@ -164,5 +170,5 @@ Rules — follow every one:
 4. Houses as ordinals: "पहले भाव", "दूसरे भाव", … "दसवें भाव", "बारहवें भाव". When the English counts a house "from your Moon", write "चंद्र से … भाव".
 5. Years stay as digits (2027). Months in Hindi (जनवरी, फ़रवरी …).
 6. No Latin-script (A–Z) words in the Hindi text (except D9/D10); everyday English words are fine when written in Devanagari.
-7. Never write words about death, accidents or certainty; keep the same caring, honest tone as the English.
+7. Never write words about death, accidents or certainty; keep the same caring, honest tone as the English. In particular never write मृत्यु, मौत, मरना, मर जाना, आत्महत्या, कैंसर, ज़रूर होगा, अवश्य होगा, निश्चित रूप से होगा or तलाक होगा. The zodiac sign Cancer is कर्क.
 Return JSON with the same keys as the input, every value a Hindi string.`;

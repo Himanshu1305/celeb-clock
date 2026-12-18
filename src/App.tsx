@@ -72,6 +72,7 @@ const PlanetaryAgePage = lazyWithReload(() => import("./pages/PlanetaryAgePage")
 const WeightOnPlanetsPage = lazyWithReload(() => import("./pages/WeightOnPlanetsPage"));
 const Methodology = lazyWithReload(() => import("./pages/Methodology"));
 const EditorialPolicy = lazyWithReload(() => import("./pages/EditorialPolicy"));
+const Featured = lazyWithReload(() => import("./pages/Featured"));
 const AccuracyPage = lazyWithReload(() => import("./pages/AccuracyPage"));
 const WhyBornClockPage = lazyWithReload(() => import("./pages/WhyBornClockPage"));
 const ZodiacSign = lazyWithReload(() => import("./pages/ZodiacSign"));
@@ -390,6 +391,7 @@ const App = () => (
                   fallback covers dev + any direct SPA nav so it never 404s. */}
               <Route path="/methodology" element={<Navigate to="/how-it-works/" replace />} />
               <Route path="/editorial-policy" element={<EditorialPolicy />} />
+              <Route path="/featured" element={<Featured />} />
               {/* Batch 8: dated, evidence-backed accuracy page (src/lib/accuracy/evidence.ts). */}
               <Route path="/accuracy" element={<AccuracyPage />} />
               <Route path="/why-bornclock" element={<WhyBornClockPage />} />

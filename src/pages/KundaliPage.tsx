@@ -1,3 +1,4 @@
+import { Rashi2027Links } from '@/components/Rashi2027Links';
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -26,7 +27,7 @@ import { DashaDeepDive } from '@/components/vedic/DashaDeepDive';
 import { WhatsAhead } from '@/components/vedic/WhatsAhead';
 import { PeriodForecast } from '@/components/vedic/PeriodForecast';
 import { printHtmlViaIframe } from '@/lib/pdf/printHtml';
-import { fetchReading, type ReadingPayload } from '@/services/readingService';
+import { fetchReading, fetchHindiUpdate, type ReadingPayload } from '@/services/readingService';
 import { useAnalytics } from '@/hooks/useAnalytics';
 const VedicReading = lazy(() => import('@/components/reading/VedicReading').then(m => ({ default: m.VedicReading })));
 const PastPeriodReflection = lazy(() => import('@/components/reading/PastPeriodReflection').then(m => ({ default: m.PastPeriodReflection })));
@@ -88,7 +89,7 @@ const COPY = {
     readingFailed: 'Your written reading couldn’t be loaded just now, but your full chart above is ready. Please try again in a little while for the narrated version.',
     readingLangNote: null as React.ReactNode,
     remediesEyebrow: 'Findings & remedies', remediesH2: 'What your chart shows — and what you can do.',
-    remediesNote: 'Calm, plain explanations with optional traditional remedies — free ones first. Nothing here is required or guaranteed.',
+    remediesNote: 'Plain explanations and the remedies of Vedic astrology, free ones first. Take up whichever suit your faith and routine.',
     aheadEyebrow: 'Timing', aheadH2: 'What’s ahead for you.',
     advanced: 'For astrologers: full technical details',
     advancedNote: '16 divisional charts, KP, Jaimini, Bhava Chalit, Avkahada, Yogini Dasha, Ashtakavarga',
@@ -118,7 +119,7 @@ const COPY = {
     readingFailed: 'लिखित फल अभी लोड नहीं हो सका, पर ऊपर आपकी पूरी कुंडली तैयार है। थोड़ी देर बाद फिर कोशिश करें।',
     readingLangNote: null as React.ReactNode,
     remediesEyebrow: 'दोष और उपाय', remediesH2: 'आपकी कुंडली क्या दिखाती है — और आप क्या कर सकते हैं',
-    remediesNote: 'शांत, आसान भाषा में मतलब और पुराने उपाय, जो करना आपकी मर्ज़ी है — पहले मुफ़्त उपाय। कुछ भी ज़रूरी या गारंटी वाला नहीं।',
+    remediesNote: 'आसान भाषा में मतलब और शास्त्रों में बताए गए उपाय — पहले मुफ़्त वाले। आप अपनी श्रद्धा और सुविधा के अनुसार इन्हें अपना सकते हैं।',
     aheadEyebrow: 'समय', aheadH2: 'आगे क्या है',
     advanced: 'ज्योतिषियों के लिए: पूरी तकनीकी जानकारी',
     advancedNote: '16 वर्ग कुंडलियाँ, KP, जैमिनी, भाव चलित, अवकहड़ा, योगिनी दशा, अष्टकवर्ग (अंग्रेज़ी में)',
@@ -328,6 +329,18 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, carried.full, isFull, profile, location.state]);
+
+  // Hindi still being written: ask once more after 10 s. If it does not come, stop saying it will.
+  useEffect(() => {
+    if (!reading?.hiPending || !reading.pollUrl) return;
+    let live = true;
+    const { pollUrl } = reading;
+    const t = setTimeout(async () => {
+      const update = await fetchHindiUpdate(pollUrl);
+      if (live) setReading(prev => update ?? (prev ? { ...prev, hiPending: false } : prev));
+    }, 10_000);
+    return () => { live = false; clearTimeout(t); };
+  }, [reading]);
 
   const changeMaritalStatus = async (v: MaritalStatusChoice) => {
     setMaritalStatus(v); msRef.current = v;
@@ -780,6 +793,11 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
 
         {/* B14: explanatory guide — always below the tool and its results. */}
         {hi ? <HiKundaliGuide /> : <KundaliGuide />}
+      {lang === 'hi' && (
+        <section className="section" data-testid="kundali-2027">
+          <Rashi2027Links lang="hi" />
+        </section>
+      )}
     </PajPage>
   );
 }

@@ -53,9 +53,9 @@ const T = {
   hi: {
     brief: '2027 संक्षेप में', facts: 'एक नज़र में', transits: '2027 में आपके लिए ग्रहों के बड़े बदलाव',
     th: ['ग्रह', 'राशि', 'आपका भाव', 'कब', 'प्रभाव'],
-    areas: '2027 में प्रेम, करियर, धन और सेहत', why: 'क्यों', todo: 'क्या करें',
-    months: '2027 का महीनेवार राशिफल', best: '2027 का सबसे अच्छा समय', hard: 'सावधानी वाला समय', love: 'रिश्तों और विवाह के लिए अनुकूल समय',
-    loveLead: 'वे समय जब शुक्र या गुरु आपके प्रेम के भावों को सहयोग देते हैं। महत्वपूर्ण बातचीत के लिए इनका उपयोग करें; विवाह की तिथि (मुहूर्त) दोनों की पूरी कुंडली से निकालें।',
+    areas: '2027 में प्यार, करियर, पैसा और सेहत', why: 'क्यों', todo: 'क्या करें',
+    months: '2027 का महीनेवार राशिफल', best: '2027 का सबसे अच्छा समय', hard: 'सावधानी वाला समय', love: 'रिश्तों और शादी के लिए अच्छा समय',
+    loveLead: 'वे समय जब शुक्र या गुरु आपके प्यार वाले भावों का साथ देते हैं। ज़रूरी बातचीत इन दिनों में करें; शादी की तारीख़ (मुहूर्त) दोनों की पूरी कुंडली से निकलवाएँ।',
     bestLead: 'वे समय जब ग्रह सबसे ज़्यादा आपके पक्ष में होते हैं — शुरुआत, माँग और योजना के लिए अच्छे।',
     hardLead: 'वे समय जब ज़्यादा ग्रह सावधानी माँगते हैं। यह "दुर्भाग्य" नहीं है — इनमें काम पूरे करें, समीक्षा करें और आराम करें।',
     because: 'कारण', ecl: '2027 के ग्रहण और वे किन भावों को छूते हैं',
@@ -122,6 +122,15 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
         { label: t.luckyMonths, value: r.lucky.months.join(', ') },
       ];
 
+  // The three things a visitor wants first, before the long read.
+  const good = r.areas.find(a => a.tone === 'favourable');
+  const focus = good ?? r.areas.find(a => a.tone === 'challenging') ?? r.areas[0];
+  const topThree = [
+    r.best[0] && { label: L === 'hi' ? 'सबसे अच्छा समय' : 'Best stretch', text: `${range(r.best[0].from, r.best[0].to, L)} — ${L === 'hi' ? 'नए काम और ज़रूरी बातचीत इन दिनों में रखें।' : 'a good time to start things and have important conversations.'}` },
+    r.challenging[0] && { label: L === 'hi' ? 'ध्यान वाला समय' : 'Take care', text: `${range(r.challenging[0].from, r.challenging[0].to, L)} — ${L === 'hi' ? 'धैर्य रखें और बड़े फ़ैसले सोचकर लें।' : 'stay patient and weigh big decisions carefully.'}` },
+    { label: focus.title, text: focus.impact },
+  ].filter((x): x is { label: string; text: string } => !!x);
+
   // The single most demanding influence's remedies (the full page links to the rest).
   const remEntries = western ? [] : r.remedyKeys.map(k => remedyByKey(k)).filter((e): e is NonNullable<typeof e> => !!e).slice(0, 1);
 
@@ -165,10 +174,25 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
           </p>
         </div>
 
+        <Card className="!mt-4" testId="year2027-top3">
+          <h2 className="font-semibold text-brand-ink text-lg !mb-2">{L === 'hi' ? 'आपके लिए 2027 की 3 बड़ी बातें' : `3 big things for ${name} in 2027`}</h2>
+          <ol className="list-decimal pl-5 space-y-1.5 text-brand-ink">
+            {topThree.map(x => <li key={x.label}><strong>{x.label}:</strong> {x.text}</li>)}
+          </ol>
+          <Link to={L === 'hi' ? '/hi/kundali/' : '/kundali/'} data-testid="year2027-top-cta" className="!mt-3 inline-flex items-center bg-brand-navy text-white rounded-lg px-5 py-2.5 font-semibold">
+            {L === 'hi' ? 'अपनी कुंडली से 2027 देखें (मुफ़्त)' : 'See your 2027 from your own chart (free)'}
+          </Link>
+        </Card>
+
         {!western && <OtherLanguages label={lang === 'en' ? 'Read this in' : 'दूसरी भाषाओं में'} />}
         <H2 id="brief">{t.brief}</H2>
         <div className="space-y-3 text-brand-ink leading-relaxed" data-testid="year2027-brief">
-          {r.brief.map(p => <p key={p.slice(0, 40)}>{p}</p>)}
+          {L === 'hi' ? (
+            <>
+              <p>{r.brief[0]}</p>
+              <ul className="list-disc pl-5 space-y-2">{r.brief.slice(1).map(p => <li key={p.slice(0, 40)}>{p}</li>)}</ul>
+            </>
+          ) : r.brief.map(p => <p key={p.slice(0, 40)}>{p}</p>)}
         </div>
         <Card className="!mt-4" testId="year2027-facts">
           <div className="font-semibold text-brand-ink !mb-2">{t.facts}</div>
@@ -289,6 +313,14 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
           ]} />
           <p className="text-sm text-brand-ink-soft !mt-3">{r.lucky.text}</p>
         </Card>
+
+        <div className="!mt-8 rounded-xl border border-brand-gold/40 bg-brand-gold/10 p-5" data-testid="year2027-report-card">
+          <h2 className="font-semibold text-brand-ink text-lg !mb-1">{L === 'hi' ? 'आपकी सालाना रिपोर्ट — ₹149' : 'Your year-ahead report — ₹149'}</h2>
+          <p className="text-sm text-brand-ink !mb-3">{L === 'hi'
+            ? 'यह पेज पूरी राशि के लिए है। रिपोर्ट आपकी जन्म तारीख़, समय और जगह से बनती है, इसलिए महीने-दर-महीने बातें आपकी अपनी होती हैं।'
+            : 'This page is for everyone with this sign. The report is built from your own birth date, time and place, so the month-by-month notes are yours.'}</p>
+          <Link to={L === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'} className="underline font-semibold text-brand-ink">{L === 'hi' ? 'रिपोर्ट का नमूना देखें →' : 'See a sample report →'}</Link>
+        </div>
 
         <H2 id="remedies">{western ? W.rem : t.rem}</H2>
         <p className="text-sm text-brand-muted !mb-3">{western ? W.remLead : t.remLead}</p>

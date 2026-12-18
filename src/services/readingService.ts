@@ -64,6 +64,11 @@ export interface ReadingPayload {
   _cache?: string;
   /** Dec 2026: "Based on" chips per section (server-built from verified claims + anchors). */
   sources?: Record<string, Array<{ label: string; href?: string }>>;
+  /** Hindi only: the translation is still running; ask `pollUrl` once after a short wait. */
+  hiPending?: boolean;
+  pollUrl?: string;
+  /** Hindi only: sections that stayed in English. */
+  enSections?: string[];
 }
 
 export async function fetchReading(
@@ -92,5 +97,15 @@ export async function fetchReading(
     if (again) data = again;
   }
   if (!data) throw new Error('Reading service unavailable');
-  return data;
+  return data.hiPending ? { ...data, pollUrl: `${url}&wait=1` } : data;
+}
+
+/** The one follow-up request for a pending Hindi reading. Null if Hindi still is not there. */
+export async function fetchHindiUpdate(pollUrl: string): Promise<ReadingPayload | null> {
+  try {
+    const res = await fetch(pollUrl);
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data?.facts && data.lang === 'hi' && data.reading ? data as ReadingPayload : null;
+  } catch { return null; }
 }

@@ -1,16 +1,19 @@
-# Hindi Kundli fixes — status (17 Dec 2026)
+# Hindi Kundli fixes — status (18 Dec 2026)
 
 ## Shipped to main
-- **Round A** (85a8f000): Hindi reading never shows a failure notice or empty boxes; 3 attempts with a looser accurate checker; Latin→Devanagari transliteration; admin debug header (`x-bc-debug`, matches `CRON_SECRET`; nothing extra without it); no-store on degraded responses; cache key `:hi5`; Hindi tabs on /hi/kundali; CSS safety-net reload.
-- **Round B + parts of C** (9ad67eed): real Ch 7 (marriage) and Ch 8 (home/family) from the chart; Ch 10 month cards (mood, why, tip, Mercury retrograde/eclipse dates) with link to Year-Ahead report; one-line meaning on every timing row; ⓘ term explainers on the report page, Kundli interpretation blocks, and a "words used" box in Ch 1; Ch 14 now lists the person's own mantra/daan/habit; header lines changed to "based on the rules of Vedic astrology"; "पुराना/परंपरा" wording replaced; "इज़्ज़त" → "मान-सम्मान" in the career/house text; defensive remedies lines ("never required", "we sell no pujas") replaced with the warm wording in the report, Matching, Year-Ahead, Remedies page/box, 2027 page and the reading.
+- **Round A** (85a8f000): Hindi reading never shows a failure notice or empty boxes; retries; Latin→Devanagari transliteration; admin debug header; no-store on degraded responses; cache key `:hi5`; Hindi tabs; CSS safety-net reload.
+- **Round B + parts of C** (9ad67eed): real Ch 7/8/10, timing-row meanings, ⓘ explainers, Ch 14 own remedies, warm remedy wording.
+- **Round A2** (df2a23eb, item 12): one bad word no longer empties a reading; per-section Hindi retry; time budget with a follow-up fetch; Gemini key fallback and backoff. Production measurement pending.
 
-## Not done (not started, for lack of session room) 
-- **Round A measurements**: the 20-chart production pass-rate (before/after), `wrangler tail` investigation, Playwright at 390/1280, the mobile unstyled-page repro (only the safety net was added), Latin-word survey.
-- **Production verification** of both pushes (deploy takes ~25 min) — not yet confirmed live.
-- **Round C leftovers**: other pages' remedies disclaimers in catalog/planets text beyond those listed above; `gemstones.ts` disclaimer still says "BornClock sells nothing".
-- **Round D** (items 10.1–10.7) and **Round E** (items 11.1–11.10): not started.
-- Language self-review dump of Hindi/English reports for 3 charts: not done.
-- develop sync: not done.
+## In progress (next push)
+- Wording (5025a43e): warm remedy lines everywhere, no "BornClock sells nothing".
+- 11.1 header switcher, 11.3 slim cookie bar, 11.4 badges on /featured/ (3 kept on homepage), 11.6 Hindi age-calculator padding and Hindi labels.
+- 11.5 + 11.9: thin pages, celebrity profiles and born-on country pages left out of the sitemap; `sitemap-priority.xml`; docs/SEO-SITEMAP-NOTES.md. Thin pages were not rewritten.
+- 11.7 "3 big things" box and ₹149 card on 2027 pages; 11.8 links to the 12 Hindi 2027 pages.
+- 10.1 (2027 rashi pages only): short points instead of one paragraph, simpler words.
 
-## Test notes
-Full-suite run: remaining failures were `batch9bHonesty` (Windows path separator in the test, pre-existing), and load-related timeouts in muhurat2027 / pages2027 / sadeSatiRashi (pass when run alone). All files touched pass.
+## Not done yet
+- 11.2 English left on Hindi pages; 11.10 IndexNow ping (after deploy).
+- Round D: rest of 10.1 (other Hindi pages/engines), 10.3–10.7.
+- Round A leftovers: mobile unstyled-page repro, Playwright 390/1280, Latin-word survey; production check of Ch 7/8/10/14.
+- Language self-review dump (3 charts).

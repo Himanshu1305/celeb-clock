@@ -88,7 +88,7 @@ export default function GemstonePage() {
         <section className="section">
           <div className="section-head">
             <div><span className="eyebrow"><TermTip id="ratna">Ratna</TermTip></span><h1>Gemstone Suggestions.</h1></div>
-            <p>A traditional, informational suggestion based on your Ascendant lord and computed planetary strength — classical association only, not a medical claim or guarantee, and we sell nothing.</p>
+            <p>A traditional, informational suggestion based on your Ascendant lord and computed planetary strength — classical association only, not a medical claim or guarantee.</p>
           </div>
           <TrustStrip claim="We show you the method — the ruler of your rising sign and your chart's computed planetary strengths — and why each stone is suggested." href="/how-it-works/#vedic" />
           <div className="form-band" style={{ marginTop: 16 }}>
