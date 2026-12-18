@@ -46,8 +46,10 @@ export interface CityPickerProps {
 
 const DOB_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-export function CityPicker({ testid, value, onPick, dob, time, id, placeholder = 'Birth city (e.g. Delhi)', ariaLabel = 'Birth city', mode = 'birth', lang = 'en' }: CityPickerProps) {
+export function CityPicker({ testid, value, onPick, dob, time, id, placeholder: placeholderProp, ariaLabel: ariaProp, mode = 'birth', lang = 'en' }: CityPickerProps) {
   const hi = lang === 'hi';
+  const placeholder = placeholderProp ?? (hi ? 'शहर खोजें (जैसे दिल्ली)' : 'Birth city (e.g. Delhi)');
+  const ariaLabel = ariaProp ?? (hi ? 'जन्म का शहर' : 'Birth city');
   const birth = mode === 'birth';
   const [query, setQuery] = useState(value?.name ?? '');
   const [options, setOptions] = useState<GeoResult[]>([]);
@@ -223,13 +225,13 @@ export function CityPicker({ testid, value, onPick, dob, time, id, placeholder =
           </select>
           {resolved && (
             <p data-testid={`${testid}-tz-preview`} className="text-[11px] text-muted-foreground mt-1">
-              Offset applied: {resolved.utcOffsetLabel} ({resolved.timezone})
+              {hi ? 'समय क्षेत्र' : 'Offset applied'}: {resolved.utcOffsetLabel} ({resolved.timezone})
             </p>
           )}
         </details>
       )}
       <p className="text-[11px] text-muted-foreground mt-1">
-        City search © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a> contributors
+        {hi ? 'नक्शा डेटा' : 'City search'} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{hi ? '' : ' contributors'}
       </p>
     </div>
   );

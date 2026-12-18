@@ -113,7 +113,7 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
                 <span className="font-semibold text-brand-ink">{western ? WESTERN_SIGNS[r.signIndex] : L === 'hi' ? `${RASHI_NAME_HI[r.signIndex]} राशिफल 2027` : `${RASHI_NAME_EN[r.signIndex]} Rashifal 2027`}</span>
                 <ToneBadge tone={r.tone} label={TONE_WORD[L][r.tone]} />
               </div>
-              <div className="text-xs text-brand-muted !mb-1">{western ? WESTERN_DATES[r.signIndex] : `${RASHIS[r.signIndex].english} · ${L === 'hi' ? 'चंद्र राशि' : 'Moon sign'}`}</div>
+              <div className="text-xs text-brand-muted !mb-1">{western ? WESTERN_DATES[r.signIndex] : L === 'hi' ? 'चंद्र राशि' : `${RASHIS[r.signIndex].english} · Moon sign`}</div>
               <p className="text-sm text-brand-ink-soft">
                 {r.best[0] ? `${L === 'hi' ? 'सबसे अच्छा समय' : 'Best stretch'}: ${range(r.best[0].from, r.best[0].to, L)}. ` : ''}
                 {r.saturn.status === 'sadeSati' ? (L === 'hi' ? 'साढ़ेसाती जारी। ' : 'Sade Sati year. ') : r.saturn.status === 'dhaiya' ? (L === 'hi' ? 'शनि ढैया। ' : 'Shani Dhaiya. ') : ''}

@@ -151,7 +151,7 @@ export default function SadeSatiRashiPage({ lang = 'en' }: { lang?: Lang }) {
       <section className="section" lang={lang}>
         <div className="section-head">
           <div><span className="eyebrow">{t.eyebrow}</span><h1>{meta.h1}</h1></div>
-          <p>{t.personal} {me} ({RASHIS[idx].english}). {t.tz}{' '}
+          <p>{t.personal} {me}{lang === 'en' ? ` (${RASHIS[idx].english})` : ''}. {t.tz}{' '}
             <Link to={otherLangPath} lang={lang === 'hi' ? 'en' : 'hi'} className="underline">{t.hindi}</Link></p>
         </div>
 
@@ -225,7 +225,7 @@ export default function SadeSatiRashiPage({ lang = 'en' }: { lang?: Lang }) {
         <div className="flex flex-wrap gap-2" data-testid="ss-rashi-others">
           {RASHIS.map((r, i) => i === idx ? null : (
             <Link key={r.slug} to={ssPath(i, lang)} className="px-3 py-1.5 rounded-lg border border-border text-sm text-foreground hover:bg-primary/5">
-              {rashiName(i, lang)} <span className="text-muted-foreground">({r.english})</span>
+              {rashiName(i, lang)}{lang === 'en' && <span className="text-muted-foreground"> ({r.english})</span>}
             </Link>
           ))}
         </div>
