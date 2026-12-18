@@ -118,9 +118,9 @@ export function year2027Meta(route) {
     h1: 'Rashifal 2027 — yearly horoscope for all 12 rashis',
   };
   if (r === p2027.rashifalHubHi) return {
-    title: 'राशिफल 2027 — सभी 12 राशियों का वार्षिक भविष्यफल | BornClock',
-    description: 'राशिफल 2027: सभी 12 राशियों का वार्षिक भविष्यफल — शनि, गुरु, राहु-केतु और अन्य ग्रहों के 2027 के वास्तविक गोचर से गणना, महीनेवार फल, साढ़ेसाती, ग्रहण और सरल उपाय।',
-    h1: 'राशिफल 2027 — सभी 12 राशियों का वार्षिक भविष्यफल',
+    title: 'राशिफल 2027 — सभी 12 राशियों का पूरे साल का हाल | BornClock',
+    description: 'राशिफल 2027: सभी 12 राशियों का पूरे साल का हाल — शनि, गुरु, राहु-केतु और अन्य ग्रहों के 2027 के वास्तविक गोचर से गणना, महीनेवार फल, साढ़ेसाती, ग्रहण और सरल उपाय।',
+    h1: 'राशिफल 2027 — सभी 12 राशियों का पूरे साल का हाल',
   };
   if (r === p2027.horoscopeHub) return {
     title: 'Horoscope 2027: Yearly Forecast for All 12 Signs | BornClock',
@@ -157,9 +157,9 @@ export function year2027Meta(route) {
     const i = RASHI_SLUGS_HI_2027.indexOf(m[1]);
     if (i < 0) return null;
     return {
-      title: `${RASHI_NAME_HI[i]} राशिफल 2027 — वार्षिक भविष्यफल | BornClock`,
+      title: `${RASHI_NAME_HI[i]} राशिफल 2027 — पूरे साल का हाल | BornClock`,
       description: `${RASHI_NAME_HI[i]} राशिफल 2027: शनि, गुरु, राहु-केतु और ग्रहणों के 2027 के वास्तविक गोचर से गणना — प्रेम, करियर, धन, सेहत, महीनेवार फल, साढ़ेसाती की स्थिति और सरल उपाय।`,
-      h1: `${RASHI_NAME_HI[i]} राशिफल 2027 — वार्षिक भविष्यफल`,
+      h1: `${RASHI_NAME_HI[i]} राशिफल 2027 — पूरे साल का हाल`,
     };
   }
   if ((m = r.match(/^\/horoscope\/([a-z]+)\/2027$/))) {

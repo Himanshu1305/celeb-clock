@@ -371,7 +371,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
         <p className="text-sm text-brand-muted !mt-4" data-testid="year2027-also">
           {t.also}: <Link to={`${hubPath}/`} className="underline">{western ? 'Horoscope 2027 (all signs)' : lang === 'hi' ? 'राशिफल 2027 (सभी राशियाँ)' : 'Rashifal 2027 (all rashis)'}</Link>
           {' · '}<Link to={western ? `/zodiac/${SIGN_SLUGS_2027[idx]}/` : lang === 'hi' ? `/hi/rashifal/${RASHI_SLUGS_HI_2027[idx]}/` : `/rashifal/${RASHI_SLUGS_2027[idx]}/today/`} className="underline">{western ? `${name} sign guide` : lang === 'hi' ? `आज का ${name} राशिफल` : `${name} rashifal today`}</Link>
-          {' · '}<Link to="/hindu-calendar-2027/" className="underline">{lang === 'hi' && !western ? 'हिंदू कैलेंडर 2027' : 'Hindu calendar 2027'}</Link>
+          {' · '}<Link to="/hindu-calendar-2027/" className="underline">{lang === 'hi' && !western ? 'हिंदू कैलेंडर 2027 (अंग्रेज़ी में)' : 'Hindu calendar 2027'}</Link>
           {' · '}<Link to="/numerology-2027/" className="underline">{lang === 'hi' && !western ? 'अंक ज्योतिष 2027' : 'Numerology 2027'}</Link>
           {!western && <>{' · '}<Link to={`${p2027.horoscope(idx)}/`} className="underline">{lang === 'hi' ? 'पश्चिमी होरोस्कोप 2027 (अंग्रेज़ी में)' : `${SIGN_EN[idx]} horoscope 2027 (Western)`}</Link></>}
         </p>

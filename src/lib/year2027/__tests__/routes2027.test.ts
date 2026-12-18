@@ -71,7 +71,7 @@ describe('B14 — 2027 routes in sync', () => {
     expect(year2027Meta('/rashifal-2027')!.title).toMatch(/^Rashifal 2027:/);
     expect(year2027Meta('/horoscope-2027')!.title).toMatch(/^Horoscope 2027:/);
     expect(year2027Meta('/rashifal/mesh/2027')!.title).toMatch(/^Mesh Rashifal 2027/);
-    expect(year2027Meta('/hi/rashifal/mesha/2027')!.title).toBe('मेष राशिफल 2027 — वार्षिक भविष्यफल | BornClock');
+    expect(year2027Meta('/hi/rashifal/mesha/2027')!.title).toBe('मेष राशिफल 2027 — पूरे साल का हाल | BornClock');
     expect(year2027Meta('/festivals/2027/holi')!.title).toMatch(/^Holi 2027/);
     expect(year2027Meta('/horoscope/sagittarius/2027')!.title).toMatch(/^Sagittarius Horoscope 2027/);
     expect(year2027Meta('/pradosh-vrat-2027')!.title).toMatch(/^Pradosh Vrat 2027/);

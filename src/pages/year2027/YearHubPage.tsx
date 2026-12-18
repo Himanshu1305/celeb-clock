@@ -137,7 +137,7 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
         <FaqList items={faq} testId="year2027-hub-faq" />
 
         <p className="text-sm text-brand-muted !mt-6" data-testid="year2027-hub-links">
-          {L === 'hi' ? 'यह भी देखें' : 'Also for 2027'}: <Link to="/hindu-calendar-2027/" className="underline">{L === 'hi' ? 'हिंदू कैलेंडर 2027' : 'Hindu calendar 2027'}</Link>
+          {L === 'hi' ? 'यह भी देखें' : 'Also for 2027'}: <Link to="/hindu-calendar-2027/" className="underline">{L === 'hi' ? 'हिंदू कैलेंडर 2027 (अंग्रेज़ी में)' : 'Hindu calendar 2027'}</Link>
           {' · '}<Link to="/festivals/2027/diwali/" className="underline">{L === 'hi' ? 'दिवाली 2027' : 'Diwali 2027'}</Link>
           {' · '}<Link to="/festivals/2027/holi/" className="underline">{L === 'hi' ? 'होली 2027' : 'Holi 2027'}</Link>
           {' · '}<Link to="/eclipses/2027/" className="underline">{L === 'hi' ? 'ग्रहण 2027' : 'Eclipses 2027'}</Link>
