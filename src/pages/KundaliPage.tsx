@@ -1,3 +1,4 @@
+import { Rashi2027Links } from '@/components/Rashi2027Links';
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -792,6 +793,11 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
 
         {/* B14: explanatory guide — always below the tool and its results. */}
         {hi ? <HiKundaliGuide /> : <KundaliGuide />}
+      {lang === 'hi' && (
+        <section className="section" data-testid="kundali-2027">
+          <Rashi2027Links lang="hi" />
+        </section>
+      )}
     </PajPage>
   );
 }

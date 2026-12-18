@@ -1,7 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Cookie, Settings, X } from 'lucide-react';
 import { CookiePreferencesModal } from './CookiePreferencesModal';
 
 export interface CookiePreferences {
@@ -80,39 +78,24 @@ export const CookieConsent = () => {
   }
 
   // Dec 2026: Hindi on /hi/… pages.
-  const hi = typeof window !== 'undefined' && /^\/hi(\/|$)/.test(window.location.pathname);
+  const hi = typeof window !== 'undefined' && /^\/(hi(\/|$)|meri-umar)/.test(window.location.pathname);
   return (
     <div key="cookie-consent-safeguard-root">
       {isVisible && (
-        // Dec 2026 audit: on phones the old card covered ~90% of the first screen and hid the
-        // Kundli form. Now a compact bottom strip: one short line + three small buttons.
-        <div data-testid="cookie-banner" className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-4 animate-slide-up">
-          <Card className="max-w-4xl mx-auto px-3 py-2.5 sm:p-5 bg-card/95 backdrop-blur-md border-border shadow-2xl">
-            <div className="flex items-start gap-3">
-              <div className="hidden sm:block p-3 bg-accent/10 rounded-full shrink-0">
-                <Cookie className="h-6 w-6 text-accent" />
-              </div>
-              <div className="flex-1 space-y-2 sm:space-y-3">
-                <p className="text-xs sm:text-sm text-muted-foreground leading-snug">
-                  {hi
-                    ? <><span className="font-semibold text-foreground">कुकीज़:</span> हम ज़रूरी कुकीज़ इस्तेमाल करते हैं; एनालिटिक्स और मार्केटिंग कुकीज़ सिर्फ़ आपकी अनुमति से।{' '}</>
-                    : <><span className="font-semibold text-foreground">Cookies:</span> we use essential cookies, plus optional analytics and marketing cookies only if you accept.{' '}</>}
-                  <a href="/privacy/#cookies" className="underline underline-offset-2">{hi ? 'गोपनीयता नीति' : 'Privacy Policy'}</a>
-                </p>
-                <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  <Button size="sm" onClick={handleAcceptAll}>{hi ? 'सब स्वीकार करें' : 'Accept All'}</Button>
-                  <Button size="sm" variant="outline" onClick={handleRejectAll}>{hi ? 'सब अस्वीकार करें' : 'Reject All'}</Button>
-                  <Button size="sm" variant="ghost" onClick={() => setShowPreferences(true)} className="gap-1.5 px-2">
-                    <Settings className="h-3.5 w-3.5" />
-                    {hi ? 'अपनी पसंद चुनें' : 'Customize'}
-                  </Button>
-                </div>
-              </div>
-              <Button variant="ghost" size="icon" onClick={handleRejectAll} className="shrink-0 h-8 w-8" aria-label="Close cookie banner">
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </Card>
+        // Dec 2026 audit: a slim one-line bar, so it never covers the form or the first heading.
+        <div data-testid="cookie-banner" className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-md shadow-lg animate-slide-up">
+          <div className="max-w-4xl mx-auto flex items-center justify-center gap-x-2 gap-y-0.5 flex-wrap px-2 py-1 text-xs text-muted-foreground">
+            <span>
+              {hi ? 'हम कुकीज़ इस्तेमाल करते हैं' : 'We use cookies'}
+              <span className="hidden sm:inline">
+                {hi ? '; एनालिटिक्स और मार्केटिंग कुकीज़ सिर्फ़ आपकी अनुमति से।' : '; analytics and marketing ones only if you accept.'}{' '}
+                <a href="/privacy/#cookies" className="underline underline-offset-2">{hi ? 'गोपनीयता नीति' : 'Privacy Policy'}</a>
+              </span>
+            </span>
+            <Button size="sm" className="h-7 px-3 text-xs" onClick={handleAcceptAll}>{hi ? 'ठीक है' : 'OK'}</Button>
+            <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={handleRejectAll}>{hi ? 'मना करें' : 'Reject'}</Button>
+            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setShowPreferences(true)}>{hi ? 'सेटिंग' : 'Settings'}</Button>
+          </div>
         </div>
       )}
 

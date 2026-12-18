@@ -56,8 +56,8 @@ const HindiAgeCalculator = () => {
           </div>
         </section>
 
-        <section id="calculator" className="max-w-4xl mx-auto mb-12">
-          <AgeCalculator onBirthDateChange={setBirthDate} initialDate={birthDate} />
+        <section id="calculator" className="max-w-4xl mx-auto mb-12 px-4">
+          <AgeCalculator lang="hi" onBirthDateChange={setBirthDate} initialDate={birthDate} />
         </section>
 
         <article className="max-w-3xl mx-auto mb-16 px-4 space-y-10">

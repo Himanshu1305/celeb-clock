@@ -23,6 +23,8 @@ export const HASH_VERSION = 1;
 
 /** Section sitemaps, in index order. `file` is served at the site root. */
 export const SECTIONS = [
+  // Dec 2026: the pages that can earn traffic, listed first (docs/SEO-SITEMAP-NOTES.md).
+  { id: 'priority', file: 'sitemap-priority.xml' },
   { id: 'core', file: 'sitemap-core.xml' },
   { id: 'vedic', file: 'sitemap-vedic.xml' },
   { id: 'panchang', file: 'sitemap-panchang.xml' },
@@ -35,6 +37,25 @@ export const SECTIONS = [
 ];
 
 const first = r => '/' + (r.split('/')[1] || '');
+
+const PRIORITY = /^\/(?:|(?:hi\/)?(?:kundali|kundli-report|year-ahead-report|kundli-match-report|varshphal|rashifal-2027|sade-sati(?:\/[a-z]+)?)|kundali-match|hi\/kundli-milan|horoscope-2027|horoscope\/[a-z]+\/2027|hi\/rashifal\/[a-z]+\/2027|remedies|hi\/upay)$/;
+/** Listed in sitemap-priority.xml instead of its section sitemap. */
+export const isPriority = route => PRIORITY.test(route);
+
+/** Pages with too little content to ask Google to crawl yet (audit, 17 Dec 2026). Still live and linked. */
+export const THIN_PAGES = new Set([
+  '/attitude-number', '/name-correction', '/business-name-numerology', '/mobile-number-numerology', '/house-number-numerology',
+  '/gemstones', '/career-report', '/astrologer', '/life-report', '/mercury-retrograde', '/mercury-retrograde/2025',
+  '/divisional-charts/d1-rashi', '/gift-kundli-report', '/hi/gift-kundli-report',
+]);
+const CELEB_HUBS = new Set(['bollywood', 'cricket', 'politics', 'business', 'music', 'sports']);
+/** Live pages deliberately not in the sitemap: thin pages, individual celebrity profiles and
+ *  /born-on/<date>/<country> variants (the hubs stay). Nothing here is noindexed. */
+export function leftOutOfSitemap(route) {
+  const celeb = /^\/celebrity\/([^/]+)$/.exec(route);
+  if (celeb) return !CELEB_HUBS.has(celeb[1]);
+  return THIN_PAGES.has(route) || /^\/born-on\/[^/]+\/[^/]+$/.test(route);
+}
 const VEDIC_FIRST = new Set([
   '/kundali', '/kundali-match', '/kundli-milan-by-name', '/rashifal', '/rashifal-by-date-of-birth', '/nakshatra',
   '/planet-in-sign', '/planet-in-house', '/yoga', '/divisional-charts', '/transit', '/sade-sati', '/muhurat',

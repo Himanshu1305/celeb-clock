@@ -290,7 +290,7 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
     ? `Your three highest-scoring months of 2027 are ${luckyMonths.join(', ')}. Your ruling planet is ${WESTERN_RULER[ref]}, whose day is ${day} — a natural day to start things that matter to you.`
     : en
       ? `Your three highest-scoring months of 2027 are ${luckyMonths.join(', ')}. ${rashi.sanskrit}’s traditional colour is ${rashi.luckyColor.toLowerCase()} and its numbers are ${rashi.luckyNumbers.join(' and ')}; this year ${helper} is your most supportive slow planet, so its colour (${PLANET_COLOUR.en[helper]}) and number (${PLANET_NUMBER[helper]}) are added. Your sign lord is ${rashi.lord}, so ${day} is your traditional day.`
-      : `2027 में आपके सबसे अच्छे तीन महीने ${luckyMonths.join(', ')} हैं। ${rashi.hindi} राशि का पारंपरिक रंग ${rashi.luckyColorHindi} और अंक ${rashi.luckyNumbers.join(' और ')} हैं; इस वर्ष ${pName(helper, 'hi')} आपके सबसे सहायक धीमे ग्रह हैं, इसलिए उनका रंग (${PLANET_COLOUR.hi[helper]}) और अंक (${PLANET_NUMBER[helper]}) भी जोड़े गए हैं। आपकी राशि के स्वामी ${rashi.lordHindi} हैं, इसलिए ${day} आपका पारंपरिक शुभ दिन है।`;
+      : `2027 में आपके सबसे अच्छे तीन महीने ${luckyMonths.join(', ')} हैं। ${rashi.hindi} राशि का पारंपरिक रंग ${rashi.luckyColorHindi} और अंक ${rashi.luckyNumbers.join(' और ')} हैं; इस साल ${pName(helper, 'hi')} आपके सबसे सहायक धीमे ग्रह हैं, इसलिए उनका रंग (${PLANET_COLOUR.hi[helper]}) और अंक (${PLANET_NUMBER[helper]}) भी जोड़े गए हैं। आपकी राशि के स्वामी ${rashi.lordHindi} हैं, इसलिए ${day} आपका पारंपरिक शुभ दिन है।`;
 
   // ── Remedies: the most demanding influences ──────────────────────────────
   const demanding = sky.planets
@@ -313,7 +313,7 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
     ? `2027 is ${tone === 'favourable' ? 'a broadly supportive year' : tone === 'challenging' ? 'a demanding but workable year' : 'a mixed year with clear high points'} for ${name}.`
     : en
       ? `2027 reads as ${tone === 'favourable' ? 'a broadly supportive year' : tone === 'challenging' ? 'a demanding but workable year' : 'a mixed year with clear high points'} for ${fullName} Moon sign.`
-      : `${rashi.hindi} राशि के लिए 2027 ${tone === 'favourable' ? 'कुल मिलाकर अनुकूल वर्ष' : tone === 'challenging' ? 'मेहनत माँगने वाला पर संभलने योग्य वर्ष' : 'मिला-जुला वर्ष है, जिसमें कुछ बहुत अच्छे समय भी हैं'}${tone === 'mixed' ? '' : ' है'}।`;
+      : `${rashi.hindi} राशि के लिए 2027 ${tone === 'favourable' ? 'कुल मिलाकर अच्छा साल' : tone === 'challenging' ? 'मेहनत माँगने वाला पर संभलने योग्य साल' : 'मिला-जुला साल है, जिसमें कुछ बहुत अच्छे समय भी हैं'}${tone === 'mixed' ? '' : ' है'}।`;
 
   const slowStory = (p: YPlanet): string => {
     const ss = sky.segs[p];
@@ -338,9 +338,13 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
   } else {
     const rh = houseFrom(ref, sky.segs.Rahu[0].sign), kh = houseFrom(ref, sky.segs.Ketu[0].sign);
     const nodes = sky.segs.Rahu.length === 1 && sky.segs.Ketu.length === 1
-      ? `राहु पूरे वर्ष ${ORD_HI[rh]} भाव (${AREA.hi[rh]}) में और केतु ${ORD_HI[kh]} भाव (${AREA.hi[kh]}) में रहेंगे।`
+      ? `राहु पूरे साल ${ORD_HI[rh]} भाव (${AREA.hi[rh]}) में और केतु ${ORD_HI[kh]} भाव (${AREA.hi[kh]}) में रहेंगे।`
       : `${slowStory('Rahu')} ${slowStory('Ketu')}`;
-    brief.push(`${headline} इस वर्ष की दिशा तीन धीमे ग्रह तय करते हैं। वृद्धि के कारक ${slowStory('Jupiter')} परिश्रम के कारक ${slowStory('Saturn')} ${nodes}`);
+    // Hindi: short points, one per slow planet, instead of one long paragraph.
+    brief.push(`${headline} इस साल की दिशा तीन धीमे ग्रह तय करते हैं।`);
+    brief.push(`${slowStory('Jupiter')} गुरु तरक़्क़ी और अच्छी सलाह का ग्रह है।`);
+    brief.push(`${slowStory('Saturn')} शनि मेहनत और धैर्य का ग्रह है।`);
+    brief.push(nodes);
   }
   const good = areas.filter(a => a.tone === 'favourable').map(a => a.title.toLowerCase());
   const care = areas.filter(a => a.tone === 'challenging').map(a => a.title.toLowerCase());
@@ -349,7 +353,7 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
   } else {
     const gHi = areas.filter(a => a.tone === 'favourable').map(a => a.title);
     const cHi = areas.filter(a => a.tone === 'challenging').map(a => a.title);
-    brief.push(`सरल शब्दों में: ${gHi.length ? `इस वर्ष सबसे अच्छा सहयोग ${joinList(gHi, 'hi')} को मिलता है` : 'इस वर्ष किसी एक क्षेत्र में सब आसान नहीं है, इसलिए भाग्य से ज़्यादा नियमित मेहनत काम आएगी'}${cHi.length ? `, जबकि ${joinList(cHi, 'hi')} में सबसे ज़्यादा सावधानी चाहिए` : ''}। ${strongest ? `आपका सबसे अच्छा समय ${range(strongest.from, strongest.to, 'hi')} है` : ''}${hardest ? `${strongest ? ', और सबसे ज़्यादा मेहनत वाला समय ' : 'सबसे ज़्यादा मेहनत वाला समय '}${range(hardest.from, hardest.to, 'hi')} है` : ''}। नीचे महीनेवार विवरण में हर बात का कारण दिया गया है।`);
+    brief.push(`सरल शब्दों में: ${gHi.length ? `इस साल सबसे अच्छा सहयोग ${joinList(gHi, 'hi')} को मिलता है` : 'इस साल किसी एक क्षेत्र में सब आसान नहीं है, इसलिए भाग्य से ज़्यादा नियमित मेहनत काम आएगी'}${cHi.length ? `, जबकि ${joinList(cHi, 'hi')} में सबसे ज़्यादा सावधानी चाहिए` : ''}। ${strongest ? `आपका सबसे अच्छा समय ${range(strongest.from, strongest.to, 'hi')} है` : ''}${hardest ? `${strongest ? ', और सबसे ज़्यादा मेहनत वाला समय ' : 'सबसे ज़्यादा मेहनत वाला समय '}${range(hardest.from, hardest.to, 'hi')} है` : ''}। नीचे महीनेवार विवरण में हर बात का कारण दिया गया है।`);
   }
 
   // ── FAQ ───────────────────────────────────────────────────────────────────
@@ -399,7 +403,7 @@ function buildArea(system: System, lang: Lang, ref: number, sky: YearSky, k: Dom
     reasons.push(system === 'western'
       ? 'No slow planet passes through the houses of this area in 2027, so it runs on your own steady effort.'
       : en ? 'No major planet passes through the houses of this area in 2027 — a quiet, steady year here that rewards ordinary good habits.'
-        : '2027 में इस क्षेत्र के भावों से कोई बड़ा ग्रह नहीं गुज़रता — यहाँ शांत, स्थिर वर्ष है जिसमें सामान्य अच्छी आदतें ही फल देती हैं।');
+        : '2027 में इस क्षेत्र के भावों से कोई बड़ा ग्रह नहीं गुज़रता — यहाँ शांत, स्थिर साल है जिसमें सामान्य अच्छी आदतें ही फल देती हैं।');
   }
   const lead = top[0];
   const leadTip = lead ? tip(system, lead.h, toneOf(system, lead.p, lead.h), lang) : '';
@@ -520,13 +524,13 @@ function buildSaturn(system: System, lang: Lang, ref: number, sky: YearSky, full
     text = status === 'sadeSati'
       ? `साढ़ेसाती: हाँ, 2027 में। ${parts}।${span} इसे डर का नहीं, ज़िम्मेदारी और लगातार मेहनत का समय मानें — इस दौरान बनाई गई नींव लंबे समय तक टिकती है।`
       : status === 'dhaiya'
-        ? `शनि ढैया: हाँ, 2027 में। ${parts}। ढैया साढ़ेसाती के विषयों का हल्का, लगभग ढाई वर्ष का रूप है — धैर्य, अनुशासन और अपनी नींव की देखभाल।`
+        ? `शनि ढैया: हाँ, 2027 में। ${parts}। ढैया साढ़ेसाती के विषयों का हल्का, लगभग ढाई साल का रूप है — धैर्य, अनुशासन और अपनी नींव की देखभाल।`
         : `साढ़ेसाती और शनि ढैया: ${fullName} के लिए 2027 में नहीं। ${parts}।`;
   }
   const first = rows.find(r => [12, 1, 2, 4, 8].includes(r.house));
   const short = en
     ? (status === 'none' ? `No — neither Sade Sati nor Shani Dhaiya applies to ${fullName} in 2027.` : `Yes — ${first!.label.toLowerCase()} from ${first!.when}${rows.filter(r => [12, 1, 2, 4, 8].includes(r.house)).length > 1 ? ', with Saturn moving back and forth across a sign boundary during the year' : ''}.${span}`)
-    : (status === 'none' ? `नहीं — 2027 में ${fullName} पर न साढ़ेसाती है, न शनि ढैया।` : `हाँ — ${first!.label} (${first!.when})${rows.filter(r => [12, 1, 2, 4, 8].includes(r.house)).length > 1 ? '; वर्ष के दौरान शनि राशि की सीमा पर आगे-पीछे होते हैं' : ''}।${span}`);
+    : (status === 'none' ? `नहीं — 2027 में ${fullName} पर न साढ़ेसाती है, न शनि ढैया।` : `हाँ — ${first!.label} (${first!.when})${rows.filter(r => [12, 1, 2, 4, 8].includes(r.house)).length > 1 ? '; साल के दौरान शनि राशि की सीमा पर आगे-पीछे होते हैं' : ''}।${span}`);
   return { status, rows, text, short, ...(ss ? { ssSpan: { start: ss.start.slice(0, 10), end: ss.end.slice(0, 10) } } : {}) };
 }
 
@@ -562,10 +566,10 @@ function buildFaq(system: System, lang: Lang, ref: number, name: string, fullNam
   return [
     { question: `${name} राशि के लिए 2027 कैसा रहेगा?`, answer: `${headline} ${areas.find(a => a.tone === 'favourable')?.impact ?? areas[0].impact} हर कारण और तारीख़ ऊपर के हिस्सों में दी गई है।` },
     { question: `क्या 2027 में ${name} राशि पर साढ़ेसाती है?`, answer: saturn.short },
-    { question: `2027 में ${name} राशि के लिए सबसे अच्छे महीने कौन से हैं?`, answer: `आपके सबसे अच्छे तीन महीने ${luckyMonths.join(', ')} हैं। सबसे मज़बूत समय ${wl(best) || 'पूरे वर्ष में बँटा हुआ'} है — महत्वपूर्ण काम शुरू करने, नई भूमिका माँगने या योजना बनाने के लिए अच्छा।` },
+    { question: `2027 में ${name} राशि के लिए सबसे अच्छे महीने कौन से हैं?`, answer: `आपके सबसे अच्छे तीन महीने ${luckyMonths.join(', ')} हैं। सबसे मज़बूत समय ${wl(best) || 'पूरे साल में बँटा हुआ'} है — ज़रूरी काम शुरू करने, नई भूमिका माँगने या योजना बनाने के लिए अच्छा।` },
     { question: `2027 में ${name} राशि को किस समय सावधान रहना चाहिए?`, answer: challenging.length ? `सबसे ज़्यादा मेहनत वाला समय ${wl(challenging)} है। इस दौरान नया शुरू करने के बजाय पुराने काम पूरे करें, समीक्षा करें और आराम करें; यह किसी ख़ास घटना की भविष्यवाणी नहीं है।` : '2027 में कोई लंबा कठिन समय नहीं दिखता; वक्री ग्रहों के हफ़्तों में योजनाएँ दोबारा जाँचें।' },
-    { question: `2027 में ${name} राशि का करियर और धन कैसा रहेगा?`, answer: `${career.impact} ${money.impact} ऊपर करियर और धन वाले हिस्से में इसके पीछे के ग्रह और तारीखें दी गई हैं।` },
-    { question: `क्या 2027 ${name} राशि के लिए विवाह के लिए अच्छा है?`, answer: love.length ? `2027 में रिश्तों के लिए अनुकूल समय ${wl(love)} है, जब शुक्र या गुरु चंद्र राशि से प्रेम के भावों को सहयोग देते हैं। विवाह की योजना हो तो परंपरा इन्हीं समयों को अच्छा मानती है — अंतिम तिथि (मुहूर्त) दोनों की पूरी कुंडली से निकालें।` : '2027 में शुक्र या गुरु का कोई लंबा समय प्रेम के भावों को सहयोग नहीं देता; विवाह की योजना हो तो मुहूर्त दोनों की पूरी कुंडली से निकालें।' },
+    { question: `2027 में ${name} राशि का करियर और पैसा कैसा रहेगा?`, answer: `${career.impact} ${money.impact} ऊपर करियर और धन वाले हिस्से में इसके पीछे के ग्रह और तारीखें दी गई हैं।` },
+    { question: `क्या 2027 ${name} राशि के लिए शादी के लिए अच्छा है?`, answer: love.length ? `2027 में रिश्तों के लिए अच्छा समय ${wl(love)} है, जब शुक्र या गुरु चंद्र राशि से प्यार के भावों को सहयोग देते हैं। शादी की योजना हो तो परंपरा इन्हीं समयों को अच्छा मानती है — अंतिम तिथि (मुहूर्त) दोनों की पूरी कुंडली से निकालें।` : '2027 में शुक्र या गुरु का कोई लंबा समय प्यार के भावों को सहयोग नहीं देता; शादी की योजना हो तो मुहूर्त दोनों की पूरी कुंडली से निकालें।' },
     { question: 'यह राशिफल 2027 कैसे बनाया गया है?', answer: `आपकी चंद्र राशि (${fullName}) से, 2027 में हर ग्रह की वास्तविक निरयन स्थिति लेकर शास्त्रीय गोचर नियमों से — गणना सटीक है, पर यह प्रवृत्तियों का पारंपरिक पाठ है, निश्चितता नहीं।` },
   ];
 }

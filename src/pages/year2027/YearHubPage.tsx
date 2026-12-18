@@ -48,7 +48,7 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
           { question: 'How is rashifal 2027 calculated?', answer: 'It is rigorously computed from the real 2027 positions of the planets (sidereal, Lahiri ayanamsa), split at their exact sign changes and read by classical gochar rules from each Moon sign. It describes tendencies — not certainties — and never predicts specific events.' },
         ]
       : [
-          { question: '2027 में किन राशियों पर साढ़ेसाती है?', answer: `${sadeSati.join(', ')} (वर्ष के कुछ या पूरे समय शनि चंद्र राशि से 12वें, पहले या दूसरे भाव में)। शनि ढैया: ${dhaiya.join(', ') || 'कोई नहीं'}। सटीक तारीख़ें हर राशि के पेज पर हैं।` },
+          { question: '2027 में किन राशियों पर साढ़ेसाती है?', answer: `${sadeSati.join(', ')} (साल के कुछ या पूरे समय शनि चंद्र राशि से 12वें, पहले या दूसरे भाव में)। शनि ढैया: ${dhaiya.join(', ') || 'कोई नहीं'}। सटीक तारीख़ें हर राशि के पेज पर हैं।` },
           { question: '2027 में गुरु, शनि और राहु-केतु कहाँ रहेंगे?', answer: `गुरु: ${moves('Jupiter')}। शनि: ${moves('Saturn')}। राहु: ${moves('Rahu')}; केतु: ${moves('Ketu')} (निरयन, तारीख़ें IST)।` },
           { question: 'राशिफल 2027 चंद्र राशि से है या सूर्य राशि से?', answer: 'चंद्र राशि से, जैसा वैदिक ज्योतिष में पढ़ा जाता है। अपनी चंद्र राशि नहीं पता तो मुफ़्त कुंडली बनाएँ — वह तुरंत बता देती है।' },
           { question: '2027 में कितने ग्रहण हैं?', answer: `${sky.eclipses.length}: ${sky.eclipses.map(e => longDate(e.istDate, 'hi')).join(', ')}।` },
@@ -63,7 +63,7 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
     ? `2027 at a glance: Jupiter moves through ${moves('Jupiter')}, Saturn stays in ${moves('Saturn')}, and there are ${sky.eclipses.length} eclipses. Pick your Sun sign for the full forecast — love, career, money, health, month-by-month notes and the best and hardest stretches of the year, all computed from the real planetary positions.`
     : L === 'en'
       ? `The year’s big story: Jupiter moves through ${moves('Jupiter')}; Saturn through ${moves('Saturn')}; Rahu stays in ${moves('Rahu')} and Ketu in ${moves('Ketu')}. Sade Sati runs for ${sadeSati.join(', ')}. Pick your Moon sign (rashi) for the full computed forecast.`
-      : `इस वर्ष की मुख्य बातें: गुरु ${moves('Jupiter')}; शनि ${moves('Saturn')}; राहु ${moves('Rahu')} और केतु ${moves('Ketu')}। साढ़ेसाती: ${sadeSati.join(', ')}। पूरा भविष्यफल पढ़ने के लिए अपनी चंद्र राशि चुनें।`;
+      : `इस साल की मुख्य बातें: गुरु ${moves('Jupiter')}; शनि ${moves('Saturn')}; राहु ${moves('Rahu')} और केतु ${moves('Ketu')}। साढ़ेसाती: ${sadeSati.join(', ')}। पूरा भविष्यफल पढ़ने के लिए अपनी चंद्र राशि चुनें।`;
 
   return (
     <PajPage
@@ -100,7 +100,7 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
         {/* B18: the personal annual chart (Varshphal) complements the Moon-sign forecasts. */}
         {!western && (
           <p data-testid="year2027-varshphal-link" className="text-sm text-brand-ink !mb-4">
-            {L === 'hi' ? 'राशि से आगे, अपनी जन्म कुंडली से बना वर्ष का फल: ' : 'Want a forecast built from your own birth chart, not just your Moon sign? '}
+            {L === 'hi' ? 'राशि से आगे, अपनी जन्म कुंडली से बना साल का फल: ' : 'Want a forecast built from your own birth chart, not just your Moon sign? '}
             <Link to={L === 'hi' ? '/hi/varshphal/' : '/varshphal/'} className="underline font-semibold">{L === 'hi' ? 'अपना वर्षफल 2027 देखें (मुफ़्त) →' : 'See your Varshphal 2027 — free annual horoscope →'}</Link>
           </p>
         )}

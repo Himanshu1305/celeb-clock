@@ -24,7 +24,7 @@
 import { readFileSync, existsSync, readdirSync } from 'fs';
 import { resolve, join } from 'path';
 import { headStats, nonCanonicalInternalLinks } from './lib/headDedupe.mjs';
-import { sitemapProblems, readSitemapUrls } from './lib/sitemap.mjs';
+import { sitemapProblems, readSitemapUrls, leftOutOfSitemap } from './lib/sitemap.mjs';
 import { faqVisibilityProblems } from './lib/faqVisible.mjs';
 
 const DIST = 'dist';
@@ -76,7 +76,7 @@ for (const route of ROUTES) {
   if (html.includes('[object Object]')) problems.push('[object Object] leak');
 
   const inSitemap = sitemap.includes(`${route}/`) || sitemap.includes(`${route}<`) || sitemap.includes(route);
-  if (!inSitemap && route !== '/birthday-report/gift') problems.push('missing from sitemap');
+  if (!inSitemap && route !== '/birthday-report/gift' && !leftOutOfSitemap(route)) problems.push('missing from sitemap');
 
   if (problems.length) { results.push(`  ❌ ${route}: ${problems.join(', ')}`); fail++; }
   else { results.push(`  ✅ ${route} — "${title}" (${title.length}c)`); pass++; }
