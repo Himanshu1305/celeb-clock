@@ -4,6 +4,7 @@
  * not medical/guaranteed, consult a qualified astrologer, trial powerful stones).
  */
 import { useState } from 'react';
+import { ToolExplainer } from '@/components/ToolExplainer';
 import { PajPage } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { BirthDetailsForm, type BirthDetails } from '@/components/BirthDetailsForm';
@@ -145,6 +146,26 @@ export default function GemstonePage() {
             <div className="rounded-lg border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">{report.disclaimer}</div>
           </div>
         )}
+        <ToolExplainer testId="gemstone-explainer" sections={[
+          { title: 'How the stone is chosen', text: 'Most websites pick a gemstone from your Moon sign (rashi). Classical astrologers start from your Ascendant (Lagna) instead, because the Lagna decides which planets are friendly for you. We follow the Lagna method, in this order:', points: [
+            'The ruler of your Ascendant (Lagna lord) — the safest stone for you, because it strengthens you yourself.',
+            'Your Yogakaraka, if your Lagna has one — a single planet that rules both a "success" house and a "luck" house (Taurus, Libra, Cancer, Leo, Capricorn and Aquarius Lagnas have one).',
+            'A friendly planet that is weak in your chart (from its computed strength) — a strong planet does not need help.',
+            'A friendly planet whose Dasha (period) is running now — the most time-relevant choice.',
+            'Planets that only rule the difficult 6th, 8th or 12th houses for your Lagna are marked "traditionally avoid".',
+          ] },
+          { title: 'The nine planetary gemstones', points: [
+            'Sun — Ruby (Manik)', 'Moon — Pearl (Moti)', 'Mars — Red Coral (Moonga)', 'Mercury — Emerald (Panna)', 'Jupiter — Yellow Sapphire (Pukhraj)',
+            'Venus — Diamond (Heera), or White Sapphire', 'Saturn — Blue Sapphire (Neelam)', 'Rahu — Hessonite (Gomed)', 'Ketu — Cat\'s Eye (Lehsunia)',
+          ] },
+          { title: 'Before you buy a stone', points: [
+            'Blue Sapphire, Hessonite and Cat\'s Eye are the strongest stones; the tradition is to wear them on trial for a few days first and remove them if anything feels wrong.',
+            'Buy only a natural, untreated stone with a lab certificate (for example from GII or IGI in India). Heated or glass-filled stones are not used for astrology.',
+            'A common size guide is about 1 ratti (about 0.91 carat) per 10 kg of body weight — a rough guide, not a rule.',
+            'Gemstones are never suggested for anyone under 18.',
+            'A stone is optional. Mantra, daan (charity) and the planet\'s day are the free remedies, and work without any stone.',
+          ] },
+        ]} />
         </section>
     </PajPage>
   );

@@ -5,6 +5,7 @@
  * lat&lon&tz) and the saved profile; fresh carried params take precedence over stale saved data.
  */
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { ToolExplainer } from '@/components/ToolExplainer';
 import { useLocation } from 'react-router-dom';
 import { PajPage } from '@/components/central';
 import { SEO } from '@/components/SEO';
@@ -188,6 +189,17 @@ export default function CareerReportPage() {
               <ClassicalRefs />
             </div>
           )}
+          <ToolExplainer testId="career-explainer" sections={[
+            { title: 'What this career analysis reads', points: [
+              'The 10th house of your chart (career, status, public work): its sign, its ruler, and any planets sitting in it.',
+              'Where the 10th-house ruler sits — this shows where your career energy goes (for example a 10th lord in the 6th points to service, problem-solving and competitive fields).',
+              'The Dasamsa (D10), the divisional chart made only for career; it is read together with the main chart, never alone.',
+              'Career yogas such as Raj Yoga, Dhana Yoga and the Pancha Mahapurusha yogas, each graded strong, moderate or mild.',
+              'Timing: the Mahadasha and Antardasha periods of the planets linked to your 10th house — when changes, promotions or a new direction are most likely to come.',
+            ] },
+            { title: 'What you need', text: 'Your exact birth time and place. The 10th house and the D10 change every couple of hours (the D10 even faster), so an approximate time gives an approximate answer. If you don\'t know your time, the Moon-based reading on the free Kundli page still works.' },
+            { title: 'How to use the result', text: 'Read it as a map of where your strengths and easier paths lie, and of good windows for a move — not as a fixed job title. A strong chart for business still needs effort; a "mild" indication is not a closed door. For under-18s the timing part is not shown.' },
+          ]} />
         </section>
     </PajPage>
   );

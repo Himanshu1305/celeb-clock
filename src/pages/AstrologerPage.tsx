@@ -1,4 +1,5 @@
 import { Link } from '@/components/seo/CanonicalLink';
+import { ToolExplainer } from '@/components/ToolExplainer';
 import { PajPage } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { KundaliTabs } from '@/components/KundaliTabs';
@@ -68,6 +69,17 @@ export default function AstrologerPage() {
             </div>
           ) : null}
 
+          <ToolExplainer testId="astrologer-explainer" sections={[
+            { title: 'What you can ask', points: [
+              '"When is a good time to change jobs?" — answered from your running Dasha and the planets linked to your 10th house.',
+              '"Is 2027 good for marriage?" — read from your 7th house, Venus, Jupiter and your Dasha periods.',
+              '"Why does my chart show Manglik dosha, and is it cancelled?" — explained from your own Mars placement.',
+              '"Which remedies suit me?" — free remedies first (mantra, daan, the planet\'s day), gemstones only with caution.',
+              'Questions in Hindi or English.',
+            ] },
+            { title: 'How it answers', text: 'Every answer is built from your own computed chart — Lagna, planets, houses, Dasha and transits — not from your sun sign. It will say plainly when your chart shows a testing period, and it never predicts death, names diseases, or tells you to buy anything.' },
+            { title: 'Free questions and packs', text: 'You get 3 free questions every day. If you want more, a pack of 30 questions costs ₹99, paid once — no subscription. Your birth details are needed once; you choose whether to save them.' },
+          ]} />
           <p className="mt-6 text-xs text-muted-foreground">
             This is traditional astrology for reflection and entertainment — not medical, legal, or financial advice.
             If you're going through a hard time, please reach out to a doctor or a local support line.

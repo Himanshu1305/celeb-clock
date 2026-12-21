@@ -5,6 +5,7 @@
  * health is strictly wellbeing framing and points to a doctor.
  */
 import { useState, useMemo, useRef, useEffect } from 'react';
+import { ToolExplainer } from '@/components/ToolExplainer';
 import { useLocation } from 'react-router-dom';
 import { PajPage } from '@/components/central';
 import { SEO } from '@/components/SEO';
@@ -129,6 +130,16 @@ export default function LifeReportPage() {
             <ClassicalRefs />
           </div>
         )}
+        <ToolExplainer testId="life-explainer" sections={[
+          { title: 'The four life areas, and where each comes from', points: [
+            'Wealth & finances — the 2nd house (savings), the 11th house (income and gains), their rulers, and Jupiter.',
+            'Education & learning — the 4th house (schooling), 5th (intelligence) and 9th (higher studies), Mercury and Jupiter.',
+            'Foreign travel & settlement — the 12th house (far lands), 9th (long journeys), 3rd (short travel) and Rahu.',
+            'Health & wellbeing — the 1st house (body), the Sun (vitality) and the Moon (mind). This is about looking after yourself, never a diagnosis.',
+          ] },
+          { title: 'What strong, moderate and mild mean', text: 'Each area gets a grade from how well its houses and ruling planets are placed and how strong they are in your chart. Strong means the chart gives this area clear support; moderate means support with some effort; mild means the chart asks for more conscious effort here. None of them means "will" or "won\'t" — they show where things come easier.' },
+          { title: 'Want timing too?', text: 'This page reads the promise of your chart. For when things are likely to happen, see the Dasha periods on your free Kundli, or the Complete Kundli Report, which adds the next 10 years and the coming year month by month.' },
+        ]} />
       </section>
     </PajPage>
   );

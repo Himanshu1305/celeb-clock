@@ -3,6 +3,8 @@ import { Link } from '@/components/seo/CanonicalLink';
 import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
+import { NumberGuide } from '@/components/numerology/NumberGuide';
+
 import { sumDigitsOf, HOUSE_MEANINGS, NUMBER_PLANET, type DigitStringResult } from '@/lib/numerologyTools';
 
 export default function HouseNumberNumerologyPage() {
@@ -58,6 +60,27 @@ export default function HouseNumberNumerologyPage() {
               <p className="text-sm text-muted-foreground mt-2">{HOUSE_MEANINGS[result.root]}</p>
             </div>
           )}
+
+          <NumberGuide
+            testId="hn-guide"
+            how={{ title: 'How a house or flat number is read', steps: [
+              'Take the number on the door — house, flat or plot number.',
+              'Add its digits together. For a number with a letter (like 12B), the common practice is to add the digits only (1 + 2 = 3).',
+              'Reduce to a single digit 1–9 by adding the digits again if needed.',
+              'Read that digit as the "feel" of the home. For a flat, many people read the flat number, not the building number.',
+            ] }}
+            example={{ title: 'Worked example: Flat 304', lines: [
+              '3 + 0 + 4 = 7.',
+              'A 7 home, ruled by Ketu: read as quiet and restorative — a good fit for study, rest and the inner life.',
+            ] }}
+            rowsTitle="What each house number means"
+            rowsIntro="The tradition reads each number as a different atmosphere for a home."
+            rows={[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ n, planet: NUMBER_PLANET[n], text: HOUSE_MEANINGS[n] }))}
+            extra={[
+              { title: 'House number and Vastu', text: 'House-number numerology is separate from Vastu Shastra, which looks at the direction of the entrance, kitchen and bedrooms. Many families look at both; neither should decide whether a home is right for you — location, budget, light and safety come first.' },
+              { title: 'If you don\'t like your number', text: 'Families who follow the tradition sometimes add a small name plate, a symbol or a letter beside the number rather than changing the address. It is a personal, symbolic choice — never a reason to avoid a good home.' },
+            ]}
+          />
 
           <PageFAQ items={faqItems} />
 

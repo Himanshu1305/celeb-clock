@@ -3,6 +3,10 @@ import { Link } from '@/components/seo/CanonicalLink';
 import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
+import { NumberGuide } from '@/components/numerology/NumberGuide';
+import { CHALDEAN_LETTER_TABLE } from '@/lib/numerologyExtra';
+import { NUMBER_KEYWORD, NUMBER_PLANET } from '@/lib/numerologyTools';
+
 import { analyseBusinessName, compoundBasisNote, type BusinessNameResult } from '@/lib/numerologyTools';
 
 export default function BusinessNameNumerologyPage() {
@@ -71,6 +75,26 @@ export default function BusinessNameNumerologyPage() {
               )}
             </div>
           )}
+
+          <NumberGuide
+            testId="bn-guide"
+            how={{ title: 'How a business name is read', steps: [
+              'Write the name exactly as customers will see it — on the board, the GST registration or the website.',
+              'Give each letter its Chaldean value (table below) and add them up: that is the compound number.',
+              'Reduce the compound to one digit: that is the business number, read by its ruling planet.',
+              'The tradition most often counts 1, 3, 5, 6 and 9 as supportive for business, and asks for patience with 4 and 8.',
+            ] }}
+            example={{ title: 'Worked example: Sharma Sweets', lines: [
+              'Letter values add up to 42 (the compound).',
+              '4 + 2 = 6 → ruled by Venus: goodwill, care and harmony — one of the supportive business numbers in the tradition.',
+            ] }}
+            rowsTitle="What each business number is associated with"
+            rows={[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ n, planet: NUMBER_PLANET[n], text: NUMBER_KEYWORD[n] }))}
+            extra={[
+              { title: 'Chaldean letter values', text: CHALDEAN_LETTER_TABLE.map(r => `${r.value}: ${r.letters}`).join(' · ') },
+              { title: 'Name, logo and registration come first', text: 'Check that the name is free to register (MCA name search, trademark search) and that the domain and social handles are available before thinking about numbers. If two good names are both available, numerology can be a fun tie-breaker — not the reason to pick a weaker name.' },
+            ]}
+          />
 
           <PageFAQ items={faqItems} />
 

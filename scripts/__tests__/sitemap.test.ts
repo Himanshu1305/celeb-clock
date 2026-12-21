@@ -34,8 +34,8 @@ describe('sectionOf', () => {
       expect(routes, r).toContain(r);
       expect(isPriority(r), r).toBe(true);
     }
-    for (const r of ['/celebrity/virat-kohli', '/born-on/august-6/india', '/gemstones']) expect(leftOutOfSitemap(r), r).toBe(true);
-    for (const r of ['/celebrity', '/celebrity/cricket', '/born-on/india', '/born-on/august-6']) expect(leftOutOfSitemap(r), r).toBe(false);
+    for (const r of ['/celebrity/virat-kohli', '/born-on/august-6/india']) expect(leftOutOfSitemap(r), r).toBe(true);
+    for (const r of ['/celebrity', '/celebrity/cricket', '/born-on/india', '/born-on/august-6', '/gemstones', '/attitude-number', '/gift-kundli-report']) expect(leftOutOfSitemap(r), r).toBe(false);
   }, 60_000);
 });
 

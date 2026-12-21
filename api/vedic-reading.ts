@@ -418,7 +418,10 @@ async function handler(request, env?, ctx?) {
     const secret = (env && env.CRON_SECRET) || (typeof process !== 'undefined' ? process.env?.CRON_SECRET : undefined);
     const debugOn = !!secret && request.headers.get('x-bc-debug') === secret;
     const withHindi = async (p: any, cacheState: string) => {
-      const out = { ...p, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
+      // Dec 2026: the AI prompt and internal checker details are never sent to the public — only with the admin debug header.
+      const { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu, ...pub } = p || {};
+      const internals = debugOn ? { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu } : {};
+      const out = { ...pub, ...internals, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
       if (!wantHi || p.degraded || !p.reading) return json(out, 200, wantHi);
       const hiKey = `${cacheKey}:hi5`; // :hi5 = checker allows D-charts/AM-PM tokens, 3 attempts (Dec 2026)
       const cachedHi = debugOn ? null : await getCached(sb, hiKey);
@@ -457,7 +460,8 @@ async function handler(request, env?, ctx?) {
 
     return withHindi(payload, 'miss');
   } catch (e) {
-    return json({ error: 'reading-failed', detail: String(e?.message || e) }, 500);
+    console.error('[vedic-reading] failed', String(e?.message || e));
+    return json({ error: 'reading-failed' }, 500);
   }
 }
 

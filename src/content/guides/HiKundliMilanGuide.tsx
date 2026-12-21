@@ -29,6 +29,12 @@ const KOOTA_ROWS: Array<[string, number, string]> = [
   ['नाड़ी', 8, 'आदि, मध्य या अंत्य नाड़ी — शारीरिक प्रकृति और वंश-परंपरा से जुड़ा कूट।'],
 ];
 
+// Dec 2026: the sample couple's date and city shown in Hindi on the Hindi page.
+const MON_HI: Record<string, string> = { January: 'जनवरी', February: 'फ़रवरी', March: 'मार्च', April: 'अप्रैल', May: 'मई', June: 'जून', July: 'जुलाई', August: 'अगस्त', September: 'सितंबर', October: 'अक्टूबर', November: 'नवंबर', December: 'दिसंबर' };
+const dateHi = (d: string) => d.replace(/[A-Z][a-z]+/g, m => MON_HI[m] ?? m);
+const CITY_HI: Record<string, string> = { Jaipur: 'जयपुर', Lucknow: 'लखनऊ', Delhi: 'दिल्ली', 'New Delhi': 'नई दिल्ली', Mumbai: 'मुंबई', Pune: 'पुणे', Kolkata: 'कोलकाता', Chennai: 'चेन्नई', Hyderabad: 'हैदराबाद', Bengaluru: 'बेंगलुरु', Ahmedabad: 'अहमदाबाद', Patna: 'पटना', Bhopal: 'भोपाल', Indore: 'इंदौर', Varanasi: 'वाराणसी' };
+const placeHi = (p: string) => p.split(',').map(x => CITY_HI[x.trim()] ?? x.trim()).join(', ');
+
 export const HI_MILAN_EXTRA_FAQ: FaqItem[] = [
   { question: 'नाड़ी दोष क्या है और क्या यह हमेशा लागू होता है?', answer: 'जब दोनों के जन्म नक्षत्र एक ही नाड़ी में हों तो नाड़ी कूट को 8 में से 0 मिलते हैं। पर कई स्थितियों में यह निरस्त माना जाता है — एक ही नक्षत्र पर अलग चरण, एक ही राशि पर अलग नक्षत्र, या चंद्र-राशि स्वामी मित्र हों। परिणाम बताता है कि परिहार लागू है या नहीं।' },
   { question: 'भकूट दोष किसे कहते हैं?', answer: 'जब दोनों की चंद्र राशियाँ एक-दूसरे से 2/12, 5/9 या 6/8 पर हों, तो भकूट में 0 अंक आते हैं। यह बहुत आम है और इसे दंपति के भावनात्मक-आर्थिक तालमेल पर ध्यान देने की सूचना माना जाता है।' },
@@ -42,7 +48,7 @@ const LINKS: GuideLink[] = [
   { to: '/hi/rashifal/', label: 'आज का राशिफल', note: 'सभी 12 राशियों का दैनिक राशिफल।' },
   { to: '/hi/upay/', label: 'उपाय', note: 'नाड़ी, भकूट, मांगलिक — सरल उपाय।' },
   { to: '/manglik/', label: 'मांगलिक दोष जाँच (अंग्रेज़ी में)', note: 'मंगल की स्थिति लग्न और चंद्र से।' },
-  { to: '/kundali/', label: 'मुफ़्त कुंडली (Free Kundli)', note: 'अपनी पूरी जन्म कुंडली।' },
+  { to: '/kundali/', label: 'मुफ़्त कुंडली', note: 'अपनी पूरी जन्म कुंडली।' },
   { to: '/hi/rashifal-2027/', label: 'राशिफल 2027', note: 'सभी 12 राशियों का वार्षिक राशिफल।' },
   { to: '/rashifal-2027/', label: 'राशिफल 2027 (अंग्रेज़ी में)', note: 'हर चंद्र राशि का पूरा साल।' },
   { to: '/horoscope-2027/', label: 'होरोस्कोप 2027 (अंग्रेज़ी में)', note: 'सूर्य राशि से 2027 का साल।' },
@@ -82,7 +88,7 @@ export function HiKundliMilanGuide({ baseFaq }: { baseFaq: FaqItem[] }) {
 
       <GuideSection eyebrow="उदाहरण" title="नमूना मिलान, कूट-दर-कूट" white>
         <p>यह दो काल्पनिक जन्मों (असली व्यक्ति नहीं) का मिलान है, उसी इंजन से जो ऊपर के टूल में है।</p>
-        <SampleCard testId="hkm-sample" title={`वर: ${M.groom.date}, ${M.groom.time}, ${M.groom.place} · कन्या: ${M.bride.date}, ${M.bride.time}, ${M.bride.place}`}
+        <SampleCard testId="hkm-sample" title={`वर: ${dateHi(M.groom.date)}, ${M.groom.time}, ${placeHi(M.groom.place)} · कन्या: ${dateHi(M.bride.date)}, ${M.bride.time}, ${placeHi(M.bride.place)}`}
           note="BornClock मिलान इंजन से गणना (लाहिड़ी अयनांश, AstroSage पद्धति)।">
           <SampleTable caption="दोनों की चंद्र स्थिति" head={['', 'चंद्र राशि', 'नक्षत्र (चरण)', 'मांगलिक']} rows={[
             ['वर', RASHI_HI[M.groom.rashiIndex], `${nakHi(M.groom.nakshatra)} (${M.groom.pada})`, levelHi(M.groom.manglik)],

@@ -31,7 +31,7 @@ const LINKS_HI: GuideLink[] = [
   { to: '/hi/naam-se-kundli-milan/', label: 'नाम से कुंडली मिलान', note: 'जन्म समय न हो तो अनुमान।' },
   { to: '/hi/panchang/', label: 'आज का पंचांग', note: 'तिथि, नक्षत्र, राहु काल।' },
   { to: '/hi/upay/', label: 'उपाय', note: 'सरल, मुफ़्त पहले — पारंपरिक उपाय।' },
-  { to: '/kundali/', label: 'मुफ़्त कुंडली (Free Kundli)', note: 'अपनी चंद्र राशि और नक्षत्र जानें।' },
+  { to: '/kundali/', label: 'मुफ़्त कुंडली', note: 'अपनी चंद्र राशि और नक्षत्र जानें।' },
   { to: '/rashifal-by-date-of-birth/', label: 'जन्म तिथि से राशि', note: 'Rashi by date of birth।' },
   { to: '/sade-sati/', label: 'साढ़ेसाती कैलकुलेटर', note: 'शनि की साढ़ेसाती की तिथियाँ।' },
 ];
