@@ -150,7 +150,7 @@ export default function HindiKundliMilanPage() {
           ))}
         </p>
         <p className="text-sm text-muted-foreground" style={{ marginBottom: 12 }}>
-          वही गणना जो हमारे अंग्रेज़ी <Link to="/kundali-match/" className="textlink" lang="en">Kundali Matching</Link> पेज पर है; अक्टूबर 2026 के हमारे परीक्षण में 7 में से 7 जोड़ों का कुल AstroSage से मेल खाया (<Link to="/accuracy/" className="textlink">हम सटीकता कैसे जाँचते हैं</Link>)।
+          वही हिसाब जो हमारे <Link to="/kundali-match/" className="textlink">अंग्रेज़ी कुंडली मिलान</Link> पेज पर है; अक्टूबर 2026 के हमारे परीक्षण में 7 में से 7 जोड़ों का कुल AstroSage से मेल खाया (<Link to="/accuracy/" className="textlink">हम सटीकता कैसे जाँचते हैं</Link>)।
           जन्म समय नहीं पता? <Link to="/hi/naam-se-kundli-milan/" className="textlink">नाम से कुंडली मिलान</Link> (अनुमान) देखें।
         </p>
 
@@ -195,7 +195,7 @@ export default function HindiKundliMilanPage() {
               </div>
             )}
             <p className="text-sm text-muted-foreground">
-              विवाह के अनुकूल समय की अवधि और दक्षिण भारतीय 10-पोरुथम के लिए <Link to="/kundali-match/" className="textlink" lang="en">English Kundali Matching</Link> पेज देखें।
+              शादी के अच्छे समय और दक्षिण भारत के 10-पोरुथम मिलान के लिए हमारा <Link to="/kundali-match/" className="textlink">अंग्रेज़ी कुंडली मिलान</Link> पेज देखें।
             </p>
           </div>
         )}

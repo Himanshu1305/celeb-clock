@@ -3,6 +3,8 @@ import { Link } from '@/components/seo/CanonicalLink';
 import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
+import { NumberGuide } from '@/components/numerology/NumberGuide';
+
 import { sumMobileDigits, MOBILE_MEANINGS, NUMBER_PLANET, type DigitStringResult } from '@/lib/numerologyTools';
 
 export default function MobileNumberNumerologyPage() {
@@ -58,6 +60,28 @@ export default function MobileNumberNumerologyPage() {
               <p className="text-sm text-muted-foreground mt-2">{MOBILE_MEANINGS[result.root]}</p>
             </div>
           )}
+
+          <NumberGuide
+            testId="mn-guide"
+            how={{ title: 'How a mobile number is read', steps: [
+              'Take the 10-digit subscriber number. The +91 country code and a leading 0 are not part of it, so they are not counted.',
+              'Add all ten digits together.',
+              'If the total has two digits, add those two digits; repeat until a single digit 1–9 is left.',
+              'Read that digit by its meaning and its ruling planet in the Chaldean tradition (1 Sun, 2 Moon, 3 Jupiter, 4 Rahu, 5 Mercury, 6 Venus, 7 Ketu, 8 Saturn, 9 Mars).',
+            ] }}
+            example={{ title: 'Worked example: +91 98123 45670', lines: [
+              'Drop +91 → 9812345670.',
+              '9 + 8 + 1 + 2 + 3 + 4 + 5 + 6 + 7 + 0 = 45.',
+              '4 + 5 = 9 → a 9 number, ruled by Mars: broad, energetic and outward.',
+            ] }}
+            rowsTitle="All nine mobile-number meanings"
+            rowsIntro="What the tradition reads into each final digit. None of these is good or bad on its own; they describe a character, not your luck."
+            rows={[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => ({ n, planet: NUMBER_PLANET[n], text: MOBILE_MEANINGS[n] }))}
+            extra={[
+              { title: 'Should you pay for a "lucky" number?', text: 'Telecom shops in India often charge extra for "fancy" or "lucky" numbers. Nothing in numerology says a number can change your income or health, and the tradition itself only describes character. If you like a number, enjoy it; if it costs a premium, a normal number serves you just as well.' },
+              { title: 'Using it alongside your own numbers', text: 'People who follow numerology often compare their phone number with their Life Path or Birthday number and prefer a number that matches or sits beside it (for example a 3 for someone with a Life Path of 3 or 6). Our Life Path and Birthday number tools give you those numbers in seconds.' },
+            ]}
+          />
 
           <PageFAQ items={faqItems} />
 

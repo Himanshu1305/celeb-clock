@@ -3,6 +3,10 @@ import { Link } from '@/components/seo/CanonicalLink';
 import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
+import { NumberGuide } from '@/components/numerology/NumberGuide';
+import { CHALDEAN_LETTER_TABLE } from '@/lib/numerologyExtra';
+import { NUMBER_KEYWORD, NUMBER_PLANET } from '@/lib/numerologyTools';
+
 import { analyseNameCorrection, compoundBasisNote, type NameCorrectionResult } from '@/lib/numerologyTools';
 
 export default function NameCorrectionPage() {
@@ -101,6 +105,28 @@ export default function NameCorrectionPage() {
               <p className="text-xs text-muted-foreground mb-8">Tip: change one letter of the spelling and press Analyse again to see how the number shifts — that comparison is the whole point of the exercise.</p>
             </div>
           )}
+
+          <NumberGuide
+            testId="nc-guide"
+            how={{ title: 'How a name number is worked out (Chaldean)', steps: [
+              'Write the name the way you use it every day — the spelling on your signature or business card, not necessarily the certificate.',
+              'Give each letter its Chaldean value from the table below (no letter is ever 9).',
+              'Add all the values: that total is the "compound" number (for example 29).',
+              'Add the compound\'s digits until one digit is left: that is the name number (29 → 11 → 2).',
+              'Compare the name number with your birth numbers; name correction means trying a spelling variant and watching how the numbers move.',
+            ] }}
+            example={{ title: 'Worked example: Priya Sharma', lines: [
+              'P 8 · R 2 · I 1 · Y 1 · A 1 = 13; S 3 · H 5 · A 1 · R 2 · M 4 · A 1 = 16.',
+              'Compound: 13 + 16 = 29. Name number: 2 + 9 = 11 → 1 + 1 = 2 (Moon): partnership, sensitivity, cooperation.',
+            ] }}
+            rowsTitle="Chaldean letter values"
+            rowsIntro="The values used for every letter of the name."
+            rows={CHALDEAN_LETTER_TABLE.map(r => ({ n: r.value, text: r.letters }))}
+            extra={[
+              { title: 'What each final name number means', text: [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `${n} (${NUMBER_PLANET[n]}): ${NUMBER_KEYWORD[n]}`).join(' · ') },
+              { title: 'Before you change a spelling', text: 'A spelling change that is only for numerology does not need any legal change — many people simply use the new spelling on signatures and social media. If you are thinking of a legal change, remember documents, degrees and bank records all have to match. Try variants here first and keep the one that also looks and sounds right to you.' },
+            ]}
+          />
 
           <PageFAQ items={faqItems} />
 

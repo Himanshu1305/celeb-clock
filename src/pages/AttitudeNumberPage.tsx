@@ -3,6 +3,8 @@ import { Link } from '@/components/seo/CanonicalLink';
 import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
+import { NumberGuide } from '@/components/numerology/NumberGuide';
+
 import {
   birthdayNumber, attitudeNumber, BIRTHDAY_MEANINGS, ATTITUDE_MEANINGS,
 } from '@/lib/numerologyExtra';
@@ -89,6 +91,31 @@ export default function AttitudeNumberPage() {
             <h2 className="font-semibold text-foreground mb-1">How these differ from your Life Path</h2>
             <p className="text-sm text-muted-foreground">Your <Link to="/numerology/" className="underline">Life Path number</Link> uses your whole date of birth and is the headline number. The Birthday number (day only) adds one clear, specific gift; the Attitude number (day + month) describes your reflex reaction before the Life Path takes over. Read together they give a fuller, more honest picture than any single number.</p>
           </div>
+
+          <NumberGuide
+            testId="att-guide"
+            how={{ title: 'How the two numbers are worked out', steps: [
+              'Birthday number: take the day you were born (1–31) and reduce it to a single digit. 11 and 22 are kept as master numbers.',
+              'Attitude number: reduce the day to a single digit, reduce the month to a single digit, add the two, and reduce again.',
+              'Read the Birthday number as a natural talent, and the Attitude number as how you tend to react at first.',
+            ] }}
+            example={{ title: 'Worked example: born 13 May', lines: [
+              'Birthday number: 1 + 3 = 4 → "The Builder".',
+              'Attitude number: 13 → 4, May = 5, so 4 + 5 = 9 → "Generous & principled".',
+            ] }}
+            rowsTitle="Birthday number meanings"
+            rows={Object.entries(BIRTHDAY_MEANINGS).map(([n, m]) => ({ n, title: m.title, text: m.text }))}
+          />
+          <NumberGuide
+            testId="att-guide2"
+            how={{ title: 'Birthday number vs Attitude number vs Life Path', steps: [
+              'Life Path (full date of birth) describes your overall direction.',
+              'Birthday number (day only) describes one specific gift you carry.',
+              'Attitude number (day + month) describes your first reaction — the side of you people meet first.',
+            ] }}
+            rowsTitle="Attitude number meanings"
+            rows={Object.entries(ATTITUDE_MEANINGS).map(([n, m]) => ({ n, title: m.title, text: m.text }))}
+          />
 
           <PageFAQ items={faqItems} />
 

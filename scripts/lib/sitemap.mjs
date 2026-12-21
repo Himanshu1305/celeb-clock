@@ -44,9 +44,9 @@ export const isPriority = route => PRIORITY.test(route);
 
 /** Pages with too little content to ask Google to crawl yet (audit, 17 Dec 2026). Still live and linked. */
 export const THIN_PAGES = new Set([
-  '/attitude-number', '/name-correction', '/business-name-numerology', '/mobile-number-numerology', '/house-number-numerology',
-  '/gemstones', '/career-report', '/astrologer', '/life-report', '/mercury-retrograde', '/mercury-retrograde/2025',
-  '/divisional-charts/d1-rashi', '/gift-kundli-report', '/hi/gift-kundli-report',
+  // Dec 2026: all 14 earlier thin pages now carry real, always-visible content (guides,
+  // worked examples, explainers) and are back in the sitemap. Add a route here only while
+  // a page has under ~1,200 characters of real content.
 ]);
 const CELEB_HUBS = new Set(['bollywood', 'cricket', 'politics', 'business', 'music', 'sports']);
 /** Live pages deliberately not in the sitemap: thin pages, individual celebrity profiles and

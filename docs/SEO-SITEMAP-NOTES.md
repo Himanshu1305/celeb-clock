@@ -15,6 +15,7 @@ discovered the Hindi 2027 rashifal pages or the Kundli pages.
    - `/born-on/<date>/<country>/` variants (the date pages and `/born-on/india/` stay);
    - thin pages (under ~1,200 characters of real content), listed in `THIN_PAGES` in
      `scripts/lib/sitemap.mjs`. Add each back once it has real content.
+     (21 Dec 2026: all 14 earlier thin pages got real content and are back in the sitemap.)
 
 **Review.** Check Search Console coverage for the priority sitemap about four weeks after deploy.
 Once it is mostly indexed, celebrity pages can be brought back in batches, strongest first

@@ -17,6 +17,7 @@ import { authJsonHeaders } from '@/services/RazorpayService';
 import { detectCountry } from '@/services/CountryDetectionService';
 import { resolveCurrency } from '@/lib/pricing';
 import { paidPriceLabel, reportYear } from '@/lib/kundliReportPrice';
+import { ToolExplainer, type ExplainerSection } from '@/components/ToolExplainer';
 
 type GiftProduct = 'kundli_report' | 'year_report';
 const PENDING_KEY = 'bc_gift_pending';
@@ -50,6 +51,48 @@ const C = {
     errGeneric: 'गिफ़्ट शुरू नहीं हो सका। कृपया जन्म की जानकारी जाँचें और फिर कोशिश करें।',
     fine: 'एक बार का पेमेंट · GST सहित · काम की न लगे तो 7 दिन में रिफ़ंड। उपाय हमेशा मुफ़्त।', sampleKr: 'कुंडली रिपोर्ट का सैंपल देखें', sampleYr: 'सालाना रिपोर्ट का सैंपल देखें',
   },
+};
+
+/** Dec 2026: what the gift is and how it works — visible before the form. */
+const GIFT_INFO: Record<'en' | 'hi', (y: number) => ExplainerSection[]> = {
+  en: y => [
+    { title: 'How the gift works', points: [
+      'Choose the report and enter their date, time and place of birth (ask a family member if you\'re not sure of the time).',
+      'Add your name and a short note — they appear on a gift card at the top of the report.',
+      'Pay once. You get a private link straight away to send on WhatsApp or by message.',
+      'They open the link and read the whole report — no app, no sign-in, no payment on their side. They can save it as a PDF.',
+    ] },
+    { title: 'What they receive', points: [
+      'Complete Kundli Report: who they are (Lagna, Rashi, Nakshatra), career, money, studies, travel, health and wellbeing, marriage and family, the next 10 years with dates, the coming year month by month, their yogas, and remedies (mantra, daan, daily habits).',
+      `${y} Year-Ahead Report: every month of ${y} graded, the best months for career, money and relationships, the months to go carefully, major planet movements, eclipses and their Varshphal.`,
+      'Everything is calculated from their own birth chart — nothing is a template, and nothing is written by AI.',
+    ] },
+    { title: 'Good occasions', points: [
+      'A birthday, especially a milestone one.',
+      'An engagement or a wedding — pair it with a Kundli Matching Report for the couple.',
+      'A newborn in the family, as a keepsake (for children the report leaves out career and marriage timing).',
+      'Diwali, New Year or a parent\'s anniversary.',
+    ] },
+  ],
+  hi: y => [
+    { title: 'गिफ़्ट कैसे काम करता है', points: [
+      'रिपोर्ट चुनें और उनकी जन्म तारीख़, समय और जगह डालें (समय पक्का न हो तो घर में किसी से पूछ लें)।',
+      'अपना नाम और एक छोटा मैसेज लिखें — ये रिपोर्ट के ऊपर गिफ़्ट कार्ड पर दिखते हैं।',
+      'एक बार पेमेंट करें। आपको तुरंत एक लिंक मिलता है, जिसे आप WhatsApp या मैसेज से भेज सकते हैं।',
+      'वे लिंक खोलकर पूरी रिपोर्ट पढ़ सकते हैं — कोई ऐप, साइन-इन या पेमेंट नहीं। चाहें तो PDF में सेव कर लें।',
+    ] },
+    { title: 'उन्हें क्या मिलेगा', points: [
+      'पूरी कुंडली रिपोर्ट: लग्न, राशि, नक्षत्र, करियर, पैसा, पढ़ाई, यात्रा, सेहत, शादी और परिवार, अगले 10 साल तारीख़ों के साथ, आने वाला साल महीने-दर-महीने, उनके योग, और उपाय (मंत्र, दान, रोज़ की आदतें)।',
+      `${y} सालाना रिपोर्ट: ${y} का हर महीना, करियर-पैसे-रिश्तों के सबसे अच्छे महीने, संभलकर चलने वाले महीने, बड़े ग्रहों की चाल, ग्रहण और उनका वर्षफल।`,
+      'सब कुछ उन्हीं की कुंडली से निकाला जाता है — कोई टेम्पलेट नहीं, और AI से लिखा कुछ नहीं।',
+    ] },
+    { title: 'किन मौकों पर दें', points: [
+      'जन्मदिन पर, ख़ासकर कोई ख़ास साल हो तो।',
+      'सगाई या शादी पर — जोड़े के लिए कुंडली मिलान रिपोर्ट के साथ।',
+      'घर में नए बच्चे के आने पर, यादगार के तौर पर (बच्चों की रिपोर्ट में करियर और शादी का समय नहीं होता)।',
+      'दीवाली, नया साल या माता-पिता की सालगिरह पर।',
+    ] },
+  ],
 };
 
 export default function GiftKundliReportPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}) {
@@ -132,6 +175,7 @@ export default function GiftKundliReportPage({ lang = 'en' }: { lang?: 'en' | 'h
         </div>
         {err && <p className="result-annotation" data-testid="gift-error" style={{ marginTop: 12 }}>{err}</p>}
         <p className="small muted" style={{ marginTop: 12 }}>{t.fine} <Link className="underline" to={`${rp}/kundli-report/`}>{t.sampleKr}</Link> · <Link className="underline" to={`${rp}/year-ahead-report/`}>{t.sampleYr}</Link></p>
+        <ToolExplainer testId="gift-explainer" lang={lang} sections={GIFT_INFO[lang](year)} />
       </section>
     </PajPage>
   );

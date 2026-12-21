@@ -23,9 +23,9 @@ export const VARGAS: VargaChart[] = [
   {
     slug: 'd1-rashi', dNumber: 1, name: 'Rashi', label: 'D1 (Rashi / Lagna chart)',
     lifeArea: 'the whole life — body, self and broad themes',
-    whatItShows: 'The main birth chart: the sign and house of every planet, the Ascendant, and the overall shape of your life. Every other divisional chart is read against it.',
-    howComputed: 'The full 30° sign — no subdivision. It is the planets’ actual sidereal positions.',
-    howToRead: 'Read the D1 first for the big picture; use a divisional chart to zoom into a specific area, and only trust a divisional result if the D1 agrees.',
+    whatItShows: 'The main birth chart — what most people simply call "the Kundli". It shows the rising sign (Lagna) at the moment and place of birth, the twelve houses counted from it, and the sign and house of all nine planets. Each house is one area of life: 1st self and body, 2nd money and family, 3rd courage and siblings, 4th home and mother, 5th children and studies, 6th work and health routines, 7th marriage and partners, 8th sudden changes and shared money, 9th luck and father, 10th career, 11th gains and friends, 12th expenses, rest and foreign lands. Every other divisional chart is read against the D1.',
+    howComputed: 'No subdivision: each planet is placed in the sign it actually occupies in the sidereal (Lahiri) zodiac at your birth time, and the rising sign is worked out from the exact time and the latitude and longitude of the birthplace. Because the Lagna changes about every two hours, the birth time matters most for the D1; the planets’ signs change much more slowly (the Moon about every 2¼ days).',
+    howToRead: 'Start with the Lagna and its ruler (your basic nature and where your life energy goes), then the Moon sign and its house (your mind), then each house you care about: its sign, its ruler and where that ruler sits, and any planets inside it. Add the aspects (which planets look at which houses) and the running Dasha, which decides when each promise in the chart becomes active. In the North Indian style the houses stay fixed and the signs move; in the South Indian style the signs stay fixed — the content is the same. Use a divisional chart only to zoom into one area, and trust it only when the D1 agrees.',
     computedByBornClock: true,
   },
   {

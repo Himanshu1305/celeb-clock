@@ -5,6 +5,27 @@ import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
 import { computeMercuryRetrogrades } from '@/lib/vedic/transits';
+import { RASHIS } from '@/lib/vedic/rashifal';
+
+/** Dec 2026: what a Mercury retrograde touches for each Moon sign — the house it falls in, counted from the Moon. */
+const HOUSE_FOCUS: Record<number, string> = {
+  1: 'your own plans and how you come across — re-think before re-launching yourself',
+  2: 'money, family talk and speech — check bills and choose words with care',
+  3: 'messages, short trips, siblings and paperwork — double-check documents and bookings',
+  4: 'home, property, vehicles and your mother — re-check repairs and property papers',
+  5: 'studies, children, romance and investments — revise, don’t rush new bets',
+  6: 'daily work, health routines and disputes — sort pending tasks, avoid arguments',
+  7: 'partners, contracts and clients — re-read agreements, talk things through',
+  8: 'shared money, insurance and sudden changes — review joint finances quietly',
+  9: 'long travel, higher studies, teachers and beliefs — confirm travel plans twice',
+  10: 'career, bosses and reputation — re-check work emails and announcements',
+  11: 'income, friends and networks — reconnect with old contacts, re-check payments due',
+  12: 'expenses, rest and foreign links — slow down, sleep well, watch spending',
+};
+const houseFrom = (signSanskrit: string, moonIdx: number) => {
+  const i = RASHIS.findIndex(r => r.sanskrit === signSanskrit);
+  return i < 0 ? 0 : ((i - moonIdx + 12) % 12) + 1;
+};
 
 const MIN_YEAR = 2020;
 const MAX_YEAR = 2039;
@@ -94,6 +115,25 @@ export default function MercuryRetrograde() {
                 </div>
               );
             })}
+            {periods.length > 0 && (
+              <div className="rounded-xl border border-border p-5" data-testid="mercury-by-rashi">
+                <h2 className="font-semibold text-foreground mb-1">What each retrograde means for your Moon sign</h2>
+                <p className="text-sm text-muted-foreground mb-3">In Vedic astrology a transit is read from your Moon sign (rashi): the house Mercury is in, counted from your Moon, shows which part of life asks for a second look. Find your rashi below.</p>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead><tr className="text-left text-muted-foreground"><th className="py-1 pr-3 font-medium">Moon sign</th>{periods.map((p, i) => <th key={i} className="py-1 pr-3 font-medium">{shortDate(p.startISO)}</th>)}</tr></thead>
+                    <tbody>
+                      {RASHIS.map((r, mi) => (
+                        <tr key={r.slug} className="border-t border-border/60 align-top">
+                          <td className="py-2 pr-3 font-medium text-foreground whitespace-nowrap">{r.sanskrit} ({r.english})</td>
+                          {periods.map((p, i) => { const h = houseFrom(p.signAtStart, mi); return <td key={i} className="py-2 pr-3 text-muted-foreground">{h ? <><span className="font-medium text-foreground">{h}{['st','nd','rd'][((h + 90) % 100 - 10) % 10 - 1] || 'th'} house:</span> {HOUSE_FOCUS[h]}</> : '—'}</td>; })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="rounded-xl border border-border p-5 mb-8">
