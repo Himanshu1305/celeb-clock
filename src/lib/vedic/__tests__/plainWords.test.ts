@@ -15,6 +15,10 @@ describe('plainWords — jargon safety net', () => {
     expect(plainWords('Venus sits strong in Vrishabha, carrying indicative strength that supports personal grace.')).not.toMatch(/indicative/);
     expect(plainWords('As one indicative classical method, your Shashtiamsa shows the Moon in Kumbha.')).toBe('As one classical method, your Shashtiamsa shows the Moon in Kumbha.');
   });
+  it('drops "as an indicative strength" cleanly', () => {
+    expect(plainWords('Saturn, which sits strong in your 4th house in Kanya as an indicative strength. This Saturn placement helps.'))
+      .toBe('Saturn, which sits strong in your 4th house in Kanya. This Saturn placement helps.');
+  });
   it('rewrites geometrically common / activation window / structural feature', () => {
     expect(plainWords('a moderate Budha-Aditya Yoga, an arrangement that is geometrically common yet supports clarity')).toContain('fairly common');
     expect(plainWords('your next upcoming activation window is your Mercury Antardasha')).toBe('your next important period is your Mercury Antardasha');

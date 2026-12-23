@@ -11,6 +11,7 @@ const RULES: Array<[RegExp, string]> = [
   [/\bKendra(?:s)?(?:\s*\([^)]*\))?\s+and\s+Trikona(?:s)?\b/gi, 'the houses of stability and luck'],
   [/\b(?:possessing|carrying|holding|with|has|having)\s+(?:a\s+)?(strong|moderate|modest|weak|good|high|low|fair)\s+indicative\s+strength\b/gi, 'which is $1'],
   [/\bcarrying\s+indicative\s+strength\s+that\b/gi, 'and that'],
+  [/,?\s+(?:as|with|showing|giving it)\s+an?\s+(?:(?:strong|moderate|modest|weak|good|high|low|fair)\s+)?indicative\s+(?:Shadbala\s+)?strength\b/gi, ''],
   [/\bindicative\s+(?:Shadbala\s+)?strength\b/gi, 'strength'],
   [/\ban indicative\s+(?=classical|method|reading|measure)/gi, 'a '],
   [/\bindicative\s+(?=classical|method|reading|measure)/gi, ''],
@@ -27,7 +28,7 @@ export function plainWords(text: string): string {
   let t = text;
   for (const [re, to] of RULES) t = t.replace(re, to);
   // Tidy doubled words the rewrites can leave ("your next next important period").
-  return t.replace(/\b(next|the|a)\s+\1\b/gi, '$1').replace(/\s{2,}/g, ' ');
+  return t.replace(/\b(next|the|a)\s+\1\b/gi, '$1').replace(/\ban strength\b/gi, 'a strength').replace(/\s{2,}/g, ' ').replace(/\s+([.,;])/g, '$1');
 }
 
 /** Apply to every string section of a reading object (non-strings untouched). */
