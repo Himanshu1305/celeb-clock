@@ -17,7 +17,14 @@ export const SIGN_CELL: Record<number, { col: number; row: number }> = {
 
 export interface ChartPlanet { name: string; house: number; sign?: string; signIndex?: number }
 
-export const abbr = (name: string) => PLANET_ABBR[name] || name.slice(0, 2);
+/** Hindi chart labels — the same short forms the Hindi "कैसे पढ़ें" legend explains. */
+export const PLANET_ABBR_HI: Record<string, string> = {
+  Sun: 'सू', Moon: 'चं', Mars: 'मं', Mercury: 'बु', Jupiter: 'गु',
+  Venus: 'शु', Saturn: 'श', Rahu: 'रा', Ketu: 'के',
+};
+
+export const abbr = (name: string, lang: 'en' | 'hi' = 'en') =>
+  (lang === 'hi' ? PLANET_ABBR_HI[name] : PLANET_ABBR[name]) || PLANET_ABBR[name] || name.slice(0, 2);
 
 // ── K12: label layout that always stays inside its own house ─────────────────
 // Previously every planet in a house was drawn on ONE centred line, so 4+ planets

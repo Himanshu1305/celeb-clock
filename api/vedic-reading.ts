@@ -27,6 +27,7 @@ import { buildReadingBasis } from '../src/lib/vedic/readingBasis.js';
 import { currentDashaTag, ageInYears, ADULT_TIMING_AGE } from '../src/lib/vedic/yogaTiming.js';
 import { selectReflectionQuestions } from '../src/lib/vedic/reflection.js';
 import { rephraseHarmfulPredictions } from '../src/lib/vedic/harmfulPredictions.js';
+import { plainWords, plainReading } from '../src/lib/vedic/plainWords.js';
 import { normaliseMaritalStatus } from '../src/lib/vedic/chatNowContext.js';
 import { checkHindiReading, replaceIdioms, splitHindiSentences, transliterateLatin, HINDI_TRANSLATE_SYSTEM } from '../src/lib/vedic/readingHindi.js';
 
@@ -305,7 +306,7 @@ export async function buildReadingPayload(facts, generate): Promise<ReadingResul
       // rephrased into caring, practical caution (same language, window kept) — not dropped.
       if (reading && typeof reading === 'object') {
         reading = { ...reading };
-        for (const k of READING_SECTION_KEYS) if (typeof reading[k] === 'string') reading[k] = softenCertaintyWording(softenInvestWording(rephraseHarmfulPredictions(reading[k]).text));
+        for (const k of READING_SECTION_KEYS) if (typeof reading[k] === 'string') reading[k] = plainWords(softenCertaintyWording(softenInvestWording(rephraseHarmfulPredictions(reading[k]).text)));
       }
     } catch (e) {
       if (best || poolReading()) break; // we already have something shippable
@@ -418,12 +419,14 @@ async function handler(request, env?, ctx?) {
     const secret = (env && env.CRON_SECRET) || (typeof process !== 'undefined' ? process.env?.CRON_SECRET : undefined);
     const debugOn = !!secret && request.headers.get('x-bc-debug') === secret;
     const withHindi = async (p: any, cacheState: string) => {
+      // Dec 2026: plain-words safety net also covers readings cached before the jargon fix.
+      if (p && p.reading) p = { ...p, reading: plainReading(p.reading) };
       // Dec 2026: the AI prompt and internal checker details are never sent to the public — only with the admin debug header.
       const { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu, ...pub } = p || {};
       const internals = debugOn ? { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu } : {};
       const out = { ...pub, ...internals, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
       if (!wantHi || p.degraded || !p.reading) return json(out, 200, wantHi);
-      const hiKey = `${cacheKey}:hi5`; // :hi5 = checker allows D-charts/AM-PM tokens, 3 attempts (Dec 2026)
+      const hiKey = `${cacheKey}:hi6`; // :hi6 = translated from the plain-words English (Dec 2026); :hi5 added the D-chart/AM-PM checker
       const cachedHi = debugOn ? null : await getCached(sb, hiKey);
       if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, enSections: cachedHi.enSections ?? [], lang: 'hi' });
       const dbg: Array<{ attempt: number; problems: string[]; raw?: Record<string, string>; error?: string }> = [];

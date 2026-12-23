@@ -159,6 +159,7 @@ export default function KundaliMatchPage() {
           description={META.description}
           canonicalUrl="/kundali-match"
           ogType="website"
+          ogImage="https://bornclock.com/og/vedic.png"
           hreflang={[{ lang: 'en', url: 'https://bornclock.com/kundali-match/' }, { lang: 'hi', url: 'https://bornclock.com/hi/kundli-milan/' }]}
         />
       )}

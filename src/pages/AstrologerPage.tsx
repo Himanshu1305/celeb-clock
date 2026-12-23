@@ -25,6 +25,7 @@ export default function AstrologerPage() {
           description="Chat privately with a personal AI astrologer grounded in your own Vedic birth chart. Ask about career, relationships and life — thoughtful, judgment-free, never a verdict."
           canonicalUrl="/astrologer"
           ogType="website"
+          ogImage="https://bornclock.com/og/vedic.png"
         />
       )}
       breadcrumb={{ trail: [{ label: 'Vedic Astrology', to: '/vedic-astrology/' }], current: 'Ask Your Astrologer', edition: 'AI Vedic chat' }}

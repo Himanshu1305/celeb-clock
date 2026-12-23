@@ -26,9 +26,9 @@ function Rows({ rows }: { rows: LabelRow[] }) {
   );
 }
 
-function NorthChart({ lagnaSignIndex, planets, label }: { lagnaSignIndex: number; planets: ChartPlanet[]; label: string }) {
+function NorthChart({ lagnaSignIndex, planets, label, lang = 'en' }: { lagnaSignIndex: number; planets: ChartPlanet[]; label: string; lang?: 'en' | 'hi' }) {
   const byHouse: Record<number, string[]> = {};
-  for (const p of planets) (byHouse[p.house] ||= []).push(abbr(p.name));
+  for (const p of planets) (byHouse[p.house] ||= []).push(abbr(p.name, lang));
   const rashiForHouse = (h: number) => (((lagnaSignIndex - 1) + (h - 1)) % 12) + 1;
   return (
     <svg data-testid="kundali-chart" viewBox="0 0 300 300" className="w-full max-w-xs mx-auto" role="img" aria-label={`North Indian ${label}`}>
@@ -45,13 +45,13 @@ function NorthChart({ lagnaSignIndex, planets, label }: { lagnaSignIndex: number
   );
 }
 
-function SouthChart({ lagnaSignIndex, planets, label }: { lagnaSignIndex: number; planets: ChartPlanet[]; label: string }) {
+function SouthChart({ lagnaSignIndex, planets, label, lang = 'en' }: { lagnaSignIndex: number; planets: ChartPlanet[]; label: string; lang?: 'en' | 'hi' }) {
   // Place planets by sign. Fall back to deriving the sign from house+lagna if a
   // planet lacks an explicit signIndex (older cached shapes).
   const bySign: Record<number, string[]> = {};
   for (const p of planets) {
     const si = p.signIndex ?? (((lagnaSignIndex - 1) + (p.house - 1)) % 12) + 1;
-    (bySign[si] ||= []).push(abbr(p.name));
+    (bySign[si] ||= []).push(abbr(p.name, lang));
   }
   const S = 74; const O = 2; // cell size, origin offset
   return (
@@ -77,11 +77,11 @@ function SouthChart({ lagnaSignIndex, planets, label }: { lagnaSignIndex: number
 }
 
 /** B21 — East Indian (Bengali / Odia) chart: fixed signs, Aries top-centre, anticlockwise. */
-function EastChart({ lagnaSignIndex, planets, label }: { lagnaSignIndex: number; planets: ChartPlanet[]; label: string }) {
+function EastChart({ lagnaSignIndex, planets, label, lang = 'en' }: { lagnaSignIndex: number; planets: ChartPlanet[]; label: string; lang?: 'en' | 'hi' }) {
   const bySign: Record<number, string[]> = {};
   for (const p of planets) {
     const si = p.signIndex ?? (((lagnaSignIndex - 1) + (p.house - 1)) % 12) + 1;
-    (bySign[si] ||= []).push(abbr(p.name));
+    (bySign[si] ||= []).push(abbr(p.name, lang));
   }
   return (
     <svg data-testid="kundali-chart-east" viewBox="0 0 300 300" className="w-full max-w-xs mx-auto" role="img" aria-label={`East Indian ${label}`}>
@@ -103,9 +103,9 @@ function EastChart({ lagnaSignIndex, planets, label }: { lagnaSignIndex: number;
   );
 }
 
-export function KundaliChart({ lagnaSignIndex, planets, style = 'north', label = 'Kundali chart' }: { lagnaSignIndex: number; planets: ChartPlanet[]; style?: ChartStyle; label?: string }) {
-  if (style === 'east') return <EastChart lagnaSignIndex={lagnaSignIndex} planets={planets} label={label} />;
+export function KundaliChart({ lagnaSignIndex, planets, style = 'north', label = 'Kundali chart', lang = 'en' }: { lagnaSignIndex: number; planets: ChartPlanet[]; style?: ChartStyle; label?: string; lang?: 'en' | 'hi' }) {
+  if (style === 'east') return <EastChart lagnaSignIndex={lagnaSignIndex} planets={planets} label={label} lang={lang} />;
   return style === 'south'
-    ? <SouthChart lagnaSignIndex={lagnaSignIndex} planets={planets} label={label} />
-    : <NorthChart lagnaSignIndex={lagnaSignIndex} planets={planets} label={label} />;
+    ? <SouthChart lagnaSignIndex={lagnaSignIndex} planets={planets} label={label} lang={lang} />
+    : <NorthChart lagnaSignIndex={lagnaSignIndex} planets={planets} label={label} lang={lang} />;
 }

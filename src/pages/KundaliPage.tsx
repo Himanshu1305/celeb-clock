@@ -18,7 +18,7 @@ import { recordReading, getReadingHistory } from '@/services/readingHistory';
 import { syncHistoryToAccount, isHistorySyncEligible } from '@/services/readingHistorySync';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { mergeProfile, maritalStatusOf, MARITAL_STATUS_OPTIONS, type MaritalStatusChoice } from '@/services/savedProfile';
+import { mergeProfile, maritalStatusOf, type MaritalStatusChoice } from '@/services/savedProfile';
 import { fetchKundali, buildInterpretationBlocks, kundaliBasis, AYANAMSA_OPTIONS, type KundaliData, type AyanamsaId } from '@/services/kundaliService';
 import { birthTimeEdgeNote, birthTimeEdgeNoteHi } from '@/lib/vedic/birthTimeEdgeNote';
 import { planetHi } from '@/lib/vedic/reportHi';
@@ -389,6 +389,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
           description={META.description}
           canonicalUrl={hi ? '/hi/kundali' : '/kundali'}
           ogType="website"
+          ogImage="https://bornclock.com/og/vedic.png"
           hreflang={[{ lang: 'en', url: `${SITE}/kundali/` }, { lang: 'hi', url: `${SITE}/hi/kundali/` }]}
         />
       )}
@@ -455,6 +456,27 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
 
           <div className="form-band" style={{ marginTop: 16 }}>
             <div><h3>{c.formTitle}</h3><p className="small muted">{c.formNote}</p></div>
+            {/* Dec 2026: asked BEFORE the birth details, as three tap buttons — a married person who
+                skips it gets "marriage timing" in the reading, which reads wrong to family testers. */}
+            <div data-testid="kundali-marital-status" role="group" aria-label={hi ? 'क्या आपकी शादी हो चुकी है?' : 'Are you married?'} style={{ margin: '4px 0 14px' }}>
+              <div style={{ fontWeight: 600, marginBottom: 6 }}>{hi ? 'क्या आपकी शादी हो चुकी है?' : 'Are you married?'}</div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {(['married', 'single', 'not-said'] as MaritalStatusChoice[]).map(v => {
+                  const on = maritalStatus === v;
+                  const lbl = hi ? ({ married: 'हाँ, शादी हो चुकी है', single: 'नहीं', 'not-said': 'नहीं बताना' } as Record<string, string>)[v]
+                    : ({ married: 'Yes, married', single: 'Not married', 'not-said': 'Prefer not to say' } as Record<string, string>)[v];
+                  return (
+                    <button key={v} type="button" data-testid={`kundali-ms-${v}`} aria-pressed={on} onClick={() => void changeMaritalStatus(v)}
+                      style={{ padding: '8px 14px', borderRadius: 999, fontSize: 14, cursor: 'pointer',
+                        border: `1px solid ${on ? 'var(--ink)' : `var(--line,${brandVar.line})`}`,
+                        background: on ? 'var(--ink)' : 'var(--paper)', color: on ? 'var(--paper)' : 'var(--ink)' }}>
+                      {lbl}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>{hi ? 'शादीशुदा लोगों को “शादी कब होगी” की जगह रिश्ते और परिवार के अच्छे समय दिखाए जाते हैं।' : 'If you are married, your reading talks about married life — not “when will I marry”.'}</p>
+            </div>
             <BirthDetailsForm
               key={usingSaved ? 'saved' : carried.full ? 'carried' : 'new'}
               testIdPrefix="kundali"
@@ -473,14 +495,6 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
             <p data-testid="kundali-why-trust" className="small" style={{ marginTop: 8 }}>
               {c.trust}
             </p>
-            <label data-testid="kundali-marital-status" className="small" style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-              <span>{hi ? 'शादी हुई है?' : 'Marital status'} <span className="muted">{hi ? '(चाहें तो)' : '(optional)'}</span></span>
-              <select value={maritalStatus} onChange={e => void changeMaritalStatus(e.target.value as MaritalStatusChoice)}
-                style={{ padding: '4px 8px', borderRadius: 8, border: `1px solid var(--line,${brandVar.line})`, background: 'var(--paper)', color: 'var(--ink)' }}>
-                {MARITAL_STATUS_OPTIONS.map(o => <option key={o.value} value={o.value}>{hi ? ({ 'not-said': 'नहीं बताना', single: 'शादी नहीं हुई', married: 'शादी हो चुकी है' } as Record<string, string>)[o.value] ?? o.label : o.label}</option>)}
-              </select>
-              <span className="muted" style={{ fontSize: 12 }}>{hi ? 'अगर आपकी शादी हो चुकी है, तो हम “शादी का समय” की जगह रिश्ते के अच्छे समय दिखाते हैं।' : 'If you are married, we show partnership periods instead of “marriage windows”.'}</span>
-            </label>
           </div>
 
           {dateError && (
@@ -548,7 +562,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               )}
               <div className="chart-with-stats">
                 <Suspense fallback={<div style={{ width: 300, height: 300 }} aria-hidden="true" />}>
-                  <KundaliChart lagnaSignIndex={chartLagna} planets={chartPlanets} style={chartStyle} />
+                  <KundaliChart lagnaSignIndex={chartLagna} planets={chartPlanets} style={chartStyle} lang={lang} />
                 </Suspense>
                 {hi ? <p data-testid="kundali-chart-legend" className="text-xs text-muted-foreground" style={{ maxWidth: 320 }}>
                   कैसे पढ़ें: सू सूर्य · चं चंद्र · मं मंगल · बु बुध · गु गुरु · शु शुक्र · श शनि · रा राहु · के केतु · ल लग्न। छोटे अंक राशि-संख्या हैं (1 मेष … 12 मीन); हर ख़ाना एक <TermTip id="bhava" lang="hi">भाव</TermTip> है।
@@ -752,7 +766,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                         <figure key={key} data-testid={`kundali-${key}-chart`} style={{ margin: 0 }}>
                           <figcaption className="text-sm font-semibold text-center" style={{ marginBottom: 4 }}>{title}</figcaption>
                           <Suspense fallback={<div style={{ width: 300, height: 300 }} aria-hidden="true" />}>
-                            <KundaliChart lagnaSignIndex={v.lagnaSignIndex} planets={v.planets} style={chartStyle} label={`${title} chart`} />
+                            <KundaliChart lagnaSignIndex={v.lagnaSignIndex} planets={v.planets} style={chartStyle} label={`${title} chart`} lang={lang} />
                           </Suspense>
                         </figure>
                       );

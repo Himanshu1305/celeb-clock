@@ -129,7 +129,7 @@ export default function HindiKundliMilanPage() {
       theme="vedic"
       variant="editorial"
       testId="hi-kundli-milan-page"
-      seo={<SEO title={HINDI_MILAN_META.title} description={HINDI_MILAN_META.description} canonicalUrl="/hi/kundli-milan" ogType="website"
+      seo={<SEO title={HINDI_MILAN_META.title} description={HINDI_MILAN_META.description} canonicalUrl="/hi/kundli-milan" ogType="website" ogImage="https://bornclock.com/og/vedic.png"
                 hreflang={[{ lang: 'en', url: `${SITE}/kundali-match/` }, { lang: 'hi', url: `${SITE}/hi/kundli-milan/` }]} />}
       breadcrumb={{ trail: [{ label: 'राशिफल', to: '/hi/rashifal/' }], current: 'कुंडली मिलान', edition: 'अष्टकूट · 36 गुण मिलान' }}
       footer={{
