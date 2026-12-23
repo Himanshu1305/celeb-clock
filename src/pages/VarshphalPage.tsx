@@ -315,7 +315,7 @@ export default function VarshphalPage({ lang = 'en' }: { lang?: Lang }) {
               <figure data-testid="varshphal-chart" style={{ margin: 0 }}>
                 <figcaption className="text-sm font-semibold text-center mb-1">{c.chart} {r.year}</figcaption>
                 <Suspense fallback={<div style={{ width: 300, height: 300 }} aria-hidden="true" />}>
-                  <KundaliChart lagnaSignIndex={r.lagna.sign + 1} planets={r.planets.map(p => ({ name: p.name, house: p.house, signIndex: p.sign + 1 }))} label={c.chart} />
+                  <KundaliChart lagnaSignIndex={r.lagna.sign + 1} planets={r.planets.map(p => ({ name: p.name, house: p.house, signIndex: p.sign + 1 }))} label={c.chart} lang={lang === "hi" ? "hi" : "en"} />
                 </Suspense>
               </figure>
               <div className="table-scroll" style={{ overflowX: 'auto' }}>
