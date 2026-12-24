@@ -20,6 +20,8 @@ export interface ChatResponse {
   remaining?: number;
   packRemaining?: number;
   grounding?: string[];
+  /** Dec 2026: three follow-up questions suggested by the astrologer (shown as chips). */
+  suggestions?: string[];
   error?: string;
 }
 
