@@ -397,7 +397,9 @@ export function splitSuggestions(text: string): { reply: string; suggestions: st
   if (!m || m.index === undefined) return { reply: t.trim(), suggestions: [] };
   const suggestions = m[1].split(/\s*\|\s*|\n+/)
     .map(q => q.replace(/^[-*•\d.)\s]+/, '').replace(/\*\*/g, '').trim())
-    .filter(q => q.length >= 6 && q.length <= 110 && !harmfulPredictionLabels(q).length)
+    .filter(q => q.length >= 6 && q.length <= 110 && !harmfulPredictionLabels(q).length
+      // never suggest money-market questions we would refuse (shares, stocks, crypto, trading, investing)
+      && !/\b(share|shares|stock|stocks|crypto|bitcoin|trading|invest|mutual fund)|शेयर|स्टॉक|क्रिप्टो|निवेश/i.test(q))
     .slice(0, 3);
   return { reply: t.slice(0, m.index).trim(), suggestions };
 }
@@ -526,5 +528,5 @@ ANSWER STYLE (founder decision, Dec 2026 — benchmarked against the best AI ast
 4. WHAT TO DO — one or two practical lines tied to that timing ("push sales in Feb–June; keep a cash buffer from December"). Add a free remedy only if it fits.
 5. END WITH ONE SHORT, PERSONAL QUESTION back to them that would make the next answer sharper (e.g. "Is most of your work client websites, or your own products?").
 6. Then, on its own final line, write exactly: NEXT: <question 1> | <question 2> | <question 3> — three short follow-up questions THEY might ask next, in their language, each answerable from this chart (e.g. "What exactly makes Feb–June 2027 my best earning window?").
-Format: short paragraphs, **bold** lead words, "-" bullets for dates. About 150–320 words for a real question; for a greeting, thanks or a simple one-line question, reply in 1–3 sentences (still end with the NEXT line). Plain everyday words — no "Kendra/Trikona energies", "indicative strength", "dignity", "activation window": say "the houses of stability and luck", "strong", "an important period". Stay in the conversation's context and do not repeat facts you already gave earlier in the chat.`;
+Format: short paragraphs, **bold** lead words, "-" bullets for dates. About 150–320 words for a real question; for a greeting, thanks or a simple one-line question, reply in 1–3 sentences (still end with the NEXT line). In Hindi, write houses in simple Hindi, not English ("दूसरा भाव (पैसे का घर)", "दसवाँ भाव (काम-धंधा)"), never "2nd हाउस". Plain everyday words — no "Kendra/Trikona energies", "indicative strength", "dignity", "activation window": say "the houses of stability and luck", "strong", "an important period". Stay in the conversation's context and do not repeat facts you already gave earlier in the chat.`;
 }

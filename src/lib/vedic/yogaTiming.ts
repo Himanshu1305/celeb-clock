@@ -322,8 +322,12 @@ function surfaceWindows(t: TimingResult, n = 3, now?: Date): TimingFactWindow[] 
 }
 /** Part AC: the ENDED windows only, most-recent-first (windows are already ordered so
  * past ones come last, most-recent-first). The answer set for a past-tense question. */
-function surfacePast(t: TimingResult, n = 3): TimingFactWindow[] {
-  return t.windows.filter(w => w.status === 'past').slice(0, n).map(w => toFactWindow(w));
+function surfacePast(t: TimingResult, n = 3, birth?: Date): TimingFactWindow[] {
+  // Dec 2026: same adulthood rule as allPastWindows — a window that ended before the 18th
+  // birthday is never offered (the chat had cited a Feb 2009 – Jun 2012 "marriage window"
+  // for someone born in 1995, i.e. aged 13–16).
+  const adultMs = birth ? birth.getTime() + ADULT_TIMING_AGE * 365.2425 * 864e5 : -Infinity;
+  return t.windows.filter(w => w.status === 'past' && new Date(w.end).getTime() > adultMs).slice(0, n).map(w => toFactWindow(w));
 }
 /** Audit K6: all ended windows that reach into adulthood (end after the 18th birthday
  * when the birth instant is known), most-recent-first. */
@@ -356,7 +360,7 @@ export function buildTimingFacts(chart: BirthChartResult, now: Date = new Date()
       return { key: t.key, label: t.label, significators: t.significators, next: null, upcoming: [], past: [], allPast: [], suppressedForMinor: true,
         note: `Not given: this person is ${opts.ageYears} years old — ${k} timing is never given for anyone under ${ADULT_TIMING_AGE}.` };
     }
-    return { key: t.key, label: t.label, significators: t.significators, next: t.next ? toFactWindow(t.next, now) : null, upcoming: surfaceWindows(t, 3, now), past: surfacePast(t), allPast: allPastWindows(t, opts.birth), note: t.note };
+    return { key: t.key, label: t.label, significators: t.significators, next: t.next ? toFactWindow(t.next, now) : null, upcoming: surfaceWindows(t, 3, now), past: surfacePast(t, 3, opts.birth), allPast: allPastWindows(t, opts.birth), note: t.note };
   });
   const yogas = yogaTimings(chart, now).map(t => ({
     name: t.key, significators: t.significators, next: t.next ? toFactWindow(t.next, now) : null, upcoming: surfaceWindows(t, 3, now),
