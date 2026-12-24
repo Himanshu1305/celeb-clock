@@ -26,10 +26,23 @@ export interface MatchSynthesisInput {
   /** Dec 2026: each person's own next favourable window (range text), shown with the joint ones. */
   nextWindows?: { a?: string | null; b?: string | null };
 }
+export interface MatchSections {
+  summary: string[];
+  bright: string[];
+  watch: string[];
+  todo: string[];
+  optionalFaith: string;
+  when: string;
+}
 export interface MatchSynthesis {
   verdict: string;
   paragraphs: string[];
+  /** Dec 2026: the same reading split into sections (Bright spots / Things to watch / What to do / When). */
+  sections?: MatchSections;
 }
+
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const OPTIONAL_FAITH = 'If it suits your faith: offering prayers together to Shiva and Parvati on Mondays is a traditional practice for harmony in marriage.';
 
 const ACCEPT = 18; // classical "acceptable" line out of 36
 
@@ -176,7 +189,30 @@ export function buildMatchSynthesis({ gunaMilan, overlaps = [], minor = false, n
     }
   }
 
-  return { verdict, paragraphs: [p1, p2, p3, p4, p5].filter(Boolean) };
+  // ── Sections (Dec 2026) — built from the same data, shown as lists on the page ──
+  const bright: string[] = [];
+  for (const k of r.kootas) if (k.score === k.max) bright.push(`${k.label} ${k.score}/${k.max} — full marks for ${GLOSS[k.key]}`);
+  if (strongest && strongest.score < strongest.max && strongest.score / strongest.max >= 0.6) bright.push(`${strongest.label} ${strongest.score}/${strongest.max} — your strongest everyday point (${GLOSS[strongest.key]})`);
+  for (const d of r.doshas.filter(x => x.present && x.cancelled)) {
+    bright.push(d.name === 'Bhakoot Dosha'
+      ? 'Bhakoot Dosha is cancelled — the two Moon-sign lords are friends, so it is a light point, not a red flag'
+      : `${d.name} is cancelled, so it does not count against the match`);
+  }
+  const weak = r.kootas.filter(k => k.score === 0 || k.score <= k.max / 2);
+  const bdC = r.doshas.some(d => d.name === 'Bhakoot Dosha' && d.present && d.cancelled);
+  const watch: string[] = weak.map(k => `${k.label} ${k.score}/${k.max} — ${GLOSS[k.key]} will need more effort${k.key === 'bhakoot' && bdC ? ' (the dosha is cancelled, so this is a light point)' : ''}`);
+  for (const d of r.doshas.filter(x => x.present && !x.cancelled)) watch.push(`${d.name} is present and not cancelled — give this area the most care`);
+  const todoList = Array.from(new Set(weak.sort((a, b) => b.max - a.max).map(k => ACTION[k.key]).filter(Boolean))).slice(0, 4).map(cap);
+  const sections: MatchSections = {
+    summary: [p1, p3.replace(/ above worth/g, ' below worth')].filter(Boolean),
+    bright,
+    watch,
+    todo: todoList,
+    optionalFaith: todoList.length ? OPTIONAL_FAITH : '',
+    when: cap(p5.replace(/^When: /, '')),
+  };
+
+  return { verdict, paragraphs: [p1, p2, p3, p4, p5].filter(Boolean), sections };
 }
 
 // ── Accuracy checker (independent re-derivation) ───────────────────────────────

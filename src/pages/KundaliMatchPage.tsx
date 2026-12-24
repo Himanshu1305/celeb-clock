@@ -47,7 +47,7 @@ interface MatchResponse {
   porutham?: PoruthamResult | null;
   papasamyam?: PapasamyamResult | null;
   manglik?: ManglikMatch | null;
-  synthesis?: { verdict: string; paragraphs: string[] } | null;
+  synthesis?: { verdict: string; paragraphs: string[]; sections?: { summary: string[]; bright: string[]; watch: string[]; todo: string[]; optionalFaith: string; when: string } } | null;
   timing: {
     personA: { significators: string[]; windows: TimingWindow[] };
     personB: { significators: string[]; windows: TimingWindow[] };
@@ -185,7 +185,7 @@ export default function KundaliMatchPage() {
           </div>
 
           {/* Dated claim backed by /accuracy + /best-kundli-matching-site (evidence.ts COUNTS.couplesDec; fixture astrosageCouplesDec2026.json, 24 Dec 2026). */}
-          <TrustStrip claim="Free, with all eight parts of the 36-point score shown. In our tests every koota matched AstroSage for 31 couples (24 Dec 2026)." href="/best-kundli-matching-site/" linkLabel="See our 4-site comparison" />
+          <TrustStrip claim="Free, with all eight parts of the 36-point score shown. In our tests every koota matched AstroSage for 31 couples (24 Dec 2026)." href="/best-kundli-matching-site/" linkLabel="See our 5-site comparison" />
           <KundaliTabs active="match" />
           <OtherLanguages path="/kundali-match" />
           {/* Batch 9b: the name-only (approximate) matcher and the Hindi version. */}
@@ -324,7 +324,38 @@ export default function KundaliMatchPage() {
               <div data-testid="kmatch-synthesis" className="rounded-xl border border-brand-purple/30 bg-brand-purple/40 p-4 space-y-2">
                 <div className="text-[10px] uppercase tracking-wide text-brand-purple font-semibold">Overall reading</div>
                 <p className="font-semibold text-foreground">{withNames(result.synthesis.verdict)}</p>
-                {result.synthesis.paragraphs.map((para, i) => (
+                {result.synthesis.sections ? (() => {
+                  const sec = result.synthesis.sections;
+                  const list = (title: string, items: string[], testid: string, mark: string) => items.length > 0 && (
+                    <div data-testid={testid}>
+                      <h3 className="text-sm font-semibold text-foreground mt-3 mb-1">{title}</h3>
+                      <ul className="space-y-1">
+                        {items.map((t, i) => <li key={i} className="text-sm text-muted-foreground flex gap-2"><span aria-hidden="true">{mark}</span><span>{withNames(t)}</span></li>)}
+                      </ul>
+                    </div>
+                  );
+                  return (
+                    <>
+                      {sec.summary.map((para, i) => <p key={i} className="text-sm text-muted-foreground">{withNames(para)}</p>)}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {list('Bright spots', sec.bright, 'match-bright', '✓')}
+                        {list('Things to watch', sec.watch, 'match-watch', '!')}
+                      </div>
+                      {sec.todo.length > 0 && (
+                        <div data-testid="match-todo">
+                          {list('What to do', sec.todo, 'match-todo-list', '→')}
+                          {sec.optionalFaith && <p className="text-xs text-muted-foreground mt-1 italic">{sec.optionalFaith}</p>}
+                        </div>
+                      )}
+                      {sec.when && (
+                        <div data-testid="match-when">
+                          <h3 className="text-sm font-semibold text-foreground mt-3 mb-1">When</h3>
+                          <p className="text-sm text-muted-foreground">{withNames(sec.when)}</p>
+                        </div>
+                      )}
+                    </>
+                  );
+                })() : result.synthesis.paragraphs.map((para, i) => (
                   <p key={i} className="text-sm text-muted-foreground">{withNames(para)}</p>
                 ))}
               </div>

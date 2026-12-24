@@ -74,4 +74,15 @@ export const MATCH_RESULTS: MatchSiteResult[] = [
     signIn: 'No', hindi: 'Not tested',
     paidPrompts: '“Get first consultation free” pop-up and paid astrologer list',
   },
+  {
+    id: 'kundligpt',
+    site: 'KundliGPT', url: 'https://kundligpt.com/',
+    total: 23.5, kootas: [1, 1, 1.5, 2, 5, 5, 0, 8],
+    allEightShown: 'Yes — a card for each koota with a one-line meaning',
+    manglik: 'Not shown on the matching screen we tested',
+    extras: 'AI-written compatibility reading (bright spots, things to watch, remedies) and an “Ask AI about this match” chat',
+    signIn: 'Used while signed in (app with saved family profiles and a coin balance)',
+    hindi: 'Not tested',
+    paidPrompts: 'Coin balance and “Get coins” button in the app; store link',
+  },
 ];
