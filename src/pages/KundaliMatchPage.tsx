@@ -172,6 +172,7 @@ export default function KundaliMatchPage() {
           { label: 'Sade Sati', to: '/sade-sati/' },
           { label: 'Muhurat', to: '/muhurat/' },
           { label: 'Marriage biodata', to: '/marriage-biodata-maker/' },
+          { label: 'Matching sites compared', to: '/best-kundli-matching-site/' },
           { label: 'Privacy', to: '/privacy/' },
         ],
         note: '© 2026 BornClock · Vedic astrology, computed with care.',
@@ -183,8 +184,8 @@ export default function KundaliMatchPage() {
             <p>The traditional 36-point Ashtakoota system. {usingSaved ? 'Your details are already filled in — just add the second person.' : 'Enter both people’s birth date, birth time and birthplace — all three are needed for an accurate Moon Nakshatra — to see all eight kootas.'}</p>
           </div>
 
-          {/* Batch 8: dated claim backed by /accuracy (src/lib/accuracy/evidence.ts; AstroSage values entered 17 Oct 2026). */}
-          <TrustStrip claim="Professional-grade accuracy, free. The 36-point score with all eight parts shown — and in our tests the total matched AstroSage for all 7 test couples." href="/why-bornclock/" linkLabel="See how we test" />
+          {/* Dated claim backed by /accuracy + /best-kundli-matching-site (evidence.ts COUNTS.couplesDec; fixture astrosageCouplesDec2026.json, 24 Dec 2026). */}
+          <TrustStrip claim="Free, with all eight parts of the 36-point score shown. In our tests every koota matched AstroSage for 31 couples (24 Dec 2026)." href="/best-kundli-matching-site/" linkLabel="See our 4-site comparison" />
           <KundaliTabs active="match" />
           <OtherLanguages path="/kundali-match" />
           {/* Batch 9b: the name-only (approximate) matcher and the Hindi version. */}

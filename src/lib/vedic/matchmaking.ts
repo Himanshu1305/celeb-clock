@@ -99,37 +99,31 @@ const VASHYA_POINTS: number[][] = [
   [1, 0, 1, 0, 2],
 ];
 const YONI_ORDER = ['Horse', 'Elephant', 'Sheep', 'Snake', 'Dog', 'Cat', 'Rat', 'Cow', 'Buffalo', 'Tiger', 'Hare', 'Monkey', 'Mongoose', 'Lion'];
-/** Classical symmetric 14×14 Yoni table (saravali.github.io "Yoni Koota" / aaps.space yoni chart;
- *  Hare = Deer/Mriga). */
+/** 14×14 Yoni table, taken cell-by-cell from AstroSage (founder rule: Kundli matching follows
+ *  AstroSage exactly). Dec 2026: all 196 groom×bride animal combinations were run through
+ *  AstroSage's own matchmaking (one synthetic couple per combination). Rows = GROOM's yoni,
+ *  columns = BRIDE's yoni. It is NOT symmetric in 6 cells (e.g. groom Lion × bride Rat = 1 but
+ *  groom Rat × bride Lion = 2), and it differs from the classical saravali/aaps table in 37 cells —
+ *  which is why BornClock's total used to differ from AstroSage's by 1–2 points for many couples.
+ *  A 30-couple random check after this change matched AstroSage on all 8 kootas.
+ *  Order = YONI_ORDER; Hare = Deer/Mriga. */
 const YONI_POINTS: number[][] = [
-  [4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1],
-  [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0],
-  [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1],
-  [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2],
-  [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1],
-  [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1],
-  [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2],
-  [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1],
-  [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1],
-  [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1],
-  [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1],
-  [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2],
-  [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2],
-  [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4],
-];
-/** Cells where AstroSage's published results differ from the classical table above.
- *  Derived from AstroSage outputs recorded on 17 Oct 2026 (round2 audit):
- *  P6 (Ashwini, Horse) × P8 (Mrigashira, Snake) → Yoni 2 (classical 3);
- *  P9 (Pushya, Sheep) × P3 (Purva Phalguni, Rat) → Yoni 3 (classical 1).
- *  Applied both ways (Yoni is a mutual relation in every published table). */
-const ASTROSAGE_YONI_OVERRIDES: Array<[string, string, number]> = [
-  ['Horse', 'Snake', 2],
-  ['Sheep', 'Rat', 3],
+  [4, 2, 3, 2, 2, 3, 3, 3, 0, 1, 3, 2, 2, 1],  // groom Horse
+  [2, 4, 3, 2, 2, 3, 3, 3, 3, 1, 3, 2, 2, 0],  // groom Elephant
+  [3, 3, 4, 2, 2, 3, 3, 3, 3, 1, 3, 0, 2, 1],  // groom Sheep
+  [2, 2, 2, 4, 2, 1, 1, 2, 2, 2, 2, 1, 0, 2],  // groom Snake
+  [2, 2, 2, 2, 4, 1, 2, 2, 2, 2, 0, 2, 2, 2],  // groom Dog
+  [3, 3, 3, 1, 1, 4, 0, 3, 3, 2, 3, 2, 2, 2],  // groom Cat
+  [3, 3, 3, 1, 2, 0, 4, 3, 3, 2, 2, 2, 1, 2],  // groom Rat
+  [3, 3, 3, 2, 2, 3, 3, 4, 3, 1, 3, 2, 2, 1],  // groom Cow
+  [0, 3, 3, 2, 2, 3, 3, 3, 4, 1, 3, 2, 2, 1],  // groom Buffalo
+  [1, 1, 1, 2, 2, 2, 2, 0, 1, 4, 1, 2, 2, 2],  // groom Tiger
+  [3, 3, 3, 2, 0, 3, 3, 3, 1, 1, 4, 2, 2, 1],  // groom Hare
+  [2, 2, 0, 1, 2, 2, 2, 2, 2, 2, 2, 4, 2, 2],  // groom Monkey
+  [2, 2, 2, 0, 2, 2, 1, 2, 2, 2, 2, 2, 4, 2],  // groom Mongoose
+  [1, 0, 1, 2, 2, 2, 1, 1, 1, 1, 3, 2, 2, 4],  // groom Lion
 ];
 export function yoniPoints(groomYoni: string, brideYoni: string): number {
-  for (const [x, y, v] of ASTROSAGE_YONI_OVERRIDES) {
-    if ((groomYoni === x && brideYoni === y) || (groomYoni === y && brideYoni === x)) return v;
-  }
   const i = YONI_ORDER.indexOf(groomYoni), j = YONI_ORDER.indexOf(brideYoni);
   if (i < 0 || j < 0) return 2;
   return YONI_POINTS[i][j];

@@ -269,6 +269,7 @@ export const STATIC_ROUTES = [
   '/contact',
   '/how-it-works',
   '/accuracy',
+  '/best-kundli-matching-site',
   '/why-bornclock',
   '/editorial-policy',
   '/leaderboard',

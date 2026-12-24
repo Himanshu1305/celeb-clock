@@ -64,6 +64,11 @@ describe('/accuracy Kundali numbers vs Swiss Ephemeris (live /api/kundali code)'
 });
 
 describe('/accuracy AstroSage numbers', () => {
+  it('Dec 2026: 31 couples with all 8 AstroSage koota scores are recorded', async () => {
+    const fx = (await import('../../vedic/__tests__/fixtures/astrosageCouplesDec2026.json')).default as any;
+    expect(fx.couples.length).toBe(COUNTS.couplesDec);
+    for (const c of fx.couples) expect(c.astrosage.kootas.length).toBe(8);
+  });
   it('7 couples and 10 Manglik levels were recorded from AstroSage', () => {
     expect(GOLDEN.couples.filter(c => typeof c.astrosageTotal === 'number').length).toBe(COUNTS.couples);
     const levels = [...GOLDEN.charts, ...GOLDEN.coupleBirths].filter(c => (c.expected.manglik as { astrosageLevel?: string }).astrosageLevel);

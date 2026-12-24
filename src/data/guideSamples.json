@@ -360,7 +360,7 @@
    "yoni": "Rat",
    "manglik": "None"
   },
-  "total": 24.5,
+  "total": 25.5,
   "max": 36,
   "compatibility": "Good",
   "kootas": [
@@ -385,7 +385,7 @@
    {
     "key": "yoni",
     "label": "Yoni",
-    "score": 2,
+    "score": 3,
     "max": 4
    },
    {

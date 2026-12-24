@@ -60,8 +60,8 @@
  */
 
 export const TESTED_MONTH = 'November 2026';
-export const PAGE_UPDATED_ISO = '2026-11-27';
-export const PAGE_UPDATED = '27 November 2026';
+export const PAGE_UPDATED_ISO = '2026-12-24';
+export const PAGE_UPDATED = '24 December 2026';
 
 export interface EvidenceRow {
   id: string;
@@ -80,6 +80,10 @@ export const COUNTS = {
   kundaliMaxArcsec: 30, // B14 re-run 17 Nov 2026 (G11 Rahu)
   dashaMaxHours: 9, // B14 re-run 17 Nov 2026: worst 8.26 h
   couples: 7,
+  // Dec 2026: 31 more couples (30 random + the /best-kundli-matching-site test couple), every one of
+  // the 8 kootas compared — fixture src/lib/vedic/__tests__/fixtures/astrosageCouplesDec2026.json.
+  couplesDec: 31,
+  yoniCombos: 196,
   manglikCharts: 10,
   panchangCityDays: 19,
   panchangCities: 5,
@@ -180,6 +184,14 @@ export const EVIDENCE: EvidenceRow[] = [
     howMany: `${COUNTS.couples} couples`,
     result: `${COUNTS.couples} of ${COUNTS.couples} same total`,
     date: '17 Oct 2026',
+  },
+  {
+    id: 'matching-kootas',
+    what: 'Kundali matching: all 8 koota scores, not just the total',
+    reference: 'AstroSage (entered on its free matching page)',
+    howMany: `${COUNTS.couplesDec} couples (${COUNTS.couplesDec * 8} koota scores), plus all ${COUNTS.yoniCombos} groom × bride Yoni animal pairs`,
+    result: `${COUNTS.couplesDec} of ${COUNTS.couplesDec} same total and same score in every koota`,
+    date: '24 Dec 2026',
   },
   {
     id: 'porutham',
@@ -332,7 +344,7 @@ export const ACCURACY_FAQ: FaqItem[] = [
   },
   {
     q: 'Which Kundali matching method does BornClock follow?',
-    a: `Guna Milan follows AstroSage's tables and conventions. We entered ${COUNTS.couples} couples on AstroSage on 17 October 2026; in our tests BornClock gave the same total for all ${COUNTS.couples}. The Manglik level was the same on all ${COUNTS.manglikCharts} test charts.`,
+    a: `Guna Milan follows AstroSage's tables and conventions. We entered ${COUNTS.couples} couples on AstroSage on 17 October 2026 and ${COUNTS.couplesDec} more on 24 December 2026; in our tests BornClock gave the same total for all ${COUNTS.couples + COUNTS.couplesDec}, and for the December couples the same score in each of the 8 kootas too. The Manglik level was the same on all ${COUNTS.manglikCharts} test charts.`,
   },
   {
     q: 'Why can a Tithi or Nakshatra end time differ by a minute or two from another Panchang?',

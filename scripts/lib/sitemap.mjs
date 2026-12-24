@@ -64,6 +64,8 @@ const VEDIC_FIRST = new Set([
   '/pitra-dosha', '/mool-dosha', '/grahan-dosha', '/nadi-dosha', '/career-report', '/life-report',
   '/child-kundli', '/astrologer', '/janma-tithi-calculator', '/moon-sign', '/sun-vs-moon-sign', '/glossary',
   '/marriage-biodata-maker', '/varshphal',
+  // Dec 2026: tested comparison guides
+  '/best-kundli-matching-site',
   // B18
   '/lal-kitab',
   // B14: 2027 pages

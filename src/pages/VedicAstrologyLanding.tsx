@@ -18,6 +18,7 @@
  * Added per Part AJ brief: the Part AI glossary (TermTip) on technical terms, the yoga
  * GradeLegend, and a WhatsApp share (reused WhatsAppShareButton) at the real-example moment.
  */
+import { paidPriceLabel, reportYear } from '@/lib/kundliReportPrice';
 import { useEffect, useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
 import { SEO } from '@/components/SEO';
@@ -430,15 +431,15 @@ export default function VedicAstrologyLanding() {
           </div>
         </section>
 
-        {/* REPORT banner — only real products: the Kundali is free; the Birthday Blueprint is the
-            one paid report (₹199). The old "Generate & unlock ₹199" and "Combo ₹299" lines advertised
-            products that do not exist (batch 8 review). */}
+        {/* REPORT banner — only real products, prices read from kundliReportPrice.ts (the same
+            numbers api/create-order.ts charges). Dec 2026: the old "Birthday Blueprint is our one
+            paid report" line was wrong once the Kundli / Matching / Year-Ahead reports launched. */}
         <section className="report" id="report">
           <div><span className="eyebrow">Go deeper</span><h2>Your full chart is free.<br />Keep it as a report if you like.</h2></div>
-          <p>Generate your Kundali free — birth chart, planetary periods, doshas and remedies, with the calculation notes. For a printable keepsake, the Birthday Blueprint is our one paid report.</p>
+          <p>Generate your Kundali free — birth chart, planetary periods, doshas and remedies, with the calculation notes. If you want more, there are optional one-time reports (no subscription): the Complete Kundli Report ({paidPriceLabel('kundli_report', 'INR')}), the Kundli Matching Report ({paidPriceLabel('match_report', 'INR')}), the {reportYear()} Year-Ahead Report ({paidPriceLabel('year_report', 'INR')}) or all three together ({paidPriceLabel('bundle', 'INR')}). <Link className="textlink" to="/pricing/" data-testid="vap-pricing">See every price →</Link></p>
           <div className="report-actions">
             <Link className="btn light" to="/kundali/" data-testid="vap-free-kundali">Generate your free Kundali →</Link>
-            <p className="small"><Link className="textlink" to="/birthday-report/" data-testid="vap-birthday-blueprint">The Birthday Blueprint — ₹199 →</Link></p>
+            <p className="small"><Link className="textlink" to="/kundli-report/" data-testid="vap-kundli-report">See a sample Complete Kundli Report →</Link></p>
           </div>
         </section>
 

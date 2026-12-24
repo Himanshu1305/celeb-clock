@@ -243,6 +243,7 @@ export default function AccuracyPage() {
           <p className="text-sm">
             Try it yourself: <Link to="/kundali/" className={link}>Free Kundali</Link> ·{' '}
             <Link to="/kundali-match/" className={link}>Kundali Matching</Link> ·{' '}
+            <Link to="/best-kundli-matching-site/" className={link}>4 matching sites compared</Link> ·{' '}
             <Link to="/panchang/" className={link}>Today’s Panchang</Link> ·{' '}
             <Link to="/how-it-works/#vedic" className={link}>How BornClock works</Link>
           </p>
