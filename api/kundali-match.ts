@@ -187,7 +187,7 @@ async function handler(request) {
     // Narrative synthesis (Part M) — deterministic, built from the same result.
     // Wrapped so any failure degrades to the factual report, never a broken page.
     let synthesis = null;
-    try { synthesis = buildMatchSynthesis({ gunaMilan, overlaps: timing.overlaps, minor }); }
+    try { synthesis = buildMatchSynthesis({ gunaMilan, overlaps: timing.overlaps, minor, nextWindows: { a: upA[0] ? formatWindowRange(upA[0]) : null, b: upB[0] ? formatWindowRange(upB[0]) : null } }); }
     catch (e) { console.debug('[kundali-match] synthesis fallback:', e); }
 
     return json({

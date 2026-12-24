@@ -51,7 +51,7 @@ describe('buildMatchSynthesis — calibrated, chart-specific narrative', () => {
     expect(s.verdict).toContain('26/36');
     expect(s.paragraphs[0]).toMatch(/Nadi \(8 points/);
     expect(s.paragraphs[0]).toMatch(/Bhakoot \(7 points/);
-    expect(s.paragraphs[2]).toContain('March 2026 to July 2027');
+    expect(s.paragraphs.join(' ')).toContain('March 2026 to July 2027');
     // decisive-but-not-guaranteed boundary
     expect(s.paragraphs[2]).toMatch(/not a prediction/i);
   });
@@ -73,7 +73,7 @@ describe('buildMatchSynthesis — calibrated, chart-specific narrative', () => {
   it('STRONG_CANCELLED: a cancelled Nadi dosha does NOT demote a 25/36 below "strong"', () => {
     const s = buildMatchSynthesis({ gunaMilan: STRONG_CANCELLED, overlaps });
     expect(s.verdict).toMatch(/strong match/i);
-    expect(s.paragraphs[2]).toMatch(/classically cancelled/);
+    expect(s.paragraphs.join(' ')).toMatch(/cancelled/);
   });
 
   it('EDGE: total exactly 18 reads "workable/above the line", not overconfident', () => {
@@ -97,7 +97,7 @@ describe('buildMatchSynthesis — calibrated, chart-specific narrative', () => {
 
   it('no timing overlap → states that plainly, no invented window', () => {
     const s = buildMatchSynthesis({ gunaMilan: STRONG, overlaps: [] });
-    expect(s.paragraphs[2]).toMatch(/no overlapping favourable window/);
+    expect(s.paragraphs.join(' ')).toMatch(/no overlapping favourable window/);
   });
 });
 

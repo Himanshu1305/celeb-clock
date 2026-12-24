@@ -192,9 +192,20 @@ function bhakoot(a: PersonInput, b: PersonInput): KootaDetail {
   const pair = [posAB, posBA].sort((x, y) => x - y).join('-');
   const dosha = pair === '2-12' || pair === '5-9' || pair === '6-8';
   const score = dosha ? 0 : 7;
-  return { key: 'bhakoot', label: 'Bhakoot', score, max: 7, heavy: true,
-    explanation: `Emotional & financial harmony via the Moon-sign pair (positions ${posAB}/${posBA}) — one of the two most heavily-weighted Kootas. ${dosha ? `Bhakoot Dosha (${pair}): classically a heavy affliction, held calmly as an area to be mindful of rather than a verdict.` : 'No Bhakoot Dosha — full harmony.'}` + practicalNote('bhakoot', score, 7) };
+  // Dec 2026: plain words, and no "heavy affliction" when the dosha is cancelled (the synthesis
+  // said "cancelled" while this card said "heavy affliction" — a contradiction).
+  const la = SIGN_LORDS[a.rashiIndex], lb = SIGN_LORDS[b.rashiIndex];
+  const cancelled = dosha && (la === lb || mutualFriends(la, lb));
+  const [lo, hi] = pair.split('-');
+  const where = `the two Moon signs sit ${ord(+lo)} and ${ord(+hi)} from each other`;
+  const text = !dosha
+    ? `Emotional & financial harmony from where the two Moon signs sit (${ord(posAB)} and ${ord(posBA)} from each other) — one of the two most heavily weighted Kootas. No Bhakoot Dosha — full harmony.` + practicalNote('bhakoot', score, 7)
+    : cancelled
+      ? `Emotional & financial harmony from where the two Moon signs sit — one of the two most heavily weighted Kootas. Here ${where}, which makes a Bhakoot Dosha and scores 0 of 7. But the dosha is cancelled: the two Moon-sign lords (${la === lb ? la : `${la} and ${lb}`}) are ${la === lb ? 'the same planet' : 'friends'}, so in practice it is a light point, not a red flag. The score still counts as 0, the way AstroSage counts it. What to do: keep money talk open — a shared budget and talking before any big spend or family decision.`
+      : `Emotional & financial harmony from where the two Moon signs sit — one of the two most heavily weighted Kootas. Here ${where}, which makes a Bhakoot Dosha (0 of 7), and it is not cancelled. This is the area to work on most: money, savings and big family decisions. What to do: a shared budget, joint savings goals, and talking before any big spend or family decision.`;
+  return { key: 'bhakoot', label: 'Bhakoot', score, max: 7, heavy: true, explanation: text };
 }
+const ord = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 function nadi(a: PersonInput, b: PersonInput, L: MatchLabels): KootaDetail {
   const na = NADI[a.nakshatra] || 'Adi', nb = NADI[b.nakshatra] || 'Adi';
   const dosha = na === nb;
@@ -266,11 +277,12 @@ function bhakootDosha(a: PersonInput, b: PersonInput): DoshaDetail {
   // couples' totals only add up with Bhakoot = 0 — matchmakingAstroSage.test.ts).
   const la = SIGN_LORDS[a.rashiIndex], lb = SIGN_LORDS[b.rashiIndex];
   const cancelled = la === lb || mutualFriends(la, lb);
-  const base = `the two Moon signs sit ${pair.replace('-', '/')} from each other, which scores 0 of 7 in Bhakoot`;
+  const [lo, hi] = pair.split('-');
+  const base = `the two Moon signs sit ${ord(+lo)} and ${ord(+hi)} from each other, which scores 0 of 7 in Bhakoot`;
   if (cancelled) return { name: 'Bhakoot Dosha', present: true, cancelled: true,
-    reason: `Present (${base}), but classically cancelled: the Moon-sign lords are ${la === lb ? `the same planet (${la})` : `mutual friends (${la}/${lb})`}. The score stays 0 of 7, as AstroSage counts it.` };
+    reason: `Present (${base}), but cancelled: the Moon-sign lords are ${la === lb ? `the same planet (${la})` : `friends (${la} and ${lb})`}, so it is a light point, not a red flag. The score stays 0 of 7, as AstroSage counts it.` };
   return { name: 'Bhakoot Dosha', present: true, cancelled: false,
-    reason: `Present: ${base}. Held calmly as an area of emotional and financial rhythm to tend, not a verdict.` };
+    reason: `Present: ${base}, and not cancelled. In practice: money, savings and big family decisions need the most open talk between you.` };
 }
 
 const METHODOLOGY =

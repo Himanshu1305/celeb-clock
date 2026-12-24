@@ -23,6 +23,8 @@ export interface MatchSynthesisInput {
   overlaps?: Array<{ range: string }>;
   /** M1: one or both people under 18 — no marriage-timing sentence. */
   minor?: boolean;
+  /** Dec 2026: each person's own next favourable window (range text), shown with the joint ones. */
+  nextWindows?: { a?: string | null; b?: string | null };
 }
 export interface MatchSynthesis {
   verdict: string;
@@ -43,13 +45,25 @@ const GLOSS: Record<string, string> = {
   nadi: 'health and constitutional compatibility',
 };
 
+/** Dec 2026: one concrete thing to DO for a weak area (plain words, no fear, no health conditions). */
+const ACTION: Record<string, string> = {
+  varna: 'agree early on how each of you sees work, money and duty, so values never turn into a silent fight',
+  vashya: 'decide big things together instead of one person always leading — take turns on who chooses',
+  tara: 'keep regular check-ups for both of you, and start big things (a move, a business, the wedding) on a good date',
+  yoni: 'make unhurried time for closeness and affection, and do not let routine crowd it out',
+  graha_maitri: 'talk through how each of you thinks before a big decision — never assume the other agrees',
+  gana: 'agree on daily routines (sleep, food, social time) early — small differences add up',
+  bhakoot: 'keep money open: a shared budget, joint savings goals, and a talk before any big spend or family decision',
+  nadi: 'regular check-ups for both of you, and care for each other\u2019s routines — sleep, food and rest',
+};
+
 const byKey = (r: GunaMilanResult): Record<string, KootaDetail> =>
   Object.fromEntries(r.kootas.map(k => [k.key, k]));
 
 const joinNames = (arr: { name: string }[]) => arr.map(d => d.name).join(' and ');
 
 /** Build the synthesis. Pure + deterministic. */
-export function buildMatchSynthesis({ gunaMilan, overlaps = [], minor = false }: MatchSynthesisInput): MatchSynthesis {
+export function buildMatchSynthesis({ gunaMilan, overlaps = [], minor = false, nextWindows }: MatchSynthesisInput): MatchSynthesis {
   const r = gunaMilan;
   const k = byKey(r);
   const nadiK = k.nadi, bhakootK = k.bhakoot;
@@ -99,7 +113,11 @@ export function buildMatchSynthesis({ gunaMilan, overlaps = [], minor = false }:
     }
     if (bhakootK.score === 0) {
       const alsoWord = nadiK.score === 0 ? 'also ' : '';
-      parts.push(`Bhakoot (7 points, ${GLOSS.bhakoot}) ${alsoWord}carries a Bhakoot Dosha here — a rhythm the couple would want to tend consciously.`);
+      const bd = r.doshas.find(x => x.name === 'Bhakoot Dosha');
+      const sits = (bhakootK.explanation.match(/sit (\d+\w\w and \d+\w\w) from each other/) || [])[1];
+      parts.push(bd?.cancelled
+        ? `Bhakoot (7 points, ${GLOSS.bhakoot}) ${alsoWord}scores 0 because the two Moon signs sit ${sits || 'in an unfavourable pair'} from each other (a Bhakoot Dosha) — but the dosha is cancelled here, because the two Moon-sign lords are friends. Treat it as a light point, not a red flag.`
+        : `Bhakoot (7 points, ${GLOSS.bhakoot}) ${alsoWord}scores 0 with a Bhakoot Dosha that is not cancelled — this is the main area to work on: money, savings and big family decisions.`);
     } else {
       parts.push(`Bhakoot (7 points, ${GLOSS.bhakoot}) is intact.`);
     }
@@ -114,7 +132,7 @@ export function buildMatchSynthesis({ gunaMilan, overlaps = [], minor = false }:
   } else if (!strongest || !weakest || strongest.key === weakest.key) {
     p2 = `Among the lighter factors, the scores sit at a similar level, so no single one dominates the everyday texture of the match.`;
   } else {
-    p2 = `Beyond the heavyweights, ${strongest.label} (${strongest.score}/${strongest.max}) is the clear strength — ${GLOSS[strongest.key]} — while ${weakest.label} (${weakest.score}/${weakest.max}) is the softer spot, where ${GLOSS[weakest.key]} may need more deliberate tending. Read together rather than as separate scores: lean on the ${GLOSS[strongest.key]}, and invest in the ${GLOSS[weakest.key]}.`;
+    p2 = `Among the other six factors, ${strongest.label} (${strongest.score}/${strongest.max}) is your strongest point — ${GLOSS[strongest.key]} comes easily to you two. ${weakest.label} (${weakest.score}/${weakest.max}) is the weakest — ${GLOSS[weakest.key]} will need more effort.`;
   }
 
   // ── Paragraph 3: calibrated conclusion + real timing overlap ─────────────────
@@ -126,21 +144,39 @@ export function buildMatchSynthesis({ gunaMilan, overlaps = [], minor = false }:
   } else if (strong) {
     conclusion = heavySat.length === 2
       ? `Taken together, this reads as a genuinely strong pairing: both of the heaviest factors are satisfied and the lighter ones lean positive.`
-      : `Taken together, this reads as a genuinely strong pairing: the one heavyweight concern is classically cancelled, and the rest of the chart leans positive.`;
+      : `Taken together, this reads as a genuinely strong pairing: the one heavyweight concern is cancelled, and the rest of the chart leans positive.`;
   } else if (uncancelled.length) {
     conclusion = `Taken together, this is a real but uneven match — the strengths are genuine, and ${joinNames(uncancelled)} ${many ? 'are the specific things' : 'is the specific thing'} to work with honestly rather than a reason for alarm.`;
   } else {
-    conclusion = `Taken together, this is a workable, above-threshold match with no standing affliction — solid ground, with the softer factor above worth some attention.`;
+    conclusion = `Taken together, this is a workable, above-threshold match with no dosha left standing — solid ground, with the weaker areas above worth some attention.`;
   }
-  const cancelNote = cancelledPresent.length
-    ? ` Note too that ${joinNames(cancelledPresent)} ${cancelledPresent.length > 1 ? 'are' : 'is'} present but classically cancelled, which is why ${cancelledPresent.length > 1 ? 'they don’t' : 'it doesn’t'} pull the reading down further.`
+  // Nadi and Bhakoot cancellations are already explained in paragraph 1 — only note the others here.
+  const otherCancelled = cancelledPresent.filter(d => d.name !== 'Bhakoot Dosha' && d.name !== 'Nadi Dosha');
+  const cancelNote = otherCancelled.length
+    ? ` Note too that ${joinNames(otherCancelled)} ${otherCancelled.length > 1 ? 'are' : 'is'} present but cancelled, which is why ${otherCancelled.length > 1 ? 'they don’t' : 'it doesn’t'} pull the reading down further.`
     : '';
-  const timingNote = minor ? '' : overlaps.length
-    ? ` The charts also point to ${overlaps[0].range} as a window when both people are simultaneously in a favourable marriage period — a natural time for a significant step.`
-    : ` There’s no overlapping favourable window in the near future; each person’s individual windows are shown below.`;
-  const p3 = `${conclusion}${cancelNote} This describes compatibility patterns and where ease or effort is likely — not a prediction of whether the relationship will succeed.${timingNote}`;
+  const p3 = `${conclusion}${cancelNote} This describes compatibility patterns and where ease or effort is likely — not a prediction of whether the relationship will succeed.`;
 
-  return { verdict, paragraphs: [p1, p2, p3] };
+  // ── Paragraph 4 (Dec 2026): what to do — one concrete step per weak area ─────
+  const todo: string[] = [];
+  if (bhakootK.score === 0) todo.push(ACTION.bhakoot);
+  if (nadiK.score === 0) todo.push(ACTION.nadi);
+  if (weakest && weakest.score < weakest.max && !(strongest && strongest.key === weakest.key)) todo.push(ACTION[weakest.key]);
+  const p4 = todo.length ? `What to do: ${todo.map((t, i) => `(${i + 1}) ${t}`).join('; ')}.` : '';
+
+  // ── Paragraph 5: dated windows — every joint window plus each person's own next one ──
+  let p5 = '';
+  if (!minor) {
+    const own = [nextWindows?.a ? `Person A’s own next favourable period is ${nextWindows.a}` : '', nextWindows?.b ? `Person B’s is ${nextWindows.b}` : ''].filter(Boolean).join('; ');
+    if (overlaps.length) {
+      const list = overlaps.slice(0, 3).map(o => o.range);
+      p5 = `When: both of you are in a favourable marriage period at the same time in ${list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}` : list[0]}. The first, ${list[0]}, is a window when both people are simultaneously favourable — the natural time for a big step.${own ? ` ${own}.` : ''}`;
+    } else {
+      p5 = `There’s no overlapping favourable window in the near future; each person’s individual windows are shown below.${own ? ` ${own}.` : ''}`;
+    }
+  }
+
+  return { verdict, paragraphs: [p1, p2, p3, p4, p5].filter(Boolean) };
 }
 
 // ── Accuracy checker (independent re-derivation) ───────────────────────────────
