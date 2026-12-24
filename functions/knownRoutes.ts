@@ -78,6 +78,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/auth/?$",
  "^/baby-names/?$",
  "^/baby-names/nakshatra/[^/]+/?$",
+ "^/best-ai-for-kundli-analysis/?$",
  "^/best-day-to-start-a-habit/?$",
  "^/best-kundli-matching-site/?$",
  "^/best-time-to-work-out/?$",

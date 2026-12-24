@@ -26,7 +26,7 @@ const MATCH_PRICE = paidPriceLabel('match_report', 'INR');
 export const MATCHING_FAQ: Array<{ q: string; a: string }> = [
   {
     q: 'Why do Kundli matching sites give different Guna Milan scores for the same couple?',
-    a: 'Mostly because of Yoni koota tables. The classical texts leave room for interpretation, so sites use slightly different 14-animal tables. In our test, AstroSage and BornClock gave Yoni 3 out of 4 (Elephant groom, Rat bride) and Prokerala and Astroyogi gave 2, so the totals were 25.5 and 24.5. Some tables also score a pair differently depending on who is the groom. Sites can also differ when the Moon is very close to the edge of a Nakshatra, or when they use a different ayanamsa.',
+    a: 'Mostly because of Yoni koota tables. The classical texts leave room for interpretation, so sites use slightly different 14-animal tables. In our test, AstroSage and BornClock gave Yoni 3 out of 4 (Elephant groom, Rat bride) and Prokerala, Astroyogi and KundliGPT gave 2. KundliGPT also gave Gana 5 where the others gave 6 — a different Gana table. So the totals were 25.5, 24.5 and 23.5. Some tables also score a pair differently depending on who is the groom. Sites can also differ when the Moon is very close to the edge of a Nakshatra, or when they use a different ayanamsa.',
   },
   {
     q: 'Which matching method does BornClock follow?',
@@ -54,7 +54,7 @@ export default function BestKundliMatchingSitePage() {
   const articleJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: 'Best Kundli matching site? We tested 4 with the same couple',
+    headline: 'Best Kundli matching site? We tested 5 with the same couple',
     datePublished: MATCH_TEST_DATE_ISO,
     dateModified: MATCH_TEST_DATE_ISO,
     author: { '@type': 'Organization', name: 'BornClock', url: 'https://bornclock.com/' },
@@ -74,9 +74,9 @@ export default function BestKundliMatchingSitePage() {
       testId="best-matching-page"
       seo={(
         <SEO
-          title="Best Kundli Matching Site? 4 Tested, Same Couple | BornClock"
-          description={`We entered the same couple on BornClock, AstroSage, Prokerala and Astroyogi on ${MATCH_TEST_DATE}. See every site's 8 Guna Milan scores, Manglik result, sign-in, Hindi and paid prompts — and why their totals differ.`}
-          keywords="best kundli matching site, best kundli matching website, kundli matching comparison, guna milan comparison, kundli matching by date of birth, best kundli matching app for marriage, astrosage vs prokerala kundli matching"
+          title="Best Kundli Matching Site? 5 Tested, Same Couple | BornClock"
+          description="Same couple on BornClock, AstroSage, Prokerala, Astroyogi and KundliGPT (24 Dec 2026): all 8 Guna Milan scores, Manglik, sign-in and why totals differ."
+          keywords="best kundli matching site, best kundli matching website, kundli matching comparison, guna milan comparison, kundli matching by date of birth, best kundli matching app for marriage, astrosage vs prokerala kundli matching, kundligpt kundli matching"
           canonicalUrl="/best-kundli-matching-site"
           ogImage="https://bornclock.com/og/vedic.png"
           modifiedTime={MATCH_TEST_DATE_ISO}
@@ -84,18 +84,19 @@ export default function BestKundliMatchingSitePage() {
       )}
       breadcrumb={{ trail: [{ label: 'Kundali Matching', to: '/kundali-match/' }], current: 'Best matching site' }}
       footer={{
-        tagline: 'One couple, four sites, every score shown.',
+        tagline: 'One couple, five sites, every score shown.',
         nav: [
           { label: 'Kundali Matching', to: '/kundali-match/' },
           { label: 'कुंडली मिलान', to: '/hi/kundli-milan/' },
           { label: 'Free Kundali', to: '/kundali/' },
+          { label: 'Best AI for Kundli', to: '/best-ai-for-kundli-analysis/' },
           { label: 'How we check accuracy', to: '/accuracy/' },
           { label: 'Pricing', to: '/pricing/' },
         ],
       }}
       eyebrow={`Tested ${MATCH_TEST_DATE}`}
-      h1="Best Kundli matching site? We tested 4 with the same couple."
-      lead="We entered one made-up couple on four popular free Kundli matching sites and wrote down everything each one showed: all 8 Guna Milan scores, the Manglik result, what needed a sign-in, and what they tried to sell."
+      h1="Best Kundli matching site? We tested 5 with the same couple."
+      lead="We entered one made-up couple on five popular Kundli matching sites and wrote down everything each one showed: all 8 Guna Milan scores, the Manglik result, what needed a sign-in, and what they tried to sell."
     >
       <JsonLd data={articleJsonLd} id="best-matching-article" />
       <JsonLd data={faqJsonLd} id="best-matching-faq" />
@@ -104,8 +105,8 @@ export default function BestKundliMatchingSitePage() {
 
           <p className="mb-6 rounded-lg border border-border bg-muted/40 p-4 text-sm" data-testid="best-matching-disclosure">
             <strong className="text-foreground">Who wrote this:</strong> BornClock publishes this guide, and BornClock is one of the
-            four sites tested. Our matching is free; we also sell an optional {MATCH_PRICE} Kundli Matching Report. We tested the
-            free version of every site, without signing in, on {MATCH_TEST_DATE}. Method and limits are below — if a site has
+            five sites tested. Our matching is free; we also sell an optional {MATCH_PRICE} Kundli Matching Report. We tested the
+            free version of every site on {MATCH_TEST_DATE} — without signing in, except KundliGPT, which is an app we used signed in. Method and limits are below — if a site has
             changed since, tell us at <a href="mailto:hello@bornclock.com" className={link}>hello@bornclock.com</a> and we will re-test.
           </p>
 
@@ -119,6 +120,7 @@ export default function BestKundliMatchingSitePage() {
             <li><strong className="text-foreground">Best if you want an app and many languages: AstroSage.</strong> It has Android and iPhone apps, a downloadable match PDF and a long track record.</li>
             <li><strong className="text-foreground">Best for a detailed Mangal Dosha explanation: Prokerala.</strong> It explains step by step why a Manglik placement is cancelled.</li>
             <li><strong className="text-foreground">Best if you want to talk to a live astrologer next: Astroyogi.</strong> Its result leads straight into paid astrologer consultations.</li>
+            <li><strong className="text-foreground">Best if you want an AI to talk through the match: KundliGPT.</strong> It writes a friendly reading of the match and lets you chat with an AI about it — but its total (23.5) did not match AstroSage’s.</li>
           </ul>
 
           <h2 className="text-2xl font-bold text-foreground mb-3">The test couple</h2>
@@ -157,9 +159,9 @@ export default function BestKundliMatchingSitePage() {
             </table>
           </ScrollTable>
           <p className="text-sm mb-8">
-            The only difference is <TermTip id="yoni">Yoni</TermTip> (the shaded row). The groom’s Revati Nakshatra is an Elephant
+            The main difference is <TermTip id="yoni">Yoni</TermTip>. The groom’s Revati Nakshatra is an Elephant
             and the bride’s Purva Phalguni is a Rat. AstroSage and BornClock score that pair 3 out of 4; Prokerala and Astroyogi
-            score it 2. Neither is a mistake — the traditional 14-animal tables differ. BornClock follows AstroSage’s table because
+            score it 2, and so does KundliGPT. None of this is a mistake — the traditional 14-animal tables differ. KundliGPT also scored Gana 5 where the other four gave 6 (a different Gana table, not a calculation error). BornClock follows AstroSage’s table because
             most families cross-check a match there; see <Link to="/accuracy/" className={link}>how we check this</Link>.
           </p>
 
@@ -200,13 +202,14 @@ export default function BestKundliMatchingSitePage() {
             <li><strong className="text-foreground">AstroSage</strong> has native phone apps and more Indian languages, and its result links to a full set of reports for each person. BornClock is a website only.</li>
             <li><strong className="text-foreground">Prokerala</strong> gives a longer, step-by-step Mangal Dosha cancellation explanation, and lets you pick the matching system on the form.</li>
             <li><strong className="text-foreground">Astroyogi</strong> shows Rajju and Vedha dosha right next to the score, and offers live astrologers if you want a human to read the match. (BornClock shows Rajju and Vedha inside its 10 Porutham section.)</li>
-            <li>We did not test Hindi on Prokerala or Astroyogi, so we do not mark it as missing.</li>
+            <li><strong className="text-foreground">KundliGPT</strong> writes an AI reading of the match, split into bright spots, things to watch and remedies, and lets you chat with an AI about the match. It is a polished app with saved family profiles.</li>
+            <li>We did not test Hindi on Prokerala, Astroyogi or KundliGPT, so we do not mark it as missing.</li>
           </ul>
 
           <h2 className="text-2xl font-bold text-foreground mb-3">How we tested</h2>
           <ul className="list-disc pl-5 space-y-2 mb-8" data-testid="best-matching-method">
-            <li>Same couple, same birth details, entered on each site’s free Kundli matching page on {MATCH_TEST_DATE}, on a desktop browser, without signing in. The boy/groom field was Test A.</li>
-            <li>Default settings on every site (all four use the Lahiri ayanamsa by default).</li>
+            <li>Same couple, same birth details, entered on each site’s free Kundli matching page on {MATCH_TEST_DATE}, on a desktop browser, without signing in (KundliGPT: signed in, because it is an app with saved profiles). The boy/groom field was Test A.</li>
+            <li>Default settings on every site (Lahiri ayanamsa).</li>
             <li>We copied each site’s 8 scores and total exactly as shown, and noted what was on the result page.</li>
             <li>To make sure BornClock follows AstroSage on more than one couple, we also entered 30 random couples on AstroSage the same day: BornClock matched every koota for all of them.</li>
           </ul>
@@ -223,6 +226,7 @@ export default function BestKundliMatchingSitePage() {
             <p className="mb-3 text-sm">Enter both birth details and get Guna Milan, Manglik, doshas and 10 Porutham in one result.</p>
             <Link to="/kundali-match/" className="inline-block rounded-lg bg-primary text-primary-foreground px-5 py-2 font-semibold">Match two Kundlis →</Link>
             <p className="mt-3 text-sm"><Link to="/hi/kundli-milan/" className={link}>हिंदी में कुंडली मिलान करें →</Link></p>
+            <p className="mt-2 text-sm">Looking for an AI to read your Kundli? See <Link to="/best-ai-for-kundli-analysis/" className={link}>3 AI astrologers tested on the same chart</Link>.</p>
           </div>
 
           <h2 className="text-2xl font-bold text-foreground mb-3">Questions</h2>
@@ -237,7 +241,7 @@ export default function BestKundliMatchingSitePage() {
 
           <p className="text-xs">
             Tested and written by the BornClock team. Last checked {MATCH_TEST_DATE}. Corrections:{' '}
-            <a href="mailto:hello@bornclock.com" className={link}>hello@bornclock.com</a>. AstroSage, Prokerala and Astroyogi are
+            <a href="mailto:hello@bornclock.com" className={link}>hello@bornclock.com</a>. AstroSage, Prokerala, Astroyogi and KundliGPT are
             trademarks of their owners; they did not review or endorse this page.
           </p>
         </div>

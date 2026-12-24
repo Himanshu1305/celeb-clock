@@ -126,3 +126,37 @@ describe('verifyMatchSynthesis — independent accuracy checker', () => {
     expect(c.correct).toBeLessThan(c.checked);
   });
 });
+
+describe('buildMatchSynthesis — sections (Dec 2026)', () => {
+  // The Test A + Test B couple (25.5, AstroSage-identical): Bhakoot 0 with the dosha cancelled.
+  const TEST_AB = make([
+    koota('varna', 'Varna', 1, 1), koota('vashya', 'Vashya', 1, 2), koota('tara', 'Tara', 1.5, 3),
+    koota('yoni', 'Yoni', 3, 4), koota('graha_maitri', 'Graha Maitri', 5, 5), koota('gana', 'Gana', 6, 6),
+    koota('bhakoot', 'Bhakoot', 0, 7, true), koota('nadi', 'Nadi', 8, 8, true),
+  ], [
+    { name: 'Bhakoot Dosha', present: true, cancelled: true, reason: 'Present, but cancelled.' },
+    { name: 'Nadi Dosha', present: false, cancelled: false, reason: 'no dosha' },
+  ]);
+  const ov = [{ range: 'February 2031 to October 2031' }, { range: 'February 2034 to September 2034' }];
+  const BANNED = /\b(must|definitely|guaranteed|divorce|death|die|disease|cancer|diabetes)\b/i;
+
+  it('splits the Test A+B reading into bright / watch / todo / when', () => {
+    const sec = buildMatchSynthesis({ gunaMilan: TEST_AB, overlaps: ov }).sections!;
+    const bright = sec.bright.join(' | ');
+    expect(bright).toMatch(/Nadi 8\/8/);
+    expect(bright).toMatch(/Gana 6\/6/);
+    expect(bright).toMatch(/Bhakoot Dosha is cancelled/);
+    const watch = sec.watch.join(' | ');
+    expect(watch).toMatch(/Bhakoot 0\/7/);
+    expect(watch).toMatch(/Vashya 1\/2/);
+    expect(sec.todo.join(' ')).toMatch(/shared budget/);
+    expect(sec.when).toContain('February 2031 to October 2031');
+    for (const t of [...sec.bright, ...sec.watch, ...sec.todo, sec.optionalFaith]) expect(t).not.toMatch(BANNED);
+    expect(sec.optionalFaith).toMatch(/^If it suits your faith/);
+  });
+
+  it('minor couple: no "when" section', () => {
+    const sec = buildMatchSynthesis({ gunaMilan: TEST_AB, overlaps: ov, minor: true }).sections!;
+    expect(sec.when).toBe('');
+  });
+});

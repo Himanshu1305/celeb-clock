@@ -75,6 +75,7 @@ const EditorialPolicy = lazyWithReload(() => import("./pages/EditorialPolicy"));
 const Featured = lazyWithReload(() => import("./pages/Featured"));
 const AccuracyPage = lazyWithReload(() => import("./pages/AccuracyPage"));
 const BestKundliMatchingSitePage = lazyWithReload(() => import("./pages/BestKundliMatchingSitePage"));
+const BestAiForKundliPage = lazyWithReload(() => import("./pages/BestAiForKundliPage"));
 const WhyBornClockPage = lazyWithReload(() => import("./pages/WhyBornClockPage"));
 const ZodiacSign = lazyWithReload(() => import("./pages/ZodiacSign"));
 const ZodiacToday = lazyWithReload(() => import("./pages/ZodiacToday"));
@@ -396,6 +397,7 @@ const App = () => (
               {/* Batch 8: dated, evidence-backed accuracy page (src/lib/accuracy/evidence.ts). */}
               <Route path="/accuracy" element={<AccuracyPage />} />
               <Route path="/best-kundli-matching-site" element={<BestKundliMatchingSitePage />} />
+              <Route path="/best-ai-for-kundli-analysis" element={<BestAiForKundliPage />} />
               <Route path="/why-bornclock" element={<WhyBornClockPage />} />
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/family" element={<FamilyDashboard />} />
