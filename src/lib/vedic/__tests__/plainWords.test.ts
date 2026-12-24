@@ -32,6 +32,13 @@ describe('plainWords — jargon safety net', () => {
   });
 });
 
+describe('plainWords keeps paragraphs and lists', () => {
+  it('never collapses newlines', () => {
+    const t = '**Yes.**\n\n- one\n- two\n\nWhy:  more';
+    expect(plainWords(t)).toBe('**Yes.**\n\n- one\n- two\n\nWhy: more');
+  });
+});
+
 describe('Hindi chart labels', () => {
   it('uses the same short forms as the Hindi legend', () => {
     expect(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Rahu', 'Ketu'].map(n => abbr(n, 'hi')).join(' '))

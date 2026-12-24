@@ -28,7 +28,8 @@ export function plainWords(text: string): string {
   let t = text;
   for (const [re, to] of RULES) t = t.replace(re, to);
   // Tidy doubled words the rewrites can leave ("your next next important period").
-  return t.replace(/\b(next|the|a)\s+\1\b/gi, '$1').replace(/\ban strength\b/gi, 'a strength').replace(/\s{2,}/g, ' ').replace(/\s+([.,;])/g, '$1');
+  // Tidy only spaces/tabs — never newlines: chat replies and readings use paragraphs and "-" lists.
+  return t.replace(/\b(next|the|a)[ \t]+\1\b/gi, '$1').replace(/\ban strength\b/gi, 'a strength').replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([.,;])/g, '$1');
 }
 
 /** Apply to every string section of a reading object (non-strings untouched). */
