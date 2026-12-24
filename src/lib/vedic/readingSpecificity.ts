@@ -141,13 +141,36 @@ export function verifyReadingClaims(reading: Partial<GeneratedReading>, facts: R
   // real computed activation-window/period endpoint. A fabricated date about
   // someone's real future is worse than a vague answer — zero tolerance.
   if (facts.timing) {
-    const valid = new Set(facts.timing.validMonths);
+    const valid = new Set([...facts.timing.validMonths, ...(facts.timeline?.monthYears || [])]);
     for (const section of READING_SECTION_KEYS) {
       const text = reading[section] || '';
       if (!text) continue;
       for (const m of text.matchAll(MONTH_YEAR_RE)) {
         const token = `${cap(m[1])} ${m[2]}`;
         all.push({ section, type: 'date-claim', text: m[0], claimed: token, actual: valid.has(token) ? 'matches a computed window' : `NOT a computed window date (valid: ${[...valid].slice(0, 6).join(', ')}…)`, ok: valid.has(token) });
+      }
+    }
+  }
+
+  // (7) PERIOD-NAME claims (Dec 2026): "the next … X Antardasha / sub-period" must be the real next
+  // Antardasha, and "X Mahadasha/main period … next" the real next Mahadasha. Caught live: a reading
+  // said the next chapter was a "Sun Antardasha" when the next sub-period was Ketu (Sun was the next
+  // MAHAdasha, 2029).
+  if (facts.timeline) {
+    const tl = facts.timeline;
+    const reNext = new RegExp(`\\b(?:next|upcoming|on the horizon|after (?:this|that|it)|then comes|followed by)\\b[^.]{0,90}?\\b(${PLANET_ALT})\\s+(Antardasha|sub-period|Mahadasha|main period|Pratyantardasha|sub-sub-period)`, 'gi');
+    for (const section of READING_SECTION_KEYS) {
+      const text = reading[section] || '';
+      for (const m of text.matchAll(reNext)) {
+        const planet = cap(m[1]); const lvl = m[2].toLowerCase();
+        if (/pratyantar|sub-sub/.test(lvl)) continue; // pratyantar names come straight from the timeline block
+        const isMaha = /maha|main/.test(lvl);
+        const real = isMaha ? tl.nextMaha?.lord : tl.nextAntar?.lord;
+        // Also fine: an Antardasha of that lord that really starts within the next 18 months
+        // ("upcoming … Rahu Antardasha" when Rahu is the one after next).
+        const soon = Date.now() + 1.5 * 365.25 * 864e5;
+        const nearAntar = !isMaha && tl.antars.some(a => a.lord === planet && new Date(a.start).getTime() > Date.now() && new Date(a.start).getTime() < soon);
+        if (real) all.push({ section, type: 'period-claim', text: m[0].slice(0, 90), claimed: `${planet} ${isMaha ? 'Mahadasha' : 'Antardasha'} next`, actual: `next ${isMaha ? 'Mahadasha' : 'Antardasha'} is ${real}`, ok: planet === real || nearAntar });
       }
     }
   }

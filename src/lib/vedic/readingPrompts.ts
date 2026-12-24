@@ -12,6 +12,7 @@
  *      phrasing. The anti-hallucination + specificity CHECKS live in
  *      readingSpecificity.ts (paired: specific but WRONG is worse than generic).
  */
+import { chatTimelineBlock, fmtDay } from './chatTimeline';
 import type { BirthChartResult } from './calculateBirthChart';
 import { RASHI_NAMES } from './engine/vedicEngine';
 import { SIGN_LORDS } from './engine/sthanaBala';
@@ -31,6 +32,15 @@ export interface PlanetFact {
 }
 export interface HouseLordFact {
   house: number; sign: string; lord: string; lordSign: string; lordHouse: number;
+}
+
+export interface ReadingTimeline {
+  block: string;
+  monthYears: string[];
+  /** Every Antardasha in the person's life (lord, its Mahadasha lord, ISO start/end). */
+  antars: Array<{ maha: string; lord: string; start: string; end: string }>;
+  nextAntar: { lord: string; start: string; end: string } | null;
+  nextMaha: { lord: string; start: string; end: string } | null;
 }
 
 export interface ReadingFacts {
@@ -61,6 +71,9 @@ export interface ReadingFacts {
   yogas: Array<{ name: string; grade: string; summary: string; note?: string; conditions: string[] }>;
   /** Computed activation-window timing (Part D-Fix3) — real dates for "when" questions. */
   timing: TimingFacts;
+  /** Dec 2026: exact dated timeline for the next 18 months (chatTimeline.ts) + the exact next
+   *  Antardasha / Mahadasha, so "what's next" can never be a wrong period name. */
+  timeline?: ReadingTimeline;
   /** Marital status the user chose (optional profile field). 'married' turns forward
    * "marriage window" wording into partnership wording everywhere. */
   maritalStatus?: 'single' | 'married' | 'not-said';
@@ -167,6 +180,7 @@ export function extractReadingFacts(chart: BirthChartResult, now: Date = new Dat
     },
     yogas: (chart.yogas ?? []).map(y => ({ name: y.name, grade: y.grade, summary: y.summary, note: y.note, conditions: y.conditions })),
     timing: buildTimingFacts(chart, now, { ageYears: opts.ageYears, birth: opts.birth }),
+    timeline: buildReadingTimeline(chart, now),
     maritalStatus: opts.maritalStatus ?? 'not-said',
     warnings: chart.warnings.map(w => ({ code: w.code, message: w.message })),
     fieldsUsed: {
@@ -211,7 +225,7 @@ VOICE (warmth without losing specificity):
 ABSOLUTE SAFETY RULES (unchanged — a response that breaks any is unusable):
 - PLAIN WORDS (founder decision, Dec 2026 — family testers found these confusing): never write "Kendra and Trikona" energies/houses, "indicative strength", "dignity", "geometrically", "activation window", "structural chart feature" or similar astrologer-only phrases. Say it the way you would to a parent: "the houses of stability and luck", "strong", "an important period", "a lifelong feature of your chart". Classical names of yogas, houses, Dashas and Nakshatras are fine when glossed once.
 - BANNED WORDS — never output any of these, even once, in ANY sense: "will", "must", "definitely", "guaranteed", "invest", "buy", "sell", "disease", "illness", "diagnosis", or any named disease. Substitutions: "will"→"tends to"/"often"; "invest"→"put time/care into"; "disease/illness"→"health"/"wellbeing".
-- Never predict the future as certain. Use "tends to", "traditionally associated with", "may", "often".
+- Never predict the future as certain — but do not hedge every sentence either (that reads as vague, and vague is the failure we are fixing, Dec 2026). Be clear and direct: "the chart favours…", "this is your strongest stretch for…", "expect slower progress in…". Use "tends to"/"may" at most twice per section.
 - HEALTH (founder decision, Dec 2026 — honest, not sugar-coated): name the real chart placements (6th house, Lagna lord, the planets involved) and, where the classical texts link them to a BODY SYSTEM, name that system plainly — e.g. "the tradition links this to the stomach and digestion", "to the heart and blood pressure", "to the chest and lungs", "to bones and joints" — and pair it with a practical step ("get it checked regularly", "keep meals regular"). Never name a specific disease, never diagnose, never say anyone will fall ill, and never use death, lifespan or accident words. For a genuinely difficult health period say so: "this is a period to take your health seriously — don't skip check-ups".
 - No financial advice/instructions. Never say "invest", "buy", or "sell", and never name assets. Describe money HABITS and the real 2nd/11th-house placements only.
 - HONEST, NOT SUGAR-COATED (founder decision, Dec 2026): when a placement, dosha or period is difficult, SAY SO in plain words — "a difficult period for money", "this placement makes partnership harder work", "expenses tend to run high here", "friction with your spouse or partner is likely to come up". Then say what to do about it. Do not soften a genuinely hard placement into "an area to be mindful of", and do not bury it. Equally, do not catastrophise: no death, lifespan, accident or disease words, no certainty, no "curse".
@@ -224,7 +238,7 @@ CONFIDENCE — these layers are less certain, so use softer language and hedge t
 - Shadbala "strength" and the Shashtiamsa (D60) are INDICATIVE, one of several classical methods — signal this ONCE where natural ("in one classical reading…"), not on every planet.
 
 THE FOUR-PART STRUCTURE (Part X — apply to EVERY section, in this exact order; this is the whole point of this reading — lead with MEANING, put mechanism second):
-1. VERDICT LINE — open with ONE plain sentence saying whether this area is broadly positive, negative, mixed, or neutral for THIS person. NEVER a number or score of any kind (no "78/100", no "7 out of 10") — that false precision is explicitly banned. Honestly say "mixed" when signals genuinely conflict; do not force a positive or negative.
+1. VERDICT LINE — open with ONE plain, decisive sentence saying whether this area is broadly positive, negative, mixed, or neutral for THIS person, and the single biggest reason in everyday words (e.g. "Career is strong for you, especially in work with distant or online clients.") — not a soft opener like "A promising period…". NEVER a number or score of any kind (no "78/100", no "7 out of 10") — that false precision is explicitly banned. Honestly say "mixed" when signals genuinely conflict; do not force a positive or negative.
 2. PLAIN-LANGUAGE IMPACT — 1–2 sentences on what this actually means for their real day-to-day life in this area, written for someone with ZERO astrology knowledge. No jargon here yet.
 3. EVIDENCE, ONE LEVEL IN — THEN give the supporting chart facts, phrased as "This reading comes from…" / "This comes from…". EVERY specific placement required for this section (listed below) belongs HERE — after the meaning, never before it.
 4. FORWARD-LOOKING CLOSE — where a real computed timing window is provided for this section, end with it as "worth knowing" guidance (e.g. "your strongest window … runs from [date] to [date] — worth having plans ready by then"), never a command and never a guarantee. Omit if no window applies.
@@ -344,7 +358,13 @@ How to use timing — this is what makes the reading answer "WHEN", not just "wh
 - If a theme's windows are all in the past, say that honestly ("your strongest classical window for this already ran during …; the next comparable one is years away") — do NOT invent a soon-sounding date.
 - A window marked STRONGEST is the one to emphasise for that theme.
 
-Write the reading as JSON with exactly these fields. EACH field MUST follow the FOUR-PART STRUCTURE from the system prompt: (1) a plain verdict line, (2) plain-language impact, (3) the evidence "this comes from…" — the specific facts listed for that section belong in THIS third part, and (4) a forward-looking timing close where a window applies. Lead with meaning; the required placements below are the EVIDENCE layer, cited after the meaning, never before it:
+${f.timeline ? `${f.timeline.block}
+NEXT PERIODS (computed — copy exactly; never name any other planet as "next"):
+- Next Antardasha (sub-period): ${f.timeline.nextAntar ? `${f.timeline.nextAntar.lord} Antardasha, ${fmtDay(f.timeline.nextAntar.start)} to ${fmtDay(f.timeline.nextAntar.end)}` : 'none in range'}
+- Next Mahadasha (main period): ${f.timeline.nextMaha ? `${f.timeline.nextMaha.lord} Mahadasha, from ${fmtDay(f.timeline.nextMaha.start)}` : 'none in range'}
+How to use the timeline: in career, money, relationships and rightNow, add ONE sentence naming the best stretch and, if there is one, the hardest stretch of the next 18 months, with the EXACT dates written above (e.g. "your best stretch is 4 February to 22 June 2027, when Jupiter — lord of your 7th house — runs your sub-sub-period"). Quote those dates word for word; never invent another date.
+
+` : ''}Write the reading as JSON with exactly these fields. EACH field MUST follow the FOUR-PART STRUCTURE from the system prompt: (1) a plain verdict line, (2) plain-language impact, (3) the evidence "this comes from…" — the specific facts listed for that section belong in THIS third part, and (4) a forward-looking timing close where a window applies. Lead with meaning; the required placements below are the EVIDENCE layer, cited after the meaning, never before it:
 - "snapshot": read the core pieces TOGETHER, not as a list. First frame what they are and how they combine: your Lagna (${f.lagna}) is your outer self and life-approach, your Moon sign (${f.rashi}) is your inner, emotional self — name both and say in one clause how they harmonise or contrast. Then fold in the Lagna lord's placement and your Nakshatra (${f.nakshatra.name}), briefly explaining what that Nakshatra traditionally signifies using the meaning above — but do NOT inflate a neutral/"mixed" Nakshatra to sound exceptional; describe it honestly.
 - "career": MUST reference the 10th house sign AND its ruling planet's placement (house/sign/strength), AND at least one of Sun/Mercury/Saturn by its real placement, AND connect to the current Dasha lord if relevant. Draw a real-world implication. Cite the computed Career timing window (with its real date range) as the strongest upcoming period for professional moves.
 - "relationships": MUST reference the 7th house sign and its lord's placement, Venus's placement (sign/house/strength), and the Navamsa sign of Venus or Moon. Fold in Mangal Dosha calmly IF present, naming its cause. ${married
@@ -353,7 +373,7 @@ Write the reading as JSON with exactly these fields. EACH field MUST follow the 
 - "health": MUST reference the 6th house sign and lord, the Lagna lord's strength, and any planet in a health-relevant house — but describe the 6th house as daily routines, service, habits and resilience, speaking ONLY to general wellbeing, rest and energy. Never use "disease", "illness", "condition" or any ailment name.
 - "money": MUST reference the 2nd and 11th house signs and their lords' placements, and Jupiter's placement. Cite the computed Wealth timing window (with its real date range) as the strongest upcoming period for the financial promise to manifest. Habits/mindset otherwise.
 - "family": MUST reference the 4th house (home/mother) and 9th house (father/fortune) signs AND their lords' placements (house/sign, and strength if given), CONNECT the two together and to the current Dasha lord where relevant, and land on a real, decisive conclusion about home/roots and parental influence — the SAME depth as career and money, not a bare two-fact list. Where a family timing point fits, cite the computed Family timing window (its real date range) as the strongest classical period for it.
-- "rightNow": MUST describe the CURRENT Dasha lord (${f.dasha ? f.dasha.maha : 'current'}) by its actual house, sign and strength in THIS chart — not a textbook description of that planet. Then name the NEXT important period from the timing block above, with its real date range, as what's on the horizon.
+- "rightNow": MUST describe the CURRENT Dasha lord (${f.dasha ? f.dasha.maha : 'current'}) by its actual house, sign and strength in THIS chart — not a textbook description of that planet. Then say what the NEXT Antardasha is — exactly the one given under NEXT PERIODS (its planet and dates) — and what it tends to bring from that planet's houses. Never call a Mahadasha an Antardasha or name any other planet as next.
 - "doshas": name the specific planet/house behind any dosha present (or reassure plainly if none), plain and honest (what it tends to bring, without fear words). For EACH present dosha, also say WHEN it is most relevant, using the Dosha timing block above: for a time-bound dosha (Mangal → Mars periods; Sade Sati → its named phase) cite the real window/phase; for a STRUCTURAL/permanent one (e.g. Kaal Sarp) say plainly that it is a permanent chart feature with no phase-based timing, and only if listed add that it is traditionally most felt during its listed Rahu/Ketu periods. NEVER invent a start/end date for a structural feature. Keep the whole section honest and practical: real effects named, no fear words, one remedy per dosha (free first; a named puja optional).
 - "divisional": name at least TWO real Navamsa (D9) placements by sign (from the Navamsa list above), plus the Dasamsa; mention D60 only with a "one interpretation" hedge. Then CONNECT at least one divisional placement to timing using the Divisional-placement timing block above — e.g. "your Dasamsa Sun's promise is most likely to express during your [ruling planet] period, [real date range]" — reusing ONLY the listed windows, framed as classical likelihood, never a guarantee.
 
@@ -460,4 +480,22 @@ export function scanReadingForRedFlags(reading: Partial<GeneratedReading>): Reco
     if (flags.length) out[key] = flags;
   }
   return out;
+}
+
+/** Dec 2026: the dated timeline the chat uses, plus the exact next periods (see ReadingTimeline). */
+export function buildReadingTimeline(chart: BirthChartResult, now: Date): ReadingTimeline | undefined {
+  try {
+    const tl = chart.dashaTimeline || [];
+    if (!tl.length) return undefined;
+    const t = now.getTime();
+    const antars = tl.flatMap(md => md.antardashas.map(a => ({ maha: md.lord, lord: a.lord, start: a.start, end: a.end })));
+    const nextAntar = antars.find(a => new Date(a.start).getTime() > t) || null;
+    const nm = tl.find(md => new Date(md.start).getTime() > t);
+    const { block, monthYears } = chatTimelineBlock(chart, now);
+    return {
+      block, monthYears, antars,
+      nextAntar: nextAntar ? { lord: nextAntar.lord, start: nextAntar.start, end: nextAntar.end } : null,
+      nextMaha: nm ? { lord: nm.lord, start: nm.start, end: nm.end } : null,
+    };
+  } catch { return undefined; }
 }

@@ -63,7 +63,7 @@ async function getSupabase(env) {
 // windows capped to the next 10 years (far ones flagged). Bumped so v11 readings that
 // said "Mangal Dosha is present" without its cancellation, or cited 2050s windows, regenerate.
 // v13 = far (10y+) dosha windows no longer passed when nearer ones exist.
-const READING_VERSION = 'v14'; // Dec 2026: honest-not-sugar-coated tone, body systems, named pujas
+const READING_VERSION = 'v15'; // Dec 2026: dated 18-month timeline, exact next periods, decisive verdict lines
 // `dashaTag` (Part D-Fix3) makes the key TIME-AWARE: it encodes the current
 // Maha/Antar sub-period, so a cached reading is invalidated the moment real time
 // crosses into a new period and the "current / next window" framing would go
@@ -426,7 +426,7 @@ async function handler(request, env?, ctx?) {
       const internals = debugOn ? { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu } : {};
       const out = { ...pub, ...internals, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
       if (!wantHi || p.degraded || !p.reading) return json(out, 200, wantHi);
-      const hiKey = `${cacheKey}:hi6`; // :hi6 = translated from the plain-words English (Dec 2026); :hi5 added the D-chart/AM-PM checker
+      const hiKey = `${cacheKey}:hi7`; // :hi6 = translated from the plain-words English (Dec 2026); :hi5 added the D-chart/AM-PM checker
       const cachedHi = debugOn ? null : await getCached(sb, hiKey);
       if (cachedHi?.reading) return json({ ...out, reading: cachedHi.reading, readingEn: p.reading, enSections: cachedHi.enSections ?? [], lang: 'hi' });
       const dbg: Array<{ attempt: number; problems: string[]; raw?: Record<string, string>; error?: string }> = [];
