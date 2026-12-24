@@ -53,7 +53,7 @@ Today `buildMatchSynthesis` (`src/lib/vedic/matchSynthesis.ts`) returns `{ verdi
 - **Verdict** (bold one line — keep current `verdict`)
 - **Summary** — current paragraph 1 (Nadi + Bhakoot) and paragraph 3 (conclusion), as plain paragraphs.
 - **Bright spots** — a bullet list built from the data: every koota at full score (e.g. "Nadi 8/8 — health and constitutional compatibility is fully in your favour"), plus the strongest lighter koota, plus "Bhakoot Dosha is cancelled (the Moon-sign lords are friends)" when that is true.
-- **Things to watch** — a bullet list: every koota at 0 or at less than half its max, each with its plain meaning (use the existing GLOSS map), and any dosha present and NOT cancelled.
+- **Things to watch** — a bullet list: every koota at 0 or at half its max or less (so Vashya 1/2 and Tara 1.5/3 count), each with its plain meaning (use the existing GLOSS map), and any dosha present and NOT cancelled.
 - **What to do** — a bullet list from the existing ACTION map (one per weak area). Then ONE optional line at the end: "If it suits your faith: offering prayers together to Shiva and Parvati on Mondays is a traditional practice for harmony in marriage." (optional, never framed as required or as a fix).
 - **When** — current paragraph 5 (joint windows + each person's next window). Hide for minors (keep the existing `minor` rule).
 
@@ -62,7 +62,7 @@ Implementation:
 2. The "Person A / Person B" → real-name replacement (`withNames`) happens in the browser, in `src/pages/KundaliMatchPage.tsx` (also used in `src/components/vedic/GunaMilanResultView.tsx`). Apply `withNames` to every string in `sections` too.
 3. In `KundaliMatchPage.tsx`, render `sections` when present (headings + lists, same styling as the rest of the page), and fall back to `paragraphs` when `sections` is missing (old cached responses). Add `data-testid` values: `match-bright`, `match-watch`, `match-todo`, `match-when`.
 4. The Hindi page `/hi/kundli-milan` does not show the synthesis — do not change it.
-5. Add tests in `src/lib/vedic/__tests__/matchSynthesis.test.ts`: for the Test A + Test B couple (25.5), `bright` includes Nadi and Gana and the cancelled Bhakoot line; `watch` includes Bhakoot 0/7 and Vashya 1/2; `todo` has the money step; `when` contains "February 2031 to October 2031"; no string anywhere contains "will", "must", "definitely", "guaranteed", "divorce", "death" or a disease word.
+5. Add tests in `src/lib/vedic/__tests__/matchSynthesis.test.ts`: for the Test A + Test B couple (25.5), `bright` includes Nadi and Gana and the cancelled Bhakoot line; `watch` includes Bhakoot 0/7 and Vashya 1/2; `todo` has the money step; `when` contains "February 2031 to October 2031"; no string in `bright`, `watch`, `todo` or `optionalFaith` contains "must", "definitely", "guaranteed", "divorce", "death" or a disease word (do not ban "will" — the existing summary text says "whether the relationship will succeed"). Also test a minor couple: `when` is empty.
 
 ---
 
@@ -90,15 +90,24 @@ Results to record in the data file (what we saw on 24 Dec 2026):
 | Current sub-period | Correct (Venus–Mercury, to 3 Dec 2027) | Correct (to Dec 3, 2027) | **Wrong — said Ketu** |
 | Exact dates in answer | Yes — dated best/hardest stretches, e.g. 4 Feb–22 Jun 2027, plus Saturn back into Pisces 20 Oct 2027 | Yes — exact dates | No — vague |
 | Answer style | Verdict first, reasons from houses, timeline, one question back, 3 suggested next questions | Decisive, follow-up question, suggested chips | General, hedged |
-| Sign-in to chat | Check bornclock.com/kundali/ live and write exactly what you see | Used while signed in; coin balance shown | Not tested beyond the answers |
+| Sign-in to chat | Not needed — 3 free questions a day at /astrologer (verified in code: FREE_DAILY_LIMIT = 3, chat works without a session) | Used while signed in; coin balance shown | Not recorded |
 
 Page content:
 - Verdict list: "Our pick for accuracy + dated timing: BornClock" with reasons (correct chart facts; exact dates; same engine matches AstroSage for 31 couples in matching; free Kundli + AI chat). "Also strong: KundliGPT" (correct facts, good chat, polished app). "Not recommended for this test: Kundali AI" (wrong Lagna and wrong sub-period on the same birth details — an AI reading built on the wrong Lagna cannot be right).
 - "Where the others do better": KundliGPT has a polished app with family profiles, a Panchang, a North/South/East chart switch and an AI-written match reading split into bright spots / things to watch / remedies.
 - Method: same birth details typed into each tool's free/standard flow; same two questions; answers checked against the answer key above; screenshots kept. Limits: one test chart, one day, AI answers can vary between runs.
 - Do NOT reproduce long quotes from competitor answers — describe what they said in your own words (max one short quote under 15 words per competitor).
-- CTA buttons: "Get my free Kundli" → `/kundali/`, "Ask the AI astrologer" → the existing chat entry point.
+- CTA buttons: "Get my free Kundli" → `/kundali/`, "Ask the AI astrologer — 3 free questions a day" → `/astrologer/`.
+- Kundali AI: name it, but do NOT link to it (we do not send readers to a tool that got the Lagna wrong). KundliGPT: link to `https://kundligpt.com/` with `rel="nofollow noopener"`. Same rel on all competitor links on both comparison pages.
 - Internal links: link to `/best-kundli-matching-site/`, `/accuracy/`, `/why-bornclock/`; add a link to the new page from `/best-kundli-matching-site/` and from the AccuracyPage (same place the matching page link was added).
+
+SEO / AEO (copy whatever `BestKundliMatchingSitePage.tsx` already does for canonical, OG image, BreadcrumbList and hreflang, then add):
+- H1: "Best AI for Kundli Analysis — We Tested 3 AI Astrologers on the Same Chart". Show "Last tested: 24 December 2026" near the top; Article JSON-LD `datePublished` and `dateModified` = 2026-12-24, author/publisher "BornClock team".
+- First 2 sentences must answer the question directly (this is what Google AI Overviews and ChatGPT quote): which tool got every chart fact right with exact dates, and which got the Lagna wrong.
+- A short "Answer key" box with the correct Test A facts, so readers can check any AI themselves.
+- FAQ (6 questions, plain answers, 40–70 words each): "Which AI is best for Kundli analysis?", "Is KundliGPT accurate?" (answer fairly: correct on our test chart), "Can AI read a Kundli correctly?" (only if the chart maths underneath is right — explain why a wrong Lagna breaks every answer), "How do I check if an AI astrologer is accurate?" (compare Lagna, Moon nakshatra and running Dasha with AstroSage), "Is BornClock's AI astrologer free?" (3 free questions a day, no sign-in), "How did you test?".
+- Description (≤ 160 chars) must contain "AI", "Kundli" and "tested".
+- Add a line: "We re-test every 3 months; results may change as these tools update."
 
 Register the new route everywhere (all five are required):
 1. `src/App.tsx` route `/best-ai-for-kundli-analysis` (lazy import like the matching page).
@@ -117,4 +126,8 @@ Register the new route everywhere (all five are required):
    - `/best-kundli-matching-site/` shows 5 sites and KundliGPT 23.5.
    - `/best-ai-for-kundli-analysis/` loads, title correct, table shows Kundali AI's wrong Lagna, links work.
    - `/kundali-match/` with the Test A + Test B couple shows the sections (Bright spots, Things to watch, What to do, When) with the testids above, and still shows 25.5.
-5. `git add` only the changed files, commit, `git push origin HEAD:main`. Wait for the "Deploy & Nightly Automation" run to finish green, then re-check the three URLs live on bornclock.com and submit the new URL to IndexNow.
+5. Scan both comparison pages' rendered text for banned self-awards: "#1", "number one", "best in India", "most accurate", "scientifically". None may appear (except inside a question the FAQ is answering, e.g. "Which AI is best…?").
+6. `git add` only the changed files, commit, `git push origin HEAD:main`. Wait for the "Deploy & Nightly Automation" run to finish green (`gh run list --limit 1`, then `gh run view <id> --json status,conclusion`), then re-check the three URLs live on bornclock.com (title, H1, canonical — the SPA returns 200 for any path, so check content, not status) and confirm the new URL is in the sitemap.
+7. Submit both comparison URLs to IndexNow.
+8. Merge `main` into `develop` and push `develop`.
+9. Finish with a short report: what changed, test counts, live URLs checked.
