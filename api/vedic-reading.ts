@@ -424,7 +424,9 @@ async function handler(request, env?, ctx?) {
       // Dec 2026: the AI prompt and internal checker details are never sent to the public — only with the admin debug header.
       const { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu, ...pub } = p || {};
       const internals = debugOn ? { prompt: _prompt, degradedReason: _dr, accuracy: _acc, specificity: _spec, attempts: _att, model: _model, fieldsUsed: _fu } : {};
-      const out = { ...pub, ...internals, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
+      // A failed reading carries a short, non-sensitive reason (check type + claim) so failures can be diagnosed.
+      const failNote = p?.degraded ? { failNote: [String(_dr || ''), ...((_acc?.wrong || []) as any[]).slice(0, 4).map((w: any) => `${w.section}: ${w.claimed}`), ...Object.values(p.redFlags || {}).flat().slice(0, 4).map(String)].filter(Boolean) } : {};
+      const out = { ...pub, ...failNote, ...internals, reflections, birthTimezone, basis: chartBasisFromResult(chart, birthTimezone), sources: sourcesOf(p), _cache: cacheState };
       if (!wantHi || p.degraded || !p.reading) return json(out, 200, wantHi);
       const hiKey = `${cacheKey}:hi7`; // :hi6 = translated from the plain-words English (Dec 2026); :hi5 added the D-chart/AM-PM checker
       const cachedHi = debugOn ? null : await getCached(sb, hiKey);

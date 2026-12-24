@@ -170,7 +170,18 @@ export function verifyReadingClaims(reading: Partial<GeneratedReading>, facts: R
         // ("upcoming … Rahu Antardasha" when Rahu is the one after next).
         const soon = Date.now() + 1.5 * 365.25 * 864e5;
         const nearAntar = !isMaha && tl.antars.some(a => a.lord === planet && new Date(a.start).getTime() > Date.now() && new Date(a.start).getTime() < soon);
-        if (real) all.push({ section, type: 'period-claim', text: m[0].slice(0, 90), claimed: `${planet} ${isMaha ? 'Mahadasha' : 'Antardasha'} next`, actual: `next ${isMaha ? 'Mahadasha' : 'Antardasha'} is ${real}`, ok: planet === real || nearAntar });
+        // "over the next 18 months / next few months, your Saturn sub-period ends…" talks about a SPAN of
+        // time, not the next period — skip. Same for the period running now (it is never "next").
+        const afterWord = text.slice(m.index! + m[0].search(/\S/)).replace(/^(?:next|upcoming)\s+/i, '');
+        if (/^(?:next|upcoming)\b/i.test(m[0].trim()) && /^(?:\d+|few|several|couple|one|two|three|four|five|six|twelve|eighteen|year|years|month|months|phase|stretch|period of)\b/i.test(afterWord)) continue;
+        const nowT = Date.now();
+        const running = tl.antars.find(a => new Date(a.start).getTime() <= nowT && new Date(a.end).getTime() > nowT);
+        if (!isMaha && running?.lord === planet) continue;
+        if (isMaha && running?.maha === planet) continue;
+        // "after that / then comes / followed by" may name the period AFTER the next one.
+        const future = tl.antars.filter(a => new Date(a.start).getTime() > nowT);
+        const secondAntar = !isMaha && /after|then comes|followed by/i.test(m[0]) && future[1]?.lord === planet;
+        if (real) all.push({ section, type: 'period-claim', text: m[0].slice(0, 90), claimed: `${planet} ${isMaha ? 'Mahadasha' : 'Antardasha'} next`, actual: `next ${isMaha ? 'Mahadasha' : 'Antardasha'} is ${real}`, ok: planet === real || nearAntar || secondAntar });
       }
     }
   }
