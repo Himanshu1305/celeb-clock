@@ -150,7 +150,7 @@ export default function HindiKundliMilanPage() {
           ))}
         </p>
         <p className="text-sm text-muted-foreground" style={{ marginBottom: 12 }}>
-          वही हिसाब जो हमारे <Link to="/kundali-match/" className="textlink">अंग्रेज़ी कुंडली मिलान</Link> पेज पर है; अक्टूबर 2026 के हमारे परीक्षण में 7 में से 7 जोड़ों का कुल AstroSage से मेल खाया (<Link to="/accuracy/" className="textlink">हम सटीकता कैसे जाँचते हैं</Link>)।
+          वही हिसाब जो हमारे <Link to="/kundali-match/" className="textlink">अंग्रेज़ी कुंडली मिलान</Link> पेज पर है; दिसंबर 2026 के हमारे परीक्षण में 31 जोड़ों के आठों कूट AstroSage से हूबहू मेल खाए (<Link to="/accuracy/" className="textlink">हम सटीकता कैसे जाँचते हैं</Link>)।
           जन्म समय नहीं पता? <Link to="/hi/naam-se-kundli-milan/" className="textlink">नाम से कुंडली मिलान</Link> (अनुमान) देखें।
         </p>
 

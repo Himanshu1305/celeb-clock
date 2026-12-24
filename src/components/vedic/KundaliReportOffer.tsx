@@ -116,6 +116,21 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, preview]);
 
+  // Dec 2026: Rashifal 2027 pages link here with ?for=year-report — once the offer is ready,
+  // bring the Year-Ahead card into view and highlight it so the visitor lands on what they came for.
+  const [focusYear] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    try { return new URLSearchParams(window.location.search).get('for') === 'year-report' || sessionStorage.getItem('bc_focus') === 'year-report'; } catch { return false; }
+  });
+  useEffect(() => {
+    if (!focusYear || !preview) return;
+    const el = document.querySelector('[data-testid="year-report-card"]');
+    if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* ignore */ } }
+    trackFunnel('year_report_focus', { product: 'year_report', source: 'rashifal_2027' });
+    try { sessionStorage.removeItem('bc_focus'); } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusYear, preview]);
+
   if (failed && !preview) return null;
   const price = krPriceLabel(currency);
   const year = reportYear();
@@ -150,8 +165,8 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
       </div>
       <div style={{ marginTop: 20 }} data-testid="kundli-report-more">
         <h3 style={{ fontSize: 16, marginBottom: 8 }}>{t.more}</h3>
-        <div className="rounded-lg border border-border p-3" style={{ marginBottom: 10 }}>
-          <button type="button" data-testid="year-report-buy" className="btn secondary" disabled={busy} onClick={() => void start('year_report')}>{t.year(year, paidPriceLabel('year_report', currency))}</button>
+        <div data-testid="year-report-card" className={`rounded-lg p-3 ${focusYear ? 'border-2 border-brand-gold bg-brand-gold/10' : 'border border-border'}`} style={{ marginBottom: 10 }}>
+          <button type="button" data-testid="year-report-buy" className={focusYear ? 'btn' : 'btn secondary'} disabled={busy} onClick={() => void start('year_report')}>{t.year(year, paidPriceLabel('year_report', currency))}</button>
           <p className="small" style={{ marginTop: 6 }}>{t.yearSub(year)} <a className="underline" href={lang === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'}>{t.yearSample} →</a></p>
         </div>
         <div className="rounded-lg border-2 border-border p-3" style={{ marginBottom: 10 }}>

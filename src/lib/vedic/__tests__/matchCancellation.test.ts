@@ -21,7 +21,7 @@ describe('F3: Bhakoot dosha cancellation is reported, score stays 0', () => {
     const a = P('Pushya', 2, 3), b = P('Magha', 1, 4);
     const d = dosha(a, b, 'Bhakoot Dosha');
     expect([d.present, d.cancelled]).toEqual([true, true]);
-    expect(d.reason).toMatch(/mutual friends \(Moon\/Sun\)/);
+    expect(d.reason).toMatch(/friends \(Moon and Sun\)/);
     expect(d.reason).toMatch(/score stays 0 of 7/);
     expect(bhakootScore(a, b)).toBe(0);
   });

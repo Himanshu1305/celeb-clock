@@ -79,6 +79,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/baby-names/?$",
  "^/baby-names/nakshatra/[^/]+/?$",
  "^/best-day-to-start-a-habit/?$",
+ "^/best-kundli-matching-site/?$",
  "^/best-time-to-work-out/?$",
  "^/biological-age-calculator/?$",
  "^/biological-age-hindi/?$",

@@ -22,7 +22,7 @@ const SUGGESTIONS = [
   'What should I focus on right now?',
 ];
 
-interface Msg { role: 'user' | 'astrologer'; text: string; kind?: 'crisis' | 'health' | 'normal' }
+interface Msg { role: 'user' | 'astrologer'; text: string; kind?: 'crisis' | 'health' | 'normal'; suggestions?: string[] }
 
 export function AstrologerChat(
   { profile, tier: baseTier = 'free', isAdmin = false, accessToken = null }:
@@ -69,7 +69,7 @@ export function AstrologerChat(
 
     const res = await sendChatMessage(profile, history, q, tier, status.used, accessToken);
     const kind: Msg['kind'] = res.crisis ? 'crisis' : res.healthRedirect ? 'health' : 'normal';
-    setMessages(prev => [...prev, { role: 'astrologer', text: res.reply, kind }]);
+    setMessages(prev => [...prev, { role: 'astrologer', text: res.reply, kind, suggestions: Array.isArray(res.suggestions) ? res.suggestions.slice(0, 3) : undefined }]);
 
     // Only a genuine astrology answer counts against the daily limit — crisis,
     // health redirects, rate-limit notices and failures never consume a question.
@@ -97,7 +97,7 @@ export function AstrologerChat(
         </span>
       </div>
 
-      <div className="max-h-96 overflow-y-auto p-4 space-y-3 flex flex-col">
+      <div className="max-h-[70vh] min-h-[16rem] overflow-y-auto p-4 space-y-3 flex flex-col">
         {messages.length === 0 && (
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground text-center mb-2">Try one of these:</p>
@@ -121,11 +121,33 @@ export function AstrologerChat(
                    : m.kind === 'crisis' ? 'bg-amber-50 border border-amber-200 text-amber-900 rounded-bl-sm'
                    : 'bg-gray-100 dark:bg-muted text-foreground rounded-bl-sm'}`}>
               {m.role === 'astrologer'
-                ? <ReactMarkdown components={{ p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p> }}>{m.text}</ReactMarkdown>
+                ? <ReactMarkdown components={{
+                    p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                    ul: ({ children }) => <ul className="list-disc pl-5 mb-2 space-y-1 whitespace-normal">{children}</ul>,
+                    ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 space-y-1 whitespace-normal">{children}</ol>,
+                    strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
+                  }}>{m.text}</ReactMarkdown>
                 : m.text}
             </div>
           </div>
         ))}
+
+        {/* Dec 2026: follow-up questions the astrologer suggested after its latest answer. */}
+        {!loading && (() => {
+          const last = messages[messages.length - 1];
+          if (!last || last.role !== 'astrologer' || !last.suggestions?.length) return null;
+          return (
+            <div className="flex flex-col items-start gap-1.5" data-testid="astrologer-next">
+              <span className="text-xs text-muted-foreground">Ask next</span>
+              {last.suggestions.map(q => (
+                <button key={q} type="button" data-testid="astrologer-next-q" onClick={() => send(q)}
+                        className="text-left text-xs px-3 py-1.5 rounded-full border border-brand-purple/30 text-brand-purple hover:bg-brand-purple/10">
+                  {q} →
+                </button>
+              ))}
+            </div>
+          );
+        })()}
 
         {loading && (
           <div className="flex justify-start">

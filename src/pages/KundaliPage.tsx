@@ -178,6 +178,11 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
   const [reportLoc, setReportLoc] = useState<BirthDetails['city'] | null>(null);
   const [moonRange, setMoonRange] = useState<{ signs: string[]; signIdx: number[]; nks: string[] } | null>(null);
   const scrollToResult = useRef(false);
+  // Dec 2026: Rashifal 2027 pages send visitors here with ?for=year-report. The chart flow rewrites the
+  // URL, so remember the intent for this tab; KundaliReportOffer reads it and highlights the 2027 report.
+  useEffect(() => {
+    try { if (new URLSearchParams(window.location.search).get('for') === 'year-report') sessionStorage.setItem('bc_focus', 'year-report'); } catch { /* ignore */ }
+  }, []);
   useEffect(() => {
     if (!data || !scrollToResult.current) return;
     scrollToResult.current = false;

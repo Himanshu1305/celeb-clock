@@ -110,6 +110,27 @@ describe('Ashtakoota tables (AstroSage convention)', () => {
     expect(yoniPoints('Sheep', 'Rat')).toBe(3);      // AstroSage P9×P3
     expect(yoniPoints('Horse', 'Snake')).toBe(2);    // AstroSage P6×P8
     expect(yoniPoints('Cat', 'Rat')).toBe(0);        // sworn enemies
+    // Dec 2026 full AstroSage sweep (105 pairs) — cells where the old classical table was wrong.
+    expect(yoniPoints('Elephant', 'Rat')).toBe(3);
+    expect(yoniPoints('Horse', 'Cow')).toBe(3);
+    expect(yoniPoints('Sheep', 'Dog')).toBe(2);
+    expect(yoniPoints('Dog', 'Cat')).toBe(1);
+    expect(yoniPoints('Cow', 'Tiger')).toBe(1);
+    expect(yoniPoints('Monkey', 'Mongoose')).toBe(2);
+  });
+
+  it('Yoni follows AstroSage groom→bride, incl. its 6 one-way cells (Dec 2026 sweep)', () => {
+    const A = ['Horse', 'Elephant', 'Sheep', 'Snake', 'Dog', 'Cat', 'Rat', 'Cow', 'Buffalo', 'Tiger', 'Hare', 'Monkey', 'Mongoose', 'Lion'];
+    for (const a of A) expect(yoniPoints(a, a)).toBe(4);
+    expect(yoniPoints('Rat', 'Lion')).toBe(2);
+    expect(yoniPoints('Lion', 'Rat')).toBe(1);   // seen live: Dhanishtha groom × P.Phalguni bride
+    expect(yoniPoints('Hare', 'Lion')).toBe(1);
+    expect(yoniPoints('Lion', 'Hare')).toBe(3);
+    expect(yoniPoints('Buffalo', 'Hare')).toBe(3);
+    expect(yoniPoints('Hare', 'Buffalo')).toBe(1);
+    let oneWay = 0;
+    for (const a of A) for (const b of A) if (a < b && yoniPoints(a, b) !== yoniPoints(b, a)) oneWay++;
+    expect(oneWay).toBe(6);
   });
 });
 

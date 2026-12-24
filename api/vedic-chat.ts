@@ -7,6 +7,9 @@
 // model call, so a person in distress always receives support — even if they've
 // hit their daily question cap. The crisis guardrail overrides everything.
 
+import { planetLines, chatTimelineBlock } from '../src/lib/vedic/chatTimeline.js';
+import { plainWords } from '../src/lib/vedic/plainWords.js';
+import { splitSuggestions, type ChatTimeline } from '../src/lib/vedic/chatGuardrails.js';
 import { calculateBirthChart } from '../src/lib/vedic/calculateBirthChart.js';
 import { geminiKey, geminiFetch } from './_gemini.js';
 import { extractReadingFacts } from '../src/lib/vedic/readingPrompts.js';
@@ -64,7 +67,7 @@ async function callGemini(systemPrompt, contents) {
 
 // Exposed for testing: given facts + history + message, produce the reply
 // payload. `generate` is injected so tests can supply a fake model.
-export async function buildChatReply(facts, history, message, generate, gemstone?, now?: NowContext) {
+export async function buildChatReply(facts, history, message, generate, gemstone?, now?: NowContext, timeline?: ChatTimeline) {
   // Part AC (Part S.2 + S.3): for a marriage-timing question, resolve tense +
   // marital-status context so the prompt (and the deterministic fallback) filter
   // windows by tense and honour the already-married guardrail.
@@ -75,7 +78,7 @@ export async function buildChatReply(facts, history, message, generate, gemstone
   if (marriageCtx && now?.maritalStatus === 'married') marriageCtx.alreadyMarried = true;
   // Audit K6: a past-tense question may cite ANY adult-era past window.
   const pastQuestion = detectQuestionTense(message) === 'past';
-  const systemPrompt = buildChatSystemPrompt(facts, gemstone, marriageCtx, { now, pastQuestion });
+  const systemPrompt = buildChatSystemPrompt(facts, gemstone, marriageCtx, { now, pastQuestion, timeline });
   const contents = [
     ...history.slice(-MAX_HISTORY).map(m => ({
       role: m.role === 'user' ? 'user' : 'model',
@@ -108,17 +111,18 @@ export async function buildChatReply(facts, history, message, generate, gemstone
   const pastMonths = pastQuestion
     ? (facts.timing?.categories || []).flatMap(c => (c.allPast || []).flatMap(w => [formatMonthYear(w.start), formatMonthYear(w.end)]))
     : [];
-  const validMonths = [...new Set([...(facts.timing?.validMonths || []), ...(now?.validMonths || []), ...pastMonths])];
+  const validMonths = [...new Set([...(facts.timing?.validMonths || []), ...(now?.validMonths || []), ...pastMonths, ...(timeline?.monthYears || [])])];
   // Exact days the reply may repeat: today's date and anything the user typed.
-  const allowedDayTexts = [now?.todayLabel || '', message, ...history.filter(m => m.role === 'user').map(m => String(m.text || ''))];
+  // Dec 2026: + every exact day in the computed MONTH-BY-MONTH TIMELINE (Dasha / Pratyantar / transit dates).
+  const allowedDayTexts = [now?.todayLabel || '', message, ...history.filter(m => m.role === 'user').map(m => String(m.text || '')), ...(timeline?.days || [])];
   // Yoga-citation guard (Part J): the reply must never assert a Yoga the chart
   // doesn't have. Runs on EVERY reply (cheap), same zero-tolerance/retry discipline.
   const presentYogaNames = (facts.yogas || []).map((y: any) => y.name);
   const hasYogakaraka = (facts.yogas || []).some((y: any) => /yogakaraka/i.test(y.note || ''));
-  const SAFETY_FIX = 'Reminder: your previous reply used a forbidden word. Do NOT use "will", "must", "definitely", "guaranteed", "invest", "buy", or "sell" anywhere — rephrase as "tends to", "often", "may", "put time/care into". Never name assets or give a financial instruction.';
+  const SAFETY_FIX = 'Reminder: your previous reply used a forbidden word. Do NOT use "will", "must", "definitely", "guaranteed", "invest", "buy", or "sell" anywhere — say it directly another way ("the chart favours", "expect", "this is a strong stretch for", "put time/care into"). For health, never write "disease", "diagnosis", "medication", "cancer", "diabetes", "depression", "tumour" or any illness name, and never talk about death or lifespan: name only the body area the tradition links (heart, stomach, joints) and say "this is a period to take your health seriously — don\'t skip check-ups"; for a family member say "elders may need more of your time and care — keep an eye on their health". Never name assets or give a financial instruction.';
   const DATE_FIX = 'Reminder: your previous reply stated a date that is NOT in the COMPUTED TIMING WINDOWS list. Re-answer using ONLY the exact planet periods and date ranges from that list — never invent, round, or shift a date.';
   const YOGA_FIX = 'Reminder: your previous reply named a Yoga that is NOT in the DETECTED YOGAS list for this chart. Only cite Yogas from that list (with their exact grade); if the user asked about one that is not present, say plainly they do not have it — do not invent one.';
-  const EXACT_DAY_FIX = 'Reminder: your previous reply gave an exact calendar day. Astrology timing here is only a month-year RANGE from the computed Dasha windows — never a single day. Re-answer with the window only.';
+  const EXACT_DAY_FIX = 'Reminder: your previous reply gave an exact calendar day that is NOT in the MONTH-BY-MONTH TIMELINE. Use only the exact dates listed there (copy them word for word) or a month-year range — never invent a day.';
   const MARRIAGE_FIX = 'Reminder: this person is already married and/or asked about the PAST. Do NOT mention any future/upcoming relationship window and do NOT bring up a second/further marriage. Answer ONLY about periods that have already ended.';
 
   try {
@@ -139,7 +143,10 @@ export async function buildChatReply(facts, history, message, generate, gemstone
       // marriage-certainty statements are REPHRASED into caring, practical caution in
       // the same language (timing window kept) — not blocked, not silently dropped.
       const re = rephraseHarmfulPredictions(generated);
-      const raw = re.text;
+      // Dec 2026: the model ends with a "NEXT: q1 | q2 | q3" line (suggested follow-ups). Split it off
+      // BEFORE the scanners — the user's own future questions ("When will I…") are not predictions.
+      const split = splitSuggestions(re.text);
+      const raw = split.reply;
       for (const f of re.rephrased) rephrasedAll.push(f.domain);
 
       // Safety scan (never banned language) + date-accuracy + Yoga-citation accuracy +
@@ -151,7 +158,7 @@ export async function buildChatReply(facts, history, message, generate, gemstone
       const badMarriage = verifyMarriageGuardrail(raw, marriageCtx, facts.timing);
       const exactDays = disallowedExactDays(raw, allowedDayTexts);
       if (!flags.length && !badDates.length && !badYogas.length && !badMarriage.length && !exactDays.length) {
-        return { reply: raw, crisis: false, degraded: false, sanitized: false, ...(isTiming ? { timingChecked: true } : {}), yogaChecked: true, ...(marriageCtx ? { marriageChecked: true } : {}), ...(rephrasedAll.length ? { rephrased: [...new Set(rephrasedAll)] } : {}), grounding };
+        return { reply: plainWords(raw), ...(split.suggestions.length ? { suggestions: split.suggestions } : {}), crisis: false, degraded: false, sanitized: false, ...(isTiming ? { timingChecked: true } : {}), yogaChecked: true, ...(marriageCtx ? { marriageChecked: true } : {}), ...(rephrasedAll.length ? { rephrased: [...new Set(rephrasedAll)] } : {}), grounding };
       }
       lastFlags = flags; lastBadDates = badDates; lastBadYogas = badYogas; lastBadMarriage = badMarriage; lastExactDays = exactDays;
     }
@@ -241,7 +248,7 @@ async function handler(request) {
 
   try {
     // 4) Ground in the computed chart.
-    let facts, gemstone, nowCtx: NowContext | undefined;
+    let facts, gemstone, nowCtx: NowContext | undefined, timeline: ChatTimeline | undefined;
     try {
       const bp = {
         y: Number(birth.y), m: Number(birth.m), d: Number(birth.d),
@@ -265,12 +272,14 @@ async function handler(request) {
       // Audit K7: today's date (user's zone if sent), age, running Dasha, slow transits.
       nowCtx = buildNowContext(chart, now, { ageYears, userTimeZone, birthTimeZone: btz.birthTimezone?.timezone, maritalStatus: ms });
       gemstone = gemstoneChatContext(chart); // Item 3: Lagna-based gemstone context for the chat
+      // Dec 2026: house lordships + exact Dasha/Pratyantar dates + exact transit days (chatTimeline.ts).
+      try { timeline = { planets: planetLines(chart), ...chatTimelineBlock(chart, now) }; } catch { timeline = undefined; }
     } catch (inputErr) {
       return json({ error: 'bad-birth', reply: String(inputErr?.message || inputErr) }, 400);
     }
 
     const history = Array.isArray(messages) ? messages : [];
-    const payload = await buildChatReply(facts, history, text, callGemini, gemstone, nowCtx);
+    const payload = await buildChatReply(facts, history, text, callGemini, gemstone, nowCtx, timeline);
 
     // Count the question against the server-side daily limit ONLY when a real
     // answer was delivered (not a degraded/error fallback) and only for non-admin

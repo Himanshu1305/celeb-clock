@@ -3,6 +3,7 @@
  * /horoscope-2027 (Western, by Sun sign). Each card's verdict and best stretch are computed
  * from the same reading as the sign page (src/lib/year2027/reading.ts).
  */
+import { paidPriceLabel } from '@/lib/kundliReportPrice';
 import { OtherLanguages } from '@/components/lang/OtherLanguages';
 import { useMemo } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -122,6 +123,20 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
             </Link>
           ))}
         </div>
+
+        {/* Dec 2026: seasonal traffic → personal Year-Ahead Report (price from kundliReportPrice.ts). */}
+        {!western && (
+          <div className="!mt-6 rounded-xl border border-brand-gold/40 bg-brand-gold/10 p-5" data-testid="year2027-hub-report-card">
+            <h2 className="font-semibold text-brand-ink text-lg !mb-1">{L === 'hi' ? `राशि नहीं, आपकी अपनी 2027 रिपोर्ट — ${paidPriceLabel('year_report', 'INR')}` : `Not just your sign: your own 2027 report — ${paidPriceLabel('year_report', 'INR')}`}</h2>
+            <p className="text-sm text-brand-ink !mb-3">{L === 'hi'
+              ? 'ऊपर के पेज पूरी राशि के लिए हैं। यह रिपोर्ट आपकी जन्म तारीख़, समय और जगह से बनती है — हर महीने की दशा और गोचर आपकी अपनी कुंडली से। एक बार का भुगतान, कोई सदस्यता नहीं।'
+              : 'The pages above are for everyone with a sign. This report is built from your own birth date, time and place — the Dasha and transits for each month of 2027 from your own chart. One-time payment, no subscription.'}</p>
+            <Link to={L === 'hi' ? '/hi/kundali/?for=year-report' : '/kundali/?for=year-report'} data-testid="year2027-hub-report-buy" className="inline-flex items-center bg-brand-navy text-white rounded-lg px-5 py-2.5 font-semibold">
+              {L === 'hi' ? `मेरी 2027 रिपोर्ट — ${paidPriceLabel('year_report', 'INR')}` : `Get my 2027 report — ${paidPriceLabel('year_report', 'INR')}`}
+            </Link>{' '}
+            <Link to={L === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'} className="underline font-semibold text-brand-ink ml-3">{L === 'hi' ? 'नमूना देखें →' : 'See a sample →'}</Link>
+          </div>
+        )}
 
         <H2 id="year">{western ? 'The 2027 sky in one table' : L === 'hi' ? '2027 के मुख्य गोचर' : 'The main transits of 2027'}</H2>
         <Card testId="year2027-hub-sky">

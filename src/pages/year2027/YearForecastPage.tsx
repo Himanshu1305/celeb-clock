@@ -8,6 +8,7 @@
  * The page is fixed to the calendar year 2027 (no "today" content), so the prerendered HTML
  * never goes stale.
  */
+import { paidPriceLabel } from '@/lib/kundliReportPrice';
 import { PLACE_HI } from '@/lib/vedic/remedies/temples';
 import { OtherLanguages } from '@/components/lang/OtherLanguages';
 import { useMemo } from 'react';
@@ -27,6 +28,9 @@ import {
 import { WESTERN_DATES } from '@/lib/year2027/western';
 import { ToneBadge, H2, Card, FaqList, LinkChips, KV, YearJsonLd } from './parts';
 
+/** Dec 2026: Rashifal → personal Year-Ahead Report (₹ from kundliReportPrice.ts, same as checkout). */
+const YR_PRICE = paidPriceLabel('year_report', 'INR');
+const yearReportHref = (l: string) => `${l === 'hi' ? '/hi' : ''}/kundali/?for=year-report`;
 const SITE = 'https://bornclock.com';
 
 const T = {
@@ -182,6 +186,13 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
           <Link to={L === 'hi' ? '/hi/kundali/' : '/kundali/'} data-testid="year2027-top-cta" className="!mt-3 inline-flex items-center bg-brand-navy text-white rounded-lg px-5 py-2.5 font-semibold">
             {L === 'hi' ? 'अपनी कुंडली से 2027 देखें (मुफ़्त)' : 'See your 2027 from your own chart (free)'}
           </Link>
+          {!western && (
+            <p className="text-sm !mt-2">
+              <Link to={yearReportHref(L)} data-testid="year2027-top-report" className="underline font-semibold text-brand-ink">
+                {L === 'hi' ? `या अपनी पूरी 2027 रिपोर्ट लें — ${YR_PRICE} →` : `Or get your personal 2027 report — ${YR_PRICE} →`}
+              </Link>
+            </p>
+          )}
         </Card>
 
         {!western && <OtherLanguages label={lang === 'en' ? 'Read this in' : 'दूसरी भाषाओं में'} />}
@@ -315,11 +326,17 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
         </Card>
 
         <div className="!mt-8 rounded-xl border border-brand-gold/40 bg-brand-gold/10 p-5" data-testid="year2027-report-card">
-          <h2 className="font-semibold text-brand-ink text-lg !mb-1">{L === 'hi' ? 'आपकी सालाना रिपोर्ट — ₹149' : 'Your year-ahead report — ₹149'}</h2>
+          <h2 className="font-semibold text-brand-ink text-lg !mb-1">{L === 'hi' ? `आपकी अपनी 2027 रिपोर्ट — ${YR_PRICE}` : `Your own 2027 report — ${YR_PRICE}`}</h2>
+          <p className="text-sm text-brand-ink !mb-2">{L === 'hi'
+            ? 'यह पेज इस राशि वाले सभी लोगों के लिए है। रिपोर्ट आपकी जन्म तारीख़, समय और जगह से बनती है — हर महीने आपकी अपनी दशा, ग्रहों की चाल आपकी अपनी चंद्र राशि से, और आपके जन्मदिन वाले साल का चार्ट।'
+            : 'This page is for everyone with this sign. The report is built from your own birth date, time and place — the Dasha you run each month, how the planets move from your own Moon, and your birthday-year chart.'}</p>
           <p className="text-sm text-brand-ink !mb-3">{L === 'hi'
-            ? 'यह पेज पूरी राशि के लिए है। रिपोर्ट आपकी जन्म तारीख़, समय और जगह से बनती है, इसलिए महीने-दर-महीने बातें आपकी अपनी होती हैं।'
-            : 'This page is for everyone with this sign. The report is built from your own birth date, time and place, so the month-by-month notes are yours.'}</p>
-          <Link to={L === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'} className="underline font-semibold text-brand-ink">{L === 'hi' ? 'रिपोर्ट का नमूना देखें →' : 'See a sample report →'}</Link>
+            ? `एक बार का भुगतान, कोई सदस्यता नहीं। पहले मुफ़्त कुंडली बनाएँ (1 मिनट), फिर "2027 रिपोर्ट" चुनें।`
+            : 'One-time payment, no subscription. Make your free Kundli first (1 minute), then pick the 2027 report.'}</p>
+          <Link to={yearReportHref(L)} data-testid="year2027-report-buy" className="inline-flex items-center bg-brand-navy text-white rounded-lg px-5 py-2.5 font-semibold">
+            {L === 'hi' ? `मेरी 2027 रिपोर्ट — ${YR_PRICE}` : `Get my 2027 report — ${YR_PRICE}`}
+          </Link>{' '}
+          <Link to={L === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'} className="underline font-semibold text-brand-ink ml-3">{L === 'hi' ? 'पहले नमूना देखें →' : 'See a sample first →'}</Link>
         </div>
 
         <H2 id="remedies">{western ? W.rem : t.rem}</H2>

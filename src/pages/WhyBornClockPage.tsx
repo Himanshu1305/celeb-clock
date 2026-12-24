@@ -22,7 +22,7 @@ const fmt = (n: number) => n.toLocaleString('en-IN');
 /** The record, as tiles: a big number and what it means in plain words. */
 const RECORD: Array<{ big: string; what: string; testId: string }> = [
   { big: `${COUNTS.kundaliPositions}/${COUNTS.kundaliPositions}`, what: `planet and Lagna positions, across ${COUNTS.kundaliBirths} test births, matched the professional reference to a tiny fraction of a degree`, testId: 'why-record-positions' },
-  { big: `${COUNTS.couples}/${COUNTS.couples}`, what: 'couples got the same Kundli-matching (Guna Milan) score as AstroSage', testId: 'why-record-matching' },
+  { big: `${COUNTS.couples + COUNTS.couplesDec}/${COUNTS.couples + COUNTS.couplesDec}`, what: 'couples got the same Kundli-matching (Guna Milan) score as AstroSage', testId: 'why-record-matching' },
   { big: `${COUNTS.manglikCharts}/${COUNTS.manglikCharts}`, what: 'charts got the same Manglik result as AstroSage', testId: 'why-record-manglik' },
   { big: fmt(COUNTS.panchangSwissTimes), what: 'Panchang timings for every day of 2027 (sunrise, sunset, when each tithi and nakshatra ends) — every one within a minute', testId: 'why-record-panchang' },
   { big: `${fmt(COUNTS.keralaAgree + COUNTS.keralaSweepAgree)}/${fmt(COUNTS.keralaChecks + COUNTS.keralaSweepChecks)}`, what: 'Kerala-style matching scores were the same as ProKerala’s, down to every half point', testId: 'why-record-kerala' },
@@ -45,7 +45,7 @@ const NEVER: string[] = [
 ];
 
 const FAQ: Array<{ q: string; a: string }> = [
-  { q: 'How accurate is BornClock?', a: `Our calculations are tested against professional references and we publish the results. In our tests (${TESTED_MONTH}), all ${COUNTS.kundaliPositions} planet and Lagna positions across ${COUNTS.kundaliBirths} test births matched the Swiss Ephemeris to within a tiny fraction of a degree, and our Kundli-matching totals matched AstroSage for all ${COUNTS.couples} test couples.` },
+  { q: 'How accurate is BornClock?', a: `Our calculations are tested against professional references and we publish the results. In our tests (${TESTED_MONTH}), all ${COUNTS.kundaliPositions} planet and Lagna positions across ${COUNTS.kundaliBirths} test births matched the Swiss Ephemeris to within a tiny fraction of a degree, and our Kundli-matching totals matched AstroSage for all ${COUNTS.couples + COUNTS.couplesDec} test couples.` },
   { q: 'Will my Kundli match other websites?', a: 'For the same birth details and the same method (Lahiri ayanamsa), your signs, birth star and Dasha should match. Small differences usually come from a different birth time, place or method — and if your Lagna sits near a sign boundary, we warn you.' },
   { q: 'Does accurate calculation mean accurate predictions?', a: 'No. We can prove the astronomy and the classical rules are applied correctly. Astrology’s readings are a tradition, not a science, so we present them as guidance, never as certainty.' },
   { q: 'Is BornClock free?', a: 'Yes. Your Kundli, matching, Manglik, Sade Sati, Panchang and readings are free, with no ads and no login.' },
@@ -64,7 +64,7 @@ export default function WhyBornClockPage() {
       seo={(
         <SEO
           title="Why Trust BornClock — Tested, Free, No Ads | BornClock"
-          description={`Professional-grade accuracy, free. ${COUNTS.kundaliPositions}/${COUNTS.kundaliPositions} planet positions matched the professional reference; Kundli matching matched AstroSage for ${COUNTS.couples}/${COUNTS.couples} couples. How we calculate, what we test and what we never do.`}
+          description={`Professional-grade accuracy, free. ${COUNTS.kundaliPositions}/${COUNTS.kundaliPositions} planet positions matched the professional reference; Kundli matching matched AstroSage for ${COUNTS.couples + COUNTS.couplesDec}/${COUNTS.couples + COUNTS.couplesDec} couples. How we calculate, what we test and what we never do.`}
           keywords="why trust BornClock, accurate kundli, kundli accuracy, free kundli no ads, how kundli is calculated"
           canonicalUrl="/why-bornclock"
           ogImage="https://bornclock.com/og/vedic.png"
