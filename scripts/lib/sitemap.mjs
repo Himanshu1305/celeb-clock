@@ -65,7 +65,7 @@ const VEDIC_FIRST = new Set([
   '/child-kundli', '/astrologer', '/janma-tithi-calculator', '/moon-sign', '/sun-vs-moon-sign', '/glossary',
   '/marriage-biodata-maker', '/varshphal',
   // Dec 2026: tested comparison guides
-  '/best-kundli-matching-site', '/best-ai-for-kundli-analysis', '/melooha-review',
+  '/best-kundli-matching-site', '/best-ai-for-kundli-analysis', '/melooha-review', '/numerology-chart',
   // B18
   '/lal-kitab',
   // B14: 2027 pages

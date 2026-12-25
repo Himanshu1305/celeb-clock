@@ -147,6 +147,8 @@ export interface OccasionRules {
   lunarMonths?: string[];
   avoidAdhik: boolean;
   avoidChaturmas: boolean;
+  /** Pitru Paksha: Bhadrapada (amanta) Krishna Pratipada to Amavasya. */
+  avoidPitruPaksha?: boolean;
   /** Guru and Shukra Asta with 3 days of Vriddhatva before and Shishutva after. */
   avoidAsta: boolean;
   /** Skip the Hindu day of a Sankranti (Sun changing sign) and of an eclipse. */
@@ -175,6 +177,12 @@ const tithiSet = (nums: number[], both = true) => ALL_TITHIS.filter(i => nums.in
  *  [DV] Drik Panchang 2026 vehicle list (…/vehicle-buying-auspicious-dates-with-muhurat.html):
  *       labels "Prohibited Weekday", "Prohibited Tithi", "Auspicious Nakshatra not
  *       Available", "too late in the night", "Prohibited Adhika/Leaped month".
+ *  [DP] Drik Panchang 2027 property purchase / registration list, New Delhi
+ *       (…/property-registration-auspicious-dates.html, opened 25 Dec 2026): "Thursdays and
+ *       Fridays are considered the most auspicious weekdays to purchase the property";
+ *       labels only "Auspicious Nakshatra not Available", "Prohibited Weekday" and "too
+ *       short" — no Tithi, Yoga, month or Asta rule. All 67 of its 2027 dates fall on a
+ *       Thursday or Friday, in the 11 Nakshatras below.
  *  [DMu] Drik Panchang Mundana / Chudakarana page (…/sanskara/mundana/mundana-dates-with-muhurat.html).
  *  [DN] Drik Panchang Namakarana page (…/sanskara/namakarana/namakarana-dates-with-muhurat.html).
  */
@@ -200,9 +208,11 @@ export const OCCASION_RULES: Record<YearMuhuratType, OccasionRules> = {
     // has entries in Magha, Phalguna, Vaishakha and Jyeshtha. Kartika and Margashirsha are
     // the customary "acceptable" months (r-astro.com/blog/gruhapravesham-muhurta, opened
     // 29 Oct 2026: most favourable Magha, Phalguna, Vaishakha, Jyeshtha; acceptable
-    // Margashirsha and Kartik); Drik's own Nov–Dec list could not be read to confirm them.
+    // Margashirsha and Kartik). Drik's 2027 list (opened 25 Dec 2026) confirms both, and
+    // lists Kartika days before Devutthana Ekadashi (1, 4, 5 Nov 2027) — so for Griha
+    // Pravesh the lunar-month rule alone closes the rainy months; Chaturmas is not applied.
     lunarMonths: ['Magha', 'Phalguna', 'Vaishakha', 'Jyeshtha', 'Kartika', 'Margashirsha'],
-    avoidAdhik: true, avoidChaturmas: true, avoidAsta: true,
+    avoidAdhik: true, avoidChaturmas: false, avoidAsta: true,
     day: { avoidWeekdays: [0, 2], minMinutes: 5 },
   },
   // [DV]
@@ -212,8 +222,17 @@ export const OCCASION_RULES: Record<YearMuhuratType, OccasionRules> = {
     tithis: [...tithiSet([3, 5, 6, 8, 10, 11, 13]), 14, 15].sort((a, b) => a - b),
     avoidYogas: [],
     avoidVishti: false,
-    avoidAdhik: true, avoidChaturmas: false, avoidAsta: false,
+    // Drik's 2027 list: "No Auspicious Muhurat due to Pitru Paksha" on 16–30 Sep 2027.
+    avoidAdhik: true, avoidChaturmas: false, avoidAsta: false, avoidPitruPaksha: true,
     day: { avoidWeekdays: [2, 6], minMinutes: 5, latestStartNightFraction: 0.2 },
+  },
+  // [DP] — property purchase and registration (flat, house, plot, land).
+  property: {
+    nakshatras: nk('Mrigashira', 'Punarvasu', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Vishakha', 'Anuradha', 'Mula', 'Purva Ashadha', 'Purva Bhadrapada', 'Revati'),
+    avoidYogas: [],
+    avoidVishti: false,
+    avoidAdhik: false, avoidChaturmas: false, avoidAsta: false,
+    day: { avoidWeekdays: [0, 1, 2, 3, 6], minMinutes: 5 },
   },
   // [DMu] — solar months Makara, Kumbha, Mesha, Vrishabha, Mithuna; the listed Nakshatras,
   // Tithis and weekdays; Guru/Shukra Asta with Bala/Vriddha stages and the leap month
@@ -316,6 +335,10 @@ export function buildYearMuhurat(type: YearMuhuratType, year: number, timeline?:
     else if (R.lunarMonths && !m.adhik && !R.lunarMonths.includes(m.name)) seasons.push({ reason: `lunar:${m.name}`, start: s, end: e });
   }
   if (R.avoidChaturmas) for (const [s, e] of chaturmasSpans(amantaMonths(year - 1).concat(amantaMonths(year)))) if (e > from && s < to) seasons.push({ reason: 'chaturmas', start: s, end: e });
+  if (R.avoidPitruPaksha) for (const m of months) if (m.name === 'Bhadrapada' && !m.adhik) {
+    // From Krishna Dwitiya: Drik keeps the Purnima-to-Pratipada day (15 Sep 2027) and blocks from the next day.
+    seasons.push({ reason: 'pitru', start: tithiSpan(m, 'Krishna', 2).start, end: tithiSpan(m, 'Krishna', 15).end });
+  }
   if (R.avoidAsta) {
     for (const planet of ['Venus', 'Jupiter'] as const) {
       for (const a of astaPeriods(planet, from, to)) {
@@ -355,7 +378,7 @@ export function buildYearMuhurat(type: YearMuhuratType, year: number, timeline?:
 
 // ── Static file (build) ───────────────────────────────────────────────────────
 
-export const YEAR_MUHURAT_TYPES: YearMuhuratType[] = ['marriage', 'griha-pravesh', 'vehicle', 'mundan', 'naamkaran'];
+export const YEAR_MUHURAT_TYPES: YearMuhuratType[] = ['marriage', 'griha-pravesh', 'vehicle', 'mundan', 'naamkaran', 'property'];
 export const YEAR_MUHURAT_YEARS = [2026, 2027];
 
 /** Round instants to the second so the committed JSON is stable and small. */
@@ -365,7 +388,7 @@ const SIGN_NAMES = ['Mesha (Aries)', 'Vrishabha (Taurus)', 'Mithuna (Gemini)', '
 const istIso = (t: number) => new Date(t + 5.5 * HOUR).toISOString().slice(0, 10);
 
 /** A named no-muhurat period for the page text (IST civil dates). */
-export interface SeasonLabel { kind: 'kharmas' | 'solar' | 'lunar' | 'adhik' | 'chaturmas' | 'asta'; label: string; from: string; to: string }
+export interface SeasonLabel { kind: 'kharmas' | 'solar' | 'lunar' | 'adhik' | 'chaturmas' | 'asta' | 'pitru'; label: string; from: string; to: string }
 
 /** Human labels for the prohibited periods touching `year` (asta merged with its 3-day margins). */
 export function seasonLabels(b: YearBuild): SeasonLabel[] {
@@ -389,6 +412,8 @@ export function seasonLabels(b: YearBuild): SeasonLabel[] {
       const a = fest.find(f => f.name === 'Devshayani Ekadashi');
       const z = fest.find(f => f.name === 'Devutthana Ekadashi');
       out.push({ kind: 'chaturmas', label: 'Chaturmas — Devshayani Ekadashi to Devutthana (Dev Uthani) Ekadashi', from: a?.dateISO ?? istIso(x.start), to: z?.dateISO ?? istIso(x.end) });
+    } else if (kind === 'pitru') {
+      out.push({ kind: 'pitru', label: 'Pitru Paksha (Shraddh days)', from: istIso(x.start), to: istIso(x.end) });
     } else if (kind === 'asta') {
       const v = b.seasons.find(y => y.reason === `vriddha:${arg}` && Math.abs(y.end - x.start) < 1000);
       const bl = b.seasons.find(y => y.reason === `bala:${arg}` && Math.abs(y.start - x.end) < 1000);

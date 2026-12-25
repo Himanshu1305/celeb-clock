@@ -28,7 +28,7 @@ export function muhuratYearFaqs(slug: string, year: number, seasons: SeasonLabel
       },
       {
         question: 'Do these dates match Drik Panchang?',
-        answer: 'We follow the same Panchang-only rules as Drik Panchang’s marriage list. In our automated test against Drik’s published 2026 list for New Delhi (January to mid-July, the part we could read), 47 of its 48 dates appear here, and the time windows on those dates agree to within 5 minutes. Drik also offers a separate list that checks the Lagna; a priest’s final choice may be narrower.',
+        answer: 'Very closely. We follow the same Panchang-only rules as Drik Panchang’s marriage list. Against Drik’s full 2027 list for New Delhi (opened 25 December 2026), 95 of its 96 dates appear here and 92 of those 95 time windows agree to within 5 minutes; against its 2026 list (January to mid-July), 47 of 48 dates. Drik also offers a separate list that checks the Lagna; a priest’s final choice may be narrower.',
       },
       cityQ,
       {
@@ -39,11 +39,11 @@ export function muhuratYearFaqs(slug: string, year: number, seasons: SeasonLabel
     case 'griha-pravesh': return [
       {
         question: `How are the ${year} Griha Pravesh dates chosen?`,
-        answer: 'A window qualifies when the Moon is in Rohini, Mrigashira, Uttara Phalguni, Chitra, Anuradha, Uttara Ashadha, Uttara Bhadrapada or Revati, the Tithi is Shukla Dwitiya, Tritiya, Panchami, Saptami, Dashami, Ekadashi or Trayodashi, or Krishna Pratipada, Dwitiya, Tritiya, Panchami, Saptami, Dashami or Ekadashi, the day is not a Tuesday or Sunday, and the lunar month is Magha, Phalguna, Vaishakha, Jyeshtha, Kartika or Margashirsha — never in Chaturmas, an Adhik month or while Venus or Jupiter is combust.',
+        answer: 'A window qualifies when the Moon is in Rohini, Mrigashira, Uttara Phalguni, Chitra, Anuradha, Uttara Ashadha, Uttara Bhadrapada or Revati, the Tithi is Shukla Dwitiya, Tritiya, Panchami, Saptami, Dashami, Ekadashi or Trayodashi, or Krishna Pratipada, Dwitiya, Tritiya, Panchami, Saptami, Dashami or Ekadashi, the day is not a Tuesday or Sunday, and the lunar month is Magha, Phalguna, Vaishakha, Jyeshtha, Kartika or Margashirsha — never in an Adhik month or while Venus or Jupiter is combust.',
       },
       {
         question: 'Do these dates match Drik Panchang?',
-        answer: 'We use the rules behind Drik Panchang’s Griha Pravesh list. In our automated test against Drik’s published 2026 list (January to July, as Drik served it for Dubai), all 22 of its dates appear here with matching time windows, and we list one extra day. Drik’s November–December list could not be read for the test, so the Kartika and Margashirsha months follow the customary rule.',
+        answer: 'Yes. We use the rules behind Drik Panchang’s Griha Pravesh list. Against Drik’s full 2027 list for New Delhi (opened 25 December 2026), all 45 of its dates appear here, with no extra dates, and 44 of the 45 time windows agree to within 5 minutes. Against its 2026 list (January to July), all 22 dates match.',
       },
       cityQ,
       {
@@ -54,11 +54,11 @@ export function muhuratYearFaqs(slug: string, year: number, seasons: SeasonLabel
     case 'vehicle-purchase': return [
       {
         question: `How are the ${year} vehicle purchase dates chosen?`,
-        answer: 'A window qualifies when the Moon is in Rohini, Mrigashira, Punarvasu, Pushya, Hasta, Chitra, Swati, Anuradha, Shravana, Dhanishtha, Shatabhisha or Revati, the Tithi is Tritiya, Panchami, Shashthi, Ashtami, Dashami, Ekadashi, Trayodashi, Purnima or Krishna Pratipada, and the day is not a Tuesday or Saturday or in an Adhik (leap) month. Windows that only open late at night are left out.',
+        answer: 'A window qualifies when the Moon is in Rohini, Mrigashira, Punarvasu, Pushya, Hasta, Chitra, Swati, Anuradha, Shravana, Dhanishtha, Shatabhisha or Revati, the Tithi is Tritiya, Panchami, Shashthi, Ashtami, Dashami, Ekadashi, Trayodashi, Purnima or Krishna Pratipada, and the day is not a Tuesday or Saturday, in Pitru Paksha or in an Adhik (leap) month. Windows that only open late at night are left out.',
       },
       {
         question: 'Do these dates match Drik Panchang?',
-        answer: 'We use the rules behind Drik Panchang’s vehicle-purchase list. In our automated test against Drik’s published 2026 list for New Delhi (January to early August, the part we could read), all 52 of its dates appear here with time windows agreeing to within a few minutes; we list one extra late-evening window.',
+        answer: 'Very closely. We use the rules behind Drik Panchang’s vehicle-purchase list. Against Drik’s full 2027 list for New Delhi (opened 25 December 2026), 109 of its 112 dates appear here and 107 of those time windows agree to within 5 minutes; against its 2026 list (January to early August), all 52 dates match.',
       },
       cityQ,
       {
@@ -93,6 +93,29 @@ export function muhuratYearFaqs(slug: string, year: number, seasons: SeasonLabel
       {
         question: 'Why only morning times?',
         answer: 'The naming ceremony is preferably done in the first half of the day, before the afternoon, so the list shows windows between sunrise and midday.',
+      },
+      cityQ,
+    ];
+    case 'property-purchase': return [
+      {
+        question: `Which are the best days to buy or register property in ${year}?`,
+        answer: 'The dates listed above: a Thursday or Friday when the Moon is in Mrigashira, Punarvasu, Ashlesha, Magha, Purva Phalguni, Vishakha, Anuradha, Mula, Purva Ashadha, Purva Bhadrapada or Revati. The time window shows when that Nakshatra runs on that day. Do the registration, the sale-deed signing or the first payment inside the window.',
+      },
+      {
+        question: 'Do these dates match Drik Panchang?',
+        answer: 'Yes. Against Drik Panchang’s full 2027 property purchase list for New Delhi (opened 25 December 2026), all 67 of its dates appear here, with no extra dates, and 65 of the 67 time windows agree to within 5 minutes.',
+      },
+      {
+        question: 'Can I register property during Kharmas, Chaturmas or Pitru Paksha?',
+        answer: 'For buying and registering property, the classical rule (and Drik Panchang’s list) looks only at the weekday and the Nakshatra, so dates inside Kharmas, Chaturmas or Pitru Paksha are still listed. Many families still avoid Pitru Paksha for any new purchase; if yours does, skip those dates.',
+      },
+      {
+        question: 'Is the property purchase muhurat the same as Griha Pravesh?',
+        answer: 'No. Buying or registering is one step and moving in (Griha Pravesh) is another, with stricter rules — fewer Nakshatras, chosen Tithis and lunar months, and no Tuesdays or Sundays. Use the Griha Pravesh list for the move-in date.',
+      },
+      {
+        question: 'What if the registry office is closed during the window?',
+        answer: 'Sub-registrar offices keep fixed hours, so not every window is usable for the registry itself. Families often sign the agreement or pay the token amount inside the window and complete the registration on the next convenient day.',
       },
       cityQ,
     ];

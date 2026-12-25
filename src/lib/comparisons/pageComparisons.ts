@@ -80,4 +80,17 @@ export const PAGE_COMPARISONS: Record<string, PageComparison> = {
       'Prokerala’s table runs further ahead (to 2115); ours covers 1950–2060',
     ],
   },
+  numerology: {
+    id: 'numerology', competitor: 'AstroSage and Prokerala',
+    result: 'For our test name (Rahul Sharma, 15 Aug 1995) the Mulank 6, Bhagyank 2 and Chaldean name number 6 matched AstroSage, and Life Path 2, Destiny 3, Balance 1, all four Pinnacles (5, 3, 8, 5) and Challenges (2, 0, 2, 2) and Personal Year 6 matched Prokerala.',
+    better: [
+      'Indian and Western numbers side by side, each labelled, with the working shown',
+      'A complete chart on one page — core numbers, karmic lessons, pinnacles, challenges, life cycles and personal year (Prokerala uses 8 separate calculators) (added 25 Dec 2026)',
+      'A lucky profile with the same favourable days, numbers and dates as AstroSage, plus Lo Shu grid, Kua number and mobile, vehicle, house and business-name numerology',
+    ],
+    theyDoBetter: [
+      'AstroSage offers name and birth-date compatibility between two people and a daily numerology forecast',
+    ],
+    link: { to: '/numerology-chart/', label: 'See your complete numerology chart' },
+  },
 };

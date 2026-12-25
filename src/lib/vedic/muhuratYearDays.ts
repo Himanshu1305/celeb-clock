@@ -18,7 +18,7 @@
  * …/shubh-marriage-dates-with-muhurat.html, opened 29 Oct 2026).
  */
 
-export type YearMuhuratType = 'marriage' | 'griha-pravesh' | 'vehicle' | 'mundan' | 'naamkaran';
+export type YearMuhuratType = 'marriage' | 'griha-pravesh' | 'vehicle' | 'mundan' | 'naamkaran' | 'property';
 
 /** One qualifying stretch of time: [startMs, endMs, nakshatraIndex 0..26, tithiIndex 0..29]. */
 export type Piece = [number, number, number, number];

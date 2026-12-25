@@ -15,7 +15,7 @@ import { geocodeCity, type GeoResult } from '@/services/geocoding';
 import { formatUtcOffset } from '@/lib/timezone/birthTimezone';
 import { TrustStrip } from '@/components/paj/TrustStrip';
 import { Link } from '@/components/seo/CanonicalLink';
-import { MUHURAT_YEAR_META, MUHURAT_YEAR_YEARS } from '@/lib/muhuratYearMeta.js';
+import { MUHURAT_YEAR_META, MUHURAT_YEAR_META_HI, MUHURAT_YEAR_YEARS } from '@/lib/muhuratYearMeta.js';
 
 interface Day { date: string; weekday: string; nakshatra: string; tithiName: string; paksha: string; yoga: string; rahuKalam: { start: string; end: string }; score: number; reasons: string[]; auspicious: boolean; polar?: 'day' | 'night' }
 
@@ -101,6 +101,12 @@ export default function MuhuratPage() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-muted-foreground" data-testid="muhurat-year-links-hi">
+            हिंदी में:{' '}
+            {Object.keys(MUHURAT_YEAR_META_HI).map((slug, i) => (
+              <span key={slug}>{i > 0 && ' · '}<Link to={`/hi/muhurat/${slug}/2027`} className="text-primary underline">{MUHURAT_YEAR_META_HI[slug].short} मुहूर्त 2027</Link></span>
+            ))}
+          </p>
         </nav>
 
         <TrustStrip claim="Your Panchang is computed for your exact location — the right timings shift from city to city, so we never guess." href="/how-it-works/#vedic" />

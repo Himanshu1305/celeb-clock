@@ -6,7 +6,7 @@ import { readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 // Batch 9b: year muhurat lists (/muhurat/:type/:year) — slugs/years shared with the page.
-import { muhuratYearRoutes } from '../src/lib/muhuratYearMeta.js';
+import { muhuratYearRoutes, muhuratYearRoutesHi } from '../src/lib/muhuratYearMeta.js';
 // B14: the 2027 pages (yearly rashifal / horoscope, festival dates, tithi lists, calendar,
 // numerology, Chinese horoscope) — one list shared with App.tsx, the Worker and the titles.
 import { year2027Routes } from '../src/lib/year2027/meta.js';
@@ -272,6 +272,7 @@ export const STATIC_ROUTES = [
   '/best-kundli-matching-site',
   '/best-ai-for-kundli-analysis',
   '/melooha-review',
+  '/numerology-chart',
   '/why-bornclock',
   '/editorial-policy',
   '/leaderboard',
@@ -464,6 +465,7 @@ export const STATIC_ROUTES = [
   ...ANGEL_NUMBER_SEQUENCES.map(n => `/angel-numbers/${n}`),
   '/muhurat',
   ...muhuratYearRoutes(),
+  ...muhuratYearRoutesHi(),
   '/gemstones',
   '/career-report',
   '/astrologer',

@@ -15,6 +15,7 @@ import { mulank, bhagyank, chaldeanName } from '@/lib/numerologyExtra';
 import { lifePathWorking } from '@/lib/lifePath';
 import { compoundReading, compoundBasisNote } from '@/lib/numerologyTools';
 import { MULANK_MEANINGS, NAME_NUMBER_INDIAN_MEANINGS } from '@/data/indianNumberMeanings';
+import { LUCKY_PROFILE } from '@/data/numerologyLucky';
 
 type Lang = 'en' | 'hi';
 
@@ -192,6 +193,8 @@ export function NumerologyCalculator({ lang = 'en', initialDate, onDateChange }:
             <div className="text-xs text-muted-foreground font-mono break-words">{t.working}: {res.lp.steps}</div>
             <Link to={`/numerology/${res.lp.number}`} className="inline-block text-sm text-primary hover:underline mt-2">{t.lifePathLink(res.lp.number)}</Link>
           </div>
+
+          <LuckyBlock n={res.mul.number} hi={hi} />
         </div>
       )}
 
@@ -229,6 +232,52 @@ export function NumerologyCalculator({ lang = 'en', initialDate, onDateChange }:
           <Link to="/name-numerology/" className="inline-block text-sm text-primary hover:underline mt-2">{t.nameLink}</Link>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Lucky profile for the Mulank (the "favourable" block Indian calculators show). */
+function LuckyBlock({ n, hi }: { n: number; hi: boolean }) {
+  const L = LUCKY_PROFILE[n];
+  if (!L) return null;
+  const ord = (d: number) => hi ? String(d) : `${d}${d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'}`;
+  const rows: Array<[string, string]> = hi ? [
+    ['स्वामी ग्रह', L.planetHi],
+    ['शुभ दिन', L.daysHi.join(', ')],
+    ['शुभ अंक', L.numbers.join(', ')],
+    ['शुभ तारीखें', L.dates.join(', ')],
+    ['शुभ रंग', L.colourHi],
+    ['शुभ दिशा', L.directionHi],
+    ['रत्न (कुंडली देखकर ही पहनें)', L.gemHi],
+    ['इष्ट देव', L.deityHi],
+    ['व्रत', L.fastHi],
+    ['मंत्र', L.mantraHi],
+  ] : [
+    ['Ruling planet', L.planet],
+    ['Favourable days', L.days.join(', ')],
+    ['Favourable numbers', L.numbers.join(', ')],
+    ['Favourable dates', L.dates.map(ord).join(', ')],
+    ['Lucky colour', L.colour],
+    ['Direction', L.direction],
+    ['Gemstone (wear only after checking your chart)', L.gem],
+    ['Deity', L.deity],
+    ['Fast', L.fast],
+    ['Mantra', `${L.mantra} (${L.mantraHi})`],
+  ];
+  return (
+    <div className="rounded-xl border border-border p-4 sm:col-span-2" data-testid="num-lucky">
+      <div className="text-sm font-semibold text-foreground mb-2">{hi ? `मूलांक ${n} — आपकी शुभ बातें` : `Mulank ${n} — your lucky profile`}</div>
+      <dl className="grid gap-x-4 gap-y-1.5 sm:grid-cols-[13rem_1fr] text-sm">
+        {rows.map(([k, v]) => (
+          <div key={k} className="contents">
+            <dt className="text-muted-foreground">{k}</dt>
+            <dd className="text-foreground">{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="text-xs text-muted-foreground mt-2">{hi
+        ? 'शुभ दिन, अंक और तारीखें वही हैं जो AstroSage का कैल्डियन कैलकुलेटर दिखाता है, ताकि आप मिलान कर सकें। रत्न ज़रूरी नहीं है — सबसे पहले मंत्र, व्रत और दान जैसे मुफ़्त उपाय करें।'
+        : 'Favourable days, numbers and dates match AstroSage’s Chaldean calculator, so you can cross-check. A gem is optional — start with the free remedies (mantra, fast, charity).'}</p>
     </div>
   );
 }

@@ -21,6 +21,7 @@ function renderPath(path: string) {
         <Routes>
           <Route path="/muhurat" element={<div data-testid="finder" />} />
           <Route path="/muhurat/:type/:year" element={<MuhuratYearPage />} />
+          <Route path="/hi/muhurat/:type/:year" element={<MuhuratYearPage lang="hi" />} />
         </Routes>
       </MemoryRouter>
     </HelmetProvider>,
@@ -28,11 +29,11 @@ function renderPath(path: string) {
 }
 
 describe('year muhurat pages', () => {
-  it('10 routes with distinct titles', () => {
+  it('12 routes with distinct titles', () => {
     const routes = muhuratYearRoutes();
-    expect(routes).toHaveLength(10);
+    expect(routes).toHaveLength(12);
     const titles = routes.map(r => { const [, , s, y] = r.split('/'); return MUHURAT_YEAR_META[s].title(Number(y)); });
-    expect(new Set(titles).size).toBe(10);
+    expect(new Set(titles).size).toBe(12);
   });
 
   it('2027 marriage: all 12 months, the Chaturmas gap with its Ekadashi dates, FAQ JSON-LD', async () => {
@@ -68,5 +69,28 @@ describe('year muhurat pages', () => {
   it('unknown type or year goes back to the finder', () => {
     const { getByTestId } = renderPath('/muhurat/business/2027');
     expect(getByTestId('finder')).toBeTruthy();
+  });
+
+  it('2027 property purchase: 67 Thursday/Friday dates, next-5 box, Drik FAQ', async () => {
+    const { container, getByTestId } = renderPath('/muhurat/property-purchase/2027');
+    expect(container.querySelector('h1')!.textContent).toBe('Property Purchase & Registration Muhurat 2027: Auspicious Dates');
+    await waitFor(() => expect(container.querySelectorAll('[data-testid="muhurat-year-row"]').length).toBe(67));
+    const days = [...container.querySelectorAll('[data-testid="muhurat-year-row"] td:nth-child(2)')].map(td => td.textContent);
+    expect(new Set(days)).toEqual(new Set(['Thursday', 'Friday']));
+    expect(getByTestId('muhurat-year-next5').querySelectorAll('li').length).toBe(5);
+    expect(document.body.textContent).toContain('all 67 of its dates appear here');
+  });
+
+  it('Hindi page: Hindi h1, weekday and Nakshatra names, Hindi FAQ, hreflang, no English leftovers in the table', async () => {
+    const { container } = renderPath('/hi/muhurat/marriage/2027');
+    expect(container.querySelector('h1')!.textContent).toBe('विवाह मुहूर्त 2027: शादी की शुभ तारीखें और समय');
+    await waitFor(() => expect(container.querySelectorAll('[data-testid="muhurat-year-row"]').length).toBeGreaterThan(50));
+    const row = container.querySelector('[data-testid="muhurat-year-row"]')!.textContent!;
+    expect(row).toMatch(/[\u0900-\u097F]/);
+    expect(row).not.toMatch(/Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Rohini|Revati|Shukla|Krishna/);
+    expect(document.body.textContent).toContain('चातुर्मास');
+    expect(document.body.textContent).not.toMatch(/undefined|NaN/);
+    const ld = [...container.querySelectorAll('script[type="application/ld+json"]')].map(s => JSON.parse(s.textContent!));
+    expect(ld.some(j => j['@type'] === 'FAQPage' && j.mainEntity[0].name.includes('शादी'))).toBe(true);
   });
 });
