@@ -54,7 +54,8 @@ export function composeYearLang(code: LangCode, v: LangVocab, cp: LangCopy, idx:
 
   // Brief: the slow planets' segments, then plain-language summary.
   const segs = (p: YPlanet) => r.transits.filter(t => t.planet === p).map(t => ({ planet: g(p), house: t.house, span: span(t.from, t.to) }));
-  const areas = r.areas.map(a => {
+  // Dec 2026: the regional packs carry the four core areas; the extra Hindi/English areas are skipped here.
+  const areas = r.areas.filter(a => Y.domain[a.key]).map(a => {
     const dom = Y.domain[a.key];
     return {
       key: a.key, title: dom.title, tone: a.tone, text: dom.text[a.tone],

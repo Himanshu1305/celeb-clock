@@ -25,6 +25,8 @@ export interface KundaliData {
   nakshatra: { nakshatra: string; nakshatra_devanagari: string; pada: number; confidence: string; is_boundary: boolean };
   rashi: string | null;
   rashi_devanagari: string | null;
+  /** Dec 2026: Hindu month + Samvat at birth. */
+  birthSamvat?: { vikramSamvat: number; shakaSamvat: number; amanta: string; purnimanta: string; paksha: 'Shukla' | 'Krishna' } | null;
   dasha: { mahadasha: string; antardasha: string } | null;
   /** Zone + offset the server applied for this birth (fix-timezone-accuracy). */
   birthTimezone?: BirthTimezone;

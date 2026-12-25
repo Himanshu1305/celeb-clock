@@ -18,6 +18,7 @@ import { TITHI_HI, PAKSHA_HI, NAKSHATRA_HI, YOGA_HI, KARANA_HI, CHOGH_HI, WEEKDA
 import panchangCities from '../../../data/panchangCities.json';
 import { gowriSlots, goodTarabalam, goodChandrabalam, ashtamaChandraSign, GOWRI_MEANING, GOWRI_TAMIL, RASHI_NAMES, type GowriSlot } from '../../vedic/gowriTara';
 import { VRAT_NAMES, VRAT_SLUG_SET, vratPath, type VratSlug } from '../../vedic/vrats/meta';
+import { SPECIAL_YOGA_INFO, PANCHAKA_INFO, type SpecialYogaKey, type PanchakaKind } from '../../vedic/panchangExtrasInfo';
 
 export const PANCHANG_INDEX_SLUG = 'index';
 export interface PlaceRef { name: string; slug?: string }
@@ -60,8 +61,20 @@ export interface PanchangDayData {
    *  am = Amanta month 0..11 (Chaitra = 0), ad = Adhik (1), pm = Purnimanta month 0..11,
    *  vs = Vikram Samvat, mr / mo = moonrise / moonset minutes (≥ 1440 = next day, -1 = none),
    *  ps / ss / ni = Pratah Sandhya, Sayahna Sandhya, Nishita [start, end]. */
-  x?: { am: number; ad: 0 | 1; pm: number; vs: number; mr: number; mo: number; ps: [number, number]; ss: [number, number]; ni: [number, number] };
+  x?: { am: number; ad: 0 | 1; pm: number; vs: number; mr: number; mo: number; ps: [number, number]; ss: [number, number]; ni: [number, number];
+    /** Dec 2026: special yogas / Panchaka Rahita / Udaya Lagna as flat [code, start, end, …]; Godhuli [start, end]. */
+    sy?: number[]; pk?: number[]; ul?: number[]; gd?: [number, number] };
 }
+export const SPECIAL_YOGA_KEYS = ['sarvarthaSiddhi', 'amritSiddhi', 'guruPushya', 'raviPushya', 'dwipushkar', 'tripushkar', 'raviYoga'] as const;
+export const PANCHAKA_KEYS = ['good', 'mrityu', 'agni', 'raja', 'chora', 'roga'] as const;
+export const UDAYA_SIGNS_EN = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrishchika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
+const UDAYA_SIGNS_HI = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'];
+const triples = (a: number[] | undefined, names: readonly string[], q: (code: number) => TimeWindow['quality']): TimeWindow[] => {
+  const out: TimeWindow[] = [];
+  if (!a) return out;
+  for (let i = 0; i + 2 < a.length; i += 3) out.push(win(names[a[i]] ?? '', a[i + 1], a[i + 2], q(a[i])));
+  return out;
+};
 export const LUNAR_MONTHS_EN = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
 export const LUNAR_MONTHS_HI = ['चैत्र', 'वैशाख', 'ज्येष्ठ', 'आषाढ़', 'श्रावण', 'भाद्रपद', 'आश्विन', 'कार्तिक', 'मार्गशीर्ष', 'पौष', 'माघ', 'फाल्गुन'];
 const DISHA_SHOOL_EN = ['West', 'East', 'North', 'North', 'South', 'West', 'East'];
@@ -126,6 +139,10 @@ export function expandPanchangDay(date: string, d: PanchangDayData, city: string
       pratahSandhya: win('Pratah Sandhya', d.x.ps[0], d.x.ps[1], 'good'),
       sayahnaSandhya: win('Sayahna Sandhya', d.x.ss[0], d.x.ss[1], 'good'),
       nishita: win('Nishita Muhurta', d.x.ni[0], d.x.ni[1], 'good'),
+      ...(d.x.sy ? { specialYogas: triples(d.x.sy, SPECIAL_YOGA_KEYS, () => 'good') } : {}),
+      ...(d.x.pk ? { panchakaRahita: triples(d.x.pk, PANCHAKA_KEYS, c => (c === 0 ? 'good' : 'bad')) } : {}),
+      ...(d.x.ul ? { udayaLagna: triples(d.x.ul, UDAYA_SIGNS_EN, () => 'neutral') } : {}),
+      ...(d.x.gd ? { godhuli: win('Godhuli Muhurta', d.x.gd[0], d.x.gd[1], 'good') } : {}),
     } : {}),
     ...(d.pl ? { polar: d.pl } : {}),
   };
@@ -207,6 +224,7 @@ function goodSection(p: DayPanchang): DailySection {
         item('Sayahna Sandhya', w(p.sayahnaSandhya!), 'evening twilight — for Sandhya prayers and lamp lighting'),
         item('Nishita Muhurta', w(p.nishita!), 'the midnight muhurta — for night pujas'),
       ] : []),
+      ...(p.godhuli ? [item('Godhuli Muhurta', w(p.godhuli), '“cow-dust time” at sunset — traditionally good for weddings')] : []),
     ],
   };
 }
@@ -223,6 +241,20 @@ function avoidSection(p: DayPanchang): DailySection {
       ...(p.dishaShool ? [item('Disha Shool', p.dishaShool, 'the direction traditionally avoided for starting a journey today')] : []),
     ],
   };
+}
+/** Dec 2026 (Drik-parity): special yogas, Panchaka Rahita, Udaya Lagna. */
+function extraSections(p: DayPanchang): DailySection[] {
+  const out: DailySection[] = [];
+  if (p.specialYogas?.length) out.push({ id: 'special-yogas', heading: 'Special yogas today', tone: 'good',
+    text: 'Rare combinations of weekday, Nakshatra and Tithi that traditional Panchangs mark as extra good for starting things.',
+    items: p.specialYogas.map(y => item(SPECIAL_YOGA_INFO[y.name as SpecialYogaKey]?.en ?? y.name, w(y), SPECIAL_YOGA_INFO[y.name as SpecialYogaKey]?.note)) });
+  if (p.panchakaRahita?.length) out.push({ id: 'panchaka-rahita', heading: 'Panchaka Rahita Muhurta (sunrise → next sunrise)',
+    text: 'The day split by the rising sign, Tithi and Nakshatra. Pick a “Good Muhurta” slot for a new start; the Panchaka slots are traditionally avoided.',
+    items: p.panchakaRahita.map(k => item(PANCHAKA_INFO[k.name as PanchakaKind]?.en ?? k.name, w(k), k.name === 'good' ? 'good for new starts' : 'avoid for new starts')) });
+  if (p.udayaLagna?.length) out.push({ id: 'udaya-lagna', heading: 'Udaya Lagna — the rising sign through the day',
+    text: 'The sign rising in the east changes about every two hours. Muhurtas for weddings and griha pravesh are chosen inside a good rising sign.',
+    items: p.udayaLagna.map(l => item(l.name, w(l))) });
+  return out;
 }
 function choghSections(p: DayPanchang): DailySection[] {
   return [
@@ -371,7 +403,7 @@ export function renderPanchangEntry(kind: PanchangPageKind, place: PlaceRef, dat
     ];
   } else {
     const vrat = vratTodaySection(data.vr, 'en');
-    sections = [limbsSection(p), ...(vrat ? [vrat] : []), sunSection(place, p, delhi), goodSection(p), avoidSection(p), ...choghSections(p)];
+    sections = [limbsSection(p), ...(vrat ? [vrat] : []), sunSection(place, p, delhi), goodSection(p), ...extraSections(p), avoidSection(p), ...choghSections(p)];
   }
   return {
     date, lang: 'en',
@@ -520,7 +552,17 @@ export function renderPanchangHiEntry(slug: string, date: string, data: Panchang
           { label: 'सायं संध्या', value: winHi(p.sayahnaSandhya!), note: 'शाम की संध्या और दीप जलाने का समय' },
           { label: 'निशीथ मुहूर्त', value: winHi(p.nishita!), note: 'आधी रात का मुहूर्त — रात्रि पूजा के लिए' },
         ] : []),
+        ...(p.godhuli ? [{ label: 'गोधूलि मुहूर्त', value: winHi(p.godhuli), note: 'सूर्यास्त का समय — विवाह के लिए शुभ माना जाता है' }] : []),
       ] },
+      ...(p.specialYogas?.length ? [{ id: 'special-yogas', heading: 'आज के विशेष योग', tone: 'good' as const,
+        text: 'वार, नक्षत्र और तिथि के ये खास मेल पारंपरिक पंचांग में नए काम शुरू करने के लिए अच्छे माने जाते हैं।',
+        items: p.specialYogas.map(y => ({ label: SPECIAL_YOGA_INFO[y.name as SpecialYogaKey]?.hi ?? y.name, value: winHi(y), note: SPECIAL_YOGA_INFO[y.name as SpecialYogaKey]?.noteHi })) }] : []),
+      ...(p.panchakaRahita?.length ? [{ id: 'panchaka-rahita', heading: 'पंचक रहित मुहूर्त (सूर्योदय → अगला सूर्योदय)',
+        text: 'नया काम “शुभ मुहूर्त” वाले समय में शुरू करें; पंचक वाले समय पारंपरिक रूप से टाले जाते हैं।',
+        items: p.panchakaRahita.map(k => ({ label: PANCHAKA_INFO[k.name as PanchakaKind]?.hi ?? k.name, value: winHi(k), note: k.name === 'good' ? 'नए काम के लिए अच्छा' : 'नए काम के लिए टालें' })) }] : []),
+      ...(p.udayaLagna?.length ? [{ id: 'udaya-lagna', heading: 'उदय लग्न — दिन भर उदय होने वाली राशि',
+        text: 'पूर्व दिशा में उदय होने वाली राशि लगभग हर दो घंटे में बदलती है। विवाह और गृह प्रवेश के मुहूर्त अच्छे लग्न में चुने जाते हैं।',
+        items: p.udayaLagna.map(l => ({ label: UDAYA_SIGNS_HI[UDAYA_SIGNS_EN.indexOf(l.name)] ?? l.name, value: winHi(l) })) }] : []),
       { id: 'avoid', heading: 'नया कार्य शुरू करने के लिए टालें', tone: 'care',
         text: 'नया कार्य शुरू करने के लिए पारंपरिक मार्गदर्शन — चल रहा कार्य जारी रख सकते हैं।',
         items: [

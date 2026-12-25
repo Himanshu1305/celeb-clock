@@ -43,6 +43,7 @@ function manglikOf(chart): ManglikAssessment {
     marsSignIndex: sign('Mars'),
     jupiterSignIndex: sign('Jupiter'),
     venusSignIndex: sign('Venus'),
+    signs: Object.fromEntries(['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'].map(n => [n, sign(n)])),
   });
 }
 

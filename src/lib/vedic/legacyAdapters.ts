@@ -71,6 +71,8 @@ export function toKundaliLegacy(r: BirthChartResult) {
     rashi: moonSign,
     rashi_devanagari: RASHI_DEV[moonSign] || null,
     dasha: r.currentDasha,
+    // Dec 2026: Hindu month + Samvat at birth (birth Panchang card).
+    birthSamvat: r.birthSamvat ?? null,
     // Full-lifetime Vimshottari timeline — the engine already computes it. Passing
     // it through is what lets KundaliPage render the 5-level Dasha deep-dive and the
     // "What's Ahead" section (both are gated on `data.dashaTimeline`); without it they

@@ -11,7 +11,7 @@ import type { Tone } from '../vedic/rashifal';
 import type { YPlanet } from './sky';
 
 export type Lang = 'en' | 'hi';
-export type Domain = 'love' | 'career' | 'money' | 'health';
+export type Domain = 'love' | 'career' | 'money' | 'health' | 'business' | 'education' | 'family' | 'property';
 
 export const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const MONTHS_SHORT_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -152,8 +152,8 @@ export const TONE_WORD: Record<Lang, Record<Tone, string>> = {
 };
 
 export const DOMAIN_TITLE: Record<Lang, Record<Domain, string>> = {
-  en: { love: 'Love & relationships', career: 'Career & work', money: 'Money & finance', health: 'Health & energy' },
-  hi: { love: 'प्यार और रिश्ते', career: 'करियर और नौकरी', money: 'पैसा', health: 'सेहत और ऊर्जा' },
+  en: { love: 'Love & relationships', career: 'Career & work', money: 'Money & finance', health: 'Health & energy', business: 'Business & trade', education: 'Education & studies', family: 'Family & home life', property: 'Property & vehicles' },
+  hi: { love: 'प्यार और रिश्ते', career: 'करियर और नौकरी', money: 'पैसा', health: 'सेहत और ऊर्जा', business: 'व्यापार', education: 'पढ़ाई', family: 'परिवार और घर', property: 'ज़मीन-मकान और वाहन' },
 };
 
 /** Impact-first opening line per life area and overall tone. */
@@ -163,12 +163,20 @@ export const DOMAIN_IMPACT: Record<Lang, Record<Domain, Record<Tone, string>>> =
     career: { favourable: 'Work has momentum in 2027 — effort is noticed and rewarded.', mixed: 'Career in 2027 moves in phases: steady gains in some stretches, slower going in others.', challenging: 'Work in 2027 asks for patience: more responsibility, slower recognition, and results that come from staying the course.' },
     money: { favourable: 'Money in 2027 leans positive — income and savings can grow with planning.', mixed: 'Money in 2027 is workable but uneven: plan for both gains and outflows.', challenging: 'Money in 2027 needs a careful budget: outflows and commitments run higher than usual.' },
     health: { favourable: 'Energy is generally good in 2027 — a solid year to build healthy habits.', mixed: 'Energy in 2027 rises and dips; a steady routine keeps you on an even keel.', challenging: 'Energy in 2027 needs looking after: pace yourself, keep routines regular and don’t skip rest or check-ups.' },
+    business: { favourable: 'Business and trade have good support in 2027 — new clients, deals and partnerships can grow.', mixed: 'Business in 2027 moves in waves: good deals in some stretches, slow months in others.', challenging: 'Business in 2027 needs a careful hand: slower deals, tougher partners and tighter cash flow.' },
+    education: { favourable: 'Studies go well in 2027 — focus is good and results reward effort.', mixed: 'Studies in 2027 have strong and weak stretches; a fixed timetable keeps marks steady.', challenging: 'Studies in 2027 need extra discipline: distractions run high, so plan early and revise often.' },
+    family: { favourable: 'Home and family life are warm in 2027 — a good year for get-togethers and family events.', mixed: 'Family life in 2027 is mostly calm, with a few stretches that need patience.', challenging: 'Family life in 2027 asks for patience: duties at home grow, so talk things through calmly.' },
+    property: { favourable: 'Property and vehicle matters are favoured in 2027 — a good year to buy, build or renovate with care.', mixed: 'Property plans in 2027 can move, but pick the timing carefully and check papers well.', challenging: 'Property and vehicle decisions in 2027 need extra checks — delays and repairs are more likely, so avoid rushing.' },
   },
   hi: {
     love: { favourable: '2027 में प्यार और क़रीबी रिश्तों को अच्छा सहयोग मिलता है।', mixed: '2027 में रिश्तों में कुछ समय मधुर रहेगा और कुछ समय धैर्य माँगेगा।', challenging: '2027 में रिश्ते धैर्य और खुली बातचीत माँगते हैं — समझदारी से निभाएँ तो और मज़बूत होंगे।' },
     career: { favourable: '2027 में काम को गति मिलती है — मेहनत दिखती है और उसका फल मिलता है।', mixed: '2027 में करियर चरणों में आगे बढ़ेगा: कुछ समय स्थिर लाभ, कुछ समय धीमी चाल।', challenging: '2027 में काम धैर्य माँगता है: ज़िम्मेदारियाँ बढ़ेंगी, पहचान धीरे आएगी, और परिणाम डटे रहने से मिलेंगे।' },
     money: { favourable: '2027 में पैसे की हालत अच्छी है — योजना से आय और बचत दोनों बढ़ सकती हैं।', mixed: '2027 में धन की स्थिति ठीक है पर एक-सी नहीं: लाभ और ख़र्च दोनों के लिए तैयार रहें।', challenging: '2027 में धन के लिए सावधान बजट ज़रूरी है: ख़र्च और ज़िम्मेदारियाँ सामान्य से ज़्यादा रहेंगी।' },
     health: { favourable: '2027 में ऊर्जा आम तौर पर अच्छी रहेगी — अच्छी आदतें बनाने का बढ़िया साल।', mixed: '2027 में ऊर्जा ऊपर-नीचे होगी; नियमित दिनचर्या आपको संतुलित रखेगी।', challenging: '2027 में ऊर्जा का ध्यान रखना ज़रूरी है: अपनी गति संतुलित रखें, दिनचर्या नियमित रखें और आराम व नियमित जाँच न छोड़ें।' },
+    business: { favourable: '2027 में व्यापार को अच्छा सहयोग है — नए ग्राहक, सौदे और साझेदारी बढ़ सकती हैं।', mixed: '2027 में व्यापार लहरों में चलेगा: कुछ समय अच्छे सौदे, कुछ महीने धीमे।', challenging: '2027 में व्यापार सावधानी माँगता है: सौदे धीमे, साझेदार कठिन और नक़दी तंग रह सकती है।' },
+    education: { favourable: '2027 में पढ़ाई अच्छी चलेगी — ध्यान अच्छा रहेगा और मेहनत का फल मिलेगा।', mixed: '2027 में पढ़ाई में कुछ समय अच्छा, कुछ कमज़ोर; तय समय-सारणी से नंबर स्थिर रहेंगे।', challenging: '2027 में पढ़ाई के लिए ज़्यादा अनुशासन चाहिए: ध्यान भटकेगा, इसलिए जल्दी तैयारी करें और बार-बार दोहराएँ।' },
+    family: { favourable: '2027 में घर-परिवार का माहौल अच्छा रहेगा — मिलने-जुलने और पारिवारिक कार्यक्रमों के लिए अच्छा साल।', mixed: '2027 में परिवार में ज़्यादातर शांति रहेगी, कुछ समय धैर्य माँगेगा।', challenging: '2027 में परिवार धैर्य माँगता है: घर की ज़िम्मेदारियाँ बढ़ेंगी, इसलिए बातें शांति से सुलझाएँ।' },
+    property: { favourable: '2027 में ज़मीन-मकान और वाहन के काम अच्छे हैं — सोच-समझकर ख़रीदने, बनाने या मरम्मत का अच्छा साल।', mixed: '2027 में संपत्ति की योजना आगे बढ़ सकती है, पर समय ध्यान से चुनें और काग़ज़ अच्छी तरह जाँचें।', challenging: '2027 में ज़मीन-मकान और वाहन के फ़ैसलों में ज़्यादा जाँच ज़रूरी है — देरी और मरम्मत की संभावना है, जल्दबाज़ी न करें।' },
   },
 };
 
@@ -179,12 +187,20 @@ export const DOMAIN_TODO: Record<Lang, Record<Domain, Record<Tone, string>>> = {
     career: { favourable: 'Ask for the bigger role, show your work and say yes to well-judged opportunities.', mixed: 'Push new plans in the strong windows, and use the slower ones to finish, train and tidy up.', challenging: 'Keep your head down, document your work, stay on good terms with seniors and avoid quitting in frustration.' },
     money: { favourable: 'Automate savings, clear expensive debt and invest only after research.', mixed: 'Keep an emergency fund, time big purchases for the supportive windows and avoid lending what you can’t lose.', challenging: 'Write a monthly budget, avoid new loans and speculative bets, and read every financial document twice.' },
     health: { favourable: 'Use the good energy to start a routine you can keep: regular sleep, movement and simple food.', mixed: 'Keep sleep, meals and exercise regular, and don’t ignore small niggles.', challenging: 'Book routine check-ups, keep sleep and meals regular, drive and travel with ordinary care, and ask for help when you are stretched.' },
+    business: { favourable: 'Pitch to new clients, sign well-checked deals and grow partnerships that are working.', mixed: 'Launch offers in the supportive windows; in slow months, cut costs and follow up on payments.', challenging: 'Keep cash reserves, put every deal in writing, avoid big expansion and choose partners carefully.' },
+    education: { favourable: 'Aim high: take the harder course, sit the big exam, apply for the scholarship.', mixed: 'Keep a fixed study timetable and plan exams and applications for the supportive windows.', challenging: 'Start revision early, cut distractions, ask teachers for help and don’t leave forms to the last day.' },
+    family: { favourable: 'Plan family events, visit elders and put time into home life.', mixed: 'Share household duties fairly and keep family talks calm and short.', challenging: 'Listen more than you argue at home, look after elders’ routines and don’t let small issues build up.' },
+    property: { favourable: 'If you plan to buy, build or renovate, 2027 is a good year — check papers and pick a good date.', mixed: 'Move on property only after full checks; time the purchase or registration for a supportive window.', challenging: 'Postpone non-urgent property or vehicle purchases, get papers checked twice, and keep vehicles serviced.' },
   },
   hi: {
-    love: { favourable: 'एक-दूसरे के लिए समय निकालें, ज़रूरी बातें कहें, और अगर आप अशादीित हैं तो मित्रों के माध्यम से मिलने-जुलने के अवसर खुले रखें।', mixed: 'नीचे दिए शुभ समय में साथ समय बिताने की योजना बनाएँ और कठिन बातचीत शांत व छोटी रखें।', challenging: 'बहस से ज़्यादा सुनें, छोटे और सच्चे वादे करें, और ग़ुस्से में रिश्तों के बड़े फ़ैसले न लें।' },
+    love: { favourable: 'एक-दूसरे के लिए समय निकालें, ज़रूरी बातें कहें, और अगर आप अविवाहित हैं तो मित्रों के माध्यम से मिलने-जुलने के अवसर खुले रखें।', mixed: 'नीचे दिए शुभ समय में साथ समय बिताने की योजना बनाएँ और कठिन बातचीत शांत व छोटी रखें।', challenging: 'बहस से ज़्यादा सुनें, छोटे और सच्चे वादे करें, और ग़ुस्से में रिश्तों के बड़े फ़ैसले न लें।' },
     career: { favourable: 'बड़ी भूमिका माँगें, अपना काम सामने रखें और सोचे-समझे अवसरों को हाँ कहें।', mixed: 'नई योजनाएँ शुभ समय में आगे बढ़ाएँ, और धीमे समय में अधूरे काम पूरे करें, सीखें और व्यवस्था सुधारें।', challenging: 'चुपचाप मेहनत करें, अपने काम का रिकॉर्ड रखें, वरिष्ठों से अच्छे संबंध रखें और झुंझलाहट में नौकरी छोड़ने से बचें।' },
     money: { favourable: 'बचत अपने आप होने दें, महँगा क़र्ज़ चुकाएँ और पूरी जानकारी के बाद ही निवेश करें।', mixed: 'आपातकालीन कोष रखें, बड़ी ख़रीदारी शुभ समय में करें और उतना ही उधार दें जितना खो सकें।', challenging: 'हर महीने का बजट लिखें, नया क़र्ज़ और सट्टे वाले दाँव टालें, और हर आर्थिक काग़ज़ दो बार पढ़ें।' },
     health: { favourable: 'अच्छी ऊर्जा का इस्तेमाल ऐसी दिनचर्या शुरू करने में करें जो टिक सके: नियमित नींद, व्यायाम और सादा भोजन।', mixed: 'नींद, भोजन और व्यायाम नियमित रखें, और छोटी शिकायतों को नज़रअंदाज़ न करें।', challenging: 'नियमित जाँच करवाएँ, नींद और भोजन का समय तय रखें, वाहन व यात्रा में सामान्य सावधानी रखें, और ज़्यादा दबाव में मदद माँगें।' },
+    business: { favourable: 'नए ग्राहकों से बात करें, अच्छी तरह जाँचे सौदे करें और चल रही साझेदारी बढ़ाएँ।', mixed: 'शुभ समय में नई योजना शुरू करें; धीमे महीनों में ख़र्च घटाएँ और बकाया वसूलें।', challenging: 'नक़दी बचाकर रखें, हर सौदा लिखित में करें, बड़ा विस्तार टालें और साझेदार सोच-समझकर चुनें।' },
+    education: { favourable: 'ऊँचा लक्ष्य रखें: कठिन कोर्स लें, बड़ी परीक्षा दें, छात्रवृत्ति के लिए आवेदन करें।', mixed: 'तय समय-सारणी से पढ़ें और परीक्षा व आवेदन शुभ समय में रखें।', challenging: 'दोहराई जल्दी शुरू करें, ध्यान भटकाने वाली चीज़ें कम करें, शिक्षकों से मदद लें और फ़ॉर्म आख़िरी दिन पर न छोड़ें।' },
+    family: { favourable: 'पारिवारिक कार्यक्रम रखें, बड़ों से मिलें और घर को समय दें।', mixed: 'घर के काम बराबर बाँटें और परिवार की बातें शांत व छोटी रखें।', challenging: 'घर में बहस से ज़्यादा सुनें, बड़ों की दिनचर्या का ध्यान रखें और छोटी बातों को बढ़ने न दें।' },
+    property: { favourable: 'ख़रीदने, बनाने या मरम्मत की योजना है तो 2027 अच्छा साल है — काग़ज़ जाँचें और शुभ तारीख़ चुनें।', mixed: 'पूरी जाँच के बाद ही संपत्ति का फ़ैसला करें; ख़रीद या रजिस्ट्री शुभ समय में रखें।', challenging: 'ग़ैर-ज़रूरी ज़मीन-मकान या वाहन की ख़रीद टालें, काग़ज़ दो बार जँचवाएँ और वाहनों की सर्विस समय पर कराएँ।' },
   },
 };
 

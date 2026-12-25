@@ -10,7 +10,7 @@ import { computeDayPanchang, dayWindowsLite, moonSpans, panchangCityBySlug, sunr
 import { PANCHANG_TABLES } from '../../vedic/panchang';
 import type { PanchangPageKind } from '../../vedic/panchangText';
 import { vratsOnDate } from '../../vedic/vrats/next';
-import { renderPanchangEntry, renderPanchangHiEntry, PANCHANG_INDEX_SLUG, LUNAR_MONTHS_EN, type PanchangDayData } from './panchangTemplate';
+import { renderPanchangEntry, renderPanchangHiEntry, PANCHANG_INDEX_SLUG, LUNAR_MONTHS_EN, SPECIAL_YOGA_KEYS, PANCHAKA_KEYS, UDAYA_SIGNS_EN, type PanchangDayData } from './panchangTemplate';
 import langExtraCities from '../../../data/langExtraCities.json';
 
 /** B18: the regional-language pages also use two Kerala cities outside the English list. */
@@ -57,6 +57,10 @@ export function encodePanchangDay(p: DayPanchang, week: number[], delhi: [number
       am: mIdx(p.lunarMonthAmanta), ad: p.lunarMonthAmanta.startsWith('Adhik') ? 1 : 0, pm: mIdx(p.lunarMonthPurnimanta!), vs: p.vikramSamvat,
       mr: p.moonrise ? endMin(p.moonrise) : -1, mo: p.moonset ? endMin(p.moonset) : -1,
       ps: winMin(p.pratahSandhya), ss: winMin(p.sayahnaSandhya), ni: winMin(p.nishita),
+      ...(p.specialYogas ? { sy: p.specialYogas.flatMap(w => [SPECIAL_YOGA_KEYS.indexOf(w.name as never), ...winMin(w)]) } : {}),
+      ...(p.panchakaRahita ? { pk: p.panchakaRahita.flatMap(w => [PANCHAKA_KEYS.indexOf(w.name as never), ...winMin(w)]) } : {}),
+      ...(p.udayaLagna ? { ul: p.udayaLagna.flatMap(w => [UDAYA_SIGNS_EN.indexOf(w.name), ...winMin(w)]) } : {}),
+      ...(p.godhuli ? { gd: winMin(p.godhuli) } : {}),
     };
   }
   if (p.polar) d.pl = p.polar; // B14 F5: polar day / night — times are placeholders

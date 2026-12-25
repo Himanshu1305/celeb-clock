@@ -31,6 +31,7 @@ interface MangalDosha {
   cancellations?: string[];
   cancelled?: boolean;
   ruleChecks?: Array<{ rule: string; applies: boolean; detail: string }>;
+  otherChecks?: Array<{ rule: string; applies: boolean; detail: string }>;
 }
 
 const ord = (n?: number) => (n ? `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}` : '—');
@@ -197,7 +198,7 @@ export default function ManglikPage() {
                   <div className="text-muted-foreground">Mars in the {ord(dosha.marsHouseFromMoon)} house — {dosha.fromMoon ? 'Manglik by this check' : 'not Manglik by this check'}</div>
                 </div>
               </div>
-              {dosha.ruleChecks && dosha.ruleChecks.length > 0 && <ManglikChecklist rows={dosha.ruleChecks} />}
+              {dosha.ruleChecks && dosha.ruleChecks.length > 0 && <ManglikChecklist rows={dosha.ruleChecks} other={dosha.otherChecks} />}
             </div>
 
             {/* Calm narrative */}

@@ -54,8 +54,8 @@ interface ManglikMatch {
   checks?: string[];
   convention?: string;
   note: string;
-  a?: { hasDosha: boolean; checks?: Array<{ rule: string; applies: boolean; detail: string }> };
-  b?: { hasDosha: boolean; checks?: Array<{ rule: string; applies: boolean; detail: string }> };
+  a?: { hasDosha: boolean; checks?: Array<{ rule: string; applies: boolean; detail: string }>; otherChecks?: Array<{ rule: string; applies: boolean; detail: string }> };
+  b?: { hasDosha: boolean; checks?: Array<{ rule: string; applies: boolean; detail: string }>; otherChecks?: Array<{ rule: string; applies: boolean; detail: string }> };
 }
 interface MatchResponse {
   gunaMilan: GunaMilanResult;
@@ -487,7 +487,7 @@ export default function KundaliMatchPage() {
                 {(result.manglik.aHasDosha || result.manglik.bHasDosha) && (
                   <div className="grid gap-2 sm:grid-cols-2">
                     {([['a', dispA, result.manglik.a], ['b', dispB, result.manglik.b]] as const).map(([k, disp, m]) => m?.hasDosha && m.checks ? (
-                      <ManglikChecklist key={k} testid={`kmatch-manglik-checklist-${k}`} title={`${disp}: cancellation rules checked`} rows={m.checks}
+                      <ManglikChecklist key={k} testid={`kmatch-manglik-checklist-${k}`} title={`${disp}: cancellation rules checked`} rows={m.checks} other={m.otherChecks}
                         extra={result.manglik!.aHasDosha && result.manglik!.bHasDosha ? { rule: 'Both partners are Manglik', applies: true, detail: 'the doshas balance each other (mutual cancellation)' } : null} />
                     ) : null)}
                   </div>

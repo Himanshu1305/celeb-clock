@@ -22,11 +22,12 @@ export const PAGE_COMPARISONS: Record<string, PageComparison> = {
     result: 'Lagna and all 9 planet positions for our test chart matched Prokerala to the arc-minute (10 of 10) and KundliGPT to 0.1°; birth Tithi, Nakshatra, Yoga, Karana, Gana and Yoni matched Prokerala (6 of 6).',
     better: [
       'A free written reading with dated best and hardest stretches for the next 18 months',
+      'Birth Panchang with a plain meaning for each item, plus the Sudarshana Chakra (added 25 Dec 2026)',
       'Dasha down to the 5th level (Prana), plus free Varshphal, Lal Kitab and KP views',
       'Free PDF download and a free AI astrologer (3 questions a day) — no sign-in',
     ],
     theyDoBetter: [
-      'Prokerala writes a longer traditional meaning for each birth Panchang item and shows extra charts such as the Sudarshana Chakra',
+      'Prokerala also lists Gothram and Bhutham rows in its birth details',
     ],
     link: { to: '/best-ai-for-kundli-analysis/', label: 'See our AI Kundli test' },
   },
@@ -35,22 +36,24 @@ export const PAGE_COMPARISONS: Record<string, PageComparison> = {
     result: 'For New Delhi on 25 December 2026, sunrise, sunset, Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, Gulika, Yamaganda, Abhijit, Brahma Muhurta, Amrit Kalam, Varjyam and Dur Muhurtam all matched within 1 minute; Hindu month, Samvat, moonrise and moonset matched exactly on 5 test dates.',
     better: [
       'Every time window explained in plain words, with what to do',
+      'Special yogas (Sarvartha Siddhi, Amrit Siddhi, Ravi Yoga, Pushkar yogas), Panchaka Rahita and Udaya Lagna — checked against Drik on every January 2027 day (added 25 Dec 2026)',
       'Choghadiya, Gowri Nalla Neram, Tarabalam and Chandrabalam on the same page',
       'Panchang in 9 Indian languages',
     ],
     theyDoBetter: [
-      'Drik Panchang also lists Panchaka Rahita Muhurta, the Udaya Lagna table, special yogas such as Sarvartha Siddhi, and Godhuli Muhurta',
+      'Drik Panchang also shows Shiva Vasa, Agni Vasa, Anandadi Yoga and the Tamil Yoga of the day',
     ],
   },
   rashifal2027: {
     id: 'rashifal2027', competitor: 'AstroSage',
-    result: 'We compared our Meen (Pisces) 2027 page with AstroSage’s: all 9 transit periods for Saturn, Jupiter, Rahu and Ketu matched, to the day (Jupiter 25 Jan, 26 Jun, 26 Nov; Saturn 3 Jun and 20 Oct 2027).',
+    result: 'We compared our Meen (Pisces) 2027 page with AstroSage’s: all 9 transit periods for Saturn, Jupiter, Rahu and Ketu matched to the day (Jupiter 25 Jan, 26 Jun, 26 Nov; Saturn 3 Jun and 20 Oct 2027), and so did every retrograde date and the Venus and Saturn combust dates.',
     better: [
       'A month-by-month guide for all 12 months, plus the houses each 2027 eclipse touches',
       'Free remedies first, and a personal 2027 report from your own chart',
+      'Business, studies, family and property sections plus a retrograde and combust table (added 25 Dec 2026)',
     ],
     theyDoBetter: [
-      'AstroSage has separate business, education, family and property sections, and lists combust and retrograde dates for Mercury, Venus and Mars',
+      'AstroSage’s yearly pages are longer and lead into paid astrologer consultations if you want a human reading',
     ],
   },
   manglik: {
@@ -59,9 +62,10 @@ export const PAGE_COMPARISONS: Record<string, PageComparison> = {
     better: [
       'The Lagna check and the Moon check shown separately, and every cancellation rule listed as applies / does not apply',
       'Free, practical remedies first; pujas only as optional',
+      'The wider rules other traditions use (Jupiter on the 7th, 7th lord, Moon in a Kendra) shown separately, so you see both readings (added 25 Dec 2026)',
     ],
     theyDoBetter: [
-      'Prokerala considers more cancellation rules (for example the 7th lord aspecting the 7th house, or the Moon in a Kendra)',
+      'Prokerala folds its wider cancellation rules into the verdict and offers a downloadable Manglik report',
     ],
     link: { to: '/kundali-match/', label: 'Check Manglik for a couple' },
   },

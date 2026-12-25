@@ -50,7 +50,7 @@ describe.each(SETS)('B14 — %s / %s yearly pages', (system, lang) => {
   it('has 12 months, life areas, windows, eclipses and 6–8 FAQs', () => {
     for (const r of readings) {
       expect(r.months).toHaveLength(12);
-      expect(r.areas.map(a => a.key)).toEqual(['love', 'career', 'money', 'health']);
+      expect(r.areas.map(a => a.key)).toEqual(r.system === 'vedic' ? ['love', 'career', 'money', 'health', 'business', 'education', 'family', 'property'] : ['love', 'career', 'money', 'health']);
       expect(r.best.length).toBeGreaterThan(0);
       expect(r.challenging.length).toBeGreaterThan(0);
       expect(r.eclipses).toHaveLength(5);

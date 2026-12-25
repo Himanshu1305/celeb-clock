@@ -68,6 +68,8 @@ export interface YearReading {
   remedyPlanets: YPlanet[];
   remedyKeys: string[];
   faq: Array<{ question: string; answer: string }>;
+  /** Dec 2026: retrograde and combust spans of Mercury, Venus, Mars, Jupiter and Saturn touching the year. */
+  planetStates: Array<{ planet: YPlanet; kind: 'retro' | 'combust'; from: string; to: string }>;
 }
 
 /** "a, b and c" / "क, ख और ग". */
@@ -256,7 +258,9 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
   }));
 
   // ── Life areas ────────────────────────────────────────────────────────────
-  const areas: AreaReading[] = (['love', 'career', 'money', 'health'] as const).map(k => buildArea(system, lang, ref, sky, k));
+  // Dec 2026: the Vedic rashifal pages also cover business, education, family and property (AstroSage-parity).
+  const areaKeys: Domain[] = system === 'vedic' ? ['love', 'career', 'money', 'health', 'business', 'education', 'family', 'property'] : ['love', 'career', 'money', 'health'];
+  const areas: AreaReading[] = areaKeys.map(k => buildArea(system, lang, ref, sky, k));
 
   // ── Saturn (Sade Sati / Dhaiya, or Western Saturn) ──────────────────────
   const saturn = buildSaturn(system, lang, ref, sky, fullName);
@@ -362,6 +366,10 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
   return {
     system, lang, signIndex: ref, name, tone, headline, brief, transits, areas, months, best, challenging, loveWindows,
     saturn, eclipses, lucky: { months: luckyMonths, colours, numbers, day, text: luckyText, monthIdx: top3.slice().sort((a, b) => a - b), helper, weekday: lordWeekday }, remedyPlanets, remedyKeys, faq,
+    planetStates: [
+      ...sky.retro.filter(r => r.to >= `${sky.year}-01-01` && r.from <= `${sky.year}-12-31`).map(r => ({ planet: r.planet, kind: 'retro' as const, from: r.from, to: r.to })),
+      ...sky.combust.map(c => ({ planet: c.planet, kind: 'combust' as const, from: c.from, to: c.to })),
+    ].sort((a, b) => (a.planet === b.planet ? a.from.localeCompare(b.from) : a.planet.localeCompare(b.planet))),
   };
 }
 
@@ -370,8 +378,9 @@ const WESTERN_RULER = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Ve
 
 function buildArea(system: System, lang: Lang, ref: number, sky: YearSky, k: Domain): AreaReading {
   const en = lang === 'en';
-  const HOUSES: Record<Domain, number[]> = { love: [5, 7], career: [10, 6, 1], money: [2, 11], health: [1, 6, 8] };
-  const FAST: Record<Domain, YPlanet[]> = { love: ['Venus', 'Mars'], career: ['Sun', 'Mars', 'Mercury'], money: ['Venus', 'Mercury'], health: ['Sun', 'Mars'] };
+  // Dec 2026 (AstroSage-parity): business, education, family and property join the four core areas.
+  const HOUSES: Record<Domain, number[]> = { love: [5, 7], career: [10, 6, 1], money: [2, 11], health: [1, 6, 8], business: [7, 10, 11], education: [4, 5, 9], family: [2, 4], property: [4, 11] };
+  const FAST: Record<Domain, YPlanet[]> = { love: ['Venus', 'Mars'], career: ['Sun', 'Mars', 'Mercury'], money: ['Venus', 'Mercury'], health: ['Sun', 'Mars'], business: ['Mercury', 'Venus'], education: ['Mercury', 'Sun'], family: ['Venus', 'Mercury'], property: ['Mars', 'Venus'] };
   const houses = HOUSES[k];
   // One candidate per (planet, house): a planet that leaves and returns is one reason with two spans.
   const byKey = new Map<string, { p: YPlanet; h: number; spans: Array<[string, string]>; w: number }>();

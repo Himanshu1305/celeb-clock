@@ -200,7 +200,7 @@ export default function BestKundliMatchingSitePage() {
           <h2 className="text-2xl font-bold text-foreground mb-3">Where the others do better than BornClock</h2>
           <ul className="list-disc pl-5 space-y-2 mb-8" data-testid="best-matching-others-win">
             <li><strong className="text-foreground">AstroSage</strong> has native phone apps and more Indian languages, and links to a full set of paid and free reports for each person. BornClock is a website only (it can be added to your phone’s home screen).</li>
-            <li><strong className="text-foreground">Prokerala</strong> considers more Mangal Dosha cancellation rules than the AstroSage convention BornClock follows, so its Manglik verdict can differ.</li>
+            <li><strong className="text-foreground">Prokerala</strong> offers a downloadable Manglik report, and folds its wider Mangal Dosha cancellation rules into the verdict (BornClock shows those rules separately and keeps the AstroSage verdict).</li>
             <li><strong className="text-foreground">Astroyogi</strong> offers live astrologers if you want a human to read the match.</li>
             <li><strong className="text-foreground">KundliGPT</strong> is a polished app with saved family profiles.</li>
             <li>We did not test Hindi on Prokerala, Astroyogi or KundliGPT, so we do not mark it as missing.</li>

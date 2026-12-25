@@ -7,6 +7,7 @@
  * astronomy-engine), Rahu Kaal / Gulika / Yamaganda windows from actual
  * daylight, and the day + night Choghadiya. All computed at request time.
  */
+import { lagnaSpans, panchakaRahita, specialYogas, godhuli } from './panchangExtras';
 import * as Astronomy from 'astronomy-engine';
 import { computePanchang, PANCHANG_TABLES, lunarMonthAt, type Panchang, type MuhuratDayFn } from './panchang';
 import { getSiderealLongitude } from './engine/vedicEngine';
@@ -61,6 +62,14 @@ export interface DayPanchang extends Panchang {
   pratahSandhya?: TimeWindow;
   sayahnaSandhya?: TimeWindow;
   nishita?: TimeWindow;
+  /** Dec 2026 (Drik-parity): special yogas of the day (Sarvartha Siddhi, Amrit Siddhi, Ravi Yoga, …). name = SpecialYogaKey. */
+  specialYogas?: TimeWindow[];
+  /** Dec 2026: Panchaka Rahita Muhurta segments, sunrise → next sunrise. name = PanchakaKind. */
+  panchakaRahita?: TimeWindow[];
+  /** Dec 2026: Udaya Lagna — the rising sign through the day. name = Sanskrit sign name. */
+  udayaLagna?: TimeWindow[];
+  /** Dec 2026: Godhuli Muhurta (evening "cow-dust" time). */
+  godhuli?: TimeWindow;
   /** B14 F5: set on polar day / night. sunrise, sunset and every time window are then placeholders (06:00/18:00) and must not be shown; the limbs are read at 06:00 local. */
   polar?: PolarKind;
 }
@@ -154,7 +163,7 @@ function choghadiyaSet(startIdx: number, from: Date, totalMs: number, tz: number
  * are deterministic (same input → same text) and can be cached across cities, which
  * keeps the 400-day daily precompute fast. Precision ~0.1 s.
  */
-type LimbKey = 'tithi' | 'nak' | 'yoga' | 'karana' | 'rashi';
+export type LimbKey = 'tithi' | 'nak' | 'yoga' | 'karana' | 'rashi';
 const LIMBS: Record<LimbKey, { f: (d: Date) => number; unit: number }> = {
   tithi: { f: elong, unit: 12 },
   nak: { f: d => sunMoon(d).moon, unit: 360 / 27 },
@@ -215,6 +224,10 @@ function windowAt(name: string, start: Date, end: Date, rise: Date, tz: number, 
  * Same deterministic boundary search as the limb end times.
  */
 export function moonSpans(rise: Date, nextRise: Date, kind: 'nak' | 'rashi'): Array<{ idx: number; end: Date }> {
+  return limbSpans(rise, nextRise, kind);
+}
+/** Dec 2026: the same span walk for any limb (Tithi spans are needed for Dwipushkar / Panchaka). */
+export function limbSpans(rise: Date, nextRise: Date, kind: LimbKey): Array<{ idx: number; end: Date }> {
   const out: Array<{ idx: number; end: Date }> = [];
   let t = rise;
   for (let guard = 0; guard < 4; guard++) {
@@ -328,6 +341,7 @@ export function dayLimbsLite(date: Date, lat: number, lon: number, tzOffsetHours
   };
 }
 
+const UDAYA_SIGNS = ['Mesha', 'Vrishabha', 'Mithuna', 'Karka', 'Simha', 'Kanya', 'Tula', 'Vrishchika', 'Dhanu', 'Makara', 'Kumbha', 'Meena'];
 const LUNAR_MONTH_NAMES = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
 /** Disha Shool by weekday (Sun..Sat): Mon & Sat east, Tue & Wed north, Thu south, Fri & Sun west. */
 const DISHA_SHOOL = ['West', 'East', 'North', 'North', 'South', 'West', 'East'];
@@ -408,7 +422,28 @@ export function computeDayPanchang(date: Date, lat: number, lon: number, tzOffse
   };
   const nightMuhNow = nightMs / 15;
 
+  // Dec 2026 (Drik-parity): special yogas, Panchaka Rahita, Udaya Lagna, Godhuli.
+  let extras: Partial<DayPanchang> = {};
+  if (!polar) {
+    try {
+      const tithis = limbSpans(rise, nextRise, 'tithi');
+      const naks = limbSpans(rise, nextRise, 'nak');
+      const lagnas = lagnaSpans(rise, nextRise, lat, lon);
+      const W = (name: string, a: Date, b: Date, q: TimeWindow['quality']) => windowAt(name, a, b, rise, tz, q);
+      extras = {
+        specialYogas: specialYogas(rise, nextRise, weekday, tithis, naks).map(y => W(y.key, y.start, y.end, 'good')),
+        // Slivers under 90 s at a boundary are dropped (Drik does not list them).
+        panchakaRahita: panchakaRahita(rise, nextRise, weekday, tithis, naks, lagnas).filter(p => p.end.getTime() - p.start.getTime() >= 90_000).map(p => W(p.kind, p.start, p.end, p.kind === 'good' ? 'good' : 'bad')),
+        // The 12 signs that rise through this Vedic day (Drik lists 12, starting with the one up at sunrise).
+        udayaLagna: lagnas.filter(l => l.start.getTime() < nextRise.getTime()).slice(0, 12).map(l => W(UDAYA_SIGNS[l.sign], l.start, l.end, 'neutral')),
+      };
+      const g = godhuli(set, nextRise, lat, lon);
+      extras.godhuli = W('Godhuli Muhurta', g.start, g.end, 'good');
+    } catch { extras = {}; }
+  }
+
   return {
+    ...extras,
     ...base,
     city,
     lunarMonthAmanta: amanta,
