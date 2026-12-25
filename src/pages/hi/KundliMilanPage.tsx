@@ -5,6 +5,7 @@
  * Lagna AND Moon, houses 1/4/7/8/12). Only the labels and explanations are Hindi.
  * The boy/girl choice is explicit: the first box is always the boy (groom = A).
  */
+import { funnelBeacon } from '@/lib/analytics/funnelBeacon';
 import { useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
 import { PajPage } from '@/components/central';
@@ -118,6 +119,7 @@ export default function HindiKundliMilanPage() {
       const data = await res.json();
       if (!data?.gunaMilan) throw new Error('unavailable');
       setResult(data as MatchResponse);
+      funnelBeacon('match_generated');
     } catch { setError('मिलान सेवा अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर कोशिश करें।'); }
     finally { setLoading(false); }
   };

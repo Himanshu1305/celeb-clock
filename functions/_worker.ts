@@ -10,6 +10,7 @@ import { POST as redeemCredit }        from '../api/redeem-credit.js';
 import { POST as saveReport }          from '../api/save-report.js';
 import { POST as sendEmail }           from '../api/send-email.js';
 import { POST as contact }             from '../api/contact.js';
+import { POST as funnel }              from '../api/funnel.js';
 import { POST as verifyPayment }       from '../api/verify-payment.js';
 import { POST as updateBuyerState }     from '../api/update-buyer-state.js';
 import { GET  as reportBySlug }         from '../api/report.js';
@@ -100,6 +101,7 @@ const apiRoutes: Record<string, (r: Request) => Promise<Response>> = {
   '/api/save-report':        saveReport,
   '/api/send-email':         sendEmail,
   '/api/contact':            contact,
+  '/api/funnel':             funnel,
   '/api/verify-payment':     verifyPayment,
   '/api/update-buyer-state': updateBuyerState,
   '/api/report':             reportBySlug,

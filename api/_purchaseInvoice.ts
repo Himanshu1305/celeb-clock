@@ -10,7 +10,7 @@
 //     A failed send puts emailed_at back to NULL so a retry can send.
 import { generateInvoiceHTML, splitGstInclusive } from '../src/lib/invoice-generator.js';
 import { sendPurchaseEmail } from './_invoice-email.js';
-import { kindOfSlug, PAID_LINE } from '../src/lib/kundliReportPrice.js';
+import { kindOfSlug, PAID_LINE, isChatPack } from '../src/lib/kundliReportPrice.js';
 
 export type Product = 'birthday_report' | 'subscription';
 
@@ -138,7 +138,7 @@ export function receiptFields(amountPaise: number, currency: string, product: Pr
     product,
     amountFormatted: `${currencySymbol}${(amountPaise / 100).toLocaleString('en-IN')}`,
     date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }),
-    reportLink: slug ? (kindOfSlug(slug) === 'chat_pack' ? `${base}/astrologer/` : kindOfSlug(slug) ? `${base}/kundli-report/${slug}/` : `${base}/report/${slug}`) : undefined,
+    reportLink: slug ? (isChatPack(kindOfSlug(slug)) ? `${base}/astrologer/` : kindOfSlug(slug) ? `${base}/kundli-report/${slug}/` : `${base}/report/${slug}`) : undefined,
   };
 }
 

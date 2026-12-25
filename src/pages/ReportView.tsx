@@ -418,9 +418,9 @@ const ReportView = () => {
     if (!slug) { setNotFound(true); setLoading(false); return; }
     getReport(slug).then(data => {
       if (!data) setNotFound(true);
-      else if (['kundli_report', 'match_report', 'chat_pack', 'year_report', 'bundle'].includes((data.report_data as any)?.kind)) {
+      else if (['kundli_report', 'match_report', 'chat_pack', 'chat_pack_mini', 'year_report', 'bundle'].includes((data.report_data as any)?.kind)) {
         // Dec 2026: Kundli / Matching report and chat-pack rows share the table; they have their own pages.
-        window.location.replace((data.report_data as any).kind === 'chat_pack' ? '/astrologer/' : `/kundli-report/${slug}/`);
+        window.location.replace(String((data.report_data as any).kind).startsWith('chat_pack') ? '/astrologer/' : `/kundli-report/${slug}/`);
         return;
       } else {
         // View tracking (view_count + last_viewed_at) is recorded server-side by /api/report.

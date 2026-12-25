@@ -33,6 +33,8 @@ const T = {
   },
 };
 
+import { ReportLangToggle, useReportLang } from '@/components/vedic/ReportLangToggle';
+
 export function MatchReportOffer({ a, b, groom, lang = 'en' }: { a: MatchPerson; b: MatchPerson; groom: 'A' | 'B'; lang?: 'en' | 'hi' }) {
   const t = T[lang];
   const backTo = lang === 'hi' ? '/hi/kundli-milan/' : '/kundali-match/';
@@ -43,7 +45,8 @@ export function MatchReportOffer({ a, b, groom, lang = 'en' }: { a: MatchPerson;
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>(resolveCurrency(undefined));
-  const body = JSON.stringify({ product: 'match_report', a: birthBody(a), b: birthBody(b), groom, lang });
+  const [reportLang, setReportLang] = useReportLang(lang);
+  const body = JSON.stringify({ product: 'match_report', a: birthBody(a), b: birthBody(b), groom, lang: reportLang });
 
   useEffect(() => { detectCountry().then(i => setCurrency(resolveCurrency(i.isIndia ? 'INR' : 'USD'))).catch(() => {}); }, []);
   useEffect(() => {
@@ -64,7 +67,7 @@ export function MatchReportOffer({ a, b, groom, lang = 'en' }: { a: MatchPerson;
     try {
       const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', ...JSON.parse(body) }) });
       const d = await res.json().catch(() => ({}));
-      if (res.ok && d.slug) navigate(`${lang === 'hi' ? '/hi' : ''}/kundli-report/${d.slug}/`); else setFailed(true);
+      if (res.ok && d.slug) navigate(`${reportLang === 'hi' ? '/hi' : ''}/kundli-report/${d.slug}/`); else setFailed(true);
     } finally { setBusy(false); }
   };
 
@@ -88,6 +91,7 @@ export function MatchReportOffer({ a, b, groom, lang = 'en' }: { a: MatchPerson;
           ))}
         </ol>
       )}
+      <ReportLangToggle value={reportLang} onChange={setReportLang} pageLang={lang} />
       <button type="button" data-testid="match-report-buy" className="btn" disabled={busy || !preview} onClick={() => void start()}>
         {busy ? t.working : t.cta(price)}
       </button>

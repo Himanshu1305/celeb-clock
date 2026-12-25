@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { hasAnalyticsConsent } from '@/components/CookieConsent';
+import { funnelBeacon } from '@/lib/analytics/funnelBeacon';
 
 // Generate a session ID for anonymous tracking
 const getSessionId = (): string => {
@@ -75,6 +76,8 @@ export const useAnalytics = () => {
   // can filter conversion steps separately from feature usage. Consent-gated and
   // fire-and-forget like the rest.
   const trackFunnel = useCallback((eventName: string, metadata?: AnalyticsMetadata) => {
+    // Cookie-free count (always) + the detailed consented event (only with consent).
+    funnelBeacon(eventName, { product: metadata?.product as string | undefined });
     trackEvent('funnel', eventName, { page: location.pathname, ...metadata });
   }, [location.pathname, trackEvent]);
 
