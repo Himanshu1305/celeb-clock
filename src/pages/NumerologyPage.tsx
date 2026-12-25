@@ -8,6 +8,7 @@ import { SEO, WebApplicationSchema } from '@/components/SEO';
 import PageTagline from '@/components/PageTagline';
 import { NumerologyCalculator } from '@/components/numerology/NumerologyCalculator';
 import { NUMEROLOGY_DATA, ALL_LIFE_PATH_NUMBERS } from '@/data/numerologyData';
+import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 
 const FAQ_ITEMS = [
   { q: 'What is the difference between Mulank, Bhagyank and Life Path?', a: 'Mulank (Indian method) uses only your birth day, reduced to 1–9: born on the 28th → 2 + 8 = 10 → 1. Bhagyank (Indian / Vedic method) adds every digit of your full date of birth and reduces to 1–9: 9 November 1988 → 9 + 1 + 1 + 1 + 9 + 8 + 8 = 37 → 10 → 1. The Western Life Path reduces the day, month and year separately and keeps the master numbers 11, 22 and 33. Bhagyank and Life Path always end on the same single digit; they differ only when the Western method stops at a master number, which we show separately as "Western master number".' },
@@ -53,6 +54,7 @@ export default function NumerologyPage() {
         tagline: 'Mulank, Bhagyank, name number and Western Life Path — computed from your actual birth date and name, with the working shown.',
         nav: [
           { label: 'Mystic Corner', to: '/mystic-corner/' },
+          { label: 'Complete Chart', to: '/numerology-chart/' },
           { label: 'Name Numerology', to: '/name-numerology/' },
           { label: 'Compatibility', to: '/compatibility/' },
           { label: 'Zodiac', to: '/zodiac/' },
@@ -83,7 +85,10 @@ export default function NumerologyPage() {
           <p className="text-xs text-muted-foreground mt-3">
             Indian numbers (Mulank, Bhagyank, name number) are reduced to 1–9, as Indian calculators do; a Western master number (11, 22, 33) is shown separately and labelled. New to these terms? Read the <Link to="/articles/numerology-by-date-of-birth/" className="text-primary hover:underline">India guide to Mulank, Bhagyank and Life Path</Link>, or use the <Link to="/name-numerology/" className="text-primary hover:underline">full name calculator</Link>.
           </p>
+          <p className="text-sm mt-3"><Link to="/numerology-chart/" className="text-primary font-semibold hover:underline">Want every number — pinnacles, challenges, karmic lessons, soul urge, personal year? See your complete numerology chart →</Link></p>
         </section>
+
+        <ComparedWithLeaders id="numerology" />
 
         {birthDate && (
           <section className="mb-12 animate-fade-in-up">
@@ -223,6 +228,7 @@ export default function NumerologyPage() {
         <div className="rounded-xl border border-border p-6 mb-8">
           <p className="font-semibold text-foreground mb-3">More numerology tools</p>
           <div className="grid sm:grid-cols-2 gap-3 text-sm">
+            <Link to="/numerology-chart/" className="rounded-lg border border-primary px-3 py-2 hover:border-primary font-semibold">Complete numerology chart (all numbers, one page)</Link>
             <Link to="/name-numerology/" className="rounded-lg border border-border px-3 py-2 hover:border-primary">Name numerology (Expression & Soul Urge)</Link>
             <Link to="/chaldean-numerology/" className="rounded-lg border border-border px-3 py-2 hover:border-primary">Chaldean numerology</Link>
             <Link to="/name-correction/" className="rounded-lg border border-border px-3 py-2 hover:border-primary">Name correction (Chaldean)</Link>

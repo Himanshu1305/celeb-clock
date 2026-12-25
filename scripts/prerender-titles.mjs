@@ -17,7 +17,7 @@ import {
   CHINESE_BY_YEAR_TITLE, CHINESE_BY_YEAR_DESC,
 } from '../src/lib/chineseCalendar.js';
 // Batch 9b: year muhurat pages — titles/descriptions shared with MuhuratYearPage.
-import { MUHURAT_YEAR_META, MUHURAT_YEAR_SLUGS, MUHURAT_YEAR_YEARS } from '../src/lib/muhuratYearMeta.js';
+import { MUHURAT_YEAR_META, MUHURAT_YEAR_META_HI, MUHURAT_YEAR_SLUGS, MUHURAT_YEAR_YEARS } from '../src/lib/muhuratYearMeta.js';
 // B14: 2027 pages — titles / descriptions shared with the pages (src/lib/year2027/meta.js).
 import { year2027Meta } from '../src/lib/year2027/meta.js';
 // B18: regional-language titles (src/lib/lang/vocab/<code>.js meta).
@@ -244,6 +244,7 @@ const STATIC = {
   '/why-bornclock':         { title: 'Why Trust BornClock — Tested, Free, No Ads | BornClock', desc: 'Professional-grade accuracy, free. 220/220 planet positions matched the professional reference; Kundli matching matched AstroSage for 38/38 couples. How we calculate, what we test and what we never do.' },
   '/best-kundli-matching-site': { title: 'Best Kundli Matching Site? 5 Tested, Same Couple | BornClock', desc: 'Same couple on BornClock, AstroSage, Prokerala, Astroyogi and KundliGPT (24 Dec 2026): all 8 Guna Milan scores, Manglik, sign-in and why totals differ.' },
   '/best-ai-for-kundli-analysis': { title: 'Best AI for Kundli Analysis? We Tested 4 | BornClock', desc: 'We tested 4 AI astrologers — BornClock, KundliGPT, Melooha, Kundali AI — on the same Kundli (December 2026): who got the Lagna, Dasha and dates right, and who is free.' },
+  '/numerology-chart': { title: 'Complete Numerology Chart — All Your Numbers Free | BornClock', desc: 'Your full numerology chart on one page: Life Path, Destiny, Soul Urge, Personality, Maturity, Balance, Karmic Lessons, Pinnacles, Challenges, Life Cycles and Personal Year — plus Mulank, Bhagyank and lucky profile. Matches Prokerala.' },
   '/melooha-review': { title: 'Melooha Review: Is It Accurate & Free? Tested (2026) | BornClock', desc: 'We tested Melooha on a known chart (25 Dec 2026): all 6 chart facts correct, but 1 free question then paid packs. Fair verdict and a free alternative.' },
   '/accuracy':              { title: 'How We Check Our Accuracy — Dated Test Results | BornClock', desc: 'In our tests (October 2026), BornClock Kundali positions were within 1 arc-minute of the Swiss Ephemeris for 22 test births, and Panchang sunrise and Rahu Kaal times within 1 minute of Drik Panchang. Every check, reference, date and limit.' },
   '/editorial-policy':      { title: 'Editorial Policy — Accuracy, Sources & Corrections | BornClock', desc: 'BornClock editorial policy — how we write, source, fact-check, and correct our content. Committed to accuracy and transparency.' },
@@ -733,6 +734,11 @@ export function getTitleForRoute(route) {
     if (m && MUHURAT_YEAR_SLUGS[m[1]] && MUHURAT_YEAR_YEARS.includes(Number(m[2]))) {
       const meta = MUHURAT_YEAR_META[m[1]];
       return { title: meta.title(Number(m[2])), description: meta.description(Number(m[2])) };
+    }
+    const h = route.match(/^\/hi\/muhurat\/([a-z-]+)\/(\d{4})$/);
+    if (h && MUHURAT_YEAR_SLUGS[h[1]] && MUHURAT_YEAR_YEARS.includes(Number(h[2]))) {
+      const meta = MUHURAT_YEAR_META_HI[h[1]];
+      return { title: meta.title(Number(h[2])), description: meta.description(Number(h[2])) };
     }
   }
 

@@ -58,7 +58,7 @@ export default function HindiPanchangPage() {
       testId="hi-panchang-page"
       seo={<SEO title={meta.title} description={meta.description} canonicalUrl={path} ogImage="https://bornclock.com/og/vedic.png" />}
       breadcrumb={{ trail: [{ label: 'राशिफल', to: '/hi/rashifal/' }], current: `पंचांग · ${cityName}` }}
-      footer={{ tagline: 'वास्तविक सूर्योदय और सूर्यास्त से गणना किया गया दैनिक पंचांग।', nav: [{ label: 'राशिफल', to: '/hi/rashifal/' }, { label: 'Panchang (English)', to: '/panchang/' }, { label: 'मुहूर्त', to: '/muhurat/' }] }}
+      footer={{ tagline: 'वास्तविक सूर्योदय और सूर्यास्त से गणना किया गया दैनिक पंचांग।', nav: [{ label: 'राशिफल', to: '/hi/rashifal/' }, { label: 'Panchang (English)', to: '/panchang/' }, { label: 'विवाह मुहूर्त 2027', to: '/hi/muhurat/marriage/2027/' }, { label: 'गृह प्रवेश मुहूर्त 2027', to: '/hi/muhurat/griha-pravesh/2027/' }, { label: 'प्रॉपर्टी खरीद मुहूर्त 2027', to: '/hi/muhurat/property-purchase/2027/' }, { label: 'मुहूर्त', to: '/muhurat/' }] }}
       eyebrow="पंचांग"
       h1={<DailyH1 entry={entry} fallback={meta.h1} />}
       lead={<span data-testid="hi-panchang-date">{isIndex || isCustom ? `${cityName} · ` : ''}<DailyDate entry={entry} fallback={formatLongDateHi(dateKey)} /></span>}
