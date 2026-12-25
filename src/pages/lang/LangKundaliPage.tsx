@@ -236,7 +236,7 @@ export default function LangKundaliPage({ code }: { code: LangCode }) {
           </div>
         )}
         <ToolLinks code={code} path={p.kundali} />
-        <p className="text-sm !mt-3"><Link to="/kundali-match/" lang="en" className="underline">Kundali Matching (English) — 10 Porutham →</Link></p>
+        <p className="text-sm !mt-3"><Link to={['ta', 'te', 'ml', 'kn'].includes(code) ? '/kundali-match/?system=south' : '/kundali-match/'} lang="en" className="underline">Kundali Matching (English) — 10 Porutham →</Link></p>
         <Intro blocks={cp.kundali.intro} />
       </section>
       <div lang={code}><LangFaq code={code} items={cp.kundali.faq} /></div>

@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useAuth } from '@/hooks/useAuth';
+import { AstrologerChat } from '@/components/AstrologerChat';
+import { ManglikChecklist } from '@/components/vedic/ManglikChecklist';
 import { OtherLanguages } from '@/components/lang/OtherLanguages';
 import { Link } from '@/components/seo/CanonicalLink';
 import { PajPage } from '@/components/central';
@@ -30,6 +33,18 @@ const KOOTA_TERM: Record<string, string> = {
   graha_maitri: 'grahaMaitri', gana: 'gana', bhakoot: 'bhakoot', nadi: 'nadi',
 };
 
+/** Dec 2026: link to /kundali/ with this person's birth details (KundaliPage pre-fills and computes). */
+function kundliHref(p: { dob: string; time: string; loc: SavedCity | null; name?: string }): string {
+  const sp = new URLSearchParams();
+  sp.set('dob', p.dob); sp.set('time', p.time);
+  if (p.loc) {
+    sp.set('place', p.loc.name); sp.set('lat', String(p.loc.lat)); sp.set('lon', String(p.loc.lon)); sp.set('tz', String(p.loc.tz ?? 5.5));
+    if ((p.loc as any).manualTimezone && (p.loc as any).timezone) sp.set('tzid', (p.loc as any).timezone);
+  }
+  if (p.name) sp.set('name', p.name);
+  return `/kundali/?${sp.toString()}`;
+}
+
 interface TimingWindow { planet: string; level: string; range: string; status: string; describe: string }
 interface ManglikMatch {
   aHasDosha: boolean; bHasDosha: boolean;
@@ -39,6 +54,8 @@ interface ManglikMatch {
   checks?: string[];
   convention?: string;
   note: string;
+  a?: { hasDosha: boolean; checks?: Array<{ rule: string; applies: boolean; detail: string }> };
+  b?: { hasDosha: boolean; checks?: Array<{ rule: string; applies: boolean; detail: string }> };
 }
 interface MatchResponse {
   gunaMilan: GunaMilanResult;
@@ -83,6 +100,18 @@ export default function KundaliMatchPage() {
   const [nameB, setNameB] = useState('');
   // M2: explicit groom (boy) / bride (girl). Ashtakoota and Porutham both depend on it.
   const [groom, setGroom] = useState<'A' | 'B'>('A');
+  const { isAdmin, session } = useAuth();
+  // Dec 2026 (KundliGPT-style): "Ask the AI astrologer about this match".
+  const [askAi, setAskAi] = useState(false);
+  // Dec 2026 (Prokerala-style): which matching system leads the result. ?system=south wins, then the saved choice.
+  const [system, setSystemState] = useState<'north' | 'south'>(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('system');
+      if (q === 'south' || q === 'north') return q;
+      return localStorage.getItem('bc_match_system') === 'south' ? 'south' : 'north';
+    } catch { return 'north'; }
+  });
+  const setSystem = (s: 'north' | 'south') => { setSystemState(s); try { localStorage.setItem('bc_match_system', s); } catch { /* private mode */ } };
   // M1: no future birth dates (local today, YYYY-MM-DD).
   const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
   const [result, setResult] = useState<MatchResponse | null>(null);
@@ -143,6 +172,7 @@ export default function KundaliMatchPage() {
       const data = await res.json();
       if (!data?.gunaMilan) throw new Error('unavailable');
       setResult(data as MatchResponse);
+      setAskAi(false);
       setReportFor({ a: { dob: effDobA, time: effTimeA, loc: coordsA, name: dispA === 'Person A' ? undefined : dispA }, b: { dob: dobB, time: timeB, loc: cityB, name: dispB === 'Person B' ? undefined : dispB }, groom });
     } catch { setFailed(true); }
     finally { setLoading(false); }
@@ -260,6 +290,21 @@ export default function KundaliMatchPage() {
         {futureDate && <p data-testid="kmatch-future-date" className="subtle" style={{ marginBottom: 8 }}>A birth date cannot be in the future.</p>}
         {impossibleDate && <p data-testid="kmatch-invalid-date" className="subtle" style={{ marginBottom: 8 }}>That date does not exist on the calendar — please check the day and month.</p>}
 
+        <fieldset data-testid="kmatch-system" className="rounded-xl border border-border p-4 mb-4 print:hidden">
+          <legend className="px-1 text-sm font-semibold text-foreground">Matching system</legend>
+          <div className="flex flex-col sm:flex-row gap-3 text-sm">
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input data-testid="kmatch-system-north" type="radio" name="kmatch-system" checked={system === 'north'} onChange={() => setSystem('north')} />
+              North Indian — 36-point <TermTip id="ashtakoota">Guna Milan</TermTip>
+            </label>
+            <label className="flex items-center gap-2 cursor-pointer">
+              <input data-testid="kmatch-system-south" type="radio" name="kmatch-system" checked={system === 'south'} onChange={() => setSystem('south')} />
+              South Indian — 10 <TermTip id="porutham">Porutham</TermTip>
+            </label>
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">Both systems are always shown; your choice decides which comes first.</p>
+        </fieldset>
+
         <button data-testid="kmatch-calculate-btn" onClick={calculate} disabled={!canCalc || loading}
                 className="btn print:hidden" style={{ width: '100%', marginBottom: 8 }}>
           {loading ? 'Matching…' : 'Match Kundalis →'}
@@ -286,11 +331,33 @@ export default function KundaliMatchPage() {
               <p data-testid="kmatch-minor" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">⚠️ {result.warnings.minorNote}</p>
             )}
 
+            {system === 'south' && result.porutham && (
+              <div data-testid="kmatch-south-summary" className="text-center rounded-xl border-2 border-brand-purple/40 p-4">
+                <div className="text-sm text-muted-foreground">South Indian <TermTip id="porutham">10 Porutham</TermTip></div>
+                <div className="text-4xl font-black text-brand-purple">{result.porutham.metCount} / 10</div>
+                <div className="font-semibold text-foreground">{result.porutham.verdict}{result.porutham.essentialsMet ? ' — Rajju and Dina both met' : ' — check Rajju and Dina below'}</div>
+                <a href="#kmatch-porutham" onClick={() => document.getElementById('kmatch-porutham')?.setAttribute('open', '')} className="text-xs text-brand-purple underline">See all 10 Porutham ↓</a>
+                <div className="text-xs text-muted-foreground mt-2">Also see: the North Indian 36-point score below.</div>
+              </div>
+            )}
             <div className="text-center rounded-xl border border-border p-4">
-              <div className="text-sm text-muted-foreground">Total <TermTip id="ashtakoota">Guna Milan</TermTip></div>
+              <div className="text-sm text-muted-foreground">{system === 'south' ? 'North Indian · ' : ''}Total <TermTip id="ashtakoota">Guna Milan</TermTip></div>
               <div className="text-4xl font-black text-brand-purple">{result.gunaMilan.total} / 36</div>
               <div className="font-semibold text-foreground">{result.gunaMilan.compatibility}</div>
               <NumberNote testid="kmatch-total-note">{gunaTotalNote(result.gunaMilan.total)}</NumberNote>
+              {/* Dec 2026 (Astroyogi-style): the two South-Indian deal-breaker checks right next to the score. */}
+              {result.porutham && (() => {
+                const rj = result.porutham.poruthams.find(p => p.key === 'rajju');
+                const vd = result.porutham.poruthams.find(p => p.key === 'vedha');
+                const badge = (ok: boolean) => `inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-semibold ${ok ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}`;
+                return (
+                  <div className="mt-2 flex flex-wrap justify-center items-center gap-2">
+                    {rj && <span data-testid="kmatch-rajju-flag" data-ok={rj.met ? 'yes' : 'no'} className={badge(rj.met)}>{rj.met ? '✓' : '!'} <TermTip id="rajjuPorutham">Rajju</TermTip>: {rj.met ? 'OK' : 'Rajju Dosha'}</span>}
+                    {vd && <span data-testid="kmatch-vedha-flag" data-ok={vd.met ? 'yes' : 'no'} className={badge(vd.met)}>{vd.met ? '✓' : '!'} <TermTip id="vedhaPorutham">Vedha</TermTip>: {vd.met ? 'OK' : 'Vedha Dosha'}</span>}
+                    <a href="#kmatch-porutham" onClick={() => document.getElementById('kmatch-porutham')?.setAttribute('open', '')} className="text-xs text-brand-purple underline print:hidden">See all 10 Porutham ↓</a>
+                  </div>
+                );
+              })()}
               <div data-testid="kmatch-people-line" className="text-xs text-muted-foreground mt-1">
                 <span className="font-medium text-foreground">{dispA}</span> ({(result.groom ?? 'A') === 'A' ? 'boy' : 'girl'}, {result.people.a.rashi}/{result.people.a.nakshatra})
                 {' × '}
@@ -416,6 +483,15 @@ export default function KundaliMatchPage() {
                   </ul>
                 )}
                 {result.manglik.convention && <p className="mt-1 text-xs opacity-80">{result.manglik.convention}</p>}
+                {/* Dec 2026: every cancellation rule checked, for each person (Prokerala-style). */}
+                {(result.manglik.aHasDosha || result.manglik.bHasDosha) && (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {([['a', dispA, result.manglik.a], ['b', dispB, result.manglik.b]] as const).map(([k, disp, m]) => m?.hasDosha && m.checks ? (
+                      <ManglikChecklist key={k} testid={`kmatch-manglik-checklist-${k}`} title={`${disp}: cancellation rules checked`} rows={m.checks}
+                        extra={result.manglik!.aHasDosha && result.manglik!.bHasDosha ? { rule: 'Both partners are Manglik', applies: true, detail: 'the doshas balance each other (mutual cancellation)' } : null} />
+                    ) : null)}
+                  </div>
+                )}
               </div>
             )}
 
@@ -424,7 +500,7 @@ export default function KundaliMatchPage() {
 
             {/* 10-Porutham (South Indian) view alongside the 36-guna Ashtakoota (P2-7 / GP2-10PORUTHAM) */}
             {result.porutham && (
-              <details data-testid="kmatch-porutham" className="rounded-xl border border-brand-purple/30 p-4">
+              <details id="kmatch-porutham" data-testid="kmatch-porutham" open={system === 'south' || undefined} className="rounded-xl border border-brand-purple/30 p-4">
                 <summary className="cursor-pointer font-semibold text-foreground">
                   South-Indian 10-Porutham view — {result.porutham.metCount}/10 met · {result.porutham.verdict}
                 </summary>
@@ -504,6 +580,30 @@ export default function KundaliMatchPage() {
             </details>
 
             <Link to="/articles/kundali-compatibility/" className="text-brand-purple hover:underline text-sm print:hidden">Learn what each koota means →</Link>
+            {/* Dec 2026 (KundliGPT-style): chat about the couple, grounded in both charts + this result. */}
+            {reportFor && reportFor.a.loc && reportFor.b.loc && !result.warnings?.samePerson && (
+              <div className="print:hidden">
+                {!askAi ? (
+                  <button type="button" data-testid="kmatch-ask-ai" onClick={() => setAskAi(true)} className="btn w-full">
+                    💬 Ask the AI astrologer about this match
+                  </button>
+                ) : (
+                  <AstrologerChat
+                    key={`${reportFor.a.dob}${reportFor.a.time}${reportFor.b.dob}${reportFor.b.time}${reportFor.groom}`}
+                    profile={{ dob: reportFor.a.dob, time: reportFor.a.time, city: reportFor.a.loc, name: reportFor.a.name }}
+                    match={{ partner: { dob: reportFor.b.dob, time: reportFor.b.time, city: reportFor.b.loc, name: reportFor.b.name }, groom: reportFor.groom, names: { a: dispA, b: dispB } }}
+                    isAdmin={isAdmin} accessToken={session?.access_token ?? null} />
+                )}
+              </div>
+            )}
+            {/* Dec 2026 (AstroSage-style): each person's full free Kundli, pre-filled. */}
+            {reportFor && (
+              <div data-testid="kmatch-full-kundli" className="flex flex-wrap gap-2 print:hidden">
+                {([['a', reportFor.a, dispA], ['b', reportFor.b, dispB]] as const).map(([k, p, disp]) => p.loc ? (
+                  <Link key={k} data-testid={`kmatch-kundli-${k}`} to={kundliHref(p)} className="btn secondary text-sm">See {disp}’s full Kundli →</Link>
+                ) : null)}
+              </div>
+            )}
             {reportFor && !result.warnings?.minor && !result.warnings?.samePerson && (
               <MatchReportOffer a={reportFor.a} b={reportFor.b} groom={reportFor.groom} />
             )}

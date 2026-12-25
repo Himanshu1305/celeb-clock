@@ -11,7 +11,7 @@ import { Send, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { SavedBirthProfile } from '@/services/savedProfile';
-import { sendChatMessage, type ChatTurn } from '@/services/chatService';
+import { sendChatMessage, type ChatTurn, type ChatMatchContext } from '@/services/chatService';
 import { getStatus, commitQuestion, type Tier } from '@/lib/vedic/rateLimit';
 import { ChatPackOffer } from '@/components/vedic/ChatPackOffer';
 
@@ -22,11 +22,18 @@ const SUGGESTIONS = [
   'What should I focus on right now?',
 ];
 
+// Dec 2026: starter questions in "Ask the AI about this match" mode.
+const MATCH_SUGGESTIONS = [
+  'Is this a good match for marriage?',
+  'What should we watch out for?',
+  'When is a good time for us to marry?',
+];
+
 interface Msg { role: 'user' | 'astrologer'; text: string; kind?: 'crisis' | 'health' | 'normal'; suggestions?: string[] }
 
 export function AstrologerChat(
-  { profile, tier: baseTier = 'free', isAdmin = false, accessToken = null }:
-  { profile: SavedBirthProfile; tier?: Tier; isAdmin?: boolean; accessToken?: string | null },
+  { profile, tier: baseTier = 'free', isAdmin = false, accessToken = null, match }:
+  { profile: SavedBirthProfile; tier?: Tier; isAdmin?: boolean; accessToken?: string | null; match?: ChatMatchContext },
 ) {
   // Part N: a verified admin uses the unlimited 'admin' tier. This client flag only
   // affects the local UI/counter — the REAL grant is the server verifying the JWT we
@@ -67,7 +74,7 @@ export function AstrologerChat(
     setLoading(true);
     setLimitMsg(null);
 
-    const res = await sendChatMessage(profile, history, q, tier, status.used, accessToken);
+    const res = await sendChatMessage(profile, history, q, tier, status.used, accessToken, match);
     const kind: Msg['kind'] = res.crisis ? 'crisis' : res.healthRedirect ? 'health' : 'normal';
     setMessages(prev => [...prev, { role: 'astrologer', text: res.reply, kind, suggestions: Array.isArray(res.suggestions) ? res.suggestions.slice(0, 3) : undefined }]);
 
@@ -87,10 +94,12 @@ export function AstrologerChat(
       <div className="p-4 border-b bg-gradient-to-r from-brand-purple/10 to-brand-purple/10 dark:from-brand-purple/20 dark:to-brand-purple/20">
         <div className="flex items-center gap-2 mb-1">
           <Bot className="w-5 h-5 text-brand-purple" />
-          <h3 className="font-semibold text-foreground">Your Personal Astrologer</h3>
+          <h3 className="font-semibold text-foreground">{match ? 'Ask the AI astrologer about this match' : 'Your Personal Astrologer'}</h3>
         </div>
         <p className="text-sm text-muted-foreground">
-          Ask about your life — grounded in your own birth chart ({profile.city.name}). Private to you.
+          {match
+            ? `Answers use both charts and the match results above (${match.names?.a || 'Person A'} and ${match.names?.b || 'Person B'}). Private to you.`
+            : <>Ask about your life — grounded in your own birth chart ({profile.city?.name}). Private to you.</>}
         </p>
         <span data-testid="astrologer-remaining" className="inline-block text-xs text-brand-purple mt-1 bg-brand-purple/10 px-2 py-0.5 rounded-full">
           {isAdmin ? '∞ Unlimited (admin / testing mode)' : `${remaining} question${remaining === 1 ? '' : 's'} left today${packLeft > 0 ? ` · ${packLeft} in your pack` : ''}`}
@@ -102,7 +111,7 @@ export function AstrologerChat(
           <div className="space-y-2">
             <p className="text-xs text-muted-foreground text-center mb-2">Try one of these:</p>
             <div className="flex flex-wrap gap-2 justify-center">
-              {SUGGESTIONS.map(s => (
+              {(match ? MATCH_SUGGESTIONS : SUGGESTIONS).map(s => (
                 <button key={s} data-testid="astrologer-suggestion" onClick={() => send(s)}
                         className="text-xs px-3 py-1.5 rounded-full bg-brand-purple/10 text-brand-purple hover:bg-brand-purple/10">
                   {s}

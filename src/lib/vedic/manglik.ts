@@ -40,7 +40,10 @@ export interface ManglikAssessment {
   /** True when the dosha is present and at least one classical cancellation applies. */
   cancelled: boolean;
   marsSign: string;
+  /** Dec 2026 (Prokerala-style): EVERY rule checked, applied or not, with the chart fact. Display only. */
+  checks: ManglikRuleCheck[];
 }
+export interface ManglikRuleCheck { rule: string; applies: boolean; detail: string }
 
 const houseFrom = (fromSign: number, sign: number) => ((sign - fromSign + 12) % 12) + 1;
 
@@ -66,7 +69,20 @@ export function assessManglik(i: ManglikInput): ManglikAssessment {
   if (typeof i.venusSignIndex === 'number' && houseFrom(i.venusSignIndex, i.marsSignIndex) === 7) {
     cancellations.push('Venus aspects Mars');
   }
-  return { hasDosha, level, fromLagna, fromMoon, cancellations, cancelled: hasDosha && cancellations.length > 0, marsSign };
+  // Display-only checklist of every rule above (same logic — never changes the verdict).
+  const ownSign = i.marsSignIndex === 0 || i.marsSignIndex === 7;
+  const exalted = i.marsSignIndex === 9;
+  const jH = typeof i.jupiterSignIndex === 'number' ? houseFrom(i.jupiterSignIndex, i.marsSignIndex) : null;
+  const vH = typeof i.venusSignIndex === 'number' ? houseFrom(i.venusSignIndex, i.marsSignIndex) : null;
+  const checks: ManglikRuleCheck[] = [
+    { rule: 'Mars in its own sign (Aries or Scorpio)', applies: ownSign, detail: `Mars is in ${marsSign}${ownSign ? ' — its own sign' : ' — not its own sign'}` },
+    { rule: 'Mars exalted (Capricorn)', applies: exalted, detail: `Mars is in ${marsSign}${exalted ? ' — exalted' : ' — not exalted'}` },
+    { rule: 'Jupiter aspects Mars', applies: jH === 5 || jH === 7 || jH === 9,
+      detail: jH == null ? 'Jupiter position not available' : `Jupiter is in ${SIGNS[i.jupiterSignIndex!]}; Mars is the ${ord(jH)} sign from it${jH === 5 || jH === 7 || jH === 9 ? ' — Jupiter’s 5th/7th/9th aspect falls on Mars' : ' — Jupiter aspects only the 5th, 7th and 9th'}` },
+    { rule: 'Venus aspects Mars', applies: vH === 7,
+      detail: vH == null ? 'Venus position not available' : `Venus is in ${SIGNS[i.venusSignIndex!]}; Mars is the ${ord(vH)} sign from it${vH === 7 ? ' — Venus’s 7th aspect falls on Mars' : ' — Venus aspects only the 7th'}` },
+  ];
+  return { hasDosha, level, fromLagna, fromMoon, cancellations, cancelled: hasDosha && cancellations.length > 0, marsSign, checks };
 }
 
 const ord = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
