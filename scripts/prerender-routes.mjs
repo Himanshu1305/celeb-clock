@@ -271,6 +271,7 @@ export const STATIC_ROUTES = [
   '/accuracy',
   '/best-kundli-matching-site',
   '/best-ai-for-kundli-analysis',
+  '/melooha-review',
   '/why-bornclock',
   '/editorial-policy',
   '/leaderboard',
