@@ -36,6 +36,7 @@ import {
   getUcchaBala, getSaptavargajaBalaPanchadha, getOjayugmaBala, getKendradiBala, getDrekkanaBala,
 } from './engine/sthanaBala';
 import { getKalaBalaComplete, getSunHourAngle, getYuddhaBalaAll, type VedicDay } from './engine/kalaBala';
+import { lunarMonthAt } from './panchang';
 import { sunriseSunset } from './panchangDay';
 import { getChestaBala } from './engine/chestaBala';
 import { getDrikBala } from './engine/drikBala';
@@ -126,6 +127,8 @@ export interface BirthChartResult {
   nakshatra: { nakshatra: string; pada: number; lord: string };
   /** Moon's sign (chandra rasi). */
   rashi: string;
+  /** Dec 2026 (Prokerala-parity): Hindu month and Samvat at birth. */
+  birthSamvat?: { vikramSamvat: number; shakaSamvat: number; amanta: string; purnimanta: string; paksha: 'Shukla' | 'Krishna' };
   currentDasha: CurrentDasha | null;
   /** Full-lifetime Vimshottari timeline (9 Mahadashas × 9 Antardashas). Part D-Fix3. */
   dashaTimeline?: MahadashaPeriod[];
@@ -138,6 +141,7 @@ export interface BirthChartResult {
       cancellations: string[]; cancelled: boolean; convention: string;
       /** Dec 2026: every cancellation rule checked (applies or not) — display only. */
       ruleChecks?: Array<{ rule: string; applies: boolean; detail: string }>;
+      otherChecks?: Array<{ rule: string; applies: boolean; detail: string }>;
     };
     kaalSarp: KaalSarpDetails;
     sadeSati: { active: boolean; phase: string | null; houseOfSaturnFromMoon: number };
@@ -254,7 +258,7 @@ function buildDivisionalCharts(chart: FullChart): DivisionalCharts {
 }
 
 // Small local navamsa helper for the Lagna longitude (planets already carry it).
-import { getNavamsaSign } from './engine/vedicEngine';
+import { getNavamsaSign, getSiderealLongitude } from './engine/vedicEngine';
 function getNavamsaFromLon(lon: number): string {
   return getNavamsaSign(lon).navamsaSign;
 }
@@ -396,6 +400,22 @@ function safe<T>(fn: () => T, fallback: T): T {
 }
 function round2(n: number): number { return Math.round(n * 100) / 100; }
 
+const LUNAR_MONTHS = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+/** Dec 2026: Hindu month (Amanta + Purnimanta) and Vikram / Shaka Samvat at the birth moment (same rule as the daily Panchang). */
+function birthSamvatOf(t: Date, tzOffsetHours: number) {
+  const sm = (d: Date) => ({ sun: getSiderealLongitude('Sun', d, 'drik'), moon: getSiderealLongitude('Moon', d, 'drik') });
+  const m = lunarMonthAt(t, sm);
+  const { sun, moon } = sm(t);
+  const paksha: 'Shukla' | 'Krishna' = ((moon - sun + 360) % 360) < 180 ? 'Shukla' : 'Krishna';
+  const adh = m.adhik ? 'Adhik ' : '';
+  const amanta = adh + m.name;
+  const purnimanta = paksha === 'Krishna' ? adh + LUNAR_MONTHS[(LUNAR_MONTHS.indexOf(m.name) + 1) % 12] : amanta;
+  const local = new Date(t.getTime() + (tzOffsetHours ?? 5.5) * 3600000);
+  const gy = local.getUTCFullYear(), gm = local.getUTCMonth() + 1;
+  const before = gm <= 4 && ['Pausha', 'Magha', 'Phalguna'].includes(m.name);
+  return { vikramSamvat: gy + (before ? 56 : 57), shakaSamvat: gy - (before ? 79 : 78), amanta, purnimanta, paksha };
+}
+
 function toResult(chart: FullChart, source: 'local' | 'prokerala', includeShadbala: boolean, birthDateUTC: Date, input: BirthChartInput): BirthChartResult {
   const moon = chart.planets.Moon;
   const planets: PlanetPosition[] = PLANET_ORDER.map((name) => {
@@ -421,6 +441,7 @@ function toResult(chart: FullChart, source: 'local' | 'prokerala', includeShadba
     marsSignIndex: chart.planets.Mars.rashiIndex,
     jupiterSignIndex: chart.planets.Jupiter.rashiIndex,
     venusSignIndex: chart.planets.Venus.rashiIndex,
+    signs: Object.fromEntries((['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const).map(n => [n, chart.planets[n].rashiIndex])),
   });
 
   const dasha = chart.currentMahadasha ? {
@@ -441,6 +462,7 @@ function toResult(chart: FullChart, source: 'local' | 'prokerala', includeShadba
     planets,
     nakshatra: { nakshatra: moon.nakshatra, pada: moon.pada, lord: nakshatraLord(moon.nakshatraIndex) },
     rashi: moon.rashi,
+    birthSamvat: safe(() => birthSamvatOf(birthDateUTC, input.timezoneOffset), undefined as never),
     currentDasha: dasha,
     dashaTimeline: (chart as any).fullDashaTimeline,
     doshas: {
@@ -455,6 +477,7 @@ function toResult(chart: FullChart, source: 'local' | 'prokerala', includeShadba
         cancelled: manglik.cancelled,
         convention: MANGLIK_CONVENTION,
         ruleChecks: manglik.checks,
+        otherChecks: manglik.otherChecks,
       },
       kaalSarp: getKaalSarpDetails(chart),
       sadeSati: chart.doshas.sadeSati,

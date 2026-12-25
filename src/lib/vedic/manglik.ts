@@ -27,6 +27,8 @@ export interface ManglikInput {
   marsSignIndex: number;
   jupiterSignIndex?: number;
   venusSignIndex?: number;
+  /** Dec 2026: every planet's sign (0 = Aries) — used only for the display-only "other traditions" checks. */
+  signs?: Partial<Record<'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn', number>>;
 }
 export interface ManglikCheck { from: 'Lagna' | 'Moon'; house: number; present: boolean }
 export interface ManglikAssessment {
@@ -42,6 +44,8 @@ export interface ManglikAssessment {
   marsSign: string;
   /** Dec 2026 (Prokerala-style): EVERY rule checked, applied or not, with the chart fact. Display only. */
   checks: ManglikRuleCheck[];
+  /** Dec 2026 (Prokerala-style): extra cancellation rules other traditions use. Display only — never changes `cancelled`. */
+  otherChecks: ManglikRuleCheck[];
 }
 export interface ManglikRuleCheck { rule: string; applies: boolean; detail: string }
 
@@ -82,11 +86,49 @@ export function assessManglik(i: ManglikInput): ManglikAssessment {
     { rule: 'Venus aspects Mars', applies: vH === 7,
       detail: vH == null ? 'Venus position not available' : `Venus is in ${SIGNS[i.venusSignIndex!]}; Mars is the ${ord(vH)} sign from it${vH === 7 ? ' — Venus’s 7th aspect falls on Mars' : ' — Venus aspects only the 7th'}` },
   ];
-  return { hasDosha, level, fromLagna, fromMoon, cancellations, cancelled: hasDosha && cancellations.length > 0, marsSign, checks };
+  const otherChecks = otherTraditionChecks(i);
+  return { hasDosha, level, fromLagna, fromMoon, cancellations, cancelled: hasDosha && cancellations.length > 0, marsSign, checks, otherChecks };
 }
 
 const ord = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 /** One-line plain description of a single check, e.g. "From the Moon: Mars in the 4th house — Manglik". */
 export function describeCheck(c: ManglikCheck): string {
   return `From the ${c.from === 'Lagna' ? 'Lagna (Ascendant)' : 'Moon'}: Mars in the ${ord(c.house)} house — ${c.present ? 'counts for Manglik' : 'does not count'}`;
+}
+
+/*
+ * Dec 2026 — extra cancellation rules used by other traditions (e.g. Prokerala lists these). Shown
+ * as "other traditions also consider", never folded into the verdict (which follows AstroSage).
+ * Aspects: every planet aspects the 7th sign from itself; Mars also the 4th and 8th, Jupiter the
+ * 5th and 9th, Saturn the 3rd and 10th.
+ */
+const SIGN_LORD_NAMES = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Saturn', 'Jupiter'] as const;
+const SPECIAL_ASPECTS: Record<string, number[]> = { Mars: [4, 7, 8], Jupiter: [5, 7, 9], Saturn: [3, 7, 10] };
+function aspectsSign(planet: string, fromSign: number, target: number): boolean {
+  const h = ((target - fromSign + 12) % 12) + 1;
+  return (SPECIAL_ASPECTS[planet] ?? [7]).includes(h);
+}
+function otherTraditionChecks(i: ManglikInput): ManglikRuleCheck[] {
+  const s: Record<string, number | undefined> = { ...i.signs, Moon: i.signs?.Moon ?? i.moonSignIndex, Mars: i.signs?.Mars ?? i.marsSignIndex, Jupiter: i.signs?.Jupiter ?? i.jupiterSignIndex, Venus: i.signs?.Venus ?? i.venusSignIndex };
+  const seventh = (i.lagnaSignIndex + 6) % 12;
+  const out: ManglikRuleCheck[] = [];
+  if (typeof s.Jupiter === 'number') {
+    const ok = s.Jupiter === seventh || aspectsSign('Jupiter', s.Jupiter, seventh);
+    out.push({ rule: 'Jupiter in or aspecting the 7th house', applies: ok,
+      detail: `Jupiter is in ${SIGNS[s.Jupiter]}, the ${ord(houseFrom(i.lagnaSignIndex, s.Jupiter))} house; the 7th house is ${SIGNS[seventh]}${ok ? ' — Jupiter protects it' : ' — no Jupiter aspect on it'}` });
+  }
+  const lord = SIGN_LORD_NAMES[seventh];
+  const ls = s[lord];
+  if (typeof ls === 'number') {
+    const ok = ls === seventh || aspectsSign(lord, ls, seventh);
+    out.push({ rule: 'The 7th-house lord in or aspecting the 7th house', applies: ok,
+      detail: `the 7th lord ${lord} is in ${SIGNS[ls]}${ok ? ` — it ${ls === seventh ? 'sits in' : 'aspects'} its own 7th house` : ' — it does not aspect the 7th house'}` });
+  }
+  const moonH = houseFrom(i.lagnaSignIndex, i.moonSignIndex);
+  out.push({ rule: 'Moon in a Kendra (1st, 4th, 7th or 10th house)', applies: [1, 4, 7, 10].includes(moonH),
+    detail: `the Moon is in the ${ord(moonH)} house` });
+  const withMars = (['Jupiter', 'Moon'] as const).filter(p => s[p] === i.marsSignIndex);
+  out.push({ rule: 'Mars together with Jupiter or the Moon', applies: withMars.length > 0,
+    detail: withMars.length ? `Mars shares ${SIGNS[i.marsSignIndex]} with ${withMars.join(' and ')}` : `no Jupiter or Moon in ${SIGNS[i.marsSignIndex]} with Mars` });
+  return out;
 }

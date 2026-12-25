@@ -635,7 +635,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {/* Dec 2026 (Prokerala-parity): birth Panchang + Gana/Yoni/Nadi up front. */}
               {!timeUnknown && (() => {
                 const sun = data.planets.find(p => p.name === 'Sun'), moon = data.planets.find(p => p.name === 'Moon');
-                return sun && moon ? <BirthPanchangCard sun={sun.longitude} moon={moon.longitude} lagnaSignIndex={data.lagna.signIndex - 1} dob={readingDob} lang={hi ? 'hi' : 'en'} /> : null;
+                return sun && moon ? <BirthPanchangCard sun={sun.longitude} moon={moon.longitude} lagnaSignIndex={data.lagna.signIndex - 1} dob={readingDob} lang={hi ? 'hi' : 'en'} samvat={data.birthSamvat} planets={data.planets} /> : null;
               })()}
 
               <div className="inline-actions" style={{ marginTop: 18 }}>

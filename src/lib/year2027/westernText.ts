@@ -49,6 +49,10 @@ export const WESTERN_IMPACT: Record<Domain, Record<Tone, string>> = {
   career: { favourable: 'Career momentum is strong in 2027 — visibility and progress come together.', mixed: 'Career in 2027 moves in waves: push in the strong windows, consolidate in the slow ones.', challenging: 'Career in 2027 is about endurance: more responsibility, slower rewards, lasting results.' },
   money: { favourable: 'Money looks healthy in 2027 if you plan.', mixed: 'Money in 2027 is steady but uneven — budget for both gains and outflows.', challenging: 'Money in 2027 needs discipline: outflows and commitments run high.' },
   health: { favourable: 'Energy is good in 2027 — a great year to build habits.', mixed: 'Energy in 2027 has peaks and dips; routine keeps you steady.', challenging: 'Energy in 2027 needs care: pace yourself and keep routines and check-ups regular.' },
+  business: { favourable: 'Business has a tailwind in 2027 — deals and partnerships can grow.', mixed: 'Business in 2027 runs hot and cold; time your launches.', challenging: 'Business in 2027 needs caution: slower deals and tighter cash flow.' },
+  education: { favourable: 'Studies flow well in 2027 — effort turns into results.', mixed: 'Studies in 2027 have strong and weak stretches; keep a timetable.', challenging: 'Studies in 2027 need discipline: plan early and revise often.' },
+  family: { favourable: 'Home life is warm in 2027.', mixed: 'Home life in 2027 is mostly calm with a few testing stretches.', challenging: 'Home life in 2027 asks for patience and calm conversations.' },
+  property: { favourable: 'Property and vehicle plans are favoured in 2027.', mixed: 'Property plans in 2027 can move — check timing and papers.', challenging: 'Property and vehicle decisions in 2027 need extra checks.' },
 };
 
 export const WESTERN_TODO: Record<Domain, Record<Tone, string>> = {
@@ -56,4 +60,8 @@ export const WESTERN_TODO: Record<Domain, Record<Tone, string>> = {
   career: { favourable: 'Ask for more, show your work and take the well-judged opportunity.', mixed: 'Launch in the strong windows; use slow weeks to train and tidy up.', challenging: 'Document your work, stay on good terms with your manager and avoid rash exits.' },
   money: { favourable: 'Automate savings and invest only after research.', mixed: 'Keep an emergency fund and time big purchases well.', challenging: 'Budget monthly and avoid new debt and speculation.' },
   health: { favourable: 'Start a routine you can keep: sleep, movement and simple food.', mixed: 'Keep sleep and meals regular and don’t ignore small niggles.', challenging: 'Book routine check-ups, rest properly and travel with ordinary care.' },
+  business: { favourable: 'Pitch, sign well-checked deals and grow what works.', mixed: 'Launch in the strong windows; tighten costs in the slow ones.', challenging: 'Keep reserves, put deals in writing and avoid big expansion.' },
+  education: { favourable: 'Aim high — take the harder course or the big exam.', mixed: 'Keep a fixed timetable and plan exams for the strong windows.', challenging: 'Start revision early and cut distractions.' },
+  family: { favourable: 'Plan get-togethers and give time to home life.', mixed: 'Share chores fairly and keep family talks calm.', challenging: 'Listen first at home and don’t let small issues build up.' },
+  property: { favourable: 'A good year to buy, build or renovate — check papers first.', mixed: 'Move on property only after full checks and good timing.', challenging: 'Postpone non-urgent purchases and get papers checked twice.' },
 };

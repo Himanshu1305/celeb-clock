@@ -20,3 +20,12 @@ describe('Manglik checklist (Dec 2026, display only)', () => {
     expect(m.checks[2].detail).toMatch(/Jupiter is in Cancer; Mars is the 1st sign from it/);
   });
 });
+
+describe('Manglik other-tradition checks (Dec 2026, display only)', () => {
+  it('Test A (Virgo Lagna, Mars Virgo, Moon Pisces, Jupiter Scorpio) → the three rules Prokerala lists apply', () => {
+    const m = assessManglik({ lagnaSignIndex: 5, moonSignIndex: 11, marsSignIndex: 5, jupiterSignIndex: 7, venusSignIndex: 3,
+      signs: { Sun: 3, Moon: 11, Mars: 5, Mercury: 4, Jupiter: 7, Venus: 3, Saturn: 10 } });
+    expect(m.otherChecks.map(c => c.applies)).toEqual([true, true, true, false]);
+    expect(m.cancelled).toBe(false); // verdict still follows the AstroSage convention
+  });
+});

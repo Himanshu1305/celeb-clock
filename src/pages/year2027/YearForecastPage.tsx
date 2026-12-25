@@ -38,7 +38,7 @@ const T = {
   en: {
     brief: '2027 in brief', facts: 'At a glance', transits: 'The big planetary moves of 2027 for you',
     th: ['Planet', 'Sign', 'Your house', 'When', 'Effect'],
-    areas: 'Love, career, money and health in 2027', why: 'Why', todo: 'What to do',
+    areas: 'Every area of 2027: love, career, money, health, business, studies, family and property', why: 'Why', todo: 'What to do',
     months: 'Month-by-month 2027', best: 'Best periods of 2027', hard: 'Periods that need care', love: 'Relationship and marriage windows',
     loveLead: 'Windows when Venus or Jupiter supports your houses of love. Use them for important conversations; any marriage date (muhurat) should come from both partners’ full charts.',
     bestLead: 'The stretches where the planets lean most in your favour — good for starting, asking and planning.',
@@ -58,7 +58,7 @@ const T = {
   hi: {
     brief: '2027 संक्षेप में', facts: 'एक नज़र में', transits: '2027 में आपके लिए ग्रहों के बड़े बदलाव',
     th: ['ग्रह', 'राशि', 'आपका भाव', 'कब', 'प्रभाव'],
-    areas: '2027 में प्यार, करियर, पैसा और सेहत', why: 'क्यों', todo: 'क्या करें',
+    areas: '2027 में जीवन के हर क्षेत्र का हाल: प्यार, करियर, पैसा, सेहत, व्यापार, पढ़ाई, परिवार और ज़मीन-मकान', why: 'क्यों', todo: 'क्या करें',
     months: '2027 का महीनेवार राशिफल', best: '2027 का सबसे अच्छा समय', hard: 'सावधानी वाला समय', love: 'रिश्तों और शादी के लिए अच्छा समय',
     loveLead: 'वे समय जब शुक्र या गुरु आपके प्यार वाले भावों का साथ देते हैं। ज़रूरी बातचीत इन दिनों में करें; शादी की तारीख़ (मुहूर्त) दोनों की पूरी कुंडली से निकलवाएँ।',
     bestLead: 'वे समय जब ग्रह सबसे ज़्यादा आपके पक्ष में होते हैं — शुरुआत, माँग और योजना के लिए अच्छे।',
@@ -82,6 +82,41 @@ const W = {
   method: 'How this horoscope is made',
   methodText: 'Rigorously computed: we take the real tropical (Western) positions of the Sun, Mercury, Venus, Mars, Jupiter and Saturn through 2027, split each planet’s year at its exact sign changes, and count houses from your Sun sign (the “solar houses” used for sun-sign horoscopes). Each placement is read by the classical rule that Jupiter and Venus help most in the angles, trines and the house of gains, while Saturn and Mars give their best results in the 3rd, 6th, 10th and 11th. It describes tendencies, not certainties.',
   cta: 'Want the Vedic view, read from your Moon sign?', ctaBtn: 'Rashifal 2027 →', others: 'Horoscope 2027 for the other signs',
+};
+
+// Dec 2026: what a retrograde / combust planet means in 2027, in plain words.
+const PLANET_HI_RC: Record<string, string> = { Mercury: 'बुध', Venus: 'शुक्र', Mars: 'मंगल', Jupiter: 'गुरु', Saturn: 'शनि' };
+const STATE_MEANING_EN: Record<'retro' | 'combust', Record<string, string>> = {
+  retro: {
+    Mercury: 'Double-check messages, contracts, travel bookings and gadgets; good for revising and finishing old work.',
+    Venus: 'Old relationships and spending habits come up for review; avoid big luxury purchases.',
+    Mars: 'Energy turns inward: avoid starting quarrels or new risky ventures, drive with care, finish pending tasks.',
+    Jupiter: 'Growth slows to a review: rethink plans, study, and seek advice before big money or family decisions.',
+    Saturn: 'Pending duties return: finish old work, clear dues, and expect some delays in new starts.',
+  },
+  combust: {
+    Mercury: 'Talk, trade and paperwork run a little quieter — read everything twice.',
+    Venus: 'Shukra Asta: traditionally no weddings, engagements or griha pravesh; relationships and comforts go quiet.',
+    Mars: 'Energy and drive dip — pace yourself.',
+    Jupiter: 'Guru Asta: traditionally no weddings, mundan or griha pravesh; advice and growth go quiet.',
+    Saturn: 'Saturn’s pressure eases a little, but work still needs patience.',
+  },
+};
+const STATE_MEANING_HI: Record<'retro' | 'combust', Record<string, string>> = {
+  retro: {
+    Mercury: 'संदेश, अनुबंध, यात्रा बुकिंग और गैजेट दो बार जाँचें; पुराने काम दोहराने और पूरे करने के लिए अच्छा।',
+    Venus: 'पुराने रिश्ते और ख़र्च की आदतें दोबारा सामने आती हैं; बड़ी विलासिता की ख़रीद टालें।',
+    Mars: 'ऊर्जा भीतर मुड़ती है: झगड़े या जोखिम वाले नए काम शुरू न करें, वाहन सावधानी से चलाएँ, अधूरे काम पूरे करें।',
+    Jupiter: 'बढ़त रुककर समीक्षा में बदलती है: योजनाएँ दोबारा सोचें, पढ़ें, और पैसे या परिवार के बड़े फ़ैसले सलाह से लें।',
+    Saturn: 'अधूरी ज़िम्मेदारियाँ लौटती हैं: पुराने काम पूरे करें, बकाया चुकाएँ, नई शुरुआत में कुछ देरी की उम्मीद रखें।',
+  },
+  combust: {
+    Mercury: 'बातचीत, व्यापार और काग़ज़ी काम थोड़ा धीमा — सब कुछ दो बार पढ़ें।',
+    Venus: 'शुक्र अस्त: पारंपरिक रूप से विवाह, सगाई और गृह प्रवेश नहीं; रिश्ते और सुख-सुविधा के काम शांत।',
+    Mars: 'ऊर्जा और जोश थोड़ा कम — अपनी गति संतुलित रखें।',
+    Jupiter: 'गुरु अस्त: पारंपरिक रूप से विवाह, मुंडन और गृह प्रवेश नहीं; सलाह और बढ़त के काम शांत।',
+    Saturn: 'शनि का दबाव थोड़ा कम, पर काम में धैर्य फिर भी ज़रूरी।',
+  },
 };
 
 export default function YearForecastPage({ system, lang = 'en' }: { system: System; lang?: Lang }) {
@@ -228,6 +263,30 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
             </tbody>
           </table>
         </ScrollTable>
+
+        {/* Dec 2026 (AstroSage-parity): retrograde and combust planets of the year, with what they mean. */}
+        {r.planetStates.length > 0 && <>
+          <H2 id="retro-combust">{L === 'hi' ? '2027 में वक्री और अस्त ग्रह' : 'Retrograde and combust planets in 2027'}</H2>
+          <p className="text-sm text-brand-ink-soft !mb-2">{L === 'hi'
+            ? 'वक्री ग्रह पीछे चलता हुआ दिखता है — उसके विषय दोबारा सामने आते हैं। अस्त ग्रह सूर्य के बहुत पास होने से कमज़ोर पड़ता है — उसके विषय धीमे चलते हैं। शुक्र और गुरु अस्त रहते विवाह और गृह प्रवेश के मुहूर्त पारंपरिक रूप से नहीं निकाले जाते।'
+            : 'A retrograde planet appears to move backwards — its themes come back for review. A combust planet is too close to the Sun and runs weaker — its themes go quieter. Traditionally, no wedding or griha pravesh muhurta is fixed while Venus or Jupiter is combust.'}</p>
+          <ScrollTable lang={L}>
+            <table className="w-full text-sm" data-testid="year2027-retro-combust">
+              <thead><tr className="text-left text-brand-muted">{(L === 'hi' ? ['ग्रह', 'स्थिति', 'कब', 'क्या करें'] : ['Planet', 'State', 'When', 'What it means']).map(h => <th key={h} className="py-1 pr-3 font-medium">{h}</th>)}</tr></thead>
+              <tbody>
+                {r.planetStates.map(x => (
+                  <tr key={x.planet + x.kind + x.from} className="border-t border-brand-line text-brand-ink">
+                    <td className="py-1.5 pr-3 whitespace-nowrap font-medium">{L === 'hi' ? PLANET_HI_RC[x.planet] ?? x.planet : x.planet}</td>
+                    <td className="py-1.5 pr-3 whitespace-nowrap">{x.kind === 'retro' ? (L === 'hi' ? 'वक्री' : 'Retrograde') : (L === 'hi' ? 'अस्त' : 'Combust')}</td>
+                    <td className="py-1.5 pr-3 whitespace-nowrap">{range(x.from, x.to, L)}</td>
+                    <td className="py-1.5 pr-3">{(L === 'hi' ? STATE_MEANING_HI : STATE_MEANING_EN)[x.kind][x.planet] ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </ScrollTable>
+          <p className="text-xs text-brand-muted !mt-1">{L === 'hi' ? 'अस्त की तारीख़ें अलग-अलग पंचांगों में एक-दो दिन अलग हो सकती हैं (अलग दूरी के नियम)।' : 'Combust dates can differ by a day or two between almanacs (they use slightly different distance rules).'}</p>
+        </>}
 
         <H2 id="areas">{western ? 'Love, career, money and health in 2027' : t.areas}</H2>
         <div className="grid md:grid-cols-2 gap-4" data-testid="year2027-areas">

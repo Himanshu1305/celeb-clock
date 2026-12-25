@@ -51,3 +51,10 @@ All 9 phase segments 2022–2030 identical (e.g. Peak 29 Mar 2025 – 3 Jun 2027
 
 ## Manual screenshots needed
 None this round (all sites opened in the browser).
+
+## Update — 25 Dec 2026 (second pass): all four large gaps closed
+- **Panchang** — special yogas (Sarvartha Siddhi, Amrit Siddhi, Guru/Ravi Pushya, Dwipushkar, Tripushkar, Ravi Yoga), Panchaka Rahita Muhurta, Udaya Lagna and Godhuli Muhurta added. Verified vs Drik: every January 2027 day (Godhuli 31/31; yogas within 2 min), 2027 yearly lists (Amrit Siddhi 27/27, Guru Pushya 5/5, Dwipushkar 10/10, Tripushkar 19/19), Panchaka + Udaya Lagna on 4 dates. Tests: panchangExtrasDrik.test.ts.
+- **Manglik** — "Other traditions also check" (Jupiter on the 7th, 7th lord on the 7th, Moon in a Kendra, Mars with Jupiter/Moon), display only. For Test A it lists the same 3 rules Prokerala cites.
+- **Kundli** — birth Panchang with a plain meaning per item (weekday, Tithi, Nakshatra + deity, Yoga, Karana), Vikram Samvat + Hindu month of birth (Test A: Shravana, VS 2052 — same as Prokerala), Sudarshana Chakra table with strong houses.
+- **Rashifal 2027** — Business, Education, Family, Property & vehicles sections (12 rashis, English + Hindi); retrograde + combust table. Retro dates and Venus/Saturn combust match AstroSage to the day; Jupiter combust within 2 days (orb difference).
+- Still theirs: Drik's Shiva/Agni Vasa, Anandadi & Tamil yoga; Prokerala's Gothram/Bhutham rows and downloadable Manglik report; AstroSage's longer pages and paid consultations.

@@ -56,6 +56,8 @@ export interface YearSky {
   planets: YPlanet[];
   segs: Record<YPlanet, Seg[]>;
   retro: RetroSpan[];
+  /** Dec 2026: combust spans (planet within its classical orb of the Sun) touching the year. */
+  combust: RetroSpan[];
   eclipses: YearEclipse[];
 }
 
@@ -119,9 +121,47 @@ export function computeYearSky(year: number, zodiac: Zodiac): YearSky {
     body: e.body, type: e.type, name: e.name, peakMs: e.peak.getTime(), istDate: e.istDate, istTime: e.istTime,
     sign: signAt(e.body === 'solar' ? 'Sun' : 'Moon', zodiac, e.peak), india: e.india,
   }));
-  const sky: YearSky = { year, zodiac, planets, segs, retro, eclipses };
+  const sky: YearSky = { year, zodiac, planets, segs, retro, combust: combustSpans(year), eclipses };
   cache.set(key, sky);
   return sky;
+}
+
+/*
+ * Dec 2026 (AstroSage-parity): combustion — a planet within its classical orb of the Sun
+ * (Surya Siddhanta: Mercury 14° / 12° retrograde, Venus 10° / 8° retrograde, Mars 17°,
+ * Jupiter 11°, Saturn 15°). The angle is the same in either zodiac. Checked against AstroSage's
+ * 2027 pages: Venus 6 Jul – 17 Sep and Saturn 21 Mar – 25 Apr match to the day; Jupiter differs by
+ * a day or two (sites use slightly different orbs).
+ */
+const COMBUST_ORB: Record<string, [number, number]> = { Mercury: [14, 12], Venus: [10, 8], Mars: [17, 17], Jupiter: [11, 11], Saturn: [15, 15] };
+function combustSpans(year: number): RetroSpan[] {
+  const out: RetroSpan[] = [];
+  const from = Date.UTC(year, 0, 1) - IST - 60 * DAY, to = Date.UTC(year, 11, 31) - IST + 60 * DAY;
+  for (const p of ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] as const) {
+    const isC = (ms: number) => {
+      const t = new Date(ms);
+      const x = getSiderealLongitude(p, t, 'drik'), x2 = getSiderealLongitude(p, new Date(ms + HOUR), 'drik');
+      const retro = ((x2 - x + 540) % 360) - 180 < 0;
+      const el = Math.abs(((x - getSiderealLongitude('Sun', t, 'drik') + 540) % 360) - 180);
+      return el < COMBUST_ORB[p][retro ? 1 : 0];
+    };
+    let start: number | null = null;
+    let prev = isC(from);
+    if (prev) start = from;
+    for (let ms = from + 6 * HOUR; ms <= to; ms += 6 * HOUR) {
+      const c = isC(ms);
+      if (c !== prev) {
+        let lo = ms - 6 * HOUR, hi = ms;
+        for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (isC(m) === prev) lo = m; else hi = m; }
+        if (c) start = hi;
+        else if (start !== null) { out.push({ planet: p, startMs: start, endMs: hi, from: istISO(start), to: istISO(hi) }); start = null; }
+        prev = c;
+      }
+    }
+    if (start !== null) out.push({ planet: p, startMs: start, endMs: to, from: istISO(start), to: istISO(to) });
+  }
+  const y0 = Date.UTC(year, 0, 1) - IST, y1 = Date.UTC(year + 1, 0, 1) - IST;
+  return out.filter(s => s.endMs > y0 && s.startMs < y1).sort((a, b) => a.startMs - b.startMs);
 }
 
 /** House counted from a reference sign (1..12): the Moon sign (Vedic) or Sun sign (Western). */
