@@ -1,3 +1,4 @@
+import { funnelBeacon } from '@/lib/analytics/funnelBeacon';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { AstrologerChat } from '@/components/AstrologerChat';
@@ -172,6 +173,7 @@ export default function KundaliMatchPage() {
       const data = await res.json();
       if (!data?.gunaMilan) throw new Error('unavailable');
       setResult(data as MatchResponse);
+      funnelBeacon('match_generated');
       setAskAi(false);
       setReportFor({ a: { dob: effDobA, time: effTimeA, loc: coordsA, name: dispA === 'Person A' ? undefined : dispA }, b: { dob: dobB, time: timeB, loc: cityB, name: dispB === 'Person B' ? undefined : dispB }, groom });
     } catch { setFailed(true); }

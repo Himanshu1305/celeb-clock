@@ -8,7 +8,7 @@ function fakeDb(state: { used: number; packs: Array<{ slug: string; report_data:
       const q: any = { _f: {} as Record<string, string>, _update: null as any };
       q.select = (_c?: string, opts?: any) => { q._count = !!opts?.count; return q; };
       q.eq = (k: string, v: string) => { q._f[k] = v; return q; };
-      q.gte = () => q; q.order = () => q; q.or = () => q; q.limit = () => q;
+      q.gte = () => q; q.order = () => q; q.or = () => q; q.limit = () => q; q.in = () => q;
       q.update = (v: any) => { q._update = v; return q; };
       q.insert = async () => ({ error: null });
       q.then = (res: any) => {
@@ -41,5 +41,17 @@ describe('durable chat quota + packs', () => {
   it('fails open when the count cannot be read', async () => {
     const broken = { from: () => { throw new Error('db down'); } };
     expect(await checkQuota(broken, 'k', 'u1', 'free')).toMatchObject({ allowed: true, durable: false });
+  });
+
+  it('starter (10) and value (30) packs share one balance, oldest first', async () => {
+    const st = { used: 3, packs: [
+      { slug: 'cmaaaaaaaaaaaa', report_data: { kind: 'chat_pack_mini', questions: 10, used: 9 } },
+      { slug: 'cpbbbbbbbbbbbb', report_data: { kind: 'chat_pack', questions: 30, used: 0 } },
+    ] };
+    expect(await checkQuota(fakeDb(st), 'k', 'u1', 'free')).toMatchObject({ allowed: true, via: 'pack', packLeft: 31 });
+    const r = await consumePack(fakeDb(st) as any, 'u1');
+    expect(r).toEqual({ ok: true, remaining: 30 });
+    expect(st.packs[0].report_data.used).toBe(10);
+    expect(st.packs[1].report_data.used ?? 0).toBe(0);
   });
 });

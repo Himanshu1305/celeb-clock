@@ -30,12 +30,14 @@ export const isKundliReportSlug = (slug: string | null | undefined) => !!slug &&
 
 // ── Dec 2026: the other one-time products on the same report path ─────────────
 /** Product kinds stored in birthday_reports.report_data.kind, with their slug prefix. */
-export type PaidKind = 'kundli_report' | 'match_report' | 'chat_pack' | 'year_report' | 'bundle';
-export const SLUG_PREFIX: Record<PaidKind, string> = { kundli_report: 'kr', match_report: 'mr', chat_pack: 'cp', year_report: 'yr', bundle: 'bd' };
+export type PaidKind = 'kundli_report' | 'match_report' | 'chat_pack' | 'chat_pack_mini' | 'year_report' | 'bundle';
+export const SLUG_PREFIX: Record<PaidKind, string> = { kundli_report: 'kr', match_report: 'mr', chat_pack: 'cp', chat_pack_mini: 'cm', year_report: 'yr', bundle: 'bd' };
 /** Flat prices (minor units), no launch window. */
 export const FLAT_PRICE: Record<Exclude<PaidKind, 'kundli_report'>, { INR: number; USD: number }> = {
   match_report: { INR: 19900, USD: 699 },
   chat_pack: { INR: 9900, USD: 299 },
+  // Dec 2026: starter pack — a lower first price (10 questions) next to the 30-question pack.
+  chat_pack_mini: { INR: 4900, USD: 149 },
   // Dec 2026: Year-Ahead Report (one person, one calendar year) and the bundle
   // (Complete Kundli + Year-Ahead for one person + one Matching Report to use any time).
   year_report: { INR: 14900, USD: 499 },
@@ -49,6 +51,12 @@ export function reportYear(now: Date = new Date()): number {
 export const GIFTABLE: PaidKind[] = ['kundli_report', 'year_report'];
 /** Questions in one chat pack. They never expire. */
 export const CHAT_PACK_QUESTIONS = 30;
+/** Questions in the starter pack. */
+export const CHAT_PACK_MINI_QUESTIONS = 10;
+/** Both chat-pack kinds (they share the pack balance). */
+export const CHAT_PACK_KINDS: PaidKind[] = ['chat_pack', 'chat_pack_mini'];
+export const isChatPack = (k: PaidKind | null | undefined): boolean => k === 'chat_pack' || k === 'chat_pack_mini';
+export const questionsOf = (k: PaidKind): number => (k === 'chat_pack_mini' ? CHAT_PACK_MINI_QUESTIONS : CHAT_PACK_QUESTIONS);
 
 export function kindOfSlug(slug: string | null | undefined): PaidKind | null {
   if (!slug) return null;
@@ -66,6 +74,7 @@ export const PAID_LINE: Record<PaidKind, string> = {
   kundli_report: 'BornClock — Complete Kundli Report',
   match_report: 'BornClock — Kundli Matching Report',
   chat_pack: `BornClock — AI chat pack (${30} questions)`,
+  chat_pack_mini: `BornClock — AI chat starter pack (${10} questions)`,
   year_report: 'BornClock — Year-Ahead Report',
   bundle: 'BornClock — Kundli bundle (Complete Kundli + Year-Ahead + Matching)',
 };

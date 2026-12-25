@@ -20,6 +20,7 @@ const PRODUCT_AMOUNTS: Record<string, Partial<Record<'INR' | 'USD', number>>> = 
   kundli_report: { INR: 0, USD: 0 },
   match_report: { INR: 0, USD: 0 },
   chat_pack: { INR: 0, USD: 0 },
+  chat_pack_mini: { INR: 0, USD: 0 },
   year_report: { INR: 0, USD: 0 },
   bundle: { INR: 0, USD: 0 },
 };

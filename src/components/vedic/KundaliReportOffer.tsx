@@ -64,6 +64,8 @@ export function bundleSaving(c: 'INR' | 'USD'): string {
   return c === 'INR' ? `₹${Math.round(save)}` : `$${save.toFixed(2)}`;
 }
 
+import { ReportLangToggle, useReportLang } from '@/components/vedic/ReportLangToggle';
+
 export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth; lang?: 'en' | 'hi' }) {
   const t = T[lang];
   const { user } = useAuth();
@@ -73,33 +75,35 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [currency, setCurrency] = useState<'INR' | 'USD'>(resolveCurrency(undefined));
+  const [reportLang, setReportLang] = useReportLang(lang);
   const key = JSON.stringify(birthBody(birth));
 
   useEffect(() => { detectCountry().then(i => setCurrency(resolveCurrency(i.isIndia ? 'INR' : 'USD'))).catch(() => {}); }, []);
   useEffect(() => {
     let live = true;
     setPreview(null); setFailed(false);
-    fetch('/api/kundli-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview', lang, ...JSON.parse(key) }) })
+    fetch('/api/kundli-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview', lang: reportLang, ...JSON.parse(key) }) })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(d => { if (live) { setPreview(d.report); trackFunnel('report_preview_viewed', { product: 'kundli_report' }); } })
       .catch(() => { if (live) setFailed(true); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, reportLang]);
 
   const start = async (product: Product = 'kundli_report') => {
     trackFunnel('paywall_opened', { product });
     if (!user) {
       const back = new URL(window.location.href);
       back.searchParams.set('krbuy', product === 'kundli_report' ? '1' : product);
+      back.searchParams.set('krlang', reportLang);
       navigate(`/auth/?signup=true&returnTo=${encodeURIComponent(back.pathname + back.search)}`);
       return;
     }
     setBusy(true);
     try {
-      const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', product, lang, ...JSON.parse(key) }) });
+      const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', product, lang: reportLang, ...JSON.parse(key) }) });
       const d = await res.json().catch(() => ({}));
-      if (res.ok && d.slug) navigate(`${lang === 'hi' ? '/hi' : ''}/kundli-report/${d.slug}/`);
+      if (res.ok && d.slug) navigate(`${reportLang === 'hi' ? '/hi' : ''}/kundli-report/${d.slug}/`);
       else setFailed(true);
     } finally { setBusy(false); }
   };
@@ -154,6 +158,7 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
           ))}
         </ol>
       )}
+      <ReportLangToggle value={reportLang} onChange={setReportLang} pageLang={lang} />
       <div style={{ marginTop: 16 }}>
         <button type="button" data-testid="kundli-report-buy" className="btn" disabled={busy || !preview} onClick={() => void start()}>
           {busy ? t.working : t.cta(price)}

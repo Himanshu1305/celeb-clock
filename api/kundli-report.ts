@@ -13,7 +13,7 @@
 import { calculateBirthChart } from '../src/lib/vedic/calculateBirthChart.js';
 import { birthRangeError, resolveRequestBirthTz } from './_birthParams.js';
 import { buildKundliReport, previewOf } from '../src/lib/vedic/kundliReport.js';
-import { krAmount, krIsLaunch, KR_LAUNCH_ENDS_ISO, paidAmount, kindOfSlug, SLUG_PREFIX, CHAT_PACK_QUESTIONS, reportYear, type PaidKind } from '../src/lib/kundliReportPrice.js';
+import { krAmount, krIsLaunch, KR_LAUNCH_ENDS_ISO, paidAmount, kindOfSlug, SLUG_PREFIX, CHAT_PACK_QUESTIONS, reportYear, type PaidKind, questionsOf } from '../src/lib/kundliReportPrice.js';
 import { buildYearReport } from '../src/lib/vedic/yearReport.js';
 import type { ReportLang } from '../src/lib/vedic/reportHi.js';
 import { computeVarshphal } from '../src/lib/vedic/varshphal.js';
@@ -213,19 +213,19 @@ const iso = (b: Birth) => `${b.y}-${String(b.m).padStart(2, '0')}-${String(b.d).
 async function post(request: Request): Promise<Response> {
   let body: any;
   try { body = await request.json(); } catch { return json({ error: 'Invalid JSON body' }, 400); }
-  const product: PaidKind = (['match_report', 'chat_pack', 'year_report', 'bundle'] as const).find(k => k === body?.product) ?? 'kundli_report';
+  const product: PaidKind = (['match_report', 'chat_pack', 'chat_pack_mini', 'year_report', 'bundle'] as const).find(k => k === body?.product) ?? 'kundli_report';
   const bodyLang: ReportLang = body?.lang === 'hi' ? 'hi' : 'en';
   try {
-    if (product === 'chat_pack') {
+    if (product === 'chat_pack' || product === 'chat_pack_mini') {
       if (body.action !== 'create') return json({ error: 'Unknown action' }, 400);
       const db = serviceClient();
       const caller = await getAuthedUser(request, db);
       if (!caller) return json({ error: 'Please sign in to continue' }, 401);
       // Reuse an unpaid pack row of this user (a cancelled checkout), else start one.
       const { data: open } = await db.from('birthday_reports').select('slug').eq('user_id', caller.id).eq('is_paid', false)
-        .eq('report_data->>kind', 'chat_pack').order('created_at', { ascending: false }).limit(1);
+        .eq('report_data->>kind', product).order('created_at', { ascending: false }).limit(1);
       if (open && open[0]) return json({ slug: open[0].slug, is_paid: false });
-      const slug = await insertRow(db, caller.id, 'chat_pack', { recipient_name: 'AI chat pack', recipient_dob: new Date().toISOString().slice(0, 10), report_data: { questions: CHAT_PACK_QUESTIONS, used: 0 } });
+      const slug = await insertRow(db, caller.id, product, { recipient_name: 'AI chat pack', recipient_dob: new Date().toISOString().slice(0, 10), report_data: { questions: questionsOf(product), used: 0 } });
       return slug ? json({ slug, is_paid: false }) : json({ error: 'Could not start the purchase' }, 500);
     }
 

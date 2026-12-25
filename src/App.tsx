@@ -277,6 +277,7 @@ const BornOnIndiaIndex = lazyWithReload(() => import('@/pages/BornOnIndiaIndex')
 const AnswersIndex = lazyWithReload(() => import('@/pages/AnswersIndex'));
 import { AdminRoute } from "@/components/AdminRoute";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { FunnelVisitBeacon } from "@/components/FunnelVisitBeacon";
 import { HtmlLang } from "@/components/HtmlLang";
 import { CurrencyAdminToggle } from "@/components/CurrencyAdminToggle";
 import { BirthdayDiscountBanner } from "@/components/BirthdayDiscountBanner";
@@ -300,6 +301,7 @@ const App = () => (
         <BirthDateProvider>
           <BrowserRouter>
             <ScrollToTop />
+            <FunnelVisitBeacon />
             <HtmlLang />
             <CurrencyAdminToggle />
             <BirthdayDiscountBanner />

@@ -7,7 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Eye, Zap, BookOpen, TrendingUp, Globe, Filter } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
-import { computeFunnel, type FunnelStage } from '@/lib/analytics/funnel';
+import { computeFunnel, ANON_FUNNEL_STAGES, type FunnelStage, type AnalyticsEventRow } from '@/lib/analytics/funnel';
 
 interface AnalyticsData {
   pageViews: { name: string; views: number }[];
@@ -148,7 +148,7 @@ export const AnalyticsDashboard = () => {
           .map(([country, count]) => ({ country, count }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 10),
-        funnel: computeFunnel(events || [])
+        funnel: computeFunnel(await loadAnonFunnelEvents(), ANON_FUNNEL_STAGES)
       });
 
       setTotals({
@@ -319,8 +319,9 @@ export const AnalyticsDashboard = () => {
             <CardHeader>
               <CardTitle>Conversion Funnel</CardTitle>
               <p className="text-sm text-muted-foreground">
-                Unique sessions reaching each step. % shows conversion from the top (visits)
-                and, in brackets, from the previous step. Consent-respecting; sessions only.
+                Last 30 days, every visitor (cookie-free count: one anonymous key per visitor per
+                day, no personal data). % shows conversion from the top (visits) and, in brackets,
+                from the previous step.
               </p>
             </CardHeader>
             <CardContent>
@@ -659,3 +660,19 @@ export const AnalyticsDashboard = () => {
     </div>
   );
 };
+
+/** Cookie-free funnel rows (api/funnel.ts) for the last 30 days, read in pages of 1,000. */
+async function loadAnonFunnelEvents(): Promise<AnalyticsEventRow[]> {
+  const since = new Date(Date.now() - 30 * 86400000).toISOString();
+  const out: AnalyticsEventRow[] = [];
+  for (let from = 0; from < 200000; from += 1000) {
+    const { data, error } = await supabase.from('analytics_events')
+      .select('event_type, event_name, session_id')
+      .eq('event_type', 'funnel_anon').gte('created_at', since)
+      .order('created_at', { ascending: true }).range(from, from + 999);
+    if (error || !data) break;
+    out.push(...(data as AnalyticsEventRow[]));
+    if (data.length < 1000) break;
+  }
+  return out;
+}

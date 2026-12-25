@@ -42,17 +42,32 @@ export const FUNNEL_STAGES: StageDef[] = [
   { key: 'purchase_completed', label: 'Completed purchase', match: e => e.event_type === 'funnel' && e.event_name === 'purchase_completed' },
 ];
 
+/**
+ * Dec 2026 — the cookie-free funnel (event_type 'funnel_anon', api/funnel.ts). Counts every
+ * visitor, not only those who accepted cookies. A "session" is one visitor-day.
+ */
+const anon = (...names: string[]) => (e: AnalyticsEventRow) => e.event_type === 'funnel_anon' && names.includes(e.event_name);
+export const ANON_FUNNEL_STAGES: StageDef[] = [
+  { key: 'visit', label: 'Visited', match: anon('visit') },
+  { key: 'used_tool', label: 'Used a tool (Kundli, matching or AI chat)', match: anon('chart_generated', 'match_generated', 'chat_asked') },
+  { key: 'saw_offer', label: 'Saw a paid offer', match: anon('report_preview_viewed', 'paywall_viewed') },
+  { key: 'clicked_buy', label: 'Clicked buy', match: anon('paywall_opened') },
+  { key: 'checkout_opened', label: 'Opened checkout', match: anon('checkout_opened') },
+  { key: 'purchase_completed', label: 'Paid', match: anon('purchase_completed') },
+];
+
 const pct = (num: number, den: number): number =>
   den <= 0 ? 0 : Math.round((num / den) * 1000) / 10;
 
-export function computeFunnel(events: AnalyticsEventRow[]): FunnelStage[] {
+export function computeFunnel(events: AnalyticsEventRow[], stages: StageDef[] = FUNNEL_STAGES): FunnelStage[] {
+  const FUNNEL_STAGES_ = stages;
   // Sessions that reached each stage.
-  const stageSessions: Set<string>[] = FUNNEL_STAGES.map(() => new Set<string>());
+  const stageSessions: Set<string>[] = FUNNEL_STAGES_.map(() => new Set<string>());
 
   for (const e of events) {
     const sid = e.session_id || '';
     if (!sid) continue;
-    FUNNEL_STAGES.forEach((stage, i) => {
+    FUNNEL_STAGES_.forEach((stage, i) => {
       if (stage.match(e)) stageSessions[i].add(sid);
     });
   }
@@ -60,7 +75,7 @@ export function computeFunnel(events: AnalyticsEventRow[]): FunnelStage[] {
   const counts = stageSessions.map(s => s.size);
   const top = counts[0];
 
-  return FUNNEL_STAGES.map((stage, i) => ({
+  return FUNNEL_STAGES_.map((stage, i) => ({
     key: stage.key,
     label: stage.label,
     sessions: counts[i],

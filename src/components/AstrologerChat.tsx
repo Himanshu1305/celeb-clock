@@ -14,6 +14,7 @@ import type { SavedBirthProfile } from '@/services/savedProfile';
 import { sendChatMessage, type ChatTurn, type ChatMatchContext } from '@/services/chatService';
 import { getStatus, commitQuestion, type Tier } from '@/lib/vedic/rateLimit';
 import { ChatPackOffer } from '@/components/vedic/ChatPackOffer';
+import { funnelBeacon } from '@/lib/analytics/funnelBeacon';
 
 const SUGGESTIONS = [
   'What does my career look like this year?',
@@ -64,6 +65,7 @@ export function AstrologerChat(
   async function send(text: string) {
     const q = text.trim();
     if (!q || loading) return;
+    funnelBeacon('chat_asked');
 
     // The SERVER decides (durable daily count + paid packs); the local count is only a hint.
     const status = getStatus(tier);
@@ -171,7 +173,7 @@ export function AstrologerChat(
         )}
 
         {limitMsg && <p data-testid="astrologer-ratelimit" className="text-center text-sm text-amber-700">{limitMsg}</p>}
-        {limitMsg && !isAdmin && <ChatPackOffer onBought={() => { setLimitMsg(null); refreshQuota(); }} />}
+        {limitMsg && !isAdmin && <ChatPackOffer lang={typeof window !== 'undefined' && window.location.pathname.startsWith('/hi/') ? 'hi' : 'en'} onBought={() => { setLimitMsg(null); refreshQuota(); }} />}
         <div ref={bottomRef} />
       </div>
 

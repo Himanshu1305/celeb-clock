@@ -6,15 +6,15 @@
 // is the limit, so it is shared by every edge location and survives restarts. No new
 // table: analytics_events is already indexed on event_name and created_at.
 //
-// Packs: a chat pack is a birthday_reports row (slug "cp…", report_data.kind 'chat_pack',
-// { questions: 30, used: n }) bought through the audited report payment path. After the
+// Packs: a chat pack is a birthday_reports row (slug "cp…"/"cm…", report_data.kind
+// 'chat_pack' | 'chat_pack_mini', { questions: 30 | 10, used: n }) bought through the audited report payment path. After the
 // free / Premium daily allowance, a signed-in user's answer is taken from their oldest
 // pack that still has questions. Packs never expire.
 //
 // Every DB step fails OPEN to the old in-memory limit, so a database hiccup never
 // blocks the chat — it only falls back to the previous (per-isolate) behaviour.
 import { limitForTier, type Tier } from '../src/lib/vedic/rateLimit.js';
-import { CHAT_PACK_QUESTIONS } from '../src/lib/kundliReportPrice.js';
+import { CHAT_PACK_QUESTIONS, CHAT_PACK_KINDS } from '../src/lib/kundliReportPrice.js';
 
 type Db = any;
 
@@ -43,7 +43,7 @@ interface PackRow { slug: string; report_data: { kind: string; questions?: numbe
 async function paidPacks(db: Db, userId: string): Promise<PackRow[]> {
   const { data, error } = await db.from('birthday_reports')
     .select('slug, report_data, created_at')
-    .eq('user_id', userId).eq('is_paid', true).eq('report_data->>kind', 'chat_pack')
+    .eq('user_id', userId).eq('is_paid', true).in('report_data->>kind', CHAT_PACK_KINDS)
     .order('created_at', { ascending: true });
   if (error) throw error;
   return (data ?? []) as PackRow[];

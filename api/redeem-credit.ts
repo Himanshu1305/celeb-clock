@@ -1,5 +1,5 @@
 import { serviceClient, getAuthedUser, PERMANENT_EXPIRY } from './_userAuth.js';
-import { kindOfSlug } from '../src/lib/kundliReportPrice.js';
+import { kindOfSlug, isChatPack } from '../src/lib/kundliReportPrice.js';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -23,7 +23,7 @@ async function handler(request: Request): Promise<Response> {
     return json({ error: 'Missing reportSlug' }, 400);
   }
   // Dec 2026: report credits unlock reports, not chat packs (a pack is bought, not redeemed).
-  if (kindOfSlug(reportSlug) === 'chat_pack') return json({ error: 'Credits can’t be used for chat packs' }, 400);
+  if (isChatPack(kindOfSlug(reportSlug))) return json({ error: 'Credits can’t be used for chat packs' }, 400);
   if (kindOfSlug(reportSlug) === 'bundle') return json({ error: 'Credits can’t be used for the bundle — use one on each report instead' }, 400);
 
   const db = serviceClient();
