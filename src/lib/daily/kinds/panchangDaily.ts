@@ -10,7 +10,7 @@ import { computeDayPanchang, dayWindowsLite, moonSpans, panchangCityBySlug, sunr
 import { PANCHANG_TABLES } from '../../vedic/panchang';
 import type { PanchangPageKind } from '../../vedic/panchangText';
 import { vratsOnDate } from '../../vedic/vrats/next';
-import { renderPanchangEntry, renderPanchangHiEntry, PANCHANG_INDEX_SLUG, type PanchangDayData } from './panchangTemplate';
+import { renderPanchangEntry, renderPanchangHiEntry, PANCHANG_INDEX_SLUG, LUNAR_MONTHS_EN, type PanchangDayData } from './panchangTemplate';
 import langExtraCities from '../../../data/langExtraCities.json';
 
 /** B18: the regional-language pages also use two Kerala cities outside the English list. */
@@ -50,6 +50,15 @@ export function encodePanchangDay(p: DayPanchang, week: number[], delhi: [number
     wk: week,
   };
   if (delhi) d.dz = delhi;
+  if (!p.polar && p.lunarMonthAmanta && p.pratahSandhya && p.sayahnaSandhya && p.nishita && p.vikramSamvat) {
+    const base = (s: string) => s.replace(/^Adhik /, '');
+    const mIdx = (s: string) => LUNAR_MONTHS_EN.indexOf(base(s));
+    d.x = {
+      am: mIdx(p.lunarMonthAmanta), ad: p.lunarMonthAmanta.startsWith('Adhik') ? 1 : 0, pm: mIdx(p.lunarMonthPurnimanta!), vs: p.vikramSamvat,
+      mr: p.moonrise ? endMin(p.moonrise) : -1, mo: p.moonset ? endMin(p.moonset) : -1,
+      ps: winMin(p.pratahSandhya), ss: winMin(p.sayahnaSandhya), ni: winMin(p.nishita),
+    };
+  }
   if (p.polar) d.pl = p.polar; // B14 F5: polar day / night — times are placeholders
   if (weekPolar.length) d.wkp = weekPolar;
   return d;

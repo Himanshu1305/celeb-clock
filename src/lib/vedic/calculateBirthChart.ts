@@ -136,6 +136,8 @@ export interface BirthChartResult {
       fromLagna: boolean; fromMoon: boolean;
       marsHouseFromLagna: number; marsHouseFromMoon: number;
       cancellations: string[]; cancelled: boolean; convention: string;
+      /** Dec 2026: every cancellation rule checked (applies or not) — display only. */
+      ruleChecks?: Array<{ rule: string; applies: boolean; detail: string }>;
     };
     kaalSarp: KaalSarpDetails;
     sadeSati: { active: boolean; phase: string | null; houseOfSaturnFromMoon: number };
@@ -452,6 +454,7 @@ function toResult(chart: FullChart, source: 'local' | 'prokerala', includeShadba
         cancellations: manglik.cancellations,
         cancelled: manglik.cancelled,
         convention: MANGLIK_CONVENTION,
+        ruleChecks: manglik.checks,
       },
       kaalSarp: getKaalSarpDetails(chart),
       sadeSati: chart.doshas.sadeSati,

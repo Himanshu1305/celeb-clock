@@ -40,7 +40,7 @@ export const MATCH_RESULTS: MatchSiteResult[] = [
     total: 25.5, kootas: [1, 1, 1.5, 3, 5, 6, 0, 8],
     allEightShown: 'Yes — on the first result screen, each with a plain-language meaning',
     manglik: 'Groom: high. Bride: low. Shows the Lagna and Moon reasons and any cancellation.',
-    extras: '10 Porutham (Tamil), Kerala porutham and Papasamyam in the same result',
+    extras: 'Rajju and Vedha next to the score; 10 Porutham (Tamil), Kerala porutham and Papasamyam in the same result; Mangal Dosha rule checklist; North/South system choice; “Ask the AI about this match” (added 25 Dec 2026)',
     signIn: 'No', hindi: 'Yes (separate Hindi page)',
     paidPrompts: 'One optional ₹199 Kundli Matching Report; no consultation pop-ups',
   },

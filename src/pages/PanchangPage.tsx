@@ -5,6 +5,7 @@
  * Today's content for built-in cities comes from the shared daily-page mechanism
  * (src/lib/daily) so it never goes stale between deploys.
  */
+import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 import { OtherLanguages } from '@/components/lang/OtherLanguages';
 import { useMemo } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -52,6 +53,7 @@ export default function PanchangPage() {
           <OtherLanguages />
 
           <DailyBody entry={entry} testId="panchang-daily" />
+          <ComparedWithLeaders id="panchang" />
           <DailyJsonLd entry={entry} path={path} />
 
           {place.slug && HINDI_PANCHANG_SLUGS.has(place.slug) && !ctl.isCustom ? (

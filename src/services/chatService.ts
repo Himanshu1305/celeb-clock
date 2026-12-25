@@ -8,6 +8,8 @@ import { maritalStatusOf, type SavedBirthProfile } from '@/services/savedProfile
 import { resolveForPlace } from '@/lib/timezone/clientBirth';
 
 export interface ChatTurn { role: 'user' | 'astrologer'; text: string }
+/** Dec 2026: "Ask the AI about this match" — the second person + who is the groom. */
+export interface ChatMatchContext { partner: SavedBirthProfile; groom: 'A' | 'B'; names?: { a?: string; b?: string } }
 
 export interface ChatResponse {
   reply: string;
@@ -45,6 +47,7 @@ export async function sendChatMessage(
   tier: 'free' | 'paid' | 'admin',
   questionCount: number,
   accessToken?: string | null,
+  match?: ChatMatchContext,
 ): Promise<ChatResponse> {
   // The access token (a signed Supabase JWT) is what the SERVER verifies to grant
   // the unlimited admin/testing tier — the client cannot self-promote by sending
@@ -56,7 +59,8 @@ export async function sendChatMessage(
     headers,
     // Audit K7: the user's own time zone so "today" is their today; marital status
     // (optional profile field) so a married user never gets a "marriage window".
-    body: JSON.stringify({ birth: birthFromProfile(profile), messages: history, message, tier, questionCount, userTimeZone: userTimeZone(), maritalStatus: maritalStatusOf(profile) }),
+    body: JSON.stringify({ birth: birthFromProfile(profile), messages: history, message, tier, questionCount, userTimeZone: userTimeZone(), maritalStatus: maritalStatusOf(profile),
+      ...(match ? { mode: 'match', partner: birthFromProfile(match.partner), groom: match.groom, names: match.names ?? {} } : {}) }),
   });
   const data = await res.json().catch(() => ({}));
   // The endpoint returns a friendly `reply` even on 400/429/500 — surface it.

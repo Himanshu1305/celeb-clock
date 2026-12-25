@@ -120,7 +120,7 @@ export default function BestKundliMatchingSitePage() {
             <li><strong className="text-foreground">Best if you want an app and many languages: AstroSage.</strong> It has Android and iPhone apps, a downloadable match PDF and a long track record.</li>
             <li><strong className="text-foreground">Best for a detailed Mangal Dosha explanation: Prokerala.</strong> It explains step by step why a Manglik placement is cancelled.</li>
             <li><strong className="text-foreground">Best if you want to talk to a live astrologer next: Astroyogi.</strong> Its result leads straight into paid astrologer consultations.</li>
-            <li><strong className="text-foreground">Best if you want an AI to talk through the match: KundliGPT.</strong> It writes a friendly reading of the match and lets you chat with an AI about it — but its total (23.5) did not match AstroSage’s.</li>
+            <li><strong className="text-foreground">Also good for an AI reading of the match: KundliGPT.</strong> It writes a friendly reading and lets you chat with an AI about it — but its total (23.5) did not match AstroSage’s. Since 25 December 2026 BornClock also lets you ask its AI about the match, using the AstroSage-matching scores.</li>
           </ul>
 
           <h2 className="text-2xl font-bold text-foreground mb-3">The test couple</h2>
@@ -199,12 +199,19 @@ export default function BestKundliMatchingSitePage() {
 
           <h2 className="text-2xl font-bold text-foreground mb-3">Where the others do better than BornClock</h2>
           <ul className="list-disc pl-5 space-y-2 mb-8" data-testid="best-matching-others-win">
-            <li><strong className="text-foreground">AstroSage</strong> has native phone apps and more Indian languages, and its result links to a full set of reports for each person. BornClock is a website only.</li>
-            <li><strong className="text-foreground">Prokerala</strong> gives a longer, step-by-step Mangal Dosha cancellation explanation, and lets you pick the matching system on the form.</li>
-            <li><strong className="text-foreground">Astroyogi</strong> shows Rajju and Vedha dosha right next to the score, and offers live astrologers if you want a human to read the match. (BornClock shows Rajju and Vedha inside its 10 Porutham section.)</li>
-            <li><strong className="text-foreground">KundliGPT</strong> writes an AI reading of the match, split into bright spots, things to watch and remedies, and lets you chat with an AI about the match. It is a polished app with saved family profiles.</li>
+            <li><strong className="text-foreground">AstroSage</strong> has native phone apps and more Indian languages, and links to a full set of paid and free reports for each person. BornClock is a website only (it can be added to your phone’s home screen).</li>
+            <li><strong className="text-foreground">Prokerala</strong> considers more Mangal Dosha cancellation rules than the AstroSage convention BornClock follows, so its Manglik verdict can differ.</li>
+            <li><strong className="text-foreground">Astroyogi</strong> offers live astrologers if you want a human to read the match.</li>
+            <li><strong className="text-foreground">KundliGPT</strong> is a polished app with saved family profiles.</li>
             <li>We did not test Hindi on Prokerala, Astroyogi or KundliGPT, so we do not mark it as missing.</li>
           </ul>
+
+          <p className="mb-8 text-sm" data-testid="best-matching-update">
+            <strong className="text-foreground">Updated 25 December 2026:</strong> after this test BornClock added what the others did better — Rajju and
+            Vedha shown next to the score (as Astroyogi does), a step-by-step Mangal Dosha checklist and a choice of North or South Indian
+            system (as Prokerala does), an AI reading in sections and “Ask the AI about this match” (as KundliGPT does), and a link to each
+            person’s full Kundli (as AstroSage does). The scores above did not change.
+          </p>
 
           <h2 className="text-2xl font-bold text-foreground mb-3">How we tested</h2>
           <ul className="list-disc pl-5 space-y-2 mb-8" data-testid="best-matching-method">

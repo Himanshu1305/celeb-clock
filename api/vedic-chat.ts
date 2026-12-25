@@ -7,6 +7,8 @@
 // model call, so a person in distress always receives support — even if they've
 // hit their daily question cap. The crisis guardrail overrides everything.
 
+import { buildMatchChatContext, scanMatchReply, type MatchChatContext } from '../src/lib/vedic/matchChatFacts.js';
+import { GET as kundaliMatchGET } from './kundali-match.js';
 import { planetLines, chatTimelineBlock } from '../src/lib/vedic/chatTimeline.js';
 import { plainWords } from '../src/lib/vedic/plainWords.js';
 import { splitSuggestions, type ChatTimeline } from '../src/lib/vedic/chatGuardrails.js';
@@ -67,7 +69,7 @@ async function callGemini(systemPrompt, contents) {
 
 // Exposed for testing: given facts + history + message, produce the reply
 // payload. `generate` is injected so tests can supply a fake model.
-export async function buildChatReply(facts, history, message, generate, gemstone?, now?: NowContext, timeline?: ChatTimeline) {
+export async function buildChatReply(facts, history, message, generate, gemstone?, now?: NowContext, timeline?: ChatTimeline, matchCtx?: MatchChatContext) {
   // Part AC (Part S.2 + S.3): for a marriage-timing question, resolve tense +
   // marital-status context so the prompt (and the deterministic fallback) filter
   // windows by tense and honour the already-married guardrail.
@@ -78,7 +80,9 @@ export async function buildChatReply(facts, history, message, generate, gemstone
   if (marriageCtx && now?.maritalStatus === 'married') marriageCtx.alreadyMarried = true;
   // Audit K6: a past-tense question may cite ANY adult-era past window.
   const pastQuestion = detectQuestionTense(message) === 'past';
-  const systemPrompt = buildChatSystemPrompt(facts, gemstone, marriageCtx, { now, pastQuestion, timeline });
+  const basePrompt = buildChatSystemPrompt(facts, gemstone, marriageCtx, { now, pastQuestion, timeline });
+  // Dec 2026: "Ask the AI about this match" — the couple's computed facts + match-mode rules.
+  const systemPrompt = matchCtx ? `${basePrompt}\n\n${matchCtx.block}` : basePrompt;
   const contents = [
     ...history.slice(-MAX_HISTORY).map(m => ({
       role: m.role === 'user' ? 'user' : 'model',
@@ -111,15 +115,15 @@ export async function buildChatReply(facts, history, message, generate, gemstone
   const pastMonths = pastQuestion
     ? (facts.timing?.categories || []).flatMap(c => (c.allPast || []).flatMap(w => [formatMonthYear(w.start), formatMonthYear(w.end)]))
     : [];
-  const validMonths = [...new Set([...(facts.timing?.validMonths || []), ...(now?.validMonths || []), ...pastMonths, ...(timeline?.monthYears || [])])];
+  const validMonths = [...new Set([...(facts.timing?.validMonths || []), ...(now?.validMonths || []), ...pastMonths, ...(timeline?.monthYears || []), ...(matchCtx?.monthYears || [])])];
   // Exact days the reply may repeat: today's date and anything the user typed.
   // Dec 2026: + every exact day in the computed MONTH-BY-MONTH TIMELINE (Dasha / Pratyantar / transit dates).
-  const allowedDayTexts = [now?.todayLabel || '', message, ...history.filter(m => m.role === 'user').map(m => String(m.text || '')), ...(timeline?.days || [])];
+  const allowedDayTexts = [now?.todayLabel || '', message, ...history.filter(m => m.role === 'user').map(m => String(m.text || '')), ...(timeline?.days || []), ...(matchCtx?.days || [])];
   // Yoga-citation guard (Part J): the reply must never assert a Yoga the chart
   // doesn't have. Runs on EVERY reply (cheap), same zero-tolerance/retry discipline.
   const presentYogaNames = (facts.yogas || []).map((y: any) => y.name);
   const hasYogakaraka = (facts.yogas || []).some((y: any) => /yogakaraka/i.test(y.note || ''));
-  const SAFETY_FIX = 'Reminder: your previous reply used a forbidden word. Do NOT use "will", "must", "definitely", "guaranteed", "invest", "buy", or "sell" anywhere — say it directly another way ("the chart favours", "expect", "this is a strong stretch for", "put time/care into"). For health, never write "disease", "diagnosis", "medication", "cancer", "diabetes", "depression", "tumour" or any illness name, and never talk about death or lifespan: name only the body area the tradition links (heart, stomach, joints) and say "this is a period to take your health seriously — don\'t skip check-ups"; for a family member say "elders may need more of your time and care — keep an eye on their health". Never name assets or give a financial instruction.';
+  const SAFETY_FIX = 'Reminder: your previous reply used a forbidden word. Do NOT use "will", "must", "definitely", "guaranteed", "invest", "buy", or "sell" anywhere — say it directly another way ("the chart favours", "expect", "this is a strong stretch for", "put time/care into"). For health, never write "disease", "diagnosis", "medication", "cancer", "diabetes", "depression", "tumour" or any illness name, and never talk about death or lifespan: name only the body area the tradition links (heart, stomach, joints) and say "this is a period to take your health seriously — don\'t skip check-ups"; for a family member say "elders may need more of your time and care — keep an eye on their health". Never name assets or give a financial instruction. When talking about a couple, never use the words divorce, separation, break-up or widow.';
   const DATE_FIX = 'Reminder: your previous reply stated a date that is NOT in the COMPUTED TIMING WINDOWS list. Re-answer using ONLY the exact planet periods and date ranges from that list — never invent, round, or shift a date.';
   const YOGA_FIX = 'Reminder: your previous reply named a Yoga that is NOT in the DETECTED YOGAS list for this chart. Only cite Yogas from that list (with their exact grade); if the user asked about one that is not present, say plainly they do not have it — do not invent one.';
   const EXACT_DAY_FIX = 'Reminder: your previous reply gave an exact calendar day that is NOT in the MONTH-BY-MONTH TIMELINE. Use only the exact dates listed there (copy them word for word) or a month-year range — never invent a day.';
@@ -152,7 +156,7 @@ export async function buildChatReply(facts, history, message, generate, gemstone
       // Safety scan (never banned language) + date-accuracy + Yoga-citation accuracy +
       // the Part S.3 marriage guardrail — all under the SAME retry discipline, so nothing
       // unverified reaches the user.
-      const flags = scanChatResponse(raw);
+      const flags = [...scanChatResponse(raw), ...(matchCtx ? scanMatchReply(raw).map(w => `match:${w}`) : [])];
       const badDates = (isTiming && validMonths.length) ? verifyTimingClaims(raw, validMonths).wrong.map(w => w.claimed) : [];
       const badYogas = verifyYogaClaims(raw, presentYogaNames, hasYogakaraka).wrong.map(w => w.token);
       const badMarriage = verifyMarriageGuardrail(raw, marriageCtx, facts.timing);
@@ -179,6 +183,41 @@ export async function buildChatReply(facts, history, message, generate, gemstone
   }
 }
 
+/** Dec 2026: build the match-mode context from the real /api/kundali-match computation. */
+export async function buildMatchContextFor(birth, partner, rawGroom, rawNames): Promise<MatchChatContext | undefined> {
+  const sp = new URLSearchParams();
+  const put = (p, s) => {
+    sp.set(`y${s}`, String(Number(p.y))); sp.set(`m${s}`, String(Number(p.m))); sp.set(`d${s}`, String(Number(p.d)));
+    sp.set(`h${s}`, String(Number(p.h ?? 12))); sp.set(`min${s}`, String(Number(p.min ?? 0)));
+    sp.set(`lat${s}`, String(Number(p.lat ?? 28.6139))); sp.set(`lon${s}`, String(Number(p.lon ?? 77.209)));
+    if (p.tz != null) sp.set(`tz${s}`, String(Number(p.tz)));
+    if (typeof p.tzid === 'string' && p.tzid) sp.set(`tzid${s}`, p.tzid);
+  };
+  put(birth, 'A'); put(partner, 'B');
+  sp.set('groom', rawGroom === 'B' ? 'B' : 'A');
+  const res = await kundaliMatchGET(new Request(`http://localhost/api/kundali-match?${sp.toString()}`));
+  if (!res || !res.ok) return undefined;
+  const m = await res.json();
+  if (!m?.gunaMilan) return undefined;
+  // Partner's planets + running Dasha (person A's are already in the base prompt).
+  let partnerSummary = {};
+  try {
+    const pb = { y: Number(partner.y), m: Number(partner.m), d: Number(partner.d), h: Number(partner.h ?? 12), min: Number(partner.min ?? 0), lat: Number(partner.lat ?? 28.6139), lon: Number(partner.lon ?? 77.209) };
+    const ptz = resolveRequestBirthTz(k => (k === 'tzid' ? partner.tzid : null), pb);
+    if (!('error' in ptz)) {
+      const pc = await calculateBirthChart({ year: pb.y, month: pb.m, day: pb.d, hour: pb.h, minute: pb.min, latitude: pb.lat, longitude: pb.lon, timezoneOffset: ptz.tz });
+      const cd = pc.currentDasha;
+      const fmt = (iso: string | null) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+      partnerSummary = {
+        planets: planetLines(pc),
+        dasha: cd ? `${cd.mahadasha} main period, ${cd.antardasha} sub-period${cd.antardasha_end ? ` until ${fmt(cd.antardasha_end)}` : ''}` : undefined,
+      };
+    }
+  } catch { /* partner details optional */ }
+  const names = rawNames && typeof rawNames === 'object' ? { a: String(rawNames.a || '').slice(0, 40), b: String(rawNames.b || '').slice(0, 40) } : {};
+  return buildMatchChatContext(m, names, partnerSummary);
+}
+
 async function handler(request) {
   if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
@@ -187,7 +226,7 @@ async function handler(request) {
 
   // `questionCount` may still be sent by older clients; it is intentionally
   // IGNORED now — the server keeps its own authoritative count (P5-3).
-  const { birth, messages, message, tier: rawTier, userTimeZone, maritalStatus } = body ?? {};
+  const { birth, messages, message, tier: rawTier, userTimeZone, maritalStatus, mode, partner, groom: rawGroom, names: rawNames } = body ?? {};
 
   // TIER RESOLUTION (Part N). Admin is checked FIRST and short-circuits the
   // free/paid logic entirely. Crucially, the tier is re-derived SERVER-SIDE from a
@@ -279,7 +318,13 @@ async function handler(request) {
     }
 
     const history = Array.isArray(messages) ? messages : [];
-    const payload = await buildChatReply(facts, history, text, callGemini, gemstone, nowCtx, timeline);
+    // Dec 2026: match mode — compute the SAME result /api/kundali-match returns (by calling it),
+    // plus the partner's planets and running Dasha. Any problem → plain single-chart chat.
+    let matchCtx: MatchChatContext | undefined;
+    if (mode === 'match' && partner && [partner.y, partner.m, partner.d].every(v => Number.isFinite(Number(v)))) {
+      try { matchCtx = await buildMatchContextFor(birth, partner, rawGroom, rawNames); } catch { matchCtx = undefined; }
+    }
+    const payload = await buildChatReply(facts, history, text, callGemini, gemstone, nowCtx, timeline, matchCtx);
 
     // Count the question against the server-side daily limit ONLY when a real
     // answer was delivered (not a degraded/error fallback) and only for non-admin

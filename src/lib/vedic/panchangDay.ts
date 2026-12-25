@@ -8,7 +8,7 @@
  * daylight, and the day + night Choghadiya. All computed at request time.
  */
 import * as Astronomy from 'astronomy-engine';
-import { computePanchang, PANCHANG_TABLES, type Panchang, type MuhuratDayFn } from './panchang';
+import { computePanchang, PANCHANG_TABLES, lunarMonthAt, type Panchang, type MuhuratDayFn } from './panchang';
 import { getSiderealLongitude } from './engine/vedicEngine';
 import panchangCitiesData from '@/data/panchangCities.json';
 
@@ -46,6 +46,21 @@ export interface DayPanchang extends Panchang {
   amritKalam: TimeWindow[];
   /** Length of daylight in minutes (sunrise → sunset), rounded. */
   dayLengthMin: number;
+  /** Dec 2026 (Drik-parity): Hindu lunar month — Amanta (month ends at new moon) and Purnimanta (ends at full moon). */
+  lunarMonthAmanta?: string;
+  lunarMonthPurnimanta?: string;
+  /** Dec 2026: Vikram Samvat and Shaka Samvat years (new year at Chaitra Shukla Pratipada). */
+  vikramSamvat?: number;
+  shakaSamvat?: number;
+  /** Dec 2026: Moonrise / moonset on this local civil day ("HH:MM", or null when none that day). */
+  moonrise?: string | null;
+  moonset?: string | null;
+  /** Dec 2026: Disha Shool — the direction to avoid starting a journey in today (fixed by weekday). */
+  dishaShool?: string;
+  /** Dec 2026: twilight windows and the midnight muhurta. */
+  pratahSandhya?: TimeWindow;
+  sayahnaSandhya?: TimeWindow;
+  nishita?: TimeWindow;
   /** B14 F5: set on polar day / night. sunrise, sunset and every time window are then placeholders (06:00/18:00) and must not be shown; the limbs are read at 06:00 local. */
   polar?: PolarKind;
 }
@@ -313,6 +328,10 @@ export function dayLimbsLite(date: Date, lat: number, lon: number, tzOffsetHours
   };
 }
 
+const LUNAR_MONTH_NAMES = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+/** Disha Shool by weekday (Sun..Sat): Mon & Sat east, Tue & Wed north, Thu south, Fri & Sun west. */
+const DISHA_SHOOL = ['West', 'East', 'North', 'North', 'South', 'West', 'East'];
+
 /** Full daily Panchang for a city. `date` is the local calendar day (any time). */
 export function computeDayPanchang(date: Date, lat: number, lon: number, tzOffsetHours: number, city: string): DayPanchang {
   // Evaluate the five limbs at local sunrise (the classical convention).
@@ -367,9 +386,41 @@ export function computeDayPanchang(date: Date, lat: number, lon: number, tzOffse
     nStart = nEnd;
   }
 
+  // ── Dec 2026 (Drik-parity) extras ──
+  const month = lunarMonthAt(rise, sunMoon);
+  const amanta = (month.adhik ? 'Adhik ' : '') + month.name;
+  // Purnimanta months end at the full moon, so in the Krishna paksha the name runs one month ahead.
+  const purnimanta = base.paksha === 'Krishna' ? (month.adhik ? 'Adhik ' : '') + LUNAR_MONTH_NAMES[(LUNAR_MONTH_NAMES.indexOf(month.name) + 1) % 12] : amanta;
+  const gYear = new Date(rise.getTime() + tz * 3600000).getUTCFullYear();
+  const gMonth = new Date(rise.getTime() + tz * 3600000).getUTCMonth() + 1;
+  // Before Chaitra Shukla Pratipada (Jan–Apr, still in Pausha/Magha/Phalguna) the old Samvat year runs.
+  const beforeNewYear = gMonth <= 4 && ['Pausha', 'Magha', 'Phalguna'].includes(month.name);
+  const vikramSamvat = gYear + (beforeNewYear ? 56 : 57);
+  const shakaSamvat = gYear - (beforeNewYear ? 79 : 78);
+  const observer = new Astronomy.Observer(lat, lon, 0);
+  const moonEvt = (dir: 1 | -1) => {
+    try {
+      // Moon's centre at the horizon (altitude 0) — the convention Drik Panchang matches (and vrats/next.ts uses).
+      // Drik's day runs sunrise → next sunrise: the first moonrise / moonset after this sunrise.
+      const r = Astronomy.SearchAltitude(Astronomy.Body.Moon, observer, dir, rise, 1.2, 0);
+      return r && r.date.getTime() < nextRise.getTime() ? fmtEnd(r.date, rise, tz) : null;
+    } catch { return null; }
+  };
+  const nightMuhNow = nightMs / 15;
+
   return {
     ...base,
     city,
+    lunarMonthAmanta: amanta,
+    lunarMonthPurnimanta: purnimanta,
+    vikramSamvat,
+    shakaSamvat,
+    moonrise: polar ? null : moonEvt(1),
+    moonset: polar ? null : moonEvt(-1),
+    dishaShool: DISHA_SHOOL[weekday],
+    pratahSandhya: windowAt('Pratah Sandhya', new Date(rise.getTime() - 1.5 * prevNightMuh), rise, rise, tz, 'good'),
+    sayahnaSandhya: windowAt('Sayahna Sandhya', set, new Date(set.getTime() + 1.5 * nightMuhNow), rise, tz, 'good'),
+    nishita: windowAt('Nishita Muhurta', new Date(set.getTime() + 7 * nightMuhNow), new Date(set.getTime() + 8 * nightMuhNow), rise, tz, 'good'),
     sunrise: fmtLocal(rise, tzOffsetHours),
     sunset: fmtEnd(set, rise, tzOffsetHours), // F6: "00:04 (next day)" past local midnight
     rahuKaal,

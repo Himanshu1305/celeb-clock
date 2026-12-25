@@ -8,6 +8,7 @@
  * The page is fixed to the calendar year 2027 (no "today" content), so the prerendered HTML
  * never goes stale.
  */
+import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 import { paidPriceLabel } from '@/lib/kundliReportPrice';
 import { PLACE_HI } from '@/lib/vedic/remedies/temples';
 import { OtherLanguages } from '@/components/lang/OtherLanguages';
@@ -367,6 +368,7 @@ export default function YearForecastPage({ system, lang = 'en' }: { system: Syst
         )}
         {!western && <p className="text-sm text-brand-ink-soft !mt-3" data-testid="year2027-gem-note"><strong className="text-brand-ink">{t.gem}: </strong>{GEM_CAUTION[lang].split(/(?<=[.।])\s/)[0]} <Link to={lang === 'hi' ? '/hi/upay/' : '/remedies/'} className="underline">{lang === 'hi' ? 'सभी उपाय →' : 'All remedies →'}</Link></p>}
 
+        {!western && lang !== 'hi' && <ComparedWithLeaders id="rashifal2027" />}
         <H2 id="faq">{western ? `Questions about ${name} in 2027` : lang === 'hi' ? `${t.faq} ${name} राशिफल 2027` : `${t.faq} ${name} rashifal 2027`}</H2>
         <FaqList items={r.faq} testId="year2027-faq" />
 
