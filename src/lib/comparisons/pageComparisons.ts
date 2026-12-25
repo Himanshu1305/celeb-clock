@@ -1,0 +1,79 @@
+/**
+ * Dec 2026 — hands-on comparisons with market leaders, one per page. Every value below was
+ * checked on 25 Dec 2026 with the same test inputs (Test A: 15 Aug 1995, 10:30, New Delhi;
+ * Panchang: New Delhi, 25 Dec 2026). Raw notes: docs/competitor-audit-2026-12/REPORT.md.
+ * Rules: only what we tested, dated, honest "where they do better", no self-awarded "#1".
+ */
+export const COMPARE_DATE = '25 December 2026';
+
+export interface PageComparison {
+  id: string;
+  competitor: string;
+  /** The tested result, one sentence. */
+  result: string;
+  better: string[];
+  theyDoBetter: string[];
+  link?: { to: string; label: string };
+}
+
+export const PAGE_COMPARISONS: Record<string, PageComparison> = {
+  kundali: {
+    id: 'kundali', competitor: 'Prokerala and KundliGPT',
+    result: 'Lagna and all 9 planet positions for our test chart matched Prokerala to the arc-minute (10 of 10) and KundliGPT to 0.1°; birth Tithi, Nakshatra, Yoga, Karana, Gana and Yoni matched Prokerala (6 of 6).',
+    better: [
+      'A free written reading with dated best and hardest stretches for the next 18 months',
+      'Dasha down to the 5th level (Prana), plus free Varshphal, Lal Kitab and KP views',
+      'Free PDF download and a free AI astrologer (3 questions a day) — no sign-in',
+    ],
+    theyDoBetter: [
+      'Prokerala writes a longer traditional meaning for each birth Panchang item and shows extra charts such as the Sudarshana Chakra',
+    ],
+    link: { to: '/best-ai-for-kundli-analysis/', label: 'See our AI Kundli test' },
+  },
+  panchang: {
+    id: 'panchang', competitor: 'Drik Panchang',
+    result: 'For New Delhi on 25 December 2026, sunrise, sunset, Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, Gulika, Yamaganda, Abhijit, Brahma Muhurta, Amrit Kalam, Varjyam and Dur Muhurtam all matched within 1 minute; Hindu month, Samvat, moonrise and moonset matched exactly on 5 test dates.',
+    better: [
+      'Every time window explained in plain words, with what to do',
+      'Choghadiya, Gowri Nalla Neram, Tarabalam and Chandrabalam on the same page',
+      'Panchang in 9 Indian languages',
+    ],
+    theyDoBetter: [
+      'Drik Panchang also lists Panchaka Rahita Muhurta, the Udaya Lagna table, special yogas such as Sarvartha Siddhi, and Godhuli Muhurta',
+    ],
+  },
+  rashifal2027: {
+    id: 'rashifal2027', competitor: 'AstroSage',
+    result: 'We compared our Meen (Pisces) 2027 page with AstroSage’s: all 9 transit periods for Saturn, Jupiter, Rahu and Ketu matched, to the day (Jupiter 25 Jan, 26 Jun, 26 Nov; Saturn 3 Jun and 20 Oct 2027).',
+    better: [
+      'A month-by-month guide for all 12 months, plus the houses each 2027 eclipse touches',
+      'Free remedies first, and a personal 2027 report from your own chart',
+    ],
+    theyDoBetter: [
+      'AstroSage has separate business, education, family and property sections, and lists combust and retrograde dates for Mercury, Venus and Mars',
+    ],
+  },
+  manglik: {
+    id: 'manglik', competitor: 'Prokerala',
+    result: 'Results can differ by convention: for our test chart Prokerala says “mild Manglik, cancelled” using a wider set of cancellation rules, while BornClock follows the AstroSage convention (Mars from the Lagna and the Moon, houses 1, 4, 7, 8 and 12) so its verdict matches AstroSage.',
+    better: [
+      'The Lagna check and the Moon check shown separately, and every cancellation rule listed as applies / does not apply',
+      'Free, practical remedies first; pujas only as optional',
+    ],
+    theyDoBetter: [
+      'Prokerala considers more cancellation rules (for example the 7th lord aspecting the 7th house, or the Moon in a Kendra)',
+    ],
+    link: { to: '/kundali-match/', label: 'Check Manglik for a couple' },
+  },
+  sadeSati: {
+    id: 'sadeSati', competitor: 'Prokerala',
+    result: 'For Moon in Meena (Pisces), all 9 Sade Sati phase dates from 2022 to 2030 matched Prokerala exactly (peak 29 Mar 2025 – 3 Jun 2027, and the retrograde returns); the next Kantaka Shani period matched within a day.',
+    better: [
+      'Each phase explained in plain words, with free practical remedies first',
+      'Hindi pages for every Moon sign',
+    ],
+    theyDoBetter: [
+      'Prokerala’s table runs further ahead (to 2115); ours covers 1950–2060',
+    ],
+  },
+};

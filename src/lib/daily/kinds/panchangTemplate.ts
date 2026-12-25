@@ -56,7 +56,16 @@ export interface PanchangDayData {
   pl?: 'day' | 'night';
   /** B14 F5: indexes (0..6) of the `wk` days that are polar (no sunrise or no sunset). */
   wkp?: number[];
+  /** Dec 2026 (Drik-parity): Hindu month + Samvat + Moon + twilights.
+   *  am = Amanta month 0..11 (Chaitra = 0), ad = Adhik (1), pm = Purnimanta month 0..11,
+   *  vs = Vikram Samvat, mr / mo = moonrise / moonset minutes (≥ 1440 = next day, -1 = none),
+   *  ps / ss / ni = Pratah Sandhya, Sayahna Sandhya, Nishita [start, end]. */
+  x?: { am: number; ad: 0 | 1; pm: number; vs: number; mr: number; mo: number; ps: [number, number]; ss: [number, number]; ni: [number, number] };
 }
+export const LUNAR_MONTHS_EN = ['Chaitra', 'Vaishakha', 'Jyeshtha', 'Ashadha', 'Shravana', 'Bhadrapada', 'Ashwina', 'Kartika', 'Margashirsha', 'Pausha', 'Magha', 'Phalguna'];
+export const LUNAR_MONTHS_HI = ['चैत्र', 'वैशाख', 'ज्येष्ठ', 'आषाढ़', 'श्रावण', 'भाद्रपद', 'आश्विन', 'कार्तिक', 'मार्गशीर्ष', 'पौष', 'माघ', 'फाल्गुन'];
+const DISHA_SHOOL_EN = ['West', 'East', 'North', 'North', 'South', 'West', 'East'];
+const DISHA_HI: Record<string, string> = { West: 'पश्चिम', East: 'पूर्व', North: 'उत्तर', South: 'दक्षिण' };
 
 const pad = (n: number) => String(n).padStart(2, '0');
 /** "HH:MM" of a minute count (wrapping past midnight). */
@@ -108,6 +117,16 @@ export function expandPanchangDay(date: string, d: PanchangDayData, city: string
     varjyam: pairs(d.v, 'Varjyam', 'bad'),
     amritKalam: pairs(d.a, 'Amrit Kalam', 'good'),
     dayLengthMin: d.dl,
+    ...(d.x ? {
+      lunarMonthAmanta: (d.x.ad ? 'Adhik ' : '') + LUNAR_MONTHS_EN[d.x.am],
+      lunarMonthPurnimanta: (d.x.ad ? 'Adhik ' : '') + LUNAR_MONTHS_EN[d.x.pm],
+      vikramSamvat: d.x.vs, shakaSamvat: d.x.vs - 135,
+      moonrise: d.x.mr < 0 ? null : endText(d.x.mr), moonset: d.x.mo < 0 ? null : endText(d.x.mo),
+      dishaShool: DISHA_SHOOL_EN[wd],
+      pratahSandhya: win('Pratah Sandhya', d.x.ps[0], d.x.ps[1], 'good'),
+      sayahnaSandhya: win('Sayahna Sandhya', d.x.ss[0], d.x.ss[1], 'good'),
+      nishita: win('Nishita Muhurta', d.x.ni[0], d.x.ni[1], 'good'),
+    } : {}),
     ...(d.pl ? { polar: d.pl } : {}),
   };
 }
@@ -169,6 +188,10 @@ function limbsSection(p: DayPanchang): DailySection {
       item('Yoga', p.yoga, `till ${p.yogaEnd}`),
       item('Karana (half of a Tithi)', karanaName(p.karana), `till ${p.karanaEnd}`),
       item('Vara (weekday)', p.weekday),
+      ...(p.lunarMonthAmanta ? [
+        item('Hindu month', `${p.lunarMonthPurnimanta} (Purnimanta)`, `${p.lunarMonthAmanta} in the Amanta calendar used in South and West India`),
+        item('Samvat', `Vikram Samvat ${p.vikramSamvat}`, `Shaka Samvat ${p.shakaSamvat}`),
+      ] : []),
     ],
   };
 }
@@ -179,6 +202,11 @@ function goodSection(p: DayPanchang): DailySection {
       item('Brahma Muhurta', w(p.brahmaMuhurta), 'the quiet stretch before dawn, valued for prayer and study'),
       item('Abhijit Muhurta', p.abhijitApplies ? w(p.abhijit) : 'not used on Wednesday', p.abhijitApplies ? 'the midday muhurta' : 'on Wednesday this muhurta is Dur Muhurtam'),
       item('Amrit Kalam', windowsText(p.amritKalam), 'a favourable slice of the day’s Nakshatra'),
+      ...(p.pratahSandhya ? [
+        item('Pratah Sandhya', w(p.pratahSandhya), 'morning twilight — for Sandhya prayers'),
+        item('Sayahna Sandhya', w(p.sayahnaSandhya!), 'evening twilight — for Sandhya prayers and lamp lighting'),
+        item('Nishita Muhurta', w(p.nishita!), 'the midnight muhurta — for night pujas'),
+      ] : []),
     ],
   };
 }
@@ -192,6 +220,7 @@ function avoidSection(p: DayPanchang): DailySection {
       item('Yamaganda', w(p.yamaganda)),
       item('Dur Muhurtam', windowsText(p.durMuhurtam)),
       item('Varjyam', windowsText(p.varjyam)),
+      ...(p.dishaShool ? [item('Disha Shool', p.dishaShool, 'the direction traditionally avoided for starting a journey today')] : []),
     ],
   };
 }
@@ -205,7 +234,8 @@ function sunSection(place: PlaceRef, p: DayPanchang, delhi: { sunrise: string; s
   return {
     id: 'sun', heading: `Sun in ${place.name}`,
     text: cityContrast(place.name, p, delhi),
-    items: [item('Sunrise', p.sunrise), item('Sunset', p.sunset)],
+    items: [item('Sunrise', p.sunrise), item('Sunset', p.sunset),
+      ...(p.moonrise !== undefined ? [item('Moonrise', p.moonrise ?? 'no moonrise today'), item('Moonset', p.moonset ?? 'no moonset today')] : [])],
   };
 }
 
@@ -473,13 +503,23 @@ export function renderPanchangHiEntry(slug: string, date: string, data: Panchang
         { label: 'योग', value: YOGA_HI[p.yoga] || p.yoga, note: `${hiEnd(p.yogaEnd)} तक` },
         { label: 'करण (तिथि का आधा भाग)', value: kar, note: `${hiEnd(p.karanaEnd)} तक` },
         { label: 'वार', value: WEEKDAY_HI[p.weekday] || p.weekday },
+        ...(data.x ? [
+          { label: 'हिंदू माह', value: `${data.x.ad ? 'अधिक ' : ''}${LUNAR_MONTHS_HI[data.x.pm]} (पूर्णिमांत)`, note: `अमांत पंचांग में ${data.x.ad ? 'अधिक ' : ''}${LUNAR_MONTHS_HI[data.x.am]}` },
+          { label: 'संवत', value: `विक्रम संवत ${data.x.vs}`, note: `शक संवत ${data.x.vs - 135}` },
+        ] : []),
       ] },
       ...(vratHi ? [vratHi] : []),
-      { id: 'sun', heading: `${city} में सूर्य`, items: [{ label: 'सूर्योदय', value: p.sunrise }, { label: 'सूर्यास्त', value: sunsetHi }] },
+      { id: 'sun', heading: `${city} में सूर्य`, items: [{ label: 'सूर्योदय', value: p.sunrise }, { label: 'सूर्यास्त', value: sunsetHi },
+        ...(data.x ? [{ label: 'चंद्रोदय', value: data.x.mr < 0 ? 'आज चंद्रोदय नहीं' : hiEnd(endText(data.x.mr)) }, { label: 'चंद्रास्त', value: data.x.mo < 0 ? 'आज चंद्रास्त नहीं' : hiEnd(endText(data.x.mo)) }] : [])] },
       { id: 'good-times', heading: 'शुभ समय', tone: 'good', items: [
         { label: 'ब्रह्म मुहूर्त', value: winHi(p.brahmaMuhurta), note: 'भोर से पहले का शांत समय — पूजा, ध्यान और पढ़ाई के लिए' },
         { label: 'अभिजित मुहूर्त', value: p.abhijitApplies ? winHi(p.abhijit) : 'बुधवार को नहीं', note: p.abhijitApplies ? 'दोपहर का मुहूर्त' : 'बुधवार को यह मुहूर्त दुर्मुहूर्त होता है' },
         { label: 'अमृत काल', value: winsHi(p.amritKalam), note: 'दिन के नक्षत्र का शुभ भाग' },
+        ...(p.pratahSandhya ? [
+          { label: 'प्रातः संध्या', value: winHi(p.pratahSandhya), note: 'सुबह की संध्या पूजा का समय' },
+          { label: 'सायं संध्या', value: winHi(p.sayahnaSandhya!), note: 'शाम की संध्या और दीप जलाने का समय' },
+          { label: 'निशीथ मुहूर्त', value: winHi(p.nishita!), note: 'आधी रात का मुहूर्त — रात्रि पूजा के लिए' },
+        ] : []),
       ] },
       { id: 'avoid', heading: 'नया कार्य शुरू करने के लिए टालें', tone: 'care',
         text: 'नया कार्य शुरू करने के लिए पारंपरिक मार्गदर्शन — चल रहा कार्य जारी रख सकते हैं।',
@@ -489,6 +529,7 @@ export function renderPanchangHiEntry(slug: string, date: string, data: Panchang
           { label: 'यमगण्ड', value: winHi(p.yamaganda) },
           { label: 'दुर्मुहूर्त', value: winsHi(p.durMuhurtam) },
           { label: 'वर्ज्यम्', value: winsHi(p.varjyam) },
+          ...(p.dishaShool ? [{ label: 'दिशा शूल', value: DISHA_HI[p.dishaShool] || p.dishaShool, note: 'आज इस दिशा में यात्रा शुरू करना पारंपरिक रूप से टाला जाता है' }] : []),
         ] },
       { id: 'choghadiya-day', heading: `दिन का चौघड़िया (सूर्योदय ${p.sunrise} → सूर्यास्त ${sunsetHi})`, items: choghHi(p.dayChoghadiya) },
       { id: 'choghadiya-night', heading: 'रात का चौघड़िया (सूर्यास्त → अगला सूर्योदय)', items: choghHi(p.nightChoghadiya) },

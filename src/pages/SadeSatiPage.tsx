@@ -3,6 +3,7 @@
  * Sade Sati phase logic and turns it into real cycle START/END dates. Focused UI
  * around already-validated data, matching the other Vedic tool pages.
  */
+import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 import { useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
 import { RASHIS } from '@/lib/vedic/rashifal';
@@ -170,6 +171,7 @@ export default function SadeSatiPage() {
           </div>
           {/* Batch 8: dated claim backed by /accuracy (src/lib/accuracy/evidence.ts). */}
           <TrustStrip claim="Accurate to a tiny fraction of a degree. Worked out from where Saturn really is today, relative to your Moon sign — not a lookup table." href="/why-bornclock/" linkLabel="See how we test" />
+          <ComparedWithLeaders id="sadeSati" />
           <div className="form-band" style={{ marginTop: 16 }}>
             <div><h3>Your birth details</h3><p className="small muted">We use your Moon sign to locate Saturn’s transit.</p></div>
             <BirthDetailsForm initial={initial} submitLabel="Check my Sade Sati" loadingLabel="Calculating…" loading={loading} onSubmit={run} showSaveOption saveChecked={saveChecked} onSaveCheckedChange={setSaveChecked} testIdPrefix="sadesati" />

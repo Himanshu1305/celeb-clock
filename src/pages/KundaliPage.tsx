@@ -1,4 +1,6 @@
 import { Rashi2027Links } from '@/components/Rashi2027Links';
+import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
+import { BirthPanchangCard } from '@/components/vedic/BirthPanchangCard';
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -511,6 +513,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
           {/* Batch 8: dated claim backed by /accuracy. Dec 2026: moved under the form so the form is on the first phone screen. */}
           <div style={{ marginTop: 16 }}>
             <TrustStrip claim={hi ? 'आपकी कुंडली, प्रोफ़ेशनल ज्योतिष सॉफ़्टवेयर जितने सही हिसाब से। आपकी असली जन्म तारीख़, समय और जगह से बनी — कोई टेम्पलेट नहीं।' : "Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template."} href="/why-bornclock/" linkLabel={hi ? 'हम कैसे जाँचते हैं' : 'See how we test'} />
+            {!hi && <ComparedWithLeaders id="kundali" />}
           </div>
         </section>
 
@@ -627,6 +630,12 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                     {nearEdge.length > 0 && <NumberNote testid="kundali-edge-note">{nearEdge.join(', ')} {nearEdge.length === 1 ? 'is' : 'are'} within 1° of a sign boundary — if your birth time is approximate, {nearEdge.length === 1 ? 'its' : 'their'} sign could differ.</NumberNote>}
                   </div>
                 );
+              })()}
+
+              {/* Dec 2026 (Prokerala-parity): birth Panchang + Gana/Yoni/Nadi up front. */}
+              {!timeUnknown && (() => {
+                const sun = data.planets.find(p => p.name === 'Sun'), moon = data.planets.find(p => p.name === 'Moon');
+                return sun && moon ? <BirthPanchangCard sun={sun.longitude} moon={moon.longitude} lagnaSignIndex={data.lagna.signIndex - 1} dob={readingDob} lang={hi ? 'hi' : 'en'} /> : null;
               })()}
 
               <div className="inline-actions" style={{ marginTop: 18 }}>

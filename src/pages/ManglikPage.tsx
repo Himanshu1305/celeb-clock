@@ -3,6 +3,7 @@
  * shared /api/kundali endpoint (same Lahiri-ayanamsa engine as all Vedic tools).
  * Calm, non-fear tone — Manglik is an area for mindful matching, NOT a curse.
  */
+import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 import { ManglikChecklist } from '@/components/vedic/ManglikChecklist';
 import { useState } from 'react';
 import { faqItemsFromSchema } from '@/lib/seo/faqFromSchema';
@@ -144,6 +145,7 @@ export default function ManglikPage() {
           <p>Find out whether your birth chart carries Mangal Dosha (Manglik), how strong it is, which reference points flag it, and — crucially — what the classical cancellations are. Calm, honest, non-fear-based.</p>
         </div>
         <TrustStrip claim="Accurate to a tiny fraction of a degree. Your Mars placement comes from your real birth chart, checked from the Lagna and from the Moon. In our tests it matched AstroSage for all 10 test charts." href="/why-bornclock/" linkLabel="See how we test" />
+        <ComparedWithLeaders id="manglik" />
         <div className="form-band" style={{ marginTop: 16 }}>
           <div><h3>Your birth details</h3><p className="small muted">We check Mars's house from your Lagna and from your Moon.</p></div>
           <BirthDetailsForm
