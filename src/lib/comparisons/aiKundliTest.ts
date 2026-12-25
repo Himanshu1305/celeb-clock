@@ -7,6 +7,9 @@
  */
 export const AI_TEST_DATE = '24 December 2026';
 export const AI_TEST_DATE_ISO = '2026-12-24';
+/** Last change to the results table (Melooha added). */
+export const AI_TEST_MODIFIED_ISO = '2026-12-25';
+export const AI_TEST_MODIFIED = '25 December 2026';
 
 export const AI_TEST_CHART = {
   name: 'Test A',
@@ -41,6 +44,8 @@ export interface AiToolResult {
   dates: string;
   style: string;
   access: string;
+  /** Set when this tool was tested on a different day from AI_TEST_DATE. */
+  testedOn?: string;
 }
 
 export const AI_RESULTS: AiToolResult[] = [
@@ -63,6 +68,15 @@ export const AI_RESULTS: AiToolResult[] = [
     access: 'Used signed in; app shows a coin balance',
   },
   {
+    id: 'melooha', testedOn: '25 December 2026',
+    tool: 'Melooha', url: 'https://www.melooha.com/',
+    lagna: 'Virgo, Chitra Nakshatra — correct', lagnaOk: true,
+    dasha: 'Venus–Mercury, to December 2027 — correct', dashaOk: true,
+    dates: 'Yes — Sade Sati peak to 3 June 2027, an offer window Feb–June 2027',
+    style: 'Short and conversational; also read the D10 career chart; ends by offering a paid follow-up',
+    access: 'Used signed in; 1 free question, then paid question packs',
+  },
+  {
     id: 'kundaliai',
     tool: 'Kundali AI',
     lagna: 'Libra — wrong', lagnaOk: false,
@@ -71,4 +85,17 @@ export const AI_RESULTS: AiToolResult[] = [
     style: 'General and hedged',
     access: 'Not recorded',
   },
+];
+
+/**
+ * /melooha-review — what we saw in Melooha on 25 Dec 2026 (web, "Ask Vaani", signed in), Test A,
+ * question 1. Every chart fact below was checked against our engine (Swiss Ephemeris, Lahiri).
+ */
+export const MELOOHA_CHECKS: Array<{ claim: string; truth: string; ok: boolean }> = [
+  { claim: 'Lagna is Virgo, in Chitra Nakshatra, "at the very last degree"', truth: 'Kanya (Virgo) 28°28′, which is in Chitra. Close to the end of the sign, not the very last degree (that would be 29°).', ok: true },
+  { claim: 'Saturn sits in its own sign', truth: 'Saturn is in Kumbha (Aquarius), one of its two own signs, in the 6th house, retrograde.', ok: true },
+  { claim: 'Mars sits in the first house', truth: 'Mars is in Kanya (Virgo), the 1st house.', ok: true },
+  { claim: 'Saturn transits the 7th house in Sade Sati until 3 June 2027', truth: 'Saturn is in Meena (Pisces), the Moon sign and the 7th house, until 3 June 2027.', ok: true },
+  { claim: 'In the D10, Venus, Saturn and Rahu sit together in the 10th house', truth: 'D10 Lagna is Kumbha; Venus, Saturn and Rahu are all in Vrischika, its 10th house.', ok: true },
+  { claim: 'Venus Mahadasha, Mercury Antardasha ending December 2027', truth: 'Venus–Mercury runs to 3 December 2027.', ok: true },
 ];

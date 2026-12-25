@@ -244,7 +244,8 @@ export default function AccuracyPage() {
             Try it yourself: <Link to="/kundali/" className={link}>Free Kundali</Link> ·{' '}
             <Link to="/kundali-match/" className={link}>Kundali Matching</Link> ·{' '}
             <Link to="/best-kundli-matching-site/" className={link}>5 matching sites compared</Link> ·{' '}
-            <Link to="/best-ai-for-kundli-analysis/" className={link}>3 AI astrologers tested</Link> ·{' '}
+            <Link to="/best-ai-for-kundli-analysis/" className={link}>4 AI astrologers tested</Link> ·{' '}
+            <Link to="/melooha-review/" className={link}>Melooha review</Link> ·{' '}
             <Link to="/panchang/" className={link}>Today’s Panchang</Link> ·{' '}
             <Link to="/how-it-works/#vedic" className={link}>How BornClock works</Link>
           </p>

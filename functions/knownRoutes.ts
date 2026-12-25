@@ -239,6 +239,7 @@ export const KNOWN_ROUTE_PATTERNS: string[] = [
  "^/love-calculator/?$",
  "^/manglik/?$",
  "^/marriage-biodata-maker/?$",
+ "^/melooha-review/?$",
  "^/mercury-retrograde/?$",
  "^/mercury-retrograde/[^/]+/?$",
  "^/meri-umar-kitni-hai/?$",
