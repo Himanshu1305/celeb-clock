@@ -550,12 +550,12 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   aria-pressed={chartStyle === 'east'} title="Bengali / Odia style">{c.east}</button>
               </div>
               <div className="mb-3 text-sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                <label htmlFor="kundali-ayanamsa"><TermTip id="ayanamsa" lang={lang}>{hi ? 'अयनांश' : 'Ayanamsa'}</TermTip></label>
+                <label htmlFor="kundali-ayanamsa"><TermTip id="ayanamsaChoice" lang={lang}>{hi ? 'अयनांश' : 'Ayanamsa'}</TermTip></label>
                 <select id="kundali-ayanamsa" data-testid="kundali-ayanamsa" value={ayanamsa} disabled={ayLoading}
                   onChange={e => { void changeAyanamsa(e.target.value as AyanamsaId); }} className="border rounded px-2 py-1">
                   {AYANAMSA_OPTIONS.map(o => <option key={o.id} value={o.id}>{hi ? (AYANAMSA_HI[o.id] ?? o.label) : o.label}</option>)}
                 </select>
-                <label htmlFor="kundali-node"><TermTip id="rahu" lang={lang}>{hi ? 'राहु-केतु' : 'Rahu/Ketu'}</TermTip></label>
+                <label htmlFor="kundali-node"><TermTip id="nodeMethod" lang={lang}>{hi ? 'राहु-केतु' : 'Rahu/Ketu'}</TermTip></label>
                 <select id="kundali-node" data-testid="kundali-node" value={nodeMethod} disabled={ayLoading}
                   onChange={e => { void changeNode(e.target.value as NodeMethod); }} className="border rounded px-2 py-1">
                   <option value="mean">{hi ? 'मध्यम राहु (mean) — मानक' : 'Mean node — standard'}</option>

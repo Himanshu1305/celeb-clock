@@ -4,6 +4,7 @@
  */
 import { dashaTransitItems, type TransitPoint } from '@/lib/vedic/dashaTransit';
 import type { MahaPeriod } from '@/lib/vedic/whatsAhead';
+import { TermTip } from '@/components/vedic/TermTip';
 
 const TONE: Record<string, string> = {
   good: 'border-emerald-500/50 bg-emerald-50 text-emerald-950',
@@ -22,7 +23,7 @@ export function DashaTransit({ lagnaSignIndex, moonSignIndex, planets, dashaTime
   const hi = lang === 'hi';
   return (
     <div data-testid="kundali-dasha-transit" style={{ marginTop: 16, marginBottom: 16 }}>
-      <h3 style={{ marginBottom: 4 }}>{hi ? 'दशा + गोचर: कब क्या होगा' : 'Dasha + transits: when things happen'}</h3>
+      <h3 style={{ marginBottom: 4 }}>{hi ? <>दशा + <TermTip id="doubleTransit" lang="hi">गोचर</TermTip>: कब क्या होगा</> : <>Dasha + <TermTip id="doubleTransit">transits</TermTip>: when things happen</>}</h3>
       <p className="text-sm text-muted-foreground" style={{ marginBottom: 8 }}>
         {hi ? 'दशा बताती है कि जीवन के कौन-से क्षेत्र जगे हुए हैं; गुरु और शनि का गोचर बताता है कि वे कब फल देते हैं। यहाँ दोनों को साथ पढ़ा गया है (के.एन. राव का दोहरा गोचर तरीका) — आज की तारीख के हिसाब से।'
           : 'Your Dasha says which areas of life are switched on; the Jupiter and Saturn transits say when they deliver. Here the two are read together (the double-transit method popularised by K.N. Rao), as of today.'}

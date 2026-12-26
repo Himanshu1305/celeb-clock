@@ -7,10 +7,16 @@
  * and how to match them, so a user can line the two up before deciding which is "right".
  */
 import type { KundaliData } from '@/services/kundaliService';
+import { TermTip } from '@/components/vedic/TermTip';
 
 type Lang = 'en' | 'hi';
 
-export interface CompareRow { label: string; value: string }
+export interface CompareRow { label: string; value: string; key: keyof typeof COMPARE_TERM }
+
+/** Glossary term per settings row (TermTip). */
+export const COMPARE_TERM = {
+  ayanamsa: 'ayanamsaChoice', node: 'nodeMethod', houses: 'wholeSignHouses', dasha: 'dashaYear', tz: 'birthTimeZone',
+} as const;
 
 const dms = (deg: number) => {
   const d = Math.floor(deg), mFloat = (deg - d) * 60, m = Math.floor(mFloat), s = Math.round((mFloat - m) * 60);
@@ -26,12 +32,12 @@ export function compareRows(data: KundaliData, lang: Lang = 'en'): CompareRow[] 
   const tz = data.birthTimezone;
   const trueNode = data.nodeMethod === 'true';
   const rows: CompareRow[] = [
-    { label: hi ? 'अयनांश' : 'Ayanamsa', value: ay?.id === 'tropical' ? (hi ? 'सायन (बिना अयनांश)' : 'Tropical (none)') : `${ayName}${typeof ayValue === 'number' ? ` · ${dms(ayValue)}${hi ? ' आपके जन्म पर' : ' at your birth'}` : ''}` },
-    { label: hi ? 'राहु-केतु' : 'Rahu/Ketu', value: trueNode ? (hi ? 'सही (true node)' : 'True node') : (hi ? 'मध्यम (mean node)' : 'Mean node') },
-    { label: hi ? 'भाव' : 'Houses', value: hi ? 'राशि = भाव (लग्न की राशि पहला भाव); भाव चलित (श्रीपति) अलग से नीचे' : 'Whole sign (the Lagna’s sign is house 1); Bhava Chalit (Sripati) shown separately below' },
-    { label: hi ? 'दशा' : 'Dasha', value: hi ? 'विंशोत्तरी, जन्म नक्षत्र से; 1 वर्ष = 365.25 दिन' : 'Vimshottari from the birth Nakshatra; 1 year = 365.25 days' },
+    { label: hi ? 'अयनांश' : 'Ayanamsa', key: 'ayanamsa',  value: ay?.id === 'tropical' ? (hi ? 'सायन (बिना अयनांश)' : 'Tropical (none)') : `${ayName}${typeof ayValue === 'number' ? ` · ${dms(ayValue)}${hi ? ' आपके जन्म पर' : ' at your birth'}` : ''}` },
+    { label: hi ? 'राहु-केतु' : 'Rahu/Ketu', key: 'node',  value: trueNode ? (hi ? 'सही (true node)' : 'True node') : (hi ? 'मध्यम (mean node)' : 'Mean node') },
+    { label: hi ? 'भाव' : 'Houses', key: 'houses',  value: hi ? 'राशि = भाव (लग्न की राशि पहला भाव); भाव चलित (श्रीपति) अलग से नीचे' : 'Whole sign (the Lagna’s sign is house 1); Bhava Chalit (Sripati) shown separately below' },
+    { label: hi ? 'दशा' : 'Dasha', key: 'dasha',  value: hi ? 'विंशोत्तरी, जन्म नक्षत्र से; 1 वर्ष = 365.25 दिन' : 'Vimshottari from the birth Nakshatra; 1 year = 365.25 days' },
   ];
-  if (tz) rows.push({ label: hi ? 'समय क्षेत्र' : 'Time zone', value: `${tz.timezone} (${tz.utcOffsetLabel})` });
+  if (tz) rows.push({ label: hi ? 'समय क्षेत्र' : 'Time zone', key: 'tz',  value: `${tz.timezone} (${tz.utcOffsetLabel})` });
   return rows;
 }
 
@@ -49,7 +55,7 @@ export function SoftwareCompareBox({ data, lang = 'en' }: { data: KundaliData; l
         <tbody>
           {rows.map(r => (
             <tr key={r.label} className="border-t border-border/60 align-top">
-              <th className="py-1 pr-3 font-medium whitespace-nowrap">{r.label}</th>
+              <th className="py-1 pr-3 font-medium whitespace-nowrap"><TermTip id={COMPARE_TERM[r.key]} lang={lang}>{r.label}</TermTip></th>
               <td className="py-1">{r.value}</td>
             </tr>
           ))}
