@@ -8,9 +8,12 @@ name: Deploy & Nightly Automation
 #   • workflow_dispatch       → PRODUCTION deploy ONLY if the `deploy_production`
 #                               input is exactly "deploy-production". A blank
 #                               manual run does nothing (safe no-deploy).
-#   • schedule (02:30 UTC)    → NIGHTLY: refresh data on `develop` and deploy the
-#                               STAGING worker only (`--env staging`). It can
-#                               NEVER touch production.
+#   • schedule (02:30 UTC)    → NIGHTLY DATA REFRESH on `develop` only (bio fill + celebrity
+#                               export). Dec 2026: it no longer rebuilds and redeploys staging
+#                               every night (~55 min/night for a refresh that takes seconds);
+#                               staging is synced from main after each production deploy.
+#   • The nightly PRODUCTION deploy on the founder's own computer lives in
+#     deploy-laptop.yml (self-hosted runner, no GitHub-hosted minutes).
 #
 # IMPORTANT: scheduled workflows always run the workflow FILE from the default
 # branch (`main`). So this nightly only takes effect after the launch merge into
@@ -22,6 +25,11 @@ name: Deploy & Nightly Automation
 on:
   push:
     branches: [main]
+    # Dec 2026: notes and prompt files are not part of the site — a push that changes only
+    # these does not rebuild and redeploy 5,400 pages (9 such pushes cost ~750 min in Dec).
+    paths-ignore:
+      - 'docs/**/*.md'
+      - 'prompts/**/*.md'
   schedule:
     # 02:30 UTC daily — nightly bio fill + staging redeploy from develop.
     - cron: '30 2 * * *'
@@ -58,18 +66,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type check (src + api + functions + vite config; any error stops the staging deploy)
-        # `npx tsc --noEmit -p .` used to check zero files (tsconfig.json had `"files": []`).
-        # tsconfig.json now includes src/, api/ and functions/, so this is a real check.
-        run: npm run typecheck
-
-      - name: Unit + golden-chart tests (any failure stops the staging deploy)
-        # Includes the golden astrology reference suite (src/lib/vedic/__tests__/goldenCharts.test.ts:
-        # 20 births + 7 AstroSage couples vs Swiss Ephemeris / AstroSage) and the Drik Panchang /
-        # festival suites. No production secrets are passed on purpose: tests must never read or
-        # write the live database (scripts/__tests__/Task2.test.ts skips itself without them).
-        run: npx vitest run
-
       - name: Nightly bio fill
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -84,28 +80,31 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: npx tsx scripts/export-celebrities.ts
 
-      - name: Build
-        run: npm run build
-
-      - name: Commit refreshed data to develop (fails loudly if push is rejected)
+      - name: Commit refreshed data to develop (only when the data really changed)
         run: |
+          # The export rewrites celebrities.json's generated_at on every run. A commit that
+          # changes nothing else is noise, so compare the data with that field ignored.
+          changed=$(node -e "
+            const { execSync } = require('child_process');
+            const strip = t => { const j = JSON.parse(t); delete j.generated_at; return JSON.stringify(j); };
+            const f = 'src/data/celebrities.json';
+            let same = false;
+            try { same = strip(execSync('git show HEAD:' + f, { maxBuffer: 1 << 30 }).toString()) === strip(require('fs').readFileSync(f, 'utf-8')); } catch {}
+            const bios = execSync('git status --porcelain src/data/celebrity-bios.json src/data/celebritySlugRedirects.json').toString().trim();
+            console.log(same && !bios ? 'no' : 'yes');
+          ")
+          if [ "$changed" = "no" ]; then
+            echo "No real data changes (only the timestamp) — nothing to commit."
+            exit 0
+          fi
           git config user.name "bornclock-bot"
           git config user.email "bot@bornclock.com"
-          git add src/data/celebrity-bios.json src/data/celebrities.json
-          # Only the "nothing changed" case is tolerated; a real push failure must
-          # fail the job (no more `|| echo "push skipped"` hiding 403s).
+          git add src/data/celebrity-bios.json src/data/celebrities.json src/data/celebritySlugRedirects.json
           if git commit -m "chore(auto): nightly bio + celebrity refresh"; then
             git push origin HEAD:develop
           else
             echo "No data changes to commit."
           fi
-
-      - name: Deploy to Cloudflare STAGING (never production)
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CF_API_TOKEN }}
-          accountId: ${{ secrets.CF_ACCOUNT_ID }}
-          command: deploy --env staging
 
   # ── PRODUCTION: push to main, or explicit confirmed manual dispatch ─────────
   # 2026-10-23: split into build → 4 parallel prerender shards → deploy. A single
@@ -169,7 +168,7 @@ jobs:
             src/data/celebrities.json
             src/data/celebritySlugRedirects.json
           include-hidden-files: true
-          retention-days: 3
+          retention-days: 1
 
   prod-prerender:
     needs: prod-build
@@ -211,7 +210,7 @@ jobs:
           name: prerender-shard-${{ matrix.shard }}
           path: prerender-out
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
 
   # B13: readability gate. Runs the WCAG text-contrast audit (scripts/contrast-audit.mjs) on the
   # built SPA for one URL per page template (scripts/contrast-urls.txt), desktop + mobile, before
@@ -280,6 +279,11 @@ jobs:
       - name: Merge shards + check SEO coverage (blocks deploy if too low)
         run: node scripts/prerender-merge.mjs prerender-shards
 
+      # Dec 2026: 98% was enough before, so ~100 pages could ship as the bare SPA shell.
+      # Now any page that failed is rendered once more and the deploy needs every page.
+      - name: Retry failed pages + require 100% of pages (blocks deploy otherwise)
+        run: node scripts/prerender-retry.mjs
+
       # Batch 11: must run AFTER the merge — lastmod comes from the prerendered HTML (content
       # hash vs the live https://bornclock.com/sitemap-manifest.json, fetched here; on a fetch
       # failure the commit date is used). Writes the sitemap.xml index + sitemap-<section>.xml
@@ -291,6 +295,10 @@ jobs:
       # FAQPage, every FAQ question visible on the page, sitemap/title checks (scripts/validate-dist.mjs).
       - name: Validate prerendered pages (blocks deploy on failure)
         run: node scripts/validate-dist.mjs
+
+      # Which commit is live: read by deploy-laptop.yml to skip a night with nothing new.
+      - name: Record the deployed commit
+        run: echo "{\"sha\":\"${GITHUB_SHA}\",\"builtAt\":\"$(date -u +%FT%TZ)\",\"by\":\"github\"}" > dist/build-info.json
 
       - name: Deploy to Cloudflare PRODUCTION
         uses: cloudflare/wrangler-action@v3
