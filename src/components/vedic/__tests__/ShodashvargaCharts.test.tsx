@@ -80,3 +80,15 @@ describe('near-the-edge note (Dec 2026 user feedback)', () => {
     expect(ui.queryByTestId('varga-edge-note')).toBeNull();
   });
 });
+
+describe('Hindi divisional charts (Dec 2026)', () => {
+  it('/hi/kundali: heading, meaning, birth-time and edge notes are in Hindi', async () => {
+    const r = await calculateBirthChart({ year: 1995, month: 8, day: 15, hour: 10, minute: 30, latitude: 28.6139, longitude: 77.209, timezoneOffset: 5.5 }, { refDate: new Date('2026-12-26T00:00:00Z') });
+    const charts = toKundaliLegacy(r).shodashvarga!;
+    const ui = render(<MemoryRouter><ShodashvargaCharts charts={charts} chartStyle="north" birthTimeKnown lang="hi" /></MemoryRouter>);
+    expect(ui.getByTestId('kundali-shodashvarga').textContent).toMatch(/वर्ग कुंडलियाँ/);
+    expect(ui.getByTestId('varga-meaning').textContent).toMatch(/विवाह और जीवनसाथी/);
+    expect(ui.getByTestId('varga-sensitivity').textContent).toMatch(/^जन्म-समय जाँच:/);
+    expect(ui.getByTestId('varga-edge-note').textContent).toMatch(/^सॉफ़्टवेयर मिलान: इस नवांश \(D9\) में शुक्र किनारे से सिर्फ़ 0°09′ दूर है \(दूसरे सॉफ़्टवेयर में मीन दिख सकता है\)/);
+  });
+});

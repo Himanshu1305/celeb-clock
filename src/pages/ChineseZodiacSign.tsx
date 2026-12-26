@@ -105,9 +105,12 @@ function ChineseZodiacSign() {
           <div className="flex flex-wrap justify-center gap-2">
             {data.years.map((y) => (
               <span key={y} className="px-3 py-1 bg-red-50 border border-red-200 text-red-700 rounded-full text-sm font-medium">
-                {y >= CHINESE_YEAR_TABLE_FIRST && y <= CHINESE_YEAR_TABLE_LAST
-                  ? <Link to={`/articles/chinese-zodiac-by-year#${y}`} className="hover:underline">{y}</Link>
-                  : y}
+                {/* Dec 2026 SEO: link each year to its own page (the 108 year pages had no internal links). */}
+                {isChineseYearSlug(String(y))
+                  ? <Link to={`/chinese-zodiac/${y}/`} className="hover:underline" data-testid={`cz-year-link-${y}`}>{y}</Link>
+                  : y >= CHINESE_YEAR_TABLE_FIRST && y <= CHINESE_YEAR_TABLE_LAST
+                    ? <Link to={`/articles/chinese-zodiac-by-year#${y}`} className="hover:underline">{y}</Link>
+                    : y}
               </span>
             ))}
           </div>

@@ -54,8 +54,77 @@ const CELEB_HUBS = new Set(['bollywood', 'cricket', 'politics', 'business', 'mus
 export function leftOutOfSitemap(route) {
   const celeb = /^\/celebrity\/([^/]+)$/.exec(route);
   if (celeb) return !CELEB_HUBS.has(celeb[1]);
-  return THIN_PAGES.has(route) || /^\/born-on\/[^/]+\/[^/]+$/.test(route);
+  if (THIN_PAGES.has(route) || /^\/born-on\/[^/]+\/[^/]+$/.test(route)) return true;
+  return FOCUS_OUT.some(re => re.test(route)) && !EARNED.has(route);
 }
+
+/**
+ * Dec 2026 SEO plan step 1 (founder approved 26 Dec): focus Google's crawl on the pages that
+ * can earn traffic. BornClock (DR 9) had 2,048 sitemap URLs and ~half sat in "Discovered –
+ * not indexed". These templated families leave the sitemap — the pages stay live, linked and
+ * indexable (nothing is noindexed, robots.txt untouched):
+ *  - planet-in-sign / planet-in-house combinations, /born-on/<date>, city Panchang/Rahu Kaal/
+ *    Choghadiya pages, Western zodiac/compatibility/tarot/angel-number/Chinese-zodiac detail pages;
+ *  - the science/longevity tools (planned move to ReadMyReport, the health product).
+ * EARNED keeps any of them that had Google impressions in the last 3 months (GSC, 23 Sep–23 Dec 2026).
+ */
+const FOCUS_OUT = [
+  /^\/planet-in-(?:sign|house)\/[^/]+\/[^/]+$/,
+  /^\/born-on\/[a-z]+-\d+$/,
+  /^\/(?:panchang|rahu-kaal|choghadiya)\/[^/]+$/,
+  /^\/(?:chinese-zodiac|chinese-horoscope|tarot|angel-numbers)\/.+$/,
+  /^\/compatibility\/[^/]+\/[^/]+$/,
+  /^\/zodiac\/[^/]+(?:\/.+)?$/,
+  /^\/(?:life-expectancy|blue-zones)(?:[-/].*)?$/,
+  /^\/(?:biological-age|biological-age-vs-chronological-age|biological-age-hindi|longevity-calculator|science-longevity|why-am-i-tired-some-days)$/,
+];
+const EARNED = new Set([
+  '/born-on/april-4',
+  '/born-on/april-9',
+  '/born-on/august-1',
+  '/born-on/august-14',
+  '/born-on/august-15',
+  '/born-on/august-24',
+  '/born-on/august-6',
+  '/born-on/december-11',
+  '/born-on/december-17',
+  '/born-on/december-3',
+  '/born-on/february-12',
+  '/born-on/february-27',
+  '/born-on/january-22',
+  '/born-on/january-24',
+  '/born-on/july-24',
+  '/born-on/march-13',
+  '/born-on/march-15',
+  '/born-on/march-16',
+  '/born-on/march-19',
+  '/born-on/march-2',
+  '/born-on/march-24',
+  '/born-on/march-3',
+  '/born-on/may-14',
+  '/born-on/may-24',
+  '/born-on/may-8',
+  '/born-on/november-30',
+  '/born-on/november-6',
+  '/born-on/october-13',
+  '/born-on/october-19',
+  '/born-on/october-29',
+  '/born-on/october-31',
+  '/born-on/september-18',
+  '/chinese-zodiac/rabbit',
+  '/compatibility/cancer/pisces',
+  '/zodiac/aquarius',
+  '/zodiac/aries',
+  '/zodiac/cancer',
+  '/zodiac/capricorn',
+  '/zodiac/leo',
+  '/zodiac/leo/celebrities',
+  '/zodiac/pisces',
+  '/zodiac/scorpio',
+  '/zodiac/virgo',
+  '/life-expectancy',
+  '/biological-age',
+]);
 const VEDIC_FIRST = new Set([
   '/kundali', '/kundali-match', '/kundli-milan-by-name', '/rashifal', '/rashifal-by-date-of-birth', '/nakshatra',
   '/planet-in-sign', '/planet-in-house', '/yoga', '/divisional-charts', '/transit', '/sade-sati', '/muhurat',

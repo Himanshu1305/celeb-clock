@@ -116,6 +116,39 @@ export function getAyanamsa(date: Date, kind: AyanamsaKind): number {
   return kind === 'natal' ? getNatalAyanamsa(date) : getDrikAyanamsa(date);
 }
 
+/**
+ * Dec 2026: Rahu/Ketu method. 'mean' (default, unchanged) = the mean lunar node; 'true' = the
+ * osculating (true) node, as Swiss Ephemeris SE_TRUE_NODE / Jagannatha Hora "true node" —
+ * the line where the Moon's instantaneous orbit crosses the true ecliptic of date.
+ * Set per request with withNodeMethod (same pattern as withAyanamsa).
+ */
+export type NodeMethod = 'mean' | 'true';
+let nodeMethod: NodeMethod = 'mean';
+export function withNodeMethod<T>(m: NodeMethod, fn: () => T): T {
+  const prev = nodeMethod;
+  nodeMethod = m;
+  try { return fn(); } finally { nodeMethod = prev; }
+}
+export const currentNodeMethod = () => nodeMethod;
+
+/** Osculating lunar node: n = z × (r × v) of the geocentric Moon in true-ecliptic-of-date coordinates. */
+export function getTrueNodeTropicalLongitude(date: Date): number {
+  const rot = Astronomy.Rotation_EQJ_ECT(Astronomy.MakeTime(date));
+  const pos = (ms: number) => {
+    const v = Astronomy.GeoMoon(Astronomy.MakeTime(new Date(date.getTime() + ms)));
+    return Astronomy.RotateVector(rot, v);
+  };
+  const dt = 60_000; // ±1 minute central difference for the velocity
+  const a = pos(-dt), r = pos(0), b = pos(dt);
+  const vx = b.x - a.x, vy = b.y - a.y, vz = b.z - a.z;
+  const hx = r.y * vz - r.z * vy, hy = r.z * vx - r.x * vz;
+  return normalize360(Math.atan2(hx, -hy) * 180 / Math.PI);
+}
+
+function getNodeTropicalLongitude(date: Date): number {
+  return nodeMethod === 'true' ? getTrueNodeTropicalLongitude(date) : getMeanNodeTropicalLongitude(date);
+}
+
 function getMeanNodeTropicalLongitude(date: Date): number {
   const time = Astronomy.MakeTime(date);
   const T = time.tt / 36525;
@@ -266,7 +299,7 @@ export function generateFullChart(birthDateUTC: Date, refDateUTC: Date, latitude
     planets[name] = { name, siderealLongitude: Number(lon.toFixed(4)), ...breakdown, house, navamsaSign: navamsa.navamsaSign, retrograde: retro };
   }
 
-  const rahuTropical = getMeanNodeTropicalLongitude(birthDateUTC);
+  const rahuTropical = getNodeTropicalLongitude(birthDateUTC);
   const rahuSidereal = normalize360(rahuTropical - ayanamsa);
   const ketuSidereal = normalize360(rahuSidereal + 180);
   siderealLons['Rahu'] = rahuSidereal;
@@ -767,7 +800,7 @@ export function getSaturnSignIndex(date: Date): number {
  * festivals, muhurat, transits/ingresses). */
 export function getSiderealLongitude(planet: string, date: Date, kind: AyanamsaKind): number {
   const ayanamsa = getAyanamsa(date, kind);
-  if (planet === 'Rahu') return normalize360(getMeanNodeTropicalLongitude(date) - ayanamsa);
-  if (planet === 'Ketu') return normalize360(getMeanNodeTropicalLongitude(date) - ayanamsa + 180);
+  if (planet === 'Rahu') return normalize360(getNodeTropicalLongitude(date) - ayanamsa);
+  if (planet === 'Ketu') return normalize360(getNodeTropicalLongitude(date) - ayanamsa + 180);
   return getPlanetSiderealLongitude(planet, Astronomy.MakeTime(date), ayanamsa);
 }
