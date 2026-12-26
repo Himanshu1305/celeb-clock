@@ -1,0 +1,150 @@
+name: Deploy from own computer
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Dec 2026 — PRODUCTION build + deploy on the founder's own Windows computer
+# (a GitHub "self-hosted runner"). GitHub does not count minutes for jobs that
+# run on your own machine, so a private repo stays inside the free plan.
+#
+# Same gates as deploy.yml, in ONE job (one runner runs one job at a time):
+#   typecheck → tests → data export → build → contrast audit → prerender ALL pages
+#   → retry + require 100% of pages → sitemap → validate → deploy.
+#
+# How it runs:
+#   • Manual (Actions → "Deploy from own computer" → Run workflow):
+#       mode = dry-run  → does everything EXCEPT the deploy (safe test). Default.
+#       mode = deploy   → also deploys to production.
+#   • The nightly schedule is added only after a dry run has passed on that computer.
+#
+# The job only ever builds `main`. It never runs for pull requests.
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run = build and check everything, no deploy. deploy = also go live.'
+        type: choice
+        options: [dry-run, deploy]
+        default: dry-run
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bornclock-own-computer
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-and-deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 300
+    env:
+      # Line endings must match the Linux builds (content hashes, sitemap lastmod).
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          clean: true
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Machine info
+        run: |
+          node -e "const os=require('os');console.log('CPUs',os.cpus().length,'| RAM GB',(os.totalmem()/2**30).toFixed(1),'| free GB',(os.freemem()/2**30).toFixed(1),'|',os.platform(),os.release())"
+          git log --oneline -1
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit + golden-chart tests
+        run: npx vitest run
+
+      - name: Export unified celebrities
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: npx tsx scripts/export-celebrities.ts
+
+      - name: Build app (no prerender)
+        run: npm run build:app
+
+      # One Chromium for both the contrast audit (Playwright) and the prerender (Puppeteer):
+      # the Linux-only @sparticuz/chromium used on GitHub's machines does not run on Windows.
+      - name: Install Chromium
+        run: |
+          npx playwright install chromium
+          exe=$(node -e "console.log(require('playwright').chromium.executablePath())")
+          test -f "$exe" || { echo "Chromium not found at $exe"; exit 1; }
+          echo "PW_CHROMIUM=$exe" >> "$GITHUB_ENV"
+          echo "CHROMIUM_PATH=$exe" >> "$GITHUB_ENV"
+          echo "Chromium: $exe"
+
+      - name: Text-contrast audit (blocks deploy on any failure)
+        run: node scripts/contrast-audit.mjs --dist dist --urls scripts/contrast-urls.txt --fill --fail --concurrency 4
+
+      - name: Prerender all pages
+        env:
+          PRERENDER_TIME_LIMIT_MIN: '200'
+        run: node scripts/prerender.mjs
+
+      - name: Retry failed pages + require 100% of pages (blocks deploy otherwise)
+        run: node scripts/prerender-retry.mjs
+
+      - name: Coverage summary
+        env:
+          PRERENDER_MIN_COVERAGE: '1'
+        run: node scripts/prerender-merge.mjs
+
+      - name: Generate sitemap
+        run: node scripts/generate-sitemap.mjs
+
+      - name: Validate prerendered pages (blocks deploy on failure)
+        run: node scripts/validate-dist.mjs
+
+      - name: Size of the build
+        run: |
+          node -e "
+            const fs=require('fs'),path=require('path');let n=0,b=0,html=0;
+            (function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())w(p);else{n++;b+=fs.statSync(p).size;if(e.name==='index.html')html++;}}})('dist');
+            console.log('files',n,'| index.html pages',html,'| MB',(b/2**20).toFixed(1));
+            if(n>19500){console.error('Too close to Cloudflare\'s 20,000-file limit');process.exit(1);}
+          "
+
+      - name: Record the deployed commit
+        run: echo "{\"sha\":\"$(git rev-parse HEAD)\",\"builtAt\":\"$(date -u +%FT%TZ)\",\"by\":\"own-computer\"}" > dist/build-info.json
+
+      - name: Dry run — stop here (nothing deployed)
+        if: github.event.inputs.mode != 'deploy'
+        run: echo "DRY RUN passed — every check ran, nothing was deployed."
+
+      - name: Deploy to Cloudflare PRODUCTION
+        if: github.event.inputs.mode == 'deploy'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: npx wrangler deploy
+
+      - name: Check the live site
+        if: github.event.inputs.mode == 'deploy'
+        run: |
+          sleep 20
+          live=$(curl -fsS https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).sha))")
+          test "$live" = "$(git rev-parse HEAD)" || { echo "Live site reports $live, expected $(git rev-parse HEAD)"; exit 1; }
+          curl -fsS https://bornclock.com/kundali/ | grep -q "<h1" || { echo "Kundli page has no H1"; exit 1; }
+          echo "Live site is on $live"

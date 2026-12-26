@@ -434,8 +434,10 @@ async function launchBrowser() {
     '/usr/bin/chromium',
   ];
 
-  // Try sparticuz first
+  // Try sparticuz first (a Linux binary: skipped on Windows, where PW_CHROMIUM names the browser —
+  // Dec 2026, deploy-laptop.yml)
   try {
+    if (process.platform === 'win32') throw new Error('sparticuz is Linux-only');
     const chromiumMod = await import('@sparticuz/chromium');
     const chromium = chromiumMod.default || chromiumMod;
     const executablePath = await chromium.executablePath();
