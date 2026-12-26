@@ -68,3 +68,15 @@ describe('ShodashvargaCharts', () => {
     expect(sensitivityNote(['Lagna', 'Moon', 'Mars'])).toMatch(/the Lagna \(and so every house in this chart\), the Moon and Mars would/);
   });
 });
+
+describe('near-the-edge note (Dec 2026 user feedback)', () => {
+  it('Test A chart: D9 says Venus is 0°09′ from the edge and other software may show Meena', async () => {
+    const r = await calculateBirthChart({ year: 1995, month: 8, day: 15, hour: 10, minute: 30, latitude: 28.6139, longitude: 77.209, timezoneOffset: 5.5 }, { refDate: new Date('2026-12-26T00:00:00Z') });
+    const charts = toKundaliLegacy(r).shodashvarga!;
+    const ui = render(<MemoryRouter><ShodashvargaCharts charts={charts} chartStyle="north" birthTimeKnown /></MemoryRouter>);
+    const t = ui.getByTestId('varga-edge-note').textContent!;
+    expect(t).toMatch(/^Software check: in this Navamsha \(D9\), Venus is 0°09′ from the edge \(other software may show Meena \(Pisces\)\)/);
+    fireEvent.click(ui.getByTestId('varga-btn-D1'));
+    expect(ui.queryByTestId('varga-edge-note')).toBeNull();
+  });
+});

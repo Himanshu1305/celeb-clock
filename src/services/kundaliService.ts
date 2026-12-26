@@ -47,6 +47,8 @@ export interface KundaliData {
     key: string; division: number; lagnaSignIndex: number;
     planets: Array<{ name: string; signIndex: number; house: number }>;
     timeSensitive: string[];
+    /** Dec 2026: points within 0°10′ of a sign edge in this varga (other software may differ). */
+    nearEdge?: Array<{ point: string; arcmin: number; otherSign: number }>;
   }> | null;
   /** Batch 8: Lagna / Moon birth-time edges (see src/lib/vedic/engine/birthTimeEdge.ts). */
   birthTimeEdges?: BirthTimeEdge[] | null;

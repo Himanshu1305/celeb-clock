@@ -258,7 +258,8 @@ async function handler(request, env?) {
     // (upsert on cache_key) — no real user data is deleted, it is refreshed in place.
     const cacheIsComplete = cached && cached.doshas && Array.isArray(cached.dashaTimeline)
       && cached.divisionalCharts?.d9 && cached.divisionalCharts?.d10 // K13: D9/D10 charts
-      && Array.isArray(cached.shodashvarga) && cached.shodashvarga.length === 16; // Batch 7 W3: all 16 vargas
+      && Array.isArray(cached.shodashvarga) && cached.shodashvarga.length === 16 // Batch 7 W3: all 16 vargas
+      && Array.isArray(cached.shodashvarga[0]?.nearEdge); // Dec 2026: near-edge note (older rows refresh in place)
     if (cacheIsComplete) {
       // The natal chart comes from the cache, but "current" fields (Mahadasha/Antardasha,
       // Sade Sati) are recomputed for NOW — the cached copy holds whatever was current
