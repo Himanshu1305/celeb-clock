@@ -11,6 +11,7 @@
  * Per-route failures are logged and skipped — build never fails.
  */
 
+import { tidyHead } from './lib/headLength.mjs';
 import { createServer } from 'http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync } from 'fs';
 import { resolve, dirname, join, extname } from 'path';
@@ -245,6 +246,9 @@ async function prerenderRoute(page, baseUrl, route) {
       html = html.replace(/(<meta property="og:description" content=")[^"]*(")/i, `$1${escapedDesc}$2`);
       html = html.replace(/(<meta name="twitter:description" content=")[^"]*(")/i, `$1${escapedDesc}$2`);
     }
+
+    // Dec 2026: titles ≤ 65 / descriptions ≤ ~160 characters (scripts/lib/headLength.mjs).
+    html = tidyHead(html);
 
     // ── Form controls wait for the app ──────────────────────────────────────────
     // The prerendered page is static until the app's code loads (createRoot then replaces it),

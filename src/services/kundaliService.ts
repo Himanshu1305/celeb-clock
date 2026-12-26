@@ -61,17 +61,26 @@ export interface KundaliData {
   ashtakavarga?: { bav: Record<string, number[]>; sav: number[]; lagnaSignIndex: number } | null;
   /** B21: present when a non-Lahiri ayanamsa was asked for. */
   ayanamsa?: { id: AyanamsaId; name: string; valueDeg: number };
+  /** Dec 2026: 'true' when the true (osculating) Rahu/Ketu was asked for; absent = mean node. */
+  nodeMethod?: NodeMethod;
+  /** Dec 2026: Lahiri ayanamsa at birth (default-settings responses). */
+  ayanamsaValueDeg?: number;
+  /** Dec 2026: Jupiter/Saturn/Rahu signs (1–12) on the 1st and 15th of the next 13 months. */
+  transits?: Array<{ date: string; jupiter: number; saturn: number; rahu: number }>;
 }
+
+export type NodeMethod = 'mean' | 'true';
 
 export const hasProkeralaKey = (): boolean =>
   !!(import.meta as any)?.env?.VITE_PROKERALA_CLIENT_ID && !!(import.meta as any)?.env?.VITE_PROKERALA_CLIENT_SECRET;
 
 export async function fetchKundali(
-  dob: string, time: string, loc: BirthPlaceLike & { tz?: number }, ayanamsa: AyanamsaId = 'lahiri',
+  dob: string, time: string, loc: BirthPlaceLike & { tz?: number }, ayanamsa: AyanamsaId = 'lahiri', node: NodeMethod = 'mean',
 ): Promise<KundaliData> {
   // fix-timezone-accuracy: shared birth params (zone from the birthplace, DST-correct).
   const params = new URLSearchParams(birthQuery(dob, time, loc));
   if (ayanamsa !== 'lahiri') params.set('ayanamsa', ayanamsa); // B21
+  if (node === 'true') params.set('node', 'true'); // Dec 2026
   const res = await fetch(`/api/kundali?${params.toString()}`);
   if (!res.ok) throw new Error('Kundali service unavailable');
   const data = await res.json();

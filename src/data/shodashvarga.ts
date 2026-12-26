@@ -30,6 +30,29 @@ export interface ShodashvargaMeta {
   needsExactTime: boolean;
 }
 
+/** Dec 2026: Hindi name and one-line meaning per varga (simple spoken Hindi) for /hi/kundali. */
+export const SHODASHVARGA_HI: Record<string, { name: string; meaning: string }> = {
+  D1: { name: 'राशि', meaning: 'आपकी मुख्य कुंडली — आप खुद, आपका शरीर और पूरा जीवन।' },
+  D2: { name: 'होरा', meaning: 'धन — कमाई, बचत और साधन।' },
+  D3: { name: 'द्रेष्काण', meaning: 'भाई-बहन और उनसे मिलने वाला सुख।' },
+  D4: { name: 'चतुर्थांश', meaning: 'भाग्य (अक्सर घर और ज़मीन-जायदाद के लिए भी देखा जाता है)।' },
+  D7: { name: 'सप्तांश', meaning: 'संतान और पोते-पोतियाँ।' },
+  D9: { name: 'नवांश', meaning: 'विवाह और जीवनसाथी (धर्म और हर ग्रह की अंदरूनी ताकत के लिए भी देखा जाता है)।' },
+  D10: { name: 'दशमांश', meaning: 'करियर — पद, प्रतिष्ठा और काम में तरक्की।' },
+  D12: { name: 'द्वादशांश', meaning: 'माता-पिता।' },
+  D16: { name: 'षोडशांश', meaning: 'वाहन और सुख-सुविधा — उनसे जुड़ा आराम और परेशानी।' },
+  D20: { name: 'विंशांश', meaning: 'पूजा-पाठ और आध्यात्मिक साधना।' },
+  D24: { name: 'चतुर्विंशांश', meaning: 'पढ़ाई और शिक्षा।' },
+  D27: { name: 'सप्तविंशांश (भांश)', meaning: 'आपकी ताकत और कमज़ोरियाँ।' },
+  D30: { name: 'त्रिंशांश', meaning: 'जीवन की परीक्षाएँ — जिन बातों में ज़्यादा सावधानी और मेहनत चाहिए।' },
+  D40: { name: 'खवेदांश', meaning: 'जीवन में अच्छे और कम अच्छे असर का कुल झुकाव।' },
+  D45: { name: 'अक्षवेदांश', meaning: 'सभी आम बातें (अक्सर स्वभाव और आचरण के लिए देखा जाता है)।' },
+  D60: { name: 'षष्ठ्यांश', meaning: 'सभी बातें, सबसे बारीकी से (अक्सर पिछले कर्मों से जोड़ा जाता है)।' },
+};
+
+export const D60_NOTE_HI =
+  'षष्ठ्यांश (D60) कई पारंपरिक तरीकों में से एक (BPHS का “अंश × 2” तरीका) से बनाया गया है; दूसरी परंपराएँ इसे अलग ढंग से बनाती हैं, इसलिए इसे पक्का नतीजा नहीं, एक व्याख्या मानें।';
+
 export const SHODASHVARGA_META: ShodashvargaMeta[] = [
   { key: 'D1', name: 'Rashi', meaning: 'Your main chart — you as a person, your body and your life as a whole.', source: 'BPHS 7.1 (physique from the Lagna chart)', slug: 'd1-rashi', needsExactTime: false },
   { key: 'D2', name: 'Hora', meaning: 'Wealth — earning, saving and resources.', source: 'BPHS 6.5–6.6 (Parashari Hora) · 7.1 (wealth)', slug: 'd2-hora', needsExactTime: false },

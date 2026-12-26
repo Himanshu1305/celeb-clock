@@ -2,7 +2,8 @@ import { calculateBirthChart } from '../src/lib/vedic/calculateBirthChart.js';
 import { birthRangeError, resolveRequestBirthTz } from './_birthParams.js';
 import { toKundaliLegacy } from '../src/lib/vedic/legacyAdapters.js';
 import { withLiveKundaliFields } from '../src/lib/vedic/liveTimeFields.js';
-import { withAyanamsa, isAyanamsaChoice, AYANAMSA_CHOICES, getNatalAyanamsa } from '../src/lib/vedic/engine/vedicEngine.js';
+import { transitSeries } from '../src/lib/vedic/engine/transitSeries.js';
+import { withAyanamsa, withNodeMethod, isAyanamsaChoice, AYANAMSA_CHOICES, getNatalAyanamsa } from '../src/lib/vedic/engine/vedicEngine.js';
 
 async function getProKeralaToken(env) {
   const id = (env && env.VITE_PROKERALA_CLIENT_ID) || process.env.VITE_PROKERALA_CLIENT_ID;
@@ -212,6 +213,9 @@ async function fetchFromProKerala(env, y, m, d, h, min, lat, lon, tz) {
   };
 }
 
+// Dec 2026: Jupiter/Saturn/Rahu signs for the next 13 months (Dasha + transit timing on /kundali).
+const safeTransits = () => { try { return transitSeries(new Date()); } catch { return undefined; } };
+
 async function handler(request, env?) {
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
   const { searchParams } = new URL(request.url, 'http://localhost');
@@ -232,19 +236,25 @@ async function handler(request, env?) {
   // cached, so the shared cache only ever holds Lahiri charts.
   const ayParam = searchParams.get('ayanamsa');
   const ayanamsa = isAyanamsaChoice(ayParam) ? ayParam : 'lahiri';
-  if (ayanamsa !== 'lahiri') {
+  // Dec 2026: optional true Rahu/Ketu (default mean). Like a non-Lahiri ayanamsa, computed fresh, never cached.
+  const nodeMethod = searchParams.get('node') === 'true' ? 'true' : 'mean';
+  if (ayanamsa !== 'lahiri' || nodeMethod === 'true') {
     try {
       const birthUTC = new Date(Date.UTC(y, m - 1, d, h, min) - tz * 3_600_000);
       // Synchronous inside withAyanamsa: calculateBirthChart has no await on its success path.
-      const pending = withAyanamsa(ayanamsa, () => calculateBirthChart(
+      const pending = withNodeMethod(nodeMethod, () => withAyanamsa(ayanamsa, () => calculateBirthChart(
         { year: y, month: m, day: d, hour: h, minute: min, latitude: lat, longitude: lon, timezoneOffset: tz },
-      ));
+      )));
       const chart = toKundaliLegacy(await pending);
       const value = withAyanamsa(ayanamsa, () => getNatalAyanamsa(birthUTC));
-      return json({ ...chart, birthTimezone, ayanamsa: { id: ayanamsa, name: AYANAMSA_CHOICES[ayanamsa].name, valueDeg: Number(value.toFixed(6)) }, _cache: 'none' });
+      return json({ ...chart, birthTimezone, ayanamsa: { id: ayanamsa, name: AYANAMSA_CHOICES[ayanamsa].name, valueDeg: Number(value.toFixed(6)) }, nodeMethod, transits: safeTransits(), _cache: 'none' });
     } catch (e) { return json({ error: 'calc-failed', detail: String(e.message || e) }, 500); }
   }
 
+  // Dec 2026: the exact Lahiri value at birth, for the "Comparing with other software?" box.
+  const lahiriValue = () => {
+    try { return Number(getNatalAyanamsa(new Date(Date.UTC(y, m - 1, d, h, min) - tz * 3_600_000)).toFixed(6)); } catch { return undefined; }
+  };
   try {
     const sb = await getSupabase(env);
     const cacheKey = buildCacheKey(y, m, d, h, min, lat, lon, tz, birthTimezone.timezone);
@@ -265,7 +275,7 @@ async function handler(request, env?) {
       // Sade Sati) are recomputed for NOW — the cached copy holds whatever was current
       // on the day the chart was first saved.
       const live = await withLiveKundaliFields(cached, { year: y, month: m, day: d, hour: h, minute: min, latitude: lat, longitude: lon, timezoneOffset: tz });
-      return json({ ...live, birthTimezone, _cache: 'hit' });
+      return json({ ...live, birthTimezone, ayanamsaValueDeg: lahiriValue(), transits: safeTransits(), _cache: 'hit' });
     }
 
     const result = await computeChart(env, y, m, d, h, min, lat, lon, tz);
@@ -273,7 +283,7 @@ async function handler(request, env?) {
 
     await setCachedChart(sb, cacheKey, result.chart, result.source);
 
-    return json({ ...result.chart, birthTimezone, _cache: cached ? 'refreshed' : 'miss' });
+    return json({ ...result.chart, birthTimezone, ayanamsaValueDeg: lahiriValue(), transits: safeTransits(), _cache: cached ? 'refreshed' : 'miss' });
   } catch(e) { return json({ error:'calc-failed', detail:String(e.message||e) }, 500); }
 }
 export const GET = handler;

@@ -1,3 +1,4 @@
+import { Link } from '@/components/seo/CanonicalLink';
 import React from 'react';
 import { ScrollTable } from '@/components/ScrollTable';
 import { ArticleLayout } from '@/components/central';
@@ -253,7 +254,7 @@ export function ChineseZodiacArticle() {
               <tbody>
                 {YEAR_ROWS.map(r => (
                   <tr key={r.year} id={String(r.year)} className="border-t border-gray-100 scroll-mt-24 target:bg-yellow-50">
-                    <th scope="row" className="text-left px-3 py-1.5 font-semibold text-gray-900">{r.year}</th>
+                    <th scope="row" className="text-left px-3 py-1.5 font-semibold text-gray-900"><Link to={`/chinese-zodiac/${r.year}/`} className="underline">{r.year}</Link></th>
                     <td className="px-3 py-1.5 whitespace-nowrap text-gray-700">{formatIsoDateShort(r.start)}</td>
                     <td className="px-3 py-1.5 whitespace-nowrap text-gray-700">{formatIsoDateShort(r.end)}</td>
                     <td className="px-3 py-1.5 text-gray-900">

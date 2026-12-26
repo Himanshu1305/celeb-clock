@@ -20,3 +20,13 @@ discovered the Hindi 2027 rashifal pages or the Kundli pages.
 **Review.** Check Search Console coverage for the priority sitemap about four weeks after deploy.
 Once it is mostly indexed, celebrity pages can be brought back in batches, strongest first
 (`scripts/celebrity-sitemap.json` still holds that list).
+
+
+## 26 Dec 2026 — focus (SEO plan steps 1–2, founder approved)
+- Left out of the sitemap (pages stay live, linked and indexable; nothing noindexed): planet-in-sign/house
+  combinations, /born-on/<date>, city Panchang/Rahu Kaal/Choghadiya pages, Western zodiac/compatibility/
+  tarot/angel-number/Chinese-zodiac detail pages, and the longevity tools (planned move to ReadMyReport).
+  Any of these with Google impressions in the last 3 months stay (EARNED in scripts/lib/sitemap.mjs).
+- Chinese-zodiac year pages (were orphans) are now linked from each animal page and the by-year article.
+- Served titles over 65 characters drop the trailing "| BornClock"; descriptions are cut to ~160
+  characters at a sentence or word (scripts/lib/headLength.mjs, applied in prerender).

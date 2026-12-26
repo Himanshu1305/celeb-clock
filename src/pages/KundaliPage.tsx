@@ -21,7 +21,9 @@ import { syncHistoryToAccount, isHistorySyncEligible } from '@/services/readingH
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { mergeProfile, maritalStatusOf, type MaritalStatusChoice } from '@/services/savedProfile';
-import { fetchKundali, buildInterpretationBlocks, kundaliBasis, AYANAMSA_OPTIONS, type KundaliData, type AyanamsaId } from '@/services/kundaliService';
+import { SoftwareCompareBox } from '@/components/vedic/SoftwareCompareBox';
+import { DashaTransit } from '@/components/vedic/DashaTransit';
+import { fetchKundali, buildInterpretationBlocks, kundaliBasis, AYANAMSA_OPTIONS, type KundaliData, type AyanamsaId, type NodeMethod } from '@/services/kundaliService';
 import { birthTimeEdgeNote, birthTimeEdgeNoteHi } from '@/lib/vedic/birthTimeEdgeNote';
 import { planetHi } from '@/lib/vedic/reportHi';
 import { BirthDataUsed } from '@/components/vedic/BirthDataUsed';
@@ -153,13 +155,16 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
   // B21: ayanamsa choice — re-fetches the chart only; readings stay on Lahiri.
   const [ayanamsa, setAyanamsa] = useState<AyanamsaId>('lahiri');
   const [ayLoading, setAyLoading] = useState(false);
-  const changeAyanamsa = async (next: AyanamsaId) => {
-    setAyanamsa(next);
+  // Dec 2026: Rahu/Ketu method — mean node (default) or true node; re-fetches the chart like the ayanamsa.
+  const [nodeMethod, setNodeMethod] = useState<NodeMethod>('mean');
+  const refetchSettings = async (ay: AyanamsaId, node: NodeMethod) => {
     const l = lastLoc.current;
     if (!l) return;
     setAyLoading(true);
-    try { setData(await fetchKundali(l.dob, l.time, l.loc, next)); } catch { setFailed(true); } finally { setAyLoading(false); }
+    try { setData(await fetchKundali(l.dob, l.time, l.loc, ay, node)); } catch { setFailed(true); } finally { setAyLoading(false); }
   };
+  const changeAyanamsa = async (next: AyanamsaId) => { setAyanamsa(next); await refetchSettings(next, nodeMethod); };
+  const changeNode = async (next: NodeMethod) => { setNodeMethod(next); await refetchSettings(ayanamsa, next); };
 
   const [data, setData] = useState<KundaliData | null>(null);
   const [readingDob, setReadingDob] = useState('');
@@ -275,7 +280,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
       }).catch(() => { /* note is optional */ });
     }
     try {
-      const k = await fetchKundali(details.dob, details.time, loc, ayanamsa);
+      const k = await fetchKundali(details.dob, details.time, loc, ayanamsa, nodeMethod);
       setData(k);
       // Dec 2026 audit: on phones the result appeared below the fold with no cue. Bring it
       // into view once it has rendered (effect below).
@@ -550,15 +555,29 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   onChange={e => { void changeAyanamsa(e.target.value as AyanamsaId); }} className="border rounded px-2 py-1">
                   {AYANAMSA_OPTIONS.map(o => <option key={o.id} value={o.id}>{hi ? (AYANAMSA_HI[o.id] ?? o.label) : o.label}</option>)}
                 </select>
+                <label htmlFor="kundali-node"><TermTip id="rahu" lang={lang}>{hi ? 'राहु-केतु' : 'Rahu/Ketu'}</TermTip></label>
+                <select id="kundali-node" data-testid="kundali-node" value={nodeMethod} disabled={ayLoading}
+                  onChange={e => { void changeNode(e.target.value as NodeMethod); }} className="border rounded px-2 py-1">
+                  <option value="mean">{hi ? 'मध्यम राहु (mean) — मानक' : 'Mean node — standard'}</option>
+                  <option value="true">{hi ? 'सही राहु (true node)' : 'True node'}</option>
+                </select>
                 {ayLoading && <span className="text-muted-foreground">{hi ? 'फिर से हिसाब हो रहा है…' : 'Recalculating…'}</span>}
               </div>
-              {data.ayanamsa && data.ayanamsa.id !== 'lahiri' && (
-                <p data-testid="kundali-ayanamsa-note" className="text-sm rounded-lg border border-amber-500/60 bg-amber-50 text-amber-900 p-2 mb-3">
-                  {hi ? <>यह कुंडली <strong>{AYANAMSA_HI[data.ayanamsa.id] ?? data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'राशिचक्र (बिना अयनांश)' : `अयनांश (आपके जन्म पर ${data.ayanamsa.valueDeg.toFixed(4)}°)`} से बनी है। नीचे की राशियाँ, नक्षत्र और दशा इसी के अनुसार हैं; लिखित फल, KP तालिकाएँ और बाकी पेज भारत के मानक लाहिड़ी पर ही रहते हैं।</>
-                  : <>This chart uses the <strong>{data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'zodiac (no ayanamsa)' : `ayanamsa (${data.ayanamsa.valueDeg.toFixed(4)}° at your birth)`}.
-                  Signs, stars and Dasha below follow it; the written reading, KP tables and other pages stay on Lahiri, India’s standard.</>}
+              {data.nodeMethod === 'true' && (
+                <p data-testid="kundali-node-note" className="text-sm rounded-lg border border-amber-500/60 bg-amber-50 text-amber-900 p-2 mb-3">
+                  {hi ? <>इस कुंडली में राहु-केतु की <strong>सही (true)</strong> स्थिति ली गई है — यानी चंद्रमा की कक्षा जिस असली बिंदु पर क्रांतिवृत्त को काटती है। मध्यम राहु से यह लगभग 1.5° तक आगे-पीछे रहती है। नीचे के चार्ट और फल इसी के अनुसार हैं; KP, जैमिनी और भाव चलित तालिकाएँ, पेड रिपोर्ट और बाकी पेज मानक मध्यम राहु पर ही रहते हैं।</>
+                  : <>This chart uses the <strong>true</strong> Rahu/Ketu — the actual point where the Moon’s orbit crosses the ecliptic at your birth. It swings up to about 1.5° either side of the mean node.
+                  The charts and reading below follow it; the KP, Jaimini and Bhava Chalit tables, paid reports and other pages stay on the standard mean node.</>}
                 </p>
               )}
+              {data.ayanamsa && data.ayanamsa.id !== 'lahiri' && (
+                <p data-testid="kundali-ayanamsa-note" className="text-sm rounded-lg border border-amber-500/60 bg-amber-50 text-amber-900 p-2 mb-3">
+                  {hi ? <>यह कुंडली <strong>{AYANAMSA_HI[data.ayanamsa.id] ?? data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'राशिचक्र (बिना अयनांश)' : `अयनांश (आपके जन्म पर ${data.ayanamsa.valueDeg.toFixed(4)}°)`} से बनी है। नीचे की राशियाँ, नक्षत्र, दशा और फल इसी के अनुसार हैं; KP, जैमिनी और भाव चलित तालिकाएँ, पेड रिपोर्ट और बाकी पेज भारत के मानक लाहिड़ी पर ही रहते हैं।</>
+                  : <>This chart uses the <strong>{data.ayanamsa.name}</strong> {data.ayanamsa.id === 'tropical' ? 'zodiac (no ayanamsa)' : `ayanamsa (${data.ayanamsa.valueDeg.toFixed(4)}° at your birth)`}.
+                  Signs, stars, Dasha and the reading below follow it; the KP, Jaimini and Bhava Chalit tables, paid reports and other pages stay on Lahiri, India’s standard.</>}
+                </p>
+              )}
+              <SoftwareCompareBox data={data} lang={lang} />
               <span className="ml-2 align-middle"><TermTip id="northSouthChart" iconOnly lang={lang} /></span>
               {(data.warnings || []).some(w => w.code === 'POLAR_LATITUDE') && (
                 <div data-testid="kundali-polar-warning" className="rounded-xl border-2 border-amber-500/60 bg-amber-50 text-amber-900 p-4 text-sm" style={{ marginBottom: 12 }}>
@@ -726,6 +745,8 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   maritalStatus={maritalStatus}
                   lang={lang}
                 />
+                {!data.requires_birth_time && <DashaTransit lagnaSignIndex={data.lagna.signIndex} moonSignIndex={data.planets.find(p => p.name === 'Moon')?.signIndex ?? data.lagna.signIndex}
+                  planets={data.planets.map(p => ({ name: p.name, house: p.house }))} dashaTimeline={data.dashaTimeline} transits={data.transits} lang={lang} />}
                 <PeriodForecast dashaTimeline={data.dashaTimeline} lagnaSignIndex={data.lagna.signIndex} planets={data.planets} lang={lang} />
                 <DashaDeepDive lang={lang} mahadashas={data.dashaTimeline.map(m => ({ lord: m.lord, start: m.start, end: m.end }))} />
               </section>
@@ -756,7 +777,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   birth-time check — same drawing, same style toggle. */}
               {data.shodashvarga && data.shodashvarga.length > 0 && (
                 <Suspense fallback={null}>
-                  <ShodashvargaCharts charts={data.shodashvarga} chartStyle={chartStyle} birthTimeKnown={!data.requires_birth_time} />
+                  <ShodashvargaCharts charts={data.shodashvarga} chartStyle={chartStyle} birthTimeKnown={!data.requires_birth_time} lang={lang} nodeMethod={data.nodeMethod ?? 'mean'} />
                 </Suspense>
               )}
               {/* Batch 10: Bhava Chalit (Sripati), KP tables and Jaimini (karakas, Karakamsha, Chara Dasha). */}
