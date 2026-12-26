@@ -79,6 +79,35 @@ export interface ShodashvargaChart {
   planets: Array<{ name: string; signIndex: number; house: number }>;
   /** Points whose sign in THIS varga changes if birth is 5 minutes earlier or later. */
   timeSensitive: string[];
+  /**
+   * Dec 2026 (user feedback: "every software makes the Navamsa a little differently"):
+   * points within EDGE_ARCMIN of the edge of their part in this varga — where another program
+   * (a different ayanamsa, true instead of mean Rahu, or rounding) can show the next sign.
+   * `arcmin` is the distance in real longitude; `otherSign` the 1-based sign across that edge.
+   */
+  nearEdge?: Array<{ point: string; arcmin: number; otherSign: number }>;
+}
+
+/** Margin (arc-minutes of longitude) inside which a varga sign is flagged as "near the edge". */
+export const EDGE_ARCMIN = 10;
+
+/** Distance to the nearest change of sign in a varga, found by stepping ±0.5′ up to EDGE_ARCMIN. */
+export function edgeOf(fn: (l: number) => number, lon: number): { arcmin: number; otherSign: number } | null {
+  const here = fn(lon);
+  for (let m = 0.5; m <= EDGE_ARCMIN + 1e-9; m += 0.5) {
+    for (const d of [m, -m]) {
+      const at = (x: number) => fn(((lon + x / 60) % 360 + 360) % 360);
+      const other = at(d);
+      if (other !== here) {
+        // Refine the edge between the last unchanged step and this one (bisection, ~0.01′).
+        let lo = Math.abs(d) - 0.5, hi = Math.abs(d);
+        const sgn = Math.sign(d);
+        for (let i = 0; i < 6; i++) { const mid = (lo + hi) / 2; if (at(sgn * mid) === here) lo = mid; else hi = mid; }
+        return { arcmin: Math.round(hi * 10) / 10, otherSign: other + 1 };
+      }
+    }
+  }
+  return null;
 }
 
 /** Sidereal longitudes of Lagna + 9 grahas at an instant (same engine path as the chart). */
@@ -96,7 +125,11 @@ export function buildVargaChart(key: VargaKey, lons: Record<string, number>, tim
     const signIndex = fn(lons[g]) + 1;
     return { name: g, signIndex, house: ((signIndex - lagnaSignIndex + 12) % 12) + 1 };
   });
-  return { key, division: Number(key.slice(1)), lagnaSignIndex, planets, timeSensitive };
+  const nearEdge = SHODASHVARGA_POINTS.filter(p => Number.isFinite(lons[p])).flatMap(p => {
+    const e = edgeOf(fn, lons[p]);
+    return e ? [{ point: p, ...e }] : [];
+  });
+  return { key, division: Number(key.slice(1)), lagnaSignIndex, planets, timeSensitive, nearEdge };
 }
 
 const FIVE_MIN_MS = 5 * 60 * 1000;

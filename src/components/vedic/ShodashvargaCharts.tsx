@@ -22,6 +22,22 @@ export interface ShodashvargaChartData {
   lagnaSignIndex: number;
   planets: Array<{ name: string; signIndex: number; house: number }>;
   timeSensitive: string[];
+  nearEdge?: Array<{ point: string; arcmin: number; otherSign: number }>;
+}
+
+const SIGNS = ['Mesha (Aries)', 'Vrishabha (Taurus)', 'Mithuna (Gemini)', 'Karka (Cancer)', 'Simha (Leo)', 'Kanya (Virgo)', 'Tula (Libra)', 'Vrishchika (Scorpio)', 'Dhanu (Sagittarius)', 'Makara (Capricorn)', 'Kumbha (Aquarius)', 'Meena (Pisces)'];
+const arcLabel = (m: number) => `0°${String(Math.max(1, Math.round(m))).padStart(2, '0')}′`;
+
+/**
+ * Plain sentence for points near a sign edge (exported for tests). Answers the common question
+ * "why does another software show a different Navamsa?" before the user has to ask.
+ */
+export function edgeNote(nearEdge: ShodashvargaChartData['nearEdge'], chartName: string): string | null {
+  if (!nearEdge || nearEdge.length === 0) return null;
+  const items = nearEdge.map(e => `${e.point === 'Lagna' ? 'the Lagna' : e.point} is ${arcLabel(e.arcmin)} from the edge (other software may show ${SIGNS[e.otherSign - 1]})`);
+  const nodes = nearEdge.some(e => e.point === 'Rahu' || e.point === 'Ketu')
+    ? ' We use the mean Rahu/Ketu; software that uses the true node can place them up to about 1.5° away.' : '';
+  return `Software check: in this ${chartName}, ${listJoin(items)}. Different software uses slightly different settings (ayanamsa, Rahu method, rounding), so a planet this close to the edge of its part can land in the next sign elsewhere. Our positions match Prokerala to the arc-minute on our test charts.${nodes}`;
 }
 
 const listJoin = (xs: string[]) => xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
@@ -99,6 +115,11 @@ export function ShodashvargaCharts({ charts, chartStyle, birthTimeKnown = true }
             <p className={`text-xs ${chart.timeSensitive.length ? 'rounded-lg border border-amber-500/60 bg-amber-50 text-amber-900 p-2' : 'text-muted-foreground'}`}
               style={{ marginTop: 6 }} data-testid="varga-sensitivity">
               {sensitivityNote(chart.timeSensitive)}
+            </p>
+          )}
+          {meta.key !== 'D1' && edgeNote(chart.nearEdge, `${meta.name} (${meta.key})`) && (
+            <p className="text-xs rounded-lg border border-sky-500/50 bg-sky-50 text-sky-900 p-2" style={{ marginTop: 6 }} data-testid="varga-edge-note">
+              {edgeNote(chart.nearEdge, `${meta.name} (${meta.key})`)}
             </p>
           )}
           {meta.key === 'D60' && (
