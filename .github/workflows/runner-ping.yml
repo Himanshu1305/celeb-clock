@@ -1,0 +1,20 @@
+name: Runner ping
+
+# Dec 2026 — 10-second check that the own-computer runner is online (no build, no deploy).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 5
+    steps:
+      - name: Runner is online
+        shell: bash
+        run: |
+          echo "online at $(date -u +%FT%TZ) on $(hostname)"
+          uptime
