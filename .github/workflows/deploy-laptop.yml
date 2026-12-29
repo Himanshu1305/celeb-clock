@@ -71,8 +71,8 @@ jobs:
           if [ "$live" = "$head" ]; then
             build=false; echo "Live site is already on this commit — nothing to do."
           elif [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null; then
-            # Only notes, prompts and workflow files changed → the site itself is unchanged.
-            changed=$(git diff --name-only "$live" "$head" | grep -vE '^(docs|prompts)/.*\.md$|^\.github/' || true)
+            # Only notes, prompts, workflow files or tests changed → the site itself is unchanged.
+            changed=$(git diff --name-only "$live" "$head" | grep -vE '^(docs|prompts)/.*\.md$|^\.github/|/__tests__/|\.test\.tsx?$' || true)
             if [ -z "$changed" ]; then build=false; echo "Only notes/prompts/workflow files changed — skipping."; else echo "Site files changed:"; echo "$changed" | head -30; fi
           else
             echo "Could not compare with the live commit — building to be safe."

@@ -5,7 +5,13 @@ describe('GitHub Actions + Automation — TC-CICD', () => {
   const yaml = readFileSync('.github/workflows/deploy.yml', 'utf8');
 
   it('TC-CICD-P-01: deploy.yml has the expected trigger + action structure', () => {
-    expect(yaml).toContain('push:');
+    // Dec 2026: a push no longer deploys from GitHub's machines; production deploys nightly on
+    // the founder's own computer (deploy-laptop.yml). deploy.yml keeps the data refresh + manual run.
+    expect(yaml).not.toMatch(/^\s{2}push:/m);
+    const laptop = readFileSync('.github/workflows/deploy-laptop.yml', 'utf8');
+    expect(laptop).toContain("cron: '30 17 * * *'");
+    expect(laptop).toContain('runs-on: [self-hosted, Linux]');
+    expect(laptop).not.toContain('pull_request');
     expect(yaml).toContain('schedule:');
     expect(yaml).toContain('cron:');
     expect(yaml).toContain('workflow_dispatch:');
