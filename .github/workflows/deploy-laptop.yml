@@ -69,7 +69,8 @@ jobs:
         run: npm run typecheck
 
       - name: Unit + golden-chart tests
-        run: npx vitest run
+        # 4 workers, as on GitHub's 4-core machines: with 16 the heavy astronomy tests time out.
+        run: npx vitest run --maxWorkers=4
 
       - name: Export unified celebrities
         env:
