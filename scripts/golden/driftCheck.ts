@@ -80,7 +80,7 @@ export async function runDrift(opts: {
         ? await liveFetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } })
         : await localFetch(url);
       for (let i = 0; source === 'live' && i < RETRY_WAITS_MS.length && [502, 503, 504].includes(res.status); i++) {
-        await new Promise(r => setTimeout(r, opts.delayMs === 0 ? 0 : RETRY_WAITS_MS[i]));
+        await new Promise(r => setTimeout(r, opts.fetchImpl ? 0 : RETRY_WAITS_MS[i])); // injected fetch (tests): no waiting
         res = await liveFetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
       }
       const text = await res.text();
