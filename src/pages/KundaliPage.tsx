@@ -1,3 +1,4 @@
+import { QuickFeedback } from '@/components/QuickFeedback';
 import { Rashi2027Links } from '@/components/Rashi2027Links';
 import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 import { BirthPanchangCard } from '@/components/vedic/BirthPanchangCard';
@@ -23,6 +24,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { mergeProfile, maritalStatusOf, type MaritalStatusChoice } from '@/services/savedProfile';
 import { SoftwareCompareBox } from '@/components/vedic/SoftwareCompareBox';
 import { DashaTransit } from '@/components/vedic/DashaTransit';
+import TRANSIT_SERIES from '@/data/transitSeries.json'; // built per deploy (scripts/gen-transits.mts)
 import { fetchKundali, buildInterpretationBlocks, kundaliBasis, AYANAMSA_OPTIONS, type KundaliData, type AyanamsaId, type NodeMethod } from '@/services/kundaliService';
 import { birthTimeEdgeNote, birthTimeEdgeNoteHi } from '@/lib/vedic/birthTimeEdgeNote';
 import { planetHi } from '@/lib/vedic/reportHi';
@@ -719,6 +721,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
             {reportLoc && readingDob && readingTime && (
               <KundaliReportOffer lang={lang} birth={{ dob: readingDob, time: readingTime, loc: reportLoc, name: displayName }} />
             )}
+            <QuickFeedback tool="kundali" lang={lang} />
             {/* Dec 2026: the free monthly "Your month ahead" email from this chart. */}
             {reportLoc && readingDob && readingTime && (
               <MonthAheadSignup lang={lang} birth={{ dob: readingDob, time: readingTime, loc: reportLoc, name: displayName }} />
@@ -746,7 +749,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
                   lang={lang}
                 />
                 {!data.requires_birth_time && <DashaTransit lagnaSignIndex={data.lagna.signIndex} moonSignIndex={data.planets.find(p => p.name === 'Moon')?.signIndex ?? data.lagna.signIndex}
-                  planets={data.planets.map(p => ({ name: p.name, house: p.house }))} dashaTimeline={data.dashaTimeline} transits={data.transits} lang={lang} />}
+                  planets={data.planets.map(p => ({ name: p.name, house: p.house }))} dashaTimeline={data.dashaTimeline} transits={TRANSIT_SERIES.points} lang={lang} />}
                 <PeriodForecast dashaTimeline={data.dashaTimeline} lagnaSignIndex={data.lagna.signIndex} planets={data.planets} lang={lang} />
                 <DashaDeepDive lang={lang} mahadashas={data.dashaTimeline.map(m => ({ lord: m.lord, start: m.start, end: m.end }))} />
               </section>

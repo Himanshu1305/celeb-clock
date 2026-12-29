@@ -1,3 +1,4 @@
+import { QuickFeedback } from '@/components/QuickFeedback';
 import { funnelBeacon } from '@/lib/analytics/funnelBeacon';
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
@@ -606,6 +607,7 @@ export default function KundaliMatchPage() {
                 ) : null)}
               </div>
             )}
+            <QuickFeedback tool="match" />
             {reportFor && !result.warnings?.minor && !result.warnings?.samePerson && (
               <MatchReportOffer a={reportFor.a} b={reportFor.b} groom={reportFor.groom} />
             )}

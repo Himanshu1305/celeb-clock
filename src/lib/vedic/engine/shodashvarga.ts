@@ -91,23 +91,25 @@ export interface ShodashvargaChart {
 /** Margin (arc-minutes of longitude) inside which a varga sign is flagged as "near the edge". */
 export const EDGE_ARCMIN = 10;
 
-/** Distance to the nearest change of sign in a varga, found by stepping ±0.5′ up to EDGE_ARCMIN. */
+/**
+ * Distance to the nearest change of sign in a varga within EDGE_ARCMIN, or null.
+ * Two probes (±EDGE_ARCMIN) settle the common "not near an edge" case; only a point that IS near
+ * an edge pays for the bisection (~0.02′). Was a 40-probe scan for all 160 points — ~4 ms of
+ * Worker CPU per chart. Assumes at most one edge inside the ±10′ window on a side (the smallest
+ * part, in D60, is 30′ wide).
+ */
 export function edgeOf(fn: (l: number) => number, lon: number): { arcmin: number; otherSign: number } | null {
   const here = fn(lon);
-  for (let m = 0.5; m <= EDGE_ARCMIN + 1e-9; m += 0.5) {
-    for (const d of [m, -m]) {
-      const at = (x: number) => fn(((lon + x / 60) % 360 + 360) % 360);
-      const other = at(d);
-      if (other !== here) {
-        // Refine the edge between the last unchanged step and this one (bisection, ~0.01′).
-        let lo = Math.abs(d) - 0.5, hi = Math.abs(d);
-        const sgn = Math.sign(d);
-        for (let i = 0; i < 6; i++) { const mid = (lo + hi) / 2; if (at(sgn * mid) === here) lo = mid; else hi = mid; }
-        return { arcmin: Math.round(hi * 10) / 10, otherSign: other + 1 };
-      }
-    }
+  const at = (x: number) => fn(((lon + x / 60) % 360 + 360) % 360);
+  let best: { arcmin: number; otherSign: number } | null = null;
+  for (const sgn of [1, -1]) {
+    if (at(sgn * EDGE_ARCMIN) === here) continue;
+    let lo = 0, hi = EDGE_ARCMIN;
+    for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (at(sgn * mid) === here) lo = mid; else hi = mid; }
+    const arcmin = Math.max(0.1, Math.round(hi * 10) / 10);
+    if (!best || arcmin < best.arcmin) best = { arcmin, otherSign: at(sgn * hi) + 1 };
   }
-  return null;
+  return best;
 }
 
 /** Sidereal longitudes of Lagna + 9 grahas at an instant (same engine path as the chart). */

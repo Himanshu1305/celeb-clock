@@ -16,6 +16,7 @@ interface AnalyticsData {
   trends: { date: string; page_views: number; feature_uses: number; blog_reads: number }[];
   countryData: { country: string; count: number }[];
   funnel: FunnelStage[];
+  feedback: FeedbackRow[];
 }
 
 const COLORS = [
@@ -55,7 +56,8 @@ export const AnalyticsDashboard = () => {
     blogReads: [],
     trends: [],
     countryData: [],
-    funnel: []
+    funnel: [],
+    feedback: []
   });
   const [loading, setLoading] = useState(true);
   const [totals, setTotals] = useState({
@@ -148,7 +150,8 @@ export const AnalyticsDashboard = () => {
           .map(([country, count]) => ({ country, count }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 10),
-        funnel: computeFunnel(await loadAnonFunnelEvents(), ANON_FUNNEL_STAGES)
+        funnel: computeFunnel(await loadAnonFunnelEvents(), ANON_FUNNEL_STAGES),
+        feedback: await loadFeedback()
       });
 
       setTotals({
@@ -315,6 +318,31 @@ export const AnalyticsDashboard = () => {
 
         {/* Funnel Tab — visit → generate chart → checkout → purchase (unique sessions) */}
         <TabsContent value="funnel">
+          <Card className="mb-4" data-testid="admin-feedback">
+            <CardHeader>
+              <CardTitle>Visitor feedback</CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Stars and comments from the “How was this for you?” box on result pages (latest 200, anonymous).
+                {data.feedback.length > 0 && <> Average: <strong>{(data.feedback.reduce((a, f) => a + f.rating, 0) / data.feedback.length).toFixed(1)} / 5</strong> from {data.feedback.length}.</>}
+              </p>
+            </CardHeader>
+            <CardContent>
+              {data.feedback.length === 0 ? <p className="text-sm text-muted-foreground">No feedback yet.</p> : (
+                <div className="space-y-2 max-h-96 overflow-auto">
+                  {data.feedback.map((f, i) => (
+                    <div key={i} className="border rounded p-2 text-sm">
+                      <div className="flex justify-between gap-2">
+                        <span className="font-semibold">{'★'.repeat(f.rating)}{'☆'.repeat(Math.max(0, 5 - f.rating))} · {f.tool} · {f.lang}</span>
+                        <span className="text-muted-foreground">{new Date(f.created_at).toLocaleString('en-IN')}</span>
+                      </div>
+                      {f.comment && <p style={{ marginTop: 2 }}>{f.comment}</p>}
+                      <p className="text-xs text-muted-foreground">{f.page}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Conversion Funnel</CardTitle>
@@ -660,6 +688,20 @@ export const AnalyticsDashboard = () => {
     </div>
   );
 };
+
+interface FeedbackRow { created_at: string; rating: number; comment: string; tool: string; page: string; lang: string }
+
+/** Dec 2026: latest visitor feedback (api/feedback.ts — stars + comment from result pages). */
+async function loadFeedback(): Promise<FeedbackRow[]> {
+  const { data, error } = await supabase.from('analytics_events')
+    .select('created_at, metadata').eq('event_type', 'feedback_anon')
+    .order('created_at', { ascending: false }).limit(200);
+  if (error || !data) return [];
+  return data.map(r => {
+    const m = (r.metadata ?? {}) as Record<string, unknown>;
+    return { created_at: String(r.created_at), rating: Number(m.rating) || 0, comment: String(m.comment ?? ''), tool: String(m.tool ?? ''), page: String(m.page ?? ''), lang: String(m.lang ?? 'en') };
+  });
+}
 
 /** Cookie-free funnel rows (api/funnel.ts) for the last 30 days, read in pages of 1,000. */
 async function loadAnonFunnelEvents(): Promise<AnalyticsEventRow[]> {

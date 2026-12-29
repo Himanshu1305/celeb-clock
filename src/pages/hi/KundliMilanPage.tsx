@@ -5,6 +5,7 @@
  * Lagna AND Moon, houses 1/4/7/8/12). Only the labels and explanations are Hindi.
  * The boy/girl choice is explicit: the first box is always the boy (groom = A).
  */
+import { QuickFeedback } from '@/components/QuickFeedback';
 import { funnelBeacon } from '@/lib/analytics/funnelBeacon';
 import { useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -177,6 +178,7 @@ export default function HindiKundliMilanPage() {
               <br /><span className="font-medium text-foreground">{dispG}</span> (कन्या): {person(result.people.b)}
             </p>
             <GunaMilanResultView result={result.gunaMilan} lang="hi" manglikStatus={result.manglik?.status} testid="hkm" />
+            <QuickFeedback tool="match" lang="hi" />
             {/* Dec 2026: the paid Kundli Matching Report, in Hindi (adults only). */}
             {cityB && cityG && !result.warnings?.minor && !result.warnings?.samePerson && (
               <MatchReportOffer lang="hi" groom="A"

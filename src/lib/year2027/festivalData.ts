@@ -7,6 +7,7 @@
  * tithi start / end from tithiSpan, and the puja window from the kala rule the date uses,
  * for New Delhi (sunrise / sunset / moonrise from the engine). Nothing is typed by hand.
  */
+import PRECOMPUTED from '@/data/festivals2027.json';
 import {
   computeFestivalCalendar, festivalDetails, tithiDays, sankrantiInstants, delhiSunTimes, kalaWindowDelhi, tithiFractionInstant,
   type FestivalDetail, type Kala,
@@ -101,8 +102,20 @@ function pujaWindow(d: FestivalDetail): [number, number] | null {
   return b > a ? [a, b] : [d.window[0], d.window[1]];
 }
 
-/** All 2027 festival pages' computed data, in one pass (memoised). */
+/**
+ * All 2027 festival pages' data. Dec 2026: read from src/data/festivals2027.json, which is the
+ * saved output of computeFestivals2027() below (scripts/gen-festivals-2027.mts). Computing it in
+ * the browser took ~5 s on a fast computer and froze phones; the year is fixed, so the answer
+ * never changes. festivals2027Json.test.ts fails if the file and the engine ever disagree.
+ */
 export function festivals2027(lang: Lang): Festival2027[] {
+  return (lang === 'en' ? PRECOMPUTED.en : PRECOMPUTED.hi) as Festival2027[];
+}
+/** Narak Chaturdashi 2027 (IST date) — used by the Diwali text. */
+export const NARAK_2027_ISO: string = PRECOMPUTED.narakISO;
+
+/** The engine computation behind festivals2027.json (slow: several seconds). */
+export function computeFestivals2027(lang: Lang): Festival2027[] {
   const key = lang;
   const hit = cache.get(key);
   if (hit) return hit;

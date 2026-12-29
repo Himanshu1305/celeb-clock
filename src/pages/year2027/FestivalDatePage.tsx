@@ -10,8 +10,7 @@ import { useParams, Navigate } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
 import { PajPage } from '@/components/central';
 import { SEO } from '@/components/SEO';
-import { festival2027, festivals2027, dayLabel } from '@/lib/year2027/festivalData';
-import { festivalDetails } from '@/lib/vedic/festivals';
+import { festival2027, festivals2027, dayLabel, NARAK_2027_ISO } from '@/lib/year2027/festivalData';
 import { FESTIVAL_TEXT_EN, FESTIVAL_TEXT_HI } from '@/lib/year2027/festivalContent';
 import { FESTIVALS_2027, p2027, year2027Meta } from '@/lib/year2027/meta.js';
 import type { Lang } from '@/lib/year2027/text';
@@ -26,7 +25,7 @@ const MON_HI = ['जनवरी', 'फ़रवरी', 'मार्च', 'अ
 function fillDates(text: string, lang: Lang): string {
   return text.replace(/\{d:([a-z-]+)\}/g, (_m, slug: string) => {
     const iso = slug === 'narak'
-      ? festivalDetails(2027).find(f => f.name === 'Narak Chaturdashi')?.dateISO
+      ? NARAK_2027_ISO
       : festivals2027('en').find(f => f.slug === slug)?.dateISO;
     if (!iso) return '';
     const [, m, d] = iso.split('-').map(Number);
