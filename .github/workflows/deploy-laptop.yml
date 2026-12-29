@@ -137,5 +137,7 @@ jobs:
           sleep 20
           live=$(curl -fsS https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).sha))")
           test "$live" = "$(git rev-parse HEAD)" || { echo "Live site reports $live, expected $(git rev-parse HEAD)"; exit 1; }
-          curl -fsS https://bornclock.com/kundali/ | grep -q "<h1" || { echo "Kundli page has no H1"; exit 1; }
+          # Saved to a file first: `curl | grep -q` fails under pipefail when grep stops reading early.
+          curl -fsS -o "$RUNNER_TEMP/kundali.html" https://bornclock.com/kundali/
+          grep -q "<h1" "$RUNNER_TEMP/kundali.html" || { echo "Kundli page has no H1"; exit 1; }
           echo "Live site is on $live"
