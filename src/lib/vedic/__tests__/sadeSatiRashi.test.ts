@@ -188,7 +188,7 @@ describe('status for fixed dates (expected signs from the Swiss sequence + Drik 
         else expect(['none', 'sadeSatiPaused', 'dhaiyaPaused']).toContain(k);
       }
     }
-  });
+  }, 120_000); // slow on the laptop runner (4 workers): 21 s there
 });
 
 describe('page text and titles', () => {

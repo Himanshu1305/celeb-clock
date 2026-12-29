@@ -65,8 +65,6 @@ export interface KundaliData {
   nodeMethod?: NodeMethod;
   /** Dec 2026: Lahiri ayanamsa at birth (default-settings responses). */
   ayanamsaValueDeg?: number;
-  /** Dec 2026: Jupiter/Saturn/Rahu signs (1–12) on the 1st and 15th of the next 13 months. */
-  transits?: Array<{ date: string; jupiter: number; saturn: number; rahu: number }>;
 }
 
 export type NodeMethod = 'mean' | 'true';
@@ -81,11 +79,22 @@ export async function fetchKundali(
   const params = new URLSearchParams(birthQuery(dob, time, loc));
   if (ayanamsa !== 'lahiri') params.set('ayanamsa', ayanamsa); // B21
   if (node === 'true') params.set('node', 'true'); // Dec 2026
-  const res = await fetch(`/api/kundali?${params.toString()}`);
-  if (!res.ok) throw new Error('Kundali service unavailable');
-  const data = await res.json();
-  if (!data?.lagna?.sign) throw new Error('Incomplete Kundali data');
-  return data as KundaliData;
+  // Dec 2026: the API can be cut off by the Worker's CPU limit (503). fetch() already retries
+  // (src/lib/apiRetry.ts); if it still fails, the same engine computes the chart on the device.
+  try {
+    const res = await fetch(`/api/kundali?${params.toString()}`);
+    if (res.status === 400) throw Object.assign(new Error('Kundali service unavailable'), { noFallback: true });
+    if (!res.ok) throw new Error('Kundali service unavailable');
+    const data = await res.json();
+    if (!data?.lagna?.sign) throw new Error('Incomplete Kundali data');
+    return data as KundaliData;
+  } catch (e) {
+    if ((e as { noFallback?: boolean }).noFallback) throw e;
+    const { computeKundaliLocally } = await import('./kundaliLocal');
+    const data = await computeKundaliLocally(params, ayanamsa, node);
+    if (!data?.lagna?.sign) throw new Error('Incomplete Kundali data');
+    return data;
+  }
 }
 
 /** 'Birth data used' summary for a /api/kundali result (legacy JSON: lagna.degrees = 0-360). */

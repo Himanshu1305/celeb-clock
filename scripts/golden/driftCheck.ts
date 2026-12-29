@@ -37,6 +37,8 @@ type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 const UA = 'BornClock-drift-check/1.0 (+https://github.com; weekly accuracy check)';
 
 /** A fetch that calls this checkout's API handlers directly (no network). */
+const RETRY_WAITS_MS = [1000, 3000, 6000];
+
 export async function localFetch(url: string): Promise<Response> {
   const u = new URL(url);
   const handlers: Record<string, () => Promise<{ GET: (r: Request, env?: unknown) => Promise<Response> }>> = {
@@ -71,9 +73,16 @@ export async function runDrift(opts: {
       : `http://localhost${path}?${new URLSearchParams(q)}`;
     const at = now();
     try {
-      const res = source === 'live'
+      // Dec 2026: the live Worker sometimes answers 503 (CPU limit) on a first
+      // try. The site itself retries, so the check does the same before it
+      // reports a page as unreachable.
+      let res = source === 'live'
         ? await liveFetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } })
         : await localFetch(url);
+      for (let i = 0; source === 'live' && i < RETRY_WAITS_MS.length && [502, 503, 504].includes(res.status); i++) {
+        await new Promise(r => setTimeout(r, opts.delayMs === 0 ? 0 : RETRY_WAITS_MS[i]));
+        res = await liveFetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
+      }
       const text = await res.text();
       if (!res.ok) { unreachable.push({ source, url, error: `HTTP ${res.status}: ${text.slice(0, 160)}` }); return null; }
       try { return { body: JSON.parse(text), at }; } catch { unreachable.push({ source, url, error: `not JSON: ${text.slice(0, 160)}` }); return null; }

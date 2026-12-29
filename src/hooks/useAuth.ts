@@ -6,6 +6,26 @@ import { useToast } from '@/hooks/use-toast';
 import { calculateTrialStatus } from '@/utils/trialUtils';
 import { EmailService } from '@/services/EmailService';
 
+/** Where a visitor was heading when they signed up (kept for a day). */
+export const RETURN_KEY = 'bc_return_to';
+const RETURN_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+
+/** The saved same-site path, if still fresh; clears it either way. */
+export function takeSavedReturn(now: number = Date.now()): string | null {
+  try {
+    const raw = localStorage.getItem(RETURN_KEY);
+    if (!raw) return null;
+    localStorage.removeItem(RETURN_KEY);
+    const v = JSON.parse(raw) as { path?: unknown; at?: unknown };
+    if (typeof v.path !== 'string' || typeof v.at !== 'number') return null;
+    if (!v.path.startsWith('/') || v.path.startsWith('//')) return null;
+    if (now - v.at > RETURN_MAX_AGE_MS) return null;
+    return v.path;
+  } catch {
+    return null;
+  }
+}
+
 interface Profile {
   id: string;
   user_id: string;
@@ -52,6 +72,12 @@ export const useAuth = () => {
         setUser(session?.user ?? null);
         
         if (session?.user) {
+          // Dec 2026: back from the confirmation email on the home page while a
+          // purchase was in progress → continue to where they were heading.
+          if (event === 'SIGNED_IN' && typeof window !== 'undefined' && window.location.pathname === '/') {
+            const back = takeSavedReturn();
+            if (back) { window.location.replace(back); return; }
+          }
           // Welcome email: fire ONCE, on the first CONFIRMED sign-in — never at
           // signup (see signUp). Guarded by a per-user localStorage flag set
           // synchronously before the async send so a double-fire can't duplicate.
@@ -126,9 +152,18 @@ export const useAuth = () => {
     password: string, 
     firstName: string, 
     lastName: string, 
-    country: string
+    country: string,
+    returnTo?: string
   ) => {
-    const redirectUrl = `${window.location.origin}/`;
+    // Dec 2026: a visitor who signs up while buying a report must land back on
+    // that report after confirming the email, not on the home page. Only a
+    // same-site path is accepted. If Supabase's allow-list rejects the URL it
+    // falls back to the site root, where the saved path below takes over.
+    const safeReturn = returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '';
+    const redirectUrl = `${window.location.origin}${safeReturn || '/'}`;
+    try {
+      if (safeReturn) localStorage.setItem(RETURN_KEY, JSON.stringify({ path: safeReturn, at: Date.now() }));
+    } catch { /* storage unavailable — the link's own redirect still applies */ }
     
     const { data, error } = await supabase.auth.signUp({
       email,
