@@ -1,8 +1,9 @@
 name: Deploy from own computer
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Dec 2026 — PRODUCTION build + deploy on the founder's own Windows computer
-# (a GitHub "self-hosted runner"). GitHub does not count minutes for jobs that
+# Dec 2026 — PRODUCTION build + deploy on the founder's own computer (a GitHub
+# "self-hosted runner" inside Ubuntu/WSL on his Windows laptop — Windows' Smart App
+# Control blocks the native Windows runner, and Linux matches GitHub's own machines). GitHub does not count minutes for jobs that
 # run on your own machine, so a private repo stays inside the free plan.
 #
 # Same gates as deploy.yml, in ONE job (one runner runs one job at a time):
@@ -13,12 +14,17 @@ name: Deploy from own computer
 #   • Manual (Actions → "Deploy from own computer" → Run workflow):
 #       mode = dry-run  → does everything EXCEPT the deploy (safe test). Default.
 #       mode = deploy   → also deploys to production.
-#   • The nightly schedule is added only after a dry run has passed on that computer.
+#   • Nightly at 11:00 PM IST (17:30 UTC): deploys `main` IF it has site changes that are
+#     not live yet (compares with https://bornclock.com/build-info.json). A night with
+#     nothing new — or only notes/prompts/workflow edits — is skipped in seconds.
+#     If the computer is off or asleep, the job waits for it (GitHub drops it after 24h).
 #
 # The job only ever builds `main`. It never runs for pull requests.
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
+  schedule:
+    - cron: '30 17 * * *'   # 11:00 PM IST
   workflow_dispatch:
     inputs:
       mode:
@@ -39,15 +45,45 @@ defaults:
     shell: bash
 
 jobs:
-  build-and-deploy:
+  decide:
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, Windows]
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.d.outputs.build }}
+    steps:
+      - name: Checkout main (with history)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 200
+          persist-credentials: false
+      - name: Is there anything new to deploy?
+        id: d
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          head=$(git rev-parse HEAD)
+          if [ "$EVENT" != "schedule" ]; then echo "Manual run — always builds."; echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          live=$(curl -fsS --max-time 30 https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).sha||'')}catch{console.log('')}})" || true)
+          echo "live=$live head=$head"
+          build=true
+          if [ "$live" = "$head" ]; then
+            build=false; echo "Live site is already on this commit — nothing to do."
+          elif [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null; then
+            # Only notes, prompts, workflow files or tests changed → the site itself is unchanged.
+            changed=$(git diff --name-only "$live" "$head" | grep -vE '^(docs|prompts)/.*\.md$|^\.github/|/__tests__/|\.test\.tsx?$' || true)
+            if [ -z "$changed" ]; then build=false; echo "Only notes/prompts/workflow files changed — skipping."; else echo "Site files changed:"; echo "$changed" | head -30; fi
+          else
+            echo "Could not compare with the live commit — building to be safe."
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  build-and-deploy:
+    needs: decide
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.build == 'true'
+    runs-on: [self-hosted, Linux]
     timeout-minutes: 300
-    env:
-      # Line endings must match the Linux builds (content hashes, sitemap lastmod).
-      GIT_CONFIG_COUNT: '1'
-      GIT_CONFIG_KEY_0: core.autocrlf
-      GIT_CONFIG_VALUE_0: 'false'
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -73,7 +109,8 @@ jobs:
         run: npm run typecheck
 
       - name: Unit + golden-chart tests
-        run: npx vitest run
+        # 4 workers, as on GitHub's 4-core machines: with 16 the heavy astronomy tests time out.
+        run: npx vitest run --maxWorkers=4
 
       - name: Export unified celebrities
         env:
@@ -84,16 +121,10 @@ jobs:
       - name: Build app (no prerender)
         run: npm run build:app
 
-      # One Chromium for both the contrast audit (Playwright) and the prerender (Puppeteer):
-      # the Linux-only @sparticuz/chromium used on GitHub's machines does not run on Windows.
-      - name: Install Chromium
-        run: |
-          npx playwright install chromium
-          exe=$(node -e "console.log(require('playwright').chromium.executablePath())")
-          test -f "$exe" || { echo "Chromium not found at $exe"; exit 1; }
-          echo "PW_CHROMIUM=$exe" >> "$GITHUB_ENV"
-          echo "CHROMIUM_PATH=$exe" >> "$GITHUB_ENV"
-          echo "Chromium: $exe"
+      # System libraries for Chromium were installed once on the machine (playwright install-deps),
+      # so no sudo is needed here. The prerender uses the bundled @sparticuz/chromium, as on GitHub.
+      - name: Install Chromium for the contrast audit
+        run: npx playwright install chromium
 
       - name: Text-contrast audit (blocks deploy on any failure)
         run: node scripts/contrast-audit.mjs --dist dist --urls scripts/contrast-urls.txt --fill --fail --concurrency 4
@@ -130,21 +161,23 @@ jobs:
         run: echo "{\"sha\":\"$(git rev-parse HEAD)\",\"builtAt\":\"$(date -u +%FT%TZ)\",\"by\":\"own-computer\"}" > dist/build-info.json
 
       - name: Dry run — stop here (nothing deployed)
-        if: github.event.inputs.mode != 'deploy'
+        if: github.event_name != 'schedule' && github.event.inputs.mode != 'deploy'
         run: echo "DRY RUN passed — every check ran, nothing was deployed."
 
       - name: Deploy to Cloudflare PRODUCTION
-        if: github.event.inputs.mode == 'deploy'
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'deploy'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: npx wrangler deploy
 
       - name: Check the live site
-        if: github.event.inputs.mode == 'deploy'
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'deploy'
         run: |
           sleep 20
           live=$(curl -fsS https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).sha))")
           test "$live" = "$(git rev-parse HEAD)" || { echo "Live site reports $live, expected $(git rev-parse HEAD)"; exit 1; }
-          curl -fsS https://bornclock.com/kundali/ | grep -q "<h1" || { echo "Kundli page has no H1"; exit 1; }
+          # Saved to a file first: `curl | grep -q` fails under pipefail when grep stops reading early.
+          curl -fsS -o "$RUNNER_TEMP/kundali.html" https://bornclock.com/kundali/
+          grep -q "<h1" "$RUNNER_TEMP/kundali.html" || { echo "Kundli page has no H1"; exit 1; }
           echo "Live site is on $live"
