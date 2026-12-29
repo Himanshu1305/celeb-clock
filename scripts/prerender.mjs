@@ -40,7 +40,8 @@ const MANIFEST_NAME = SHARD ? `prerender-manifest.shard-${SHARD.index}.json` : '
 
 import { cpus } from 'os';
 // Rendering is CPU-bound: more tabs than ~2 per core only adds contention.
-const CONCURRENCY = Math.max(2, Math.min(8, cpus().length * 2));
+// PRERENDER_CONCURRENCY overrides it (the retry pass in prerender-retry.mjs uses 2).
+const CONCURRENCY = Number(process.env.PRERENDER_CONCURRENCY) || Math.max(2, Math.min(8, cpus().length * 2));
 // 2026-10-23: was 25 min, which skipped ~2,300 of 3,211 routes every build. With
 // request blocking + a worker pool (below) a full run fits well inside this budget.
 // Override with PRERENDER_TIME_LIMIT_MIN.
@@ -48,7 +49,8 @@ const TOTAL_TIME_LIMIT_MS = Number(process.env.PRERENDER_TIME_LIMIT_MIN || 45) *
 // 15s: keep per-route timeouts CHEAP so a burst of slow network-heavy routes can't
 // consume the total time budget and cause later routes to be skipped. Routes that
 // time out fall back to SPA rendering at runtime (assets not_found_handling=SPA).
-const ROUTE_TIMEOUT_MS = 15_000;
+// PRERENDER_ROUTE_TIMEOUT_MS overrides it: the retry pass gives the few slow pages 90s each.
+const ROUTE_TIMEOUT_MS = Number(process.env.PRERENDER_ROUTE_TIMEOUT_MS) || 15_000;
 const startTime = Date.now();
 
 // ── Static file server with SPA fallback ─────────────────────────────────────

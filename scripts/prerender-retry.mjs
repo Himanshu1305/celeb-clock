@@ -45,7 +45,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if (missing.length > MAX_RETRY) fail(`${missing.length} routes missing — too many to retry (limit ${MAX_RETRY})`);
   if (missing.length) {
     console.log(`   Retrying ${missing.length}: ${missing.slice(0, 20).join(', ')}${missing.length > 20 ? ', …' : ''}`);
-    const env = { ...process.env, PRERENDER_ONLY: missing.join(','), PRERENDER_TIME_LIMIT_MIN: '30' };
+    // Second chance with more room: a page that needs >15s under full load gets 90s and little competition.
+    const env = { ...process.env, PRERENDER_ONLY: missing.join(','), PRERENDER_TIME_LIMIT_MIN: '60', PRERENDER_ROUTE_TIMEOUT_MS: '90000', PRERENDER_CONCURRENCY: '2' };
     delete env.PRERENDER_SHARD; delete env.PRERENDER_OUT;
     const r = spawnSync(process.execPath, [join(__dirname, 'prerender.mjs')], { env, stdio: 'inherit' });
     if (r.status !== 0) fail(`retry run exited with ${r.status}`);
