@@ -14,12 +14,17 @@ name: Deploy from own computer
 #   • Manual (Actions → "Deploy from own computer" → Run workflow):
 #       mode = dry-run  → does everything EXCEPT the deploy (safe test). Default.
 #       mode = deploy   → also deploys to production.
-#   • The nightly schedule is added only after a dry run has passed on that computer.
+#   • Nightly at 11:00 PM IST (17:30 UTC): deploys `main` IF it has site changes that are
+#     not live yet (compares with https://bornclock.com/build-info.json). A night with
+#     nothing new — or only notes/prompts/workflow edits — is skipped in seconds.
+#     If the computer is off or asleep, the job waits for it (GitHub drops it after 24h).
 #
 # The job only ever builds `main`. It never runs for pull requests.
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
+  schedule:
+    - cron: '30 17 * * *'   # 11:00 PM IST
   workflow_dispatch:
     inputs:
       mode:
@@ -40,8 +45,43 @@ defaults:
     shell: bash
 
 jobs:
-  build-and-deploy:
+  decide:
     if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux]
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.d.outputs.build }}
+    steps:
+      - name: Checkout main (with history)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 200
+          persist-credentials: false
+      - name: Is there anything new to deploy?
+        id: d
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          head=$(git rev-parse HEAD)
+          if [ "$EVENT" != "schedule" ]; then echo "Manual run — always builds."; echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          live=$(curl -fsS --max-time 30 https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).sha||'')}catch{console.log('')}})" || true)
+          echo "live=$live head=$head"
+          build=true
+          if [ "$live" = "$head" ]; then
+            build=false; echo "Live site is already on this commit — nothing to do."
+          elif [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null; then
+            # Only notes, prompts and workflow files changed → the site itself is unchanged.
+            changed=$(git diff --name-only "$live" "$head" | grep -vE '^(docs|prompts)/.*\.md$|^\.github/' || true)
+            if [ -z "$changed" ]; then build=false; echo "Only notes/prompts/workflow files changed — skipping."; else echo "Site files changed:"; echo "$changed" | head -30; fi
+          else
+            echo "Could not compare with the live commit — building to be safe."
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  build-and-deploy:
+    needs: decide
+    if: github.ref == 'refs/heads/main' && needs.decide.outputs.build == 'true'
     runs-on: [self-hosted, Linux]
     timeout-minutes: 300
     steps:
@@ -121,18 +161,18 @@ jobs:
         run: echo "{\"sha\":\"$(git rev-parse HEAD)\",\"builtAt\":\"$(date -u +%FT%TZ)\",\"by\":\"own-computer\"}" > dist/build-info.json
 
       - name: Dry run — stop here (nothing deployed)
-        if: github.event.inputs.mode != 'deploy'
+        if: github.event_name != 'schedule' && github.event.inputs.mode != 'deploy'
         run: echo "DRY RUN passed — every check ran, nothing was deployed."
 
       - name: Deploy to Cloudflare PRODUCTION
-        if: github.event.inputs.mode == 'deploy'
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'deploy'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
         run: npx wrangler deploy
 
       - name: Check the live site
-        if: github.event.inputs.mode == 'deploy'
+        if: github.event_name == 'schedule' || github.event.inputs.mode == 'deploy'
         run: |
           sleep 20
           live=$(curl -fsS https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).sha))")

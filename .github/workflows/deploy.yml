@@ -23,13 +23,10 @@ name: Deploy & Nightly Automation
 # ─────────────────────────────────────────────────────────────────────────────
 
 on:
-  push:
-    branches: [main]
-    # Dec 2026: notes and prompt files are not part of the site — a push that changes only
-    # these does not rebuild and redeploy 5,400 pages (9 such pushes cost ~750 min in Dec).
-    paths-ignore:
-      - 'docs/**/*.md'
-      - 'prompts/**/*.md'
+  # Dec 2026: a push to main NO LONGER deploys from GitHub's machines. Production is built
+  # and deployed once a night (11 PM IST) on the founder's own computer — deploy-laptop.yml —
+  # so a private repo stays inside GitHub's free minutes. The manual run below is the
+  # emergency path on GitHub's machines (costs ~70 minutes of the free allowance).
   schedule:
     # 02:30 UTC daily — nightly bio fill + staging redeploy from develop.
     - cron: '30 2 * * *'
