@@ -1,8 +1,9 @@
 name: Deploy from own computer
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Dec 2026 — PRODUCTION build + deploy on the founder's own Windows computer
-# (a GitHub "self-hosted runner"). GitHub does not count minutes for jobs that
+# Dec 2026 — PRODUCTION build + deploy on the founder's own computer (a GitHub
+# "self-hosted runner" inside Ubuntu/WSL on his Windows laptop — Windows' Smart App
+# Control blocks the native Windows runner, and Linux matches GitHub's own machines). GitHub does not count minutes for jobs that
 # run on your own machine, so a private repo stays inside the free plan.
 #
 # Same gates as deploy.yml, in ONE job (one runner runs one job at a time):
@@ -41,13 +42,8 @@ defaults:
 jobs:
   build-and-deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, Windows]
+    runs-on: [self-hosted, Linux]
     timeout-minutes: 300
-    env:
-      # Line endings must match the Linux builds (content hashes, sitemap lastmod).
-      GIT_CONFIG_COUNT: '1'
-      GIT_CONFIG_KEY_0: core.autocrlf
-      GIT_CONFIG_VALUE_0: 'false'
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -84,16 +80,10 @@ jobs:
       - name: Build app (no prerender)
         run: npm run build:app
 
-      # One Chromium for both the contrast audit (Playwright) and the prerender (Puppeteer):
-      # the Linux-only @sparticuz/chromium used on GitHub's machines does not run on Windows.
-      - name: Install Chromium
-        run: |
-          npx playwright install chromium
-          exe=$(node -e "console.log(require('playwright').chromium.executablePath())")
-          test -f "$exe" || { echo "Chromium not found at $exe"; exit 1; }
-          echo "PW_CHROMIUM=$exe" >> "$GITHUB_ENV"
-          echo "CHROMIUM_PATH=$exe" >> "$GITHUB_ENV"
-          echo "Chromium: $exe"
+      # System libraries for Chromium were installed once on the machine (playwright install-deps),
+      # so no sudo is needed here. The prerender uses the bundled @sparticuz/chromium, as on GitHub.
+      - name: Install Chromium for the contrast audit
+        run: npx playwright install chromium
 
       - name: Text-contrast audit (blocks deploy on any failure)
         run: node scripts/contrast-audit.mjs --dist dist --urls scripts/contrast-urls.txt --fill --fail --concurrency 4
