@@ -9,7 +9,7 @@ import { deviceTarget, isReportRequest, REPORT_STATUS_TEXT } from '@/lib/deviceF
 import { buildReport, previewResponse, sampleResponse } from '@/lib/vedic/reportBuild';
 import { buildElsewhere } from '../../../api/_reportOffload';
 import { handler } from '../../../api/kundli-report';
-// @ts-expect-error plain .mjs build script
+// @ts-ignore -- plain .mjs build script (typed on some setups, untyped on others)
 import { bundleReportCode } from '../../../scripts/build-edge-report.mjs';
 
 const O = 'https://bornclock.com';
