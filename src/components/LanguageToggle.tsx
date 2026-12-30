@@ -3,6 +3,7 @@ import '@/i18n';
 import { ALL_LANGS } from '@/lib/lang/langs.js';
 import { canonicalHref } from '@/lib/seo/canonicalPath.js';
 import { uiLangOf, equivalentPath, landingPath, isUiLang, type UiLang } from '@/lib/lang/chrome';
+import { savePref, rendersInPlace, useSavedLang, effectiveLang } from '@/lib/lang/pref';
 
 const here = () => (typeof window !== 'undefined' ? window.location.pathname : '/');
 
@@ -22,6 +23,8 @@ export function withQuery(target: string, lang: string): string {
 export function switchTo(pathname: string, lang: string): string {
   if (!isUiLang(lang)) return '/';
   if (uiLangOf(pathname) === lang) return pathname;
+  // Dec 2026: pages that render in the chosen language at the same address stay where they are.
+  if (rendersInPlace(pathname, lang as UiLang)) return pathname;
   return equivalentPath(pathname, lang as UiLang, true) ?? landingPath(lang as UiLang);
 }
 
@@ -36,10 +39,11 @@ export function switchTo(pathname: string, lang: string): string {
  */
 export function LanguageToggle() {
   const { i18n } = useTranslation();
-  const pageLang = uiLangOf(here());
+  const pageLang = effectiveLang(here(), useSavedLang()); // the URL's language, else the remembered one
   const current = pageLang === 'hi' ? 'hi' : pageLang === 'en' ? 'en' : null;
   const set = (lng: 'en' | 'hi') => {
-    i18n.changeLanguage(lng); // remembered preference
+    i18n.changeLanguage(lng);
+    savePref(lng); // remembered on this device
     const target = switchTo(here(), lng);
     if (target !== here()) window.location.assign(withQuery(target, lng));
   };
@@ -64,7 +68,7 @@ export function LanguageToggle() {
                 lang={l.code}
                 hrefLang={l.code}
                 data-lang={l.code}
-                onClick={e => { e.preventDefault(); window.location.assign(withQuery(switchTo(here(), l.code), l.code)); }}
+                onClick={e => { e.preventDefault(); savePref(l.code); window.location.assign(withQuery(switchTo(here(), l.code), l.code)); }}
                 className="block rounded px-2 py-1.5 text-sm text-brand-ink hover:bg-brand-gold/10"
               >
                 {l.native}

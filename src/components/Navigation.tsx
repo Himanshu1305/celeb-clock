@@ -14,6 +14,7 @@ import {
 import { useAuth } from '@/hooks/useAuth';
 import { isAdminEmail } from '@/components/AdminRoute';
 import { t, tTrigger, uiLangOf, menuTarget, landingPath } from '@/lib/lang/chrome';
+import { useSiteLang } from '@/lib/lang/pref';
 
 // ── Part U: FOUR-CATEGORY navigation (+ a small fifth "More/Resources" group) ──
 // This is a PRESENTATION-LAYER regrouping only — every route below is unchanged
@@ -136,7 +137,7 @@ export const Navigation = () => {
   const isHomePage = location.pathname === '/';
   // Language pages (Hindi / regional) get the menus in their language, and each link goes to
   // that language's version of the page when one exists (else the English page, marked EN).
-  const lang = uiLangOf(location.pathname);
+  const lang = useSiteLang(); // Dec 2026: the remembered language, not only the URL's
   const homeTo = lang === 'en' ? '/' : `${landingPath(lang)}/`;
   const enTag = (
     <span className="ml-auto text-[9px] font-semibold tracking-wide text-muted-foreground border border-border rounded px-1" title={t('This page is in English', lang)}>EN</span>

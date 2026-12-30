@@ -1,3 +1,5 @@
+import { t, type UiLang } from '@/lib/lang/chrome';
+import { effectiveLang, readPref } from '@/lib/lang/pref';
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { CookiePreferencesModal } from './CookiePreferencesModal';
@@ -78,7 +80,9 @@ export const CookieConsent = () => {
   }
 
   // Dec 2026: Hindi on /hi/… pages.
-  const hi = typeof window !== 'undefined' && /^\/(hi(\/|$)|meri-umar)/.test(window.location.pathname);
+  // Dec 2026: the bar follows the page's language, else the language the reader chose earlier (all 9).
+  const lang: UiLang = typeof window !== 'undefined' ? effectiveLang(window.location.pathname, readPref()) : 'en';
+  const hi = lang === 'hi';
   return (
     <div key="cookie-consent-safeguard-root">
       {isVisible && (
@@ -86,15 +90,15 @@ export const CookieConsent = () => {
         <div data-testid="cookie-banner" className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-card/95 backdrop-blur-md shadow-lg animate-slide-up">
           <div className="max-w-4xl mx-auto flex items-center justify-center gap-x-2 gap-y-0.5 flex-wrap px-2 py-1 text-xs text-muted-foreground">
             <span>
-              {hi ? 'हम कुकीज़ इस्तेमाल करते हैं' : 'We use cookies'}
+              {t('We use cookies', lang)}
               <span className="hidden sm:inline">
-                {hi ? '; एनालिटिक्स और मार्केटिंग कुकीज़ सिर्फ़ आपकी अनुमति से।' : '; analytics and marketing ones only if you accept.'}{' '}
-                <a href="/privacy/#cookies" className="underline underline-offset-2">{hi ? 'गोपनीयता नीति' : 'Privacy Policy'}</a>
+                {t('; analytics and marketing ones only if you accept.', lang)}{' '}
+                <a href="/privacy/#cookies" className="underline underline-offset-2">{t('Privacy Policy', lang)}</a>
               </span>
             </span>
-            <Button size="sm" className="h-7 px-3 text-xs" onClick={handleAcceptAll}>{hi ? 'ठीक है' : 'OK'}</Button>
-            <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={handleRejectAll}>{hi ? 'मना करें' : 'Reject'}</Button>
-            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setShowPreferences(true)}>{hi ? 'सेटिंग' : 'Settings'}</Button>
+            <Button size="sm" className="h-7 px-3 text-xs" onClick={handleAcceptAll}>{t('OK', lang)}</Button>
+            <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={handleRejectAll}>{t('Reject', lang)}</Button>
+            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => setShowPreferences(true)}>{t('Settings', lang)}</Button>
           </div>
         </div>
       )}

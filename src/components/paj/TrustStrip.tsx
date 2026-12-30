@@ -12,7 +12,7 @@ import { canonicalPath } from '@/lib/seo/canonicalPath'; // Batch 11: trailing-s
 export function TrustStrip({
   claim,
   href,
-  linkLabel = 'How we test',
+  linkLabel = (typeof window !== 'undefined' && /^\/hi(\/|$)/.test(window.location.pathname)) ? 'हम कैसे जाँचते हैं' : 'How we test',
   testId = 'trust-strip',
 }: {
   claim: string;

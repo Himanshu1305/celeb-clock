@@ -7,6 +7,18 @@ import { computeAvakahada } from '@/lib/vedic/avakahada';
 import { getNakshatraMeaning } from '@/lib/vedic/nakshatraMeanings';
 import { WEEKDAY_MEANING, tithiMeaning, yogaMeaning, karanaMeaning } from '@/lib/vedic/birthPanchangMeanings';
 import { TermTip } from '@/components/vedic/TermTip';
+import { TITHI_HI, PAKSHA_HI, NAKSHATRA_HI, YOGA_HI, KARANA_HI } from '@/lib/vedic/panchangHindi';
+import { SIGN_HI } from '@/lib/vedic/reportHi';
+
+// Dec 2026: the VALUES in Hindi too (they were English names inside a Hindi card).
+const GANA_HI: Record<string, string> = { Deva: 'देव', Manushya: 'मनुष्य', Rakshasa: 'राक्षस' };
+const NADI_HI: Record<string, string> = { Adi: 'आदि', Madhya: 'मध्य', Antya: 'अंत्य' };
+const VARNA_HI: Record<string, string> = { Shudra: 'शूद्र', Vaishya: 'वैश्य', Kshatriya: 'क्षत्रिय', Brahmin: 'ब्राह्मण' };
+const YONI_HI: Record<string, string> = { Horse: 'अश्व', Elephant: 'गज', Sheep: 'मेष', Snake: 'सर्प', Dog: 'श्वान', Cat: 'मार्जार', Rat: 'मूषक', Cow: 'गौ', Buffalo: 'महिष', Tiger: 'व्याघ्र', Hare: 'मृग', Deer: 'मृग', Monkey: 'वानर', Mongoose: 'नकुल', Lion: 'सिंह' };
+const LUNAR_MONTH_HI: Record<string, string> = { Chaitra: 'चैत्र', Vaishakha: 'वैशाख', Jyeshtha: 'ज्येष्ठ', Ashadha: 'आषाढ़', Shravana: 'श्रावण', Bhadrapada: 'भाद्रपद', Ashwina: 'आश्विन', Kartika: 'कार्तिक', Margashirsha: 'मार्गशीर्ष', Pausha: 'पौष', Magha: 'माघ', Phalguna: 'फाल्गुन' };
+const DEITY_HI: Record<string, string> = { 'Ashwini Kumaras': 'अश्विनी कुमार', Yama: 'यम', Agni: 'अग्नि', Brahma: 'ब्रह्मा', Prajapati: 'प्रजापति', Soma: 'सोम', Chandra: 'चंद्र', Rudra: 'रुद्र', Aditi: 'अदिति', Brihaspati: 'बृहस्पति', Sarpa: 'सर्प', Nagas: 'नाग', Pitris: 'पितर', Pitrs: 'पितर', Bhaga: 'भग', Aryaman: 'अर्यमा', Savitar: 'सविता', Savitr: 'सविता', Surya: 'सूर्य', Tvashtar: 'त्वष्टा', Vishvakarma: 'विश्वकर्मा', Vayu: 'वायु', 'Indra-Agni': 'इंद्र-अग्नि', Indragni: 'इंद्र-अग्नि', Mitra: 'मित्र', Indra: 'इंद्र', Nirriti: 'निर्ऋति', Apas: 'आपः', Apah: 'आपः', Vishvadevas: 'विश्वेदेव', Vishwadevas: 'विश्वेदेव', Vishnu: 'विष्णु', Vasus: 'वसु', 'Eight Vasus': 'अष्ट वसु', Varuna: 'वरुण', 'Aja Ekapada': 'अज एकपाद', 'Ahir Budhnya': 'अहिर्बुध्न्य', Pushan: 'पूषा' };
+const SHORT_HI: Record<string, string> = { Sun: 'सू', Moon: 'चं', Mars: 'मं', Mercury: 'बु', Jupiter: 'गु', Venus: 'शु', Saturn: 'श', Rahu: 'रा', Ketu: 'के' };
+const tr = (m: Record<string, string>, v: string) => m[v] ?? v;
 
 const WD_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WD_HI = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
@@ -30,26 +42,26 @@ export function BirthPanchangCard({ sun, moon, lagnaSignIndex, dob, lang = 'en',
   const nak = getNakshatraMeaning(a.nakshatra);
   const rows: Array<{ k: React.ReactNode; v: string; meaning?: string | null }> = [
     { k: hi ? 'जन्म का वार' : 'Weekday', v: wd >= 0 ? (hi ? WD_HI[wd] : WD_EN[wd]) : '—', meaning: wd >= 0 ? L(WEEKDAY_MEANING[wd]) : null },
-    { k: <TermTip id="tithi">{hi ? 'तिथि' : 'Tithi'}</TermTip>, v: `${a.paksha} ${a.tithi}`, meaning: L(tithiMeaning(a.tithi)) },
-    { k: <TermTip id="nakshatra">{hi ? 'नक्षत्र' : 'Nakshatra'}</TermTip>, v: `${a.nakshatra} · ${hi ? 'चरण' : 'pada'} ${a.pada}`,
-      meaning: nak ? (hi ? `देवता: ${nak.deity.split(' (')[0]}` : `Deity: ${nak.deity}. ${nak.meaning}`) : null },
-    { k: hi ? 'योग' : 'Yoga', v: a.yoga, meaning: L(yogaMeaning(a.yoga)) },
-    { k: hi ? 'करण' : 'Karana', v: a.karana, meaning: L(karanaMeaning(a.karana)) },
+    { k: <TermTip id="tithi" lang={lang}>{hi ? 'तिथि' : 'Tithi'}</TermTip>, v: hi ? `${tr(PAKSHA_HI, a.paksha)} ${tr(TITHI_HI, a.tithi)}` : `${a.paksha} ${a.tithi}`, meaning: L(tithiMeaning(a.tithi)) },
+    { k: <TermTip id="nakshatra" lang={lang}>{hi ? 'नक्षत्र' : 'Nakshatra'}</TermTip>, v: `${hi ? tr(NAKSHATRA_HI, a.nakshatra) : a.nakshatra} · ${hi ? 'चरण' : 'pada'} ${a.pada}`,
+      meaning: nak ? (hi ? `देवता: ${tr(DEITY_HI, nak.deity.split(' (')[0].split(' / ')[0].replace(/^the /, '').trim())}` : `Deity: ${nak.deity}. ${nak.meaning}`) : null },
+    { k: hi ? 'योग' : 'Yoga', v: hi ? tr(YOGA_HI, a.yoga) : a.yoga, meaning: L(yogaMeaning(a.yoga)) },
+    { k: hi ? 'करण' : 'Karana', v: hi ? (KARANA_HI[a.karana] ?? (a.karana === 'Vishti' ? 'विष्टि' : a.karana)) : a.karana, meaning: L(karanaMeaning(a.karana)) },
   ];
   const small: Array<[React.ReactNode, string]> = [
-    [<TermTip key="g" id="gana">{hi ? 'गण' : 'Gana'}</TermTip>, a.gana],
-    [hi ? 'योनि' : 'Yoni', a.yoni],
-    [<TermTip key="na" id="nadi">{hi ? 'नाड़ी' : 'Nadi'}</TermTip>, a.nadi],
-    [hi ? 'वर्ण' : 'Varna', a.varna],
-    [hi ? 'नाम का अक्षर' : 'Name syllable', `${a.nameAlphabet.en} (${a.nameAlphabet.hi})`],
+    [<TermTip key="g" id="gana" lang={lang}>{hi ? 'गण' : 'Gana'}</TermTip>, hi ? tr(GANA_HI, a.gana) : a.gana],
+    [hi ? 'योनि' : 'Yoni', hi ? tr(YONI_HI, a.yoni) : a.yoni],
+    [<TermTip key="na" id="nadi" lang={lang}>{hi ? 'नाड़ी' : 'Nadi'}</TermTip>, hi ? tr(NADI_HI, a.nadi) : a.nadi],
+    [hi ? 'वर्ण' : 'Varna', hi ? tr(VARNA_HI, a.varna) : a.varna],
+    [hi ? 'नाम का अक्षर' : 'Name syllable', hi ? a.nameAlphabet.hi : `${a.nameAlphabet.en} (${a.nameAlphabet.hi})`],
     ...(samvat ? [[hi ? 'विक्रम संवत' : 'Vikram Samvat', String(samvat.vikramSamvat)] as [string, string],
-      [hi ? 'हिंदू माह' : 'Hindu month', `${samvat.amanta} (${hi ? 'अमांत' : 'Amanta'}) / ${samvat.purnimanta} (${hi ? 'पूर्णिमांत' : 'Purnimanta'})`] as [string, string]] : []),
+      [hi ? 'हिंदू माह' : 'Hindu month', hi ? `${tr(LUNAR_MONTH_HI, samvat.amanta)} (अमांत) / ${tr(LUNAR_MONTH_HI, samvat.purnimanta)} (पूर्णिमांत)` : `${samvat.amanta} (Amanta) / ${samvat.purnimanta} (Purnimanta)`] as [string, string]] : []),
   ];
 
   // Sudarshana Chakra: houses counted from the Lagna, the Moon and the Sun.
   const sunSign = Math.floor(((sun % 360) + 360) % 360 / 30), moonSign = Math.floor(((moon % 360) + 360) % 360 / 30);
   const signOf = (p: Planet) => Math.floor(((p.longitude % 360) + 360) % 360 / 30);
-  const inSign = (s: number) => (planets ?? []).filter(p => signOf(p) === s).map(p => SHORT[p.name] ?? p.name).join(' ');
+  const inSign = (s: number) => (planets ?? []).filter(p => signOf(p) === s).map(p => (hi ? SHORT_HI[p.name] : SHORT[p.name]) ?? p.name).join(' ');
   const goodIn = (s: number) => (planets ?? []).filter(p => signOf(p) === s && NATURAL_GOOD.includes(p.name)).length;
   const strongHouses: number[] = [];
   if (planets?.length) for (let h = 0; h < 12; h++) {
@@ -103,7 +115,7 @@ export function BirthPanchangCard({ sun, moon, lagnaSignIndex, dob, lang = 'en',
                     <td className="py-1 pr-2 text-foreground">{h + 1} · {hi ? HOUSE_THEME_HI[h] : HOUSE_THEME[h]}</td>
                     {[lagnaSignIndex, moonSign, sunSign].map((base, j) => {
                       const s = (base + h) % 12;
-                      return <td key={j} className="py-1 pr-2">{SIGNS[s]}{inSign(s) ? <strong className="text-foreground"> · {inSign(s)}</strong> : ''}</td>;
+                      return <td key={j} className="py-1 pr-2">{hi ? SIGN_HI[s] : SIGNS[s]}{inSign(s) ? <strong className="text-foreground"> · {inSign(s)}</strong> : ''}</td>;
                     })}
                   </tr>
                 ))}

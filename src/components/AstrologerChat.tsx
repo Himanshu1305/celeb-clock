@@ -5,6 +5,7 @@
  * no-profile case. Paid tier is stubbed to 'free' this session (no payment
  * system) — the rate-limit module supports both tiers and is unit-tested.
  */
+import { usePageLang } from '@/lib/lang/pref';
 import { useState, useRef, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Send, Bot } from 'lucide-react';
@@ -30,6 +31,10 @@ const MATCH_SUGGESTIONS = [
   'When is a good time for us to marry?',
 ];
 
+// Dec 2026: the chat's own wording in Hindi, for Hindi pages and readers who chose Hindi.
+const SUGGESTIONS_HI = ['इस साल मेरा करियर कैसा रहेगा?', 'मेरी कुंडली रिश्तों के बारे में क्या कहती है?', 'अभी चल रही दशा मेरे लिए क्या लाई है?', 'अभी मुझे किस बात पर ध्यान देना चाहिए?'];
+const MATCH_SUGGESTIONS_HI = ['क्या यह जोड़ी शादी के लिए ठीक है?', 'हमें किन बातों का ध्यान रखना चाहिए?', 'हमारी शादी के लिए अच्छा समय कब है?'];
+
 interface Msg { role: 'user' | 'astrologer'; text: string; kind?: 'crisis' | 'health' | 'normal'; suggestions?: string[] }
 
 export function AstrologerChat(
@@ -40,6 +45,7 @@ export function AstrologerChat(
   // affects the local UI/counter — the REAL grant is the server verifying the JWT we
   // send below. A non-admin flipping this in dev tools gains nothing: the server
   // still caps them (and the local counter was never a real boundary anyway).
+  const hi = usePageLang(['hi']) === 'hi';
   const tier: Tier = isAdmin ? 'admin' : baseTier;
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -96,24 +102,28 @@ export function AstrologerChat(
       <div className="p-4 border-b bg-gradient-to-r from-brand-purple/10 to-brand-purple/10 dark:from-brand-purple/20 dark:to-brand-purple/20">
         <div className="flex items-center gap-2 mb-1">
           <Bot className="w-5 h-5 text-brand-purple" />
-          <h3 className="font-semibold text-foreground">{match ? 'Ask the AI astrologer about this match' : 'Your Personal Astrologer'}</h3>
+          <h3 className="font-semibold text-foreground">{match ? (hi ? 'इस जोड़ी के बारे में AI ज्योतिषी से पूछें' : 'Ask the AI astrologer about this match') : (hi ? 'आपका अपना ज्योतिषी' : 'Your Personal Astrologer')}</h3>
         </div>
         <p className="text-sm text-muted-foreground">
           {match
-            ? `Answers use both charts and the match results above (${match.names?.a || 'Person A'} and ${match.names?.b || 'Person B'}). Private to you.`
-            : <>Ask about your life — grounded in your own birth chart ({profile.city?.name}). Private to you.</>}
+            ? (hi ? `जवाब दोनों कुंडलियों और ऊपर के मिलान नतीजों से बनते हैं (${match.names?.a || 'पहला व्यक्ति'} और ${match.names?.b || 'दूसरा व्यक्ति'})। सिर्फ़ आप देख सकते हैं।`
+                  : `Answers use both charts and the match results above (${match.names?.a || 'Person A'} and ${match.names?.b || 'Person B'}). Private to you.`)
+            : hi ? <>अपने जीवन के बारे में पूछें — जवाब आपकी अपनी जन्म कुंडली से ({profile.city?.name})। सिर्फ़ आप देख सकते हैं।</>
+                 : <>Ask about your life — grounded in your own birth chart ({profile.city?.name}). Private to you.</>}
         </p>
         <span data-testid="astrologer-remaining" className="inline-block text-xs text-brand-purple mt-1 bg-brand-purple/10 px-2 py-0.5 rounded-full">
-          {isAdmin ? '∞ Unlimited (admin / testing mode)' : `${remaining} question${remaining === 1 ? '' : 's'} left today${packLeft > 0 ? ` · ${packLeft} in your pack` : ''}`}
+          {isAdmin ? '∞ Unlimited (admin / testing mode)'
+            : hi ? `आज ${remaining} सवाल बचे हैं${packLeft > 0 ? ` · पैक में ${packLeft}` : ''}`
+            : `${remaining} question${remaining === 1 ? '' : 's'} left today${packLeft > 0 ? ` · ${packLeft} in your pack` : ''}`}
         </span>
       </div>
 
       <div className="max-h-[70vh] min-h-[16rem] overflow-y-auto p-4 space-y-3 flex flex-col">
         {messages.length === 0 && (
           <div className="space-y-2">
-            <p className="text-xs text-muted-foreground text-center mb-2">Try one of these:</p>
+            <p className="text-xs text-muted-foreground text-center mb-2">{hi ? 'इनमें से कोई पूछकर देखें:' : 'Try one of these:'}</p>
             <div className="flex flex-wrap gap-2 justify-center">
-              {(match ? MATCH_SUGGESTIONS : SUGGESTIONS).map(s => (
+              {(match ? (hi ? MATCH_SUGGESTIONS_HI : MATCH_SUGGESTIONS) : (hi ? SUGGESTIONS_HI : SUGGESTIONS)).map(s => (
                 <button key={s} data-testid="astrologer-suggestion" onClick={() => send(s)}
                         className="text-xs px-3 py-1.5 rounded-full bg-brand-purple/10 text-brand-purple hover:bg-brand-purple/10">
                   {s}
@@ -149,7 +159,7 @@ export function AstrologerChat(
           if (!last || last.role !== 'astrologer' || !last.suggestions?.length) return null;
           return (
             <div className="flex flex-col items-start gap-1.5" data-testid="astrologer-next">
-              <span className="text-xs text-muted-foreground">Ask next</span>
+              <span className="text-xs text-muted-foreground">{hi ? 'आगे पूछें' : 'Ask next'}</span>
               {last.suggestions.map(q => (
                 <button key={q} type="button" data-testid="astrologer-next-q" onClick={() => send(q)}
                         className="text-left text-xs px-3 py-1.5 rounded-full border border-brand-purple/30 text-brand-purple hover:bg-brand-purple/10">
@@ -173,14 +183,14 @@ export function AstrologerChat(
         )}
 
         {limitMsg && <p data-testid="astrologer-ratelimit" className="text-center text-sm text-amber-700">{limitMsg}</p>}
-        {limitMsg && !isAdmin && <ChatPackOffer lang={typeof window !== 'undefined' && window.location.pathname.startsWith('/hi/') ? 'hi' : 'en'} onBought={() => { setLimitMsg(null); refreshQuota(); }} />}
+        {limitMsg && !isAdmin && <ChatPackOffer lang={hi ? 'hi' : 'en'} onBought={() => { setLimitMsg(null); refreshQuota(); }} />}
         <div ref={bottomRef} />
       </div>
 
       <div className="p-3 border-t">
         <form onSubmit={e => { e.preventDefault(); send(input); }} className="flex gap-2">
           <Input data-testid="astrologer-input" value={input} onChange={e => setInput(e.target.value)}
-                 placeholder="Ask your astrologer anything…" disabled={loading} className="flex-1 text-sm" />
+                 placeholder={hi ? 'अपने ज्योतिषी से कुछ भी पूछें…' : 'Ask your astrologer anything…'} disabled={loading} className="flex-1 text-sm" />
           <Button data-testid="astrologer-send" type="submit" size="icon" disabled={loading || !input.trim()}
                   className="bg-brand-navy hover:bg-brand-navy text-white">
             <Send className="w-4 h-4" />

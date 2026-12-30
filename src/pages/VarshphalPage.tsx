@@ -116,6 +116,16 @@ const COPY = {
   },
 };
 
+/** Dec 2026: a Saham formula ("Saturn − Moon + Venus (lord of the Moon’s sign)") in Hindi words. */
+const FORMULA_HI: Array<[RegExp, string]> = [
+  [/\(lord of the Sun’s sign\)/g, '(सूर्य की राशि का स्वामी)'], [/\(lord of the Moon’s sign\)/g, '(चंद्र की राशि का स्वामी)'],
+  [/\bSaturn\b/g, 'शनि'], [/\bJupiter\b/g, 'गुरु'], [/\bMars\b/g, 'मंगल'], [/\bVenus\b/g, 'शुक्र'], [/\bMercury\b/g, 'बुध'],
+  [/\bSun\b/g, 'सूर्य'], [/\bMoon\b/g, 'चंद्र'], [/\bLagna\b/g, 'लग्न'], [/\bPunya\b/g, 'पुण्य सहम'], [/\bRahu\b/g, 'राहु'], [/\bKetu\b/g, 'केतु'],
+];
+export function formulaHi(f: string): string {
+  return FORMULA_HI.reduce((acc, [re, to]) => acc.replace(re, to), f);
+}
+
 export default function VarshphalPage({ lang = 'en' }: { lang?: Lang }) {
   const hi = lang === 'hi';
   const c = COPY[lang];
@@ -406,7 +416,7 @@ export default function VarshphalPage({ lang = 'en' }: { lang?: Lang }) {
                       <td className="p-1.5 border-t border-border">{sName(s.sign, lang)} {Math.floor(s.longitude % 30)}°{String(Math.floor(((s.longitude % 30) % 1) * 60)).padStart(2, '0')}′</td>
                       <td className="p-1.5 border-t border-border">{s.house} — {HOUSE_THEME[lang][s.house]}</td>
                       <td className="p-1.5 border-t border-border">{SAHAM_LABEL[s.key][lang].area}</td>
-                      <td className="p-1.5 border-t border-border text-xs">{s.formula}</td>
+                      <td className="p-1.5 border-t border-border text-xs">{hi ? formulaHi(s.formula) : s.formula}</td>
                     </tr>
                   ))}
                 </tbody>

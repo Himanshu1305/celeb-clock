@@ -94,7 +94,7 @@ export function HindiNumerologyArticle() {
           articleSchema={false}
         />
       )}
-      breadcrumb={{ trail: [{ label: 'Articles', to: '/articles/' }], current: 'अंकज्योतिष जन्मतिथि से' }}
+      breadcrumb={{ trail: [{ label: 'लेख', to: '/articles/' }], current: 'अंकज्योतिष जन्मतिथि से' }}
       footer={{
         tagline: 'जन्मतिथि से मूलांक और भाग्यांक, नाम से नामांक — मुफ्त, गणना के साथ।',
         nav: [
