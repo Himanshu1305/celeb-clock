@@ -12,6 +12,9 @@ describe('which requests are computed on the device', () => {
     expect(deviceTarget(new URL(`${O}/api/kundali-match?a=1`), undefined, O)).toContain('/api/kundali-match');
     expect(deviceTarget('/api/kundali?y=1', { method: 'POST' }, O)).toBeNull();
     expect(deviceTarget('https://other.example/api/kundali?y=1', undefined, O)).toBeNull();
+    for (const r of ['muhurat', 'varshphal', 'career-report', 'life-report', 'gemstones', 'chart-events']) expect(deviceTarget(`/api/${r}?y=1`, undefined, O), r).toContain(`/api/${r}`);
+    // anything with a sign-in, a payment, a database or an AI call stays on the server
+    for (const r of ['vedic-chat', 'vedic-reading', 'vedic-profile', 'month-ahead', 'verify-payment', 'create-order', 'report']) expect(deviceTarget(`/api/${r}?y=1`, undefined, O), r).toBeNull();
     expect(deviceTarget('/api/panchang?d=1', undefined, O)).toBeNull();
     expect(deviceTarget('/api/kundali-report?x=1', undefined, O)).toBeNull();
     expect(deviceTarget('/api/kundali?y=1&_server=1', undefined, O)).toBeNull();

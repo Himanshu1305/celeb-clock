@@ -15,7 +15,12 @@
 export interface DeviceResult { status: number; body: string }
 
 /** Routes that are computed on the device first. */
-export const DEVICE_ROUTES = ['/api/kundali', '/api/sade-sati', '/api/kundali-match'] as const;
+export const DEVICE_ROUTES = [
+  '/api/kundali', '/api/sade-sati', '/api/kundali-match',
+  // Dec 2026 (second batch): the remaining pure calculations. Muhurat (~60 ms of CPU) was
+  // failing about 1 request in 5 on the server; the others were close to the limit.
+  '/api/muhurat', '/api/varshphal', '/api/career-report', '/api/life-report', '/api/gemstones', '/api/chart-events',
+] as const;
 export type DeviceRoute = (typeof DEVICE_ROUTES)[number];
 
 export function deviceRouteOf(pathname: string): DeviceRoute | null {
@@ -40,6 +45,19 @@ async function runReport(u: URL, bodyText?: string | null): Promise<DeviceResult
   return r ? { status: r.status, body: JSON.stringify(r.body) } : { status: 0, body: '' };
 }
 
+/** Each route's own server handler, loaded on demand. They are pure: no database, no secrets. */
+type Handler = { GET: (r: Request) => Promise<Response> };
+const HANDLERS: Record<Exclude<DeviceRoute, '/api/kundali'>, () => Promise<Handler>> = {
+  '/api/sade-sati': () => import('../../api/sade-sati'),
+  '/api/kundali-match': () => import('../../api/kundali-match'),
+  '/api/muhurat': () => import('../../api/muhurat'),
+  '/api/varshphal': () => import('../../api/varshphal'),
+  '/api/career-report': () => import('../../api/career-report'),
+  '/api/life-report': () => import('../../api/life-report'),
+  '/api/gemstones': () => import('../../api/gemstones'),
+  '/api/chart-events': () => import('../../api/chart-events'),
+};
+
 /** status 0 = "could not do it here — ask the server". Never throws. */
 export async function runOnDevice(url: string, bodyText?: string | null): Promise<DeviceResult> {
   try {
@@ -57,7 +75,7 @@ export async function runOnDevice(url: string, bodyText?: string | null): Promis
       if (!data?.lagna?.sign) return { status: 0, body: '' };
       return { status: 200, body: JSON.stringify({ ...data, _cache: 'device' }) };
     }
-    const mod = route === '/api/sade-sati' ? await import('../../api/sade-sati') : await import('../../api/kundali-match');
+    const mod = await HANDLERS[route as Exclude<DeviceRoute, '/api/kundali'>]();
     const res: Response = await mod.GET(new Request(u.href, { method: 'GET' }));
     // A clean 4xx is the handler's real answer (bad input). Anything else odd → let the server try.
     if (res.status >= 500) return { status: 0, body: '' };

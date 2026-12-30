@@ -43,6 +43,19 @@ describe('device result = server result', () => {
     expect(dev.status).toBe(200); expect(srv.status).toBe(200);
     expect(strip(JSON.parse(dev.body))).toEqual(strip(srv.body));
   }, 60_000);
+  // Second batch (Dec 2026): the remaining pure calculations.
+  for (const [route, q] of [
+    ['muhurat', 'purpose=marriage&from=2027-03-04&days=60&lat=19.07&lon=72.87&tz=5.5'],
+    ['varshphal', `${A}&year=2027&lang=hi`], ['career-report', A], ['life-report', A], ['gemstones', NY], ['chart-events', `${A}&ms=married`],
+  ] as const) {
+    it(`${route}`, async () => {
+      const path = `/api/${route}?${q}`;
+      const mod = await import(`../../../api/${route}.ts`);
+      const dev = await runOnDevice(path); const srv = await call(mod.GET, path);
+      expect(srv.status).toBe(200); expect(dev.status).toBe(200);
+      expect(JSON.parse(dev.body)).toEqual(srv.body);
+    }, 60_000);
+  }
   it('bad input gets the handler\'s own 400, and unknown routes are left to the server', async () => {
     expect((await runOnDevice('/api/sade-sati')).status).toBe(400);
     expect((await runOnDevice('/api/kundali')).status).toBe(0);
