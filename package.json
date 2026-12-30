@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsx scripts/gen-guide-samples.mts && tsx scripts/gen-transits.mts && vite build && tsx scripts/gen-daily.mts && tsx scripts/gen-celebrity-slugs.mts && tsx scripts/generate-og-cards.mts && node scripts/prerender.mjs && node scripts/generate-sitemap.mjs",
-    "build:app": "tsx scripts/gen-guide-samples.mts && tsx scripts/gen-transits.mts && vite build && tsx scripts/gen-daily.mts && tsx scripts/gen-celebrity-slugs.mts && tsx scripts/generate-og-cards.mts",
+    "build": "tsx scripts/gen-guide-samples.mts && tsx scripts/gen-transits.mts && node scripts/build-edge-report.mjs && vite build && tsx scripts/gen-daily.mts && tsx scripts/gen-celebrity-slugs.mts && tsx scripts/generate-og-cards.mts && node scripts/prerender.mjs && node scripts/generate-sitemap.mjs",
+    "build:app": "tsx scripts/gen-guide-samples.mts && tsx scripts/gen-transits.mts && node scripts/build-edge-report.mjs && vite build && tsx scripts/gen-daily.mts && tsx scripts/gen-celebrity-slugs.mts && tsx scripts/generate-og-cards.mts",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.node.json",

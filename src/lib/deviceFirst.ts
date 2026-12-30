@@ -8,7 +8,7 @@
  * Pages need no change: they still call fetch('/api/…') and get a normal Response.
  * While the device works, a small bilingual status line appears if it takes over half a second.
  */
-import { deviceRouteOf, type DeviceResult } from './deviceCalc';
+import { deviceRouteOf, isFreeReportRequest, REPORT_ROUTE, type DeviceResult } from './deviceCalc';
 
 /** Give up on the device and ask the server after this long (a stuck worker must not hang the page). */
 export const DEVICE_TIMEOUT_MS = 20_000;
@@ -19,26 +19,48 @@ export const STATUS_TEXT = {
   en: ['Calculating planetary positions…', 'Preparing your result…'],
   hi: ['ग्रहों की स्थिति की गणना हो रही है…', 'आपका परिणाम तैयार हो रहा है…'],
 } as const;
+/** Shown while a report is being made — on the device (preview) or on the server (full report). */
+export const REPORT_STATUS_TEXT = {
+  en: ['Creating your report…', 'Reading your chart in detail — almost ready…'],
+  hi: ['आपकी रिपोर्ट तैयार हो रही है…', 'आपकी कुंडली का विस्तार से अध्ययन हो रहा है — बस थोड़ा और…'],
+} as const;
+export type StatusKind = 'calc' | 'report';
 
 export function statusLang(pathname: string): 'en' | 'hi' {
   return /^\/hi(\/|$)/.test(pathname) ? 'hi' : 'en';
 }
 
-/** Is this a same-origin GET we compute on the device? Returns the absolute URL, else null. */
-export function deviceTarget(input: RequestInfo | URL, init?: RequestInit, origin = typeof location !== 'undefined' ? location.origin : ''): string | null {
-  const method = (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
-  if (method !== 'GET') return null;
+const methodOf = (input: RequestInfo | URL, init?: RequestInit) =>
+  (init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET')).toUpperCase();
+function sameOriginUrl(input: RequestInfo | URL, origin: string): URL | null {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   try {
     const u = new URL(raw, origin || 'http://localhost');
-    if (origin && u.origin !== origin) return null;
-    if (u.searchParams.has('_server')) return null; // escape hatch: force the server (used by checks)
-    return deviceRouteOf(u.pathname) ? u.href : null;
+    return origin && u.origin !== origin ? null : u;
   } catch { return null; }
+}
+const here = () => (typeof location !== 'undefined' ? location.origin : '');
+
+/** Is this a same-origin request we answer on the device? Returns the absolute URL, else null. */
+export function deviceTarget(input: RequestInfo | URL, init?: RequestInit, origin = here()): string | null {
+  const u = sameOriginUrl(input, origin);
+  if (!u || u.searchParams.has('_server')) return null; // _server: escape hatch, force the server (used by checks)
+  const method = methodOf(input, init);
+  if (method === 'GET' && deviceRouteOf(u.pathname)) return u.href;
+  // The report route: only its free answers (preview, public samples). Paid reports stay on the server.
+  const body = typeof init?.body === 'string' ? init.body : null;
+  return isFreeReportRequest(u.pathname, u.searchParams, method, body) ? u.href : null;
+}
+
+/** Any request to the report route — used to show the "creating your report" message. */
+export function isReportRequest(input: RequestInfo | URL, origin = here()): boolean {
+  const u = sameOriginUrl(input, origin);
+  return !!u && u.pathname.replace(/\/$/, '') === REPORT_ROUTE;
 }
 
 // ── status line ──────────────────────────────────────────────────────────────
 let active = 0;
+let kind: StatusKind = 'calc';
 let el: HTMLElement | null = null;
 let timers: Array<ReturnType<typeof setTimeout>> = [];
 
@@ -57,11 +79,12 @@ function showStatus(i: 0 | 1): void {
     el.append(dot, txt);
     document.body.appendChild(el);
   }
-  (el.lastChild as HTMLElement).textContent = STATUS_TEXT[statusLang(location.pathname)][i];
+  (el.lastChild as HTMLElement).textContent = (kind === 'report' ? REPORT_STATUS_TEXT : STATUS_TEXT)[statusLang(location.pathname)][i];
 }
 
-export function beginStatus(): void {
+export function beginStatus(k: StatusKind = 'calc'): void {
   if (active++ > 0) return;
+  kind = k;
   timers = [setTimeout(() => showStatus(0), STATUS_DELAY_MS), setTimeout(() => showStatus(1), STATUS_SECOND_MS)];
 }
 
@@ -72,7 +95,7 @@ export function endStatus(): void {
 }
 
 // ── worker plumbing ──────────────────────────────────────────────────────────
-type Runner = (url: string) => Promise<DeviceResult>;
+type Runner = (url: string, body?: string | null) => Promise<DeviceResult>;
 let worker: Worker | null = null;
 let workerBroken = false;
 let seq = 0;
@@ -86,13 +109,13 @@ function failAll(): void {
   waiting.forEach(done => done(NONE)); waiting.clear();
 }
 
-const viaWorker: Runner = url => new Promise(resolve => {
+const viaWorker: Runner = (url, body) => new Promise(resolve => {
   try {
     worker ??= startWorker();
     const id = ++seq;
     const timer = setTimeout(() => { if (waiting.delete(id)) resolve(NONE); }, DEVICE_TIMEOUT_MS);
     waiting.set(id, r => { clearTimeout(timer); resolve(r); });
-    worker.postMessage({ id, url });
+    worker.postMessage({ id, url, body: body ?? null });
   } catch { failAll(); resolve(NONE); }
 });
 
@@ -107,7 +130,7 @@ function startWorker(): Worker {
 }
 
 /** Pages where a visitor is about to ask for a calculation. */
-export const WARM_PATHS = /(kundali|kundli|sade-sati|milan|match|manglik|dosha|dasha|lal-kitab|porutham|jathag)/;
+export const WARM_PATHS = /(kundali|kundli|sade-sati|milan|match|manglik|dosha|dasha|lal-kitab|porutham|jathag|report)/;
 
 /**
  * Download the calculation code as soon as the visitor touches the form, so it is ready by
@@ -132,23 +155,29 @@ export function installWarmOnFocus(): void {
 }
 
 /** No Worker support (very old browser): compute on the page itself. */
-const inPage: Runner = async url => (await import('./deviceCalc')).runOnDevice(url);
+const inPage: Runner = async (url, body) => (await import('./deviceCalc')).runOnDevice(url, body);
 
-export const defaultRunner: Runner = async url => {
+export const defaultRunner: Runner = async (url, body) => {
   if (typeof Worker !== 'undefined' && !workerBroken) {
-    const r = await viaWorker(url);
+    const r = await viaWorker(url, body);
     if (r.status !== 0 || !workerBroken) return r;
   }
-  return inPage(url);
+  return inPage(url, body);
 };
 
 export function withDeviceFirst(serverFetch: typeof fetch, run: Runner = defaultRunner): typeof fetch {
   return (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = deviceTarget(input, init);
-    if (!url) return serverFetch(input, init);
-    beginStatus();
+    const report = isReportRequest(input);
+    if (!url) {
+      // A full or paid report is made on the server: same waiting message, no device work.
+      if (!report) return serverFetch(input, init);
+      beginStatus('report');
+      try { return await serverFetch(input, init); } finally { endStatus(); }
+    }
+    beginStatus(report ? 'report' : 'calc');
     try {
-      const r = await run(url).catch(() => NONE);
+      const r = await run(url, typeof init?.body === 'string' && methodOf(input, init) === 'POST' ? init.body : null).catch(() => NONE);
       if (init?.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
       if (r.status !== 0) {
         return new Response(r.body, { status: r.status, headers: { 'Content-Type': 'application/json', 'X-Computed-On': 'device' } });

@@ -10,92 +10,44 @@
 // details are stored; the report itself is recomputed on each read (deterministic, no LLM), so a
 // paid buyer always sees current "running now" markers. Locked text never leaves the server
 // unless the row is paid.
-import { calculateBirthChart } from '../src/lib/vedic/calculateBirthChart.js';
-import { birthRangeError, resolveRequestBirthTz } from './_birthParams.js';
-import { buildKundliReport, previewOf } from '../src/lib/vedic/kundliReport.js';
+import { previewOf } from '../src/lib/vedic/kundliReport.js';
 import { krAmount, krIsLaunch, KR_LAUNCH_ENDS_ISO, paidAmount, kindOfSlug, SLUG_PREFIX, CHAT_PACK_QUESTIONS, reportYear, type PaidKind, questionsOf } from '../src/lib/kundliReportPrice.js';
-import { buildYearReport } from '../src/lib/vedic/yearReport.js';
 import type { ReportLang } from '../src/lib/vedic/reportHi.js';
-import { computeVarshphal } from '../src/lib/vedic/varshphal.js';
-import { buildOutlook } from '../src/lib/vedic/varshphalOutlook.js';
-import { buildMatchReport } from '../src/lib/vedic/matchReport.js';
-import { completedYears } from '../src/lib/ageBreakdown.js';
 import { serviceClient, getAuthedUser, PERMANENT_EXPIRY } from './_userAuth.js';
 import { isAdminEmail } from '../src/lib/adminEmails.js';
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Report-Built-On': lastBuiltOn } });
 }
 
-interface Birth { y: number; m: number; d: number; h: number; min: number; lat: number; lon: number; tz?: number; tzid?: string; name?: string }
-const SAMPLE: Birth = { y: 1992, m: 8, d: 21, h: 6, min: 45, lat: 19.076, lon: 72.8777, tz: 5.5, name: 'Sample (fictional)' };
+import {
+  type Birth, type MatchBirth, type ReportJob, SAMPLE, SAMPLE_MATCH, readBirth, readMatch, priceInfo, priceOf,
+  reportFor as reportForLocal, yearReportFor as yearReportForLocal, matchReportFor as matchReportForLocal,
+} from '../src/lib/vedic/reportBuild.js';
+import { buildElsewhere } from './_reportOffload.js';
 
-function readBirth(src: Record<string, unknown>): Birth | { error: string } {
-  const num = (k: string) => { const v = src[k]; return v === null || v === undefined || v === '' ? NaN : Number(v); };
-  const b: Birth = { y: num('y'), m: num('m'), d: num('d'), h: num('h'), min: num('min'), lat: num('lat'), lon: num('lon'), tz: num('tz') };
-  if (![b.y, b.m, b.d, b.h, b.min, b.lat, b.lon].every(Number.isFinite)) return { error: 'Missing birth details' };
-  if (typeof src.tzid === 'string' && src.tzid) b.tzid = src.tzid.slice(0, 64);
-  if (typeof src.name === 'string') b.name = src.name.trim().slice(0, 60);
-  const e = birthRangeError({ m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon, tz: Number.isFinite(b.tz!) ? b.tz! : 5.5 });
-  return e ? { error: e } : b;
+// Dec 2026: a full report is ~450 ms of CPU; the Worker's free allowance is 10 ms. So the
+// building is handed to the Supabase Edge Function "report-build" (same code, 2 s allowance).
+// If that is unreachable the Worker builds it itself, as before. Payment and sign-in checks
+// never leave this file.
+let lastBuiltOn: 'supabase' | 'worker' = 'worker';
+async function build<T>(job: ReportJob, local: () => Promise<T>): Promise<T> {
+  const remote = await buildElsewhere(job);
+  if (remote.ok) { lastBuiltOn = 'supabase'; return remote.report as T; }
+  if ('userError' in remote && remote.userError) throw new Error(remote.userError);
+  lastBuiltOn = 'worker';
+  return local();
 }
+const reportFor = (b: Birth, now = new Date(), lang: ReportLang = 'en') =>
+  build({ kind: 'kundli', b, now: now.toISOString(), lang }, () => reportForLocal(b, now, lang));
+const yearReportFor = (b: Birth, year: number, now = new Date(), lang: ReportLang = 'en') =>
+  build({ kind: 'year', b, year, now: now.toISOString(), lang }, () => yearReportForLocal(b, year, now, lang));
+const matchReportFor = (m: MatchBirth, now = new Date(), lang: ReportLang = 'en') =>
+  build({ kind: 'match', m, now: now.toISOString(), lang }, () => matchReportForLocal(m, now, lang));
 
-async function reportFor(b: Birth, now = new Date(), lang: ReportLang = 'en') {
-  const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (Number.isFinite(b.tz!) ? String(b.tz) : null) : null;
-  const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
-  if ('error' in btz) throw new Error(btz.error);
-  const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { includeShadbala: true, refDate: now });
-  const birthUtc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.h, b.min) - btz.tz * 3600_000);
-  return buildKundliReport(chart, now, { birth: birthUtc, tzHours: btz.tz, lang });
-}
-
-/** Dec 2026: the Year-Ahead Report for one calendar year (Varshphal of the birthday in that year included). */
-async function yearReportFor(b: Birth, year: number, now = new Date(), lang: ReportLang = 'en') {
-  const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (Number.isFinite(b.tz!) ? String(b.tz) : null) : null;
-  const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
-  if ('error' in btz) throw new Error(btz.error);
-  const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { includeShadbala: true, refDate: now });
-  const birthUtc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.h, b.min) - btz.tz * 3600_000);
-  let varshphal: { outlook: ReturnType<typeof buildOutlook>; pravesh: string } | null = null;
-  try {
-    if (year > b.y) {
-      const v = computeVarshphal({ birthUTC: birthUtc, birthLat: b.lat, birthLon: b.lon, lat: b.lat, lon: b.lon, timezone: btz.birthTimezone.timezone, year });
-      varshphal = { outlook: buildOutlook(v, lang), pravesh: v.varshaPravesh.localDate };
-    }
-  } catch { /* the Varshphal chapter is optional */ }
-  return buildYearReport(chart, year, now, { birth: birthUtc, tzHours: btz.tz, varshphal, lang });
-}
-
-const priceInfo = () => ({ launch: krIsLaunch(), launchEnds: KR_LAUNCH_ENDS_ISO, INR: krAmount('INR'), USD: krAmount('USD') });
-const priceOf = (kind: PaidKind) => kind === 'kundli_report' ? priceInfo() : { launch: false, launchEnds: null, INR: paidAmount(kind, 'INR'), USD: paidAmount(kind, 'USD') };
 const newSlug = (kind: PaidKind) => SLUG_PREFIX[kind] + Array.from(crypto.getRandomValues(new Uint8Array(14)), x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join('');
 const birthKey = (b: Birth) => [b.y, b.m, b.d, b.h, b.min, b.lat.toFixed(3), b.lon.toFixed(3), b.tzid ?? b.tz ?? ''].join('|');
 
-// ── Matching report (Dec 2026) ──────────────────────────────────────────────
-interface MatchBirth { a: Birth; b: Birth; groom: 'A' | 'B' }
-const SAMPLE_MATCH: MatchBirth = {
-  a: { y: 1993, m: 2, d: 11, h: 8, min: 20, lat: 28.6139, lon: 77.209, tz: 5.5, name: 'Aarav (fictional)' },
-  b: { y: 1995, m: 10, d: 3, h: 17, min: 5, lat: 18.5204, lon: 73.8567, tz: 5.5, name: 'Meera (fictional)' },
-  groom: 'A',
-};
-async function chartOf(b: Birth, now: Date) {
-  const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (Number.isFinite(b.tz!) ? String(b.tz) : null) : null;
-  const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
-  if ('error' in btz) throw new Error(btz.error);
-  const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { includeShadbala: true, refDate: now });
-  return { chart, age: completedYears(new Date(b.y, b.m - 1, b.d), new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) };
-}
-async function matchReportFor(m: MatchBirth, now = new Date(), lang: ReportLang = 'en') {
-  const [A, B] = await Promise.all([chartOf(m.a, now), chartOf(m.b, now)]);
-  if (A.age < 18 || B.age < 18) throw new Error('The matching report is for adults (both 18 or older).');
-  return buildMatchReport(A.chart, B.chart, now, { nameA: m.a.name || (lang === 'hi' ? '' : 'Person A'), nameB: m.b.name || (lang === 'hi' ? '' : 'Person B'), groom: m.groom, lang });
-}
-function readMatch(src: any): MatchBirth | { error: string } {
-  const a = readBirth(src?.a ?? {}), b = readBirth(src?.b ?? {});
-  if ('error' in a) return a;
-  if ('error' in b) return b;
-  return { a, b, groom: src?.groom === 'B' ? 'B' : 'A' };
-}
 const matchKey = (m: MatchBirth) => `${birthKey(m.a)}#${birthKey(m.b)}#${m.groom}`;
 
 async function get(request: Request): Promise<Response> {
