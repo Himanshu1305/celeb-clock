@@ -79,8 +79,8 @@ export async function fetchKundali(
   const params = new URLSearchParams(birthQuery(dob, time, loc));
   if (ayanamsa !== 'lahiri') params.set('ayanamsa', ayanamsa); // B21
   if (node === 'true') params.set('node', 'true'); // Dec 2026
-  // Dec 2026: the API can be cut off by the Worker's CPU limit (503). fetch() already retries
-  // (src/lib/apiRetry.ts); if it still fails, the same engine computes the chart on the device.
+  // Dec 2026: fetch() answers this on the visitor's device first (src/lib/deviceFirst.ts) and
+  // only then asks the server, with retries. The catch below is the last safety net.
   try {
     const res = await fetch(`/api/kundali?${params.toString()}`);
     if (res.status === 400) throw Object.assign(new Error('Kundali service unavailable'), { noFallback: true });

@@ -20,6 +20,9 @@ export default defineConfig(({ mode }) => ({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  // Dec 2026: the chart-calculation worker (src/workers/astro.worker.ts) loads its engine in
+  // chunks, which needs an ES-module worker.
+  worker: { format: "es" as const },
   build: {
     chunkSizeWarningLimit: 900,
     rollupOptions: {
