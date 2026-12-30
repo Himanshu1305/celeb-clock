@@ -29,6 +29,9 @@ export interface DriftResult {
   known: SourcedDiff[];
   /** Endpoints that could not be checked (HTTP error / network / bad JSON). */
   unreachable: Array<{ source: Source; url: string; error: string }>;
+  /** Dec 2026: live checks the server cut off at Cloudflare's CPU limit (error 1102). Not a
+   *  failure: visitors compute these on their own device, and `main` runs the same code. */
+  serverBusy?: string[];
   checks: number;
 }
 
@@ -63,6 +66,7 @@ export async function runDrift(opts: {
   const now = opts.now || (() => new Date());
   const all: SourcedDiff[] = [];
   const unreachable: DriftResult['unreachable'] = [];
+  const serverBusy: string[] = [];
   let checks = 0;
   const stamp = now().toISOString().slice(0, 10);
 
@@ -84,6 +88,7 @@ export async function runDrift(opts: {
         res = await liveFetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
       }
       const text = await res.text();
+      if (source === 'live' && res.status === 503 && /1102|exceeded resource limits/i.test(text)) { serverBusy.push(url); return null; }
       if (!res.ok) { unreachable.push({ source, url, error: `HTTP ${res.status}: ${text.slice(0, 160)}` }); return null; }
       try { return { body: JSON.parse(text), at }; } catch { unreachable.push({ source, url, error: `not JSON: ${text.slice(0, 160)}` }); return null; }
     } catch (e) {
@@ -107,7 +112,7 @@ export async function runDrift(opts: {
     }
   }
   const { drift, known } = splitKnown(all);
-  return { checkedAt: now().toISOString(), drift, known, unreachable, checks };
+  return { checkedAt: now().toISOString(), drift, known, unreachable, serverBusy, checks };
 }
 
 /** Markdown body for the GitHub issue / job summary. */
@@ -133,6 +138,11 @@ export function renderReport(r: DriftResult, extra: { runUrl?: string; vitestFai
     const MAX_ROWS = 250;
     lines.push(diffTable(r.drift.slice(0, MAX_ROWS)));
     if (r.drift.length > MAX_ROWS) lines.push(`\n… and ${r.drift.length - MAX_ROWS} more rows (full list in the run's drift-report artifact).`);
+    lines.push('');
+  }
+  if (r.serverBusy?.length) {
+    lines.push(`### Server too busy to answer (${r.serverBusy.length}) — not a failure`);
+    lines.push('The live server cut these off at its computing limit (Cloudflare error 1102). Visitors are not affected: the site computes charts on their own device, and the same calculations are checked directly above.');
     lines.push('');
   }
   if (r.unreachable.length) {

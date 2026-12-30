@@ -9,7 +9,7 @@ describe('GitHub Actions + Automation — TC-CICD', () => {
     // the founder's own computer (deploy-laptop.yml). deploy.yml keeps the data refresh + manual run.
     expect(yaml).not.toMatch(/^\s{2}push:/m);
     const laptop = readFileSync('.github/workflows/deploy-laptop.yml', 'utf8');
-    expect(laptop).toContain("cron: '30 17 * * *'");
+    expect(laptop).toContain("cron: '13 17 * * *'");
     expect(laptop).toContain('runs-on: [self-hosted, Linux]');
     expect(laptop).not.toContain('pull_request');
     expect(yaml).toContain('schedule:');

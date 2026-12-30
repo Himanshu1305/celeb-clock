@@ -31,7 +31,10 @@ export async function computeKundaliLocally(params: URLSearchParams, ayanamsa: A
   const value = Number(engine.withAyanamsa(ayanamsa, () => engine.getNatalAyanamsa(birthUTC)).toFixed(6));
   return {
     ...chart, birthTimezone: btz.birthTimezone,
-    ...(ayanamsa !== 'lahiri' ? { ayanamsa: { id: ayanamsa, name: engine.AYANAMSA_CHOICES[ayanamsa].name, valueDeg: value } } : { ayanamsaValueDeg: value }),
-    ...(node === 'true' ? { nodeMethod: 'true' as const } : {}),
+    // Same shape as api/kundali.ts: any non-default setting carries the ayanamsa block and the
+    // node method; a default chart carries the plain Lahiri value.
+    ...(ayanamsa !== 'lahiri' || node === 'true'
+      ? { ayanamsa: { id: ayanamsa, name: engine.AYANAMSA_CHOICES[ayanamsa].name, valueDeg: value }, nodeMethod: node }
+      : { ayanamsaValueDeg: value }),
   } as KundaliData;
 }

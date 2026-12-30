@@ -9,6 +9,8 @@
  *
  * Only GET is retried: POSTs (payments, saves, chat) are never repeated.
  */
+import { withDeviceFirst, installWarmOnFocus } from './deviceFirst';
+
 export const RETRY_STATUSES = new Set([502, 503, 504]);
 export const RETRY_DELAYS_MS = [350, 900, 1800];
 
@@ -43,5 +45,8 @@ let installed = false;
 export function installApiRetry(): void {
   if (installed || typeof window === 'undefined' || typeof window.fetch !== 'function') return;
   installed = true;
-  window.fetch = withApiRetry(window.fetch.bind(window));
+  // Dec 2026: chart calculations are answered by the device first; the retrying server
+  // fetch is only the fallback (src/lib/deviceFirst.ts).
+  window.fetch = withDeviceFirst(withApiRetry(window.fetch.bind(window)));
+  installWarmOnFocus();
 }
