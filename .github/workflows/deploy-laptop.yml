@@ -24,7 +24,7 @@ name: Deploy from own computer
 
 on:
   schedule:
-    - cron: '30 17 * * *'   # 11:00 PM IST
+    - cron: '13 17 * * *'   # 10:43 PM IST. Off the half-hour: GitHub started the :30 run 5 hours late on 29 Dec.
   workflow_dispatch:
     inputs:
       mode:
