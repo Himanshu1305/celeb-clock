@@ -12,8 +12,9 @@
 // each subscriber once per calendar month (lastSent = 'YYYY-MM'), on days 1–3 of the month in IST
 // so a missed scheduler day still catches up. Everyone on the list asked for it explicitly, so it
 // sends by default; MONTH_AHEAD_LIVE=false switches it to a dry run. Staging suppression applies.
-import { calculateBirthChart } from '../src/lib/vedic/calculateBirthChart.js';
-import { buildMonthAhead, type MonthAhead } from '../src/lib/vedic/yearReport.js';
+import type { MonthAhead } from '../src/lib/vedic/yearReport.js';
+import { monthAheadFor as monthAheadForLocal } from '../src/lib/vedic/reportBuild.js';
+import { buildElsewhere } from './_reportOffload.js';
 import { birthRangeError, resolveRequestBirthTz } from './_birthParams.js';
 import { serviceClient, getAuthedUser, escapeHtml } from './_userAuth.js';
 import { sendRawEmail } from './_email.js';
@@ -46,14 +47,13 @@ function readBirth(src: Record<string, unknown>): MonthBirth | { error: string }
 /** IST calendar parts of an instant. */
 function istParts(at: Date) { const x = new Date(at.getTime() + 5.5 * 3600_000); return { y: x.getUTCFullYear(), m: x.getUTCMonth(), d: x.getUTCDate() }; }
 
+// Dec 2026: a month-ahead costs ~450 ms of CPU (the Worker's free allowance is 10 ms), so it is
+// built by the Supabase Edge Function "report-build"; the Worker builds it only as a fallback.
 export async function monthAheadFor(b: MonthBirth, year: number, monthIdx: number, lang: 'en' | 'hi' = b.lang ?? 'en'): Promise<MonthAhead> {
-  const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (b.tz !== undefined ? String(b.tz) : null) : null;
-  const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
-  if ('error' in btz) throw new Error(btz.error);
-  const ref = new Date(Date.UTC(year, monthIdx, 15));
-  const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { refDate: ref });
-  const birthUtc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.h, b.min) - btz.tz * 3600_000);
-  return buildMonthAhead(chart, year, monthIdx, birthUtc, lang);
+  const remote = await buildElsewhere({ kind: 'month', b, year, monthIdx, lang });
+  if (remote.ok) return remote.report as MonthAhead;
+  if ('userError' in remote && remote.userError) throw new Error(remote.userError);
+  return monthAheadForLocal(b, year, monthIdx, lang);
 }
 
 const GRADE_LINE: Record<MonthAhead['grade'], string> = {

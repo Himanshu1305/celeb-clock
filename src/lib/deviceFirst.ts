@@ -130,7 +130,7 @@ function startWorker(): Worker {
 }
 
 /** Pages where a visitor is about to ask for a calculation. */
-export const WARM_PATHS = /(kundali|kundli|sade-sati|milan|match|manglik|dosha|dasha|lal-kitab|porutham|jathag|report)/;
+export const WARM_PATHS = /(kundali|kundli|sade-sati|milan|match|manglik|dosha|dasha|lal-kitab|porutham|jathag|report|muhurat|varshphal|gemstone)/;
 
 /**
  * Download the calculation code as soon as the visitor touches the form, so it is ready by

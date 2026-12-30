@@ -117,6 +117,15 @@ describe('handing the full report to Supabase', () => {
   });
 });
 
+describe('month-ahead email', () => {
+  it('is built by the shared builder, and the API falls back to it when Supabase is not set up', async () => {
+    const { monthAheadFor } = await import('../../../api/month-ahead');
+    const viaApi = await monthAheadFor(B, 2027, 2, 'en');
+    expect(viaApi).toEqual(await buildReport({ kind: 'month', b: B, year: 2027, monthIdx: 2, lang: 'en' }));
+    expect(viaApi.monthLabel).toMatch(/2027/);
+  }, 60_000);
+});
+
 describe('the code Supabase runs', () => {
   it('is the same builders, packed into one self-contained file', async () => {
     const code: string = await bundleReportCode();
@@ -124,6 +133,9 @@ describe('the code Supabase runs', () => {
     const mod = new Function(`${code}\n;return __ReportBuild;`)();
     const job = { kind: 'kundli', b: B, now: '2026-12-30T05:00:00.000Z', lang: 'hi' };
     expect(await mod.buildReport(job)).toEqual(await buildReport(job as never));
+    const month = { kind: 'month', b: B, year: 2027, monthIdx: 2, lang: 'en' };
+    expect(await mod.buildReport(month)).toEqual(await buildReport(month as never));
+    await expect(mod.buildReport({ ...month, monthIdx: 12 })).rejects.toThrow();
     await expect(mod.buildReport({ kind: 'nope' })).rejects.toThrow();
   }, 120_000);
   it('the function checks the caller and the code hash before running anything', () => {

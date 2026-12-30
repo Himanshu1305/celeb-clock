@@ -13,7 +13,7 @@ import { calculateBirthChart } from './calculateBirthChart.js';
 import { birthRangeError, resolveRequestBirthTz } from '../../../api/_birthParams.js';
 import { buildKundliReport, previewOf } from './kundliReport.js';
 import { krAmount, krIsLaunch, KR_LAUNCH_ENDS_ISO, paidAmount, reportYear, type PaidKind } from '../kundliReportPrice.js';
-import { buildYearReport } from './yearReport.js';
+import { buildYearReport, buildMonthAhead, type MonthAhead } from './yearReport.js';
 import type { ReportLang } from './reportHi.js';
 import { computeVarshphal } from './varshphal.js';
 import { buildOutlook } from './varshphalOutlook.js';
@@ -88,16 +88,33 @@ export function readMatch(src: any): MatchBirth | { error: string } {
   return { a, b, groom: src?.groom === 'B' ? 'B' : 'A' };
 }
 
+// ── Month-ahead email (Dec 2026): one calendar month for one person ─────────
+export interface MonthBirthIn { y: number; m: number; d: number; h: number; min: number; lat: number; lon: number; tz?: number; tzid?: string; name?: string; lang?: 'en' | 'hi' }
+export async function monthAheadFor(b: MonthBirthIn, year: number, monthIdx: number, lang: 'en' | 'hi' = b.lang ?? 'en'): Promise<MonthAhead> {
+  const get = (k: string) => k === 'tzid' ? (b.tzid ?? null) : k === 'tz' ? (b.tz !== undefined ? String(b.tz) : null) : null;
+  const btz = resolveRequestBirthTz(get, { y: b.y, m: b.m, d: b.d, h: b.h, min: b.min, lat: b.lat, lon: b.lon });
+  if ('error' in btz) throw new Error(btz.error);
+  const ref = new Date(Date.UTC(year, monthIdx, 15));
+  const chart = await calculateBirthChart({ year: b.y, month: b.m, day: b.d, hour: b.h, minute: b.min, latitude: b.lat, longitude: b.lon, timezoneOffset: btz.tz }, { refDate: ref });
+  const birthUtc = new Date(Date.UTC(b.y, b.m - 1, b.d, b.h, b.min) - btz.tz * 3600_000);
+  return buildMonthAhead(chart, year, monthIdx, birthUtc, lang);
+}
+
 // ── One entry point for "build this report" ─────────────────────────────────
 export type ReportJob =
   | { kind: 'kundli'; b: Birth; now: string; lang: ReportLang }
   | { kind: 'year'; b: Birth; year: number; now: string; lang: ReportLang }
-  | { kind: 'match'; m: MatchBirth; now: string; lang: ReportLang };
+  | { kind: 'match'; m: MatchBirth; now: string; lang: ReportLang }
+  | { kind: 'month'; b: MonthBirthIn; year: number; monthIdx: number; lang: 'en' | 'hi' };
 
 /** Build the FULL report for a job. Throws the same errors the builders throw. */
 export async function buildReport(job: ReportJob): Promise<unknown> {
-  const now = new Date(job.now);
   const lang: ReportLang = job.lang === 'hi' ? 'hi' : 'en';
+  if (job.kind === 'month') {
+    if (!Number.isInteger(job.year) || !Number.isInteger(job.monthIdx) || job.monthIdx < 0 || job.monthIdx > 11) throw new Error('Unknown month');
+    return monthAheadFor(job.b, job.year, job.monthIdx, lang);
+  }
+  const now = new Date(job.now);
   if (job.kind === 'kundli') return reportFor(job.b, now, lang);
   if (job.kind === 'year') return yearReportFor(job.b, job.year, now, lang);
   if (job.kind === 'match') return matchReportFor(job.m, now, lang);
