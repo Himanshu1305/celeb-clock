@@ -5,9 +5,9 @@
  */
 import { runOnDevice, warm } from '@/lib/deviceCalc';
 
-self.onmessage = async (e: MessageEvent<{ id: number; url: string; warm?: boolean }>) => {
+self.onmessage = async (e: MessageEvent<{ id: number; url: string; body?: string | null; warm?: boolean }>) => {
   if (e.data.warm) { void warm(); return; }
-  const { id, url } = e.data;
-  const result = await runOnDevice(url);
+  const { id, url, body } = e.data;
+  const result = await runOnDevice(url, body);
   (self as unknown as DedicatedWorkerGlobalScope).postMessage({ id, ...result });
 };

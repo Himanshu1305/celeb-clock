@@ -23,10 +23,28 @@ export function deviceRouteOf(pathname: string): DeviceRoute | null {
   return (DEVICE_ROUTES as readonly string[]).includes(p) ? (p as DeviceRoute) : null;
 }
 
+/** The report route: only its FREE answers are made here (preview, public samples). */
+export const REPORT_ROUTE = '/api/kundli-report';
+
+/** Is this request one of the free report answers? (Anything paid or signed-in goes to the server.) */
+export function isFreeReportRequest(pathname: string, search: URLSearchParams, method: string, bodyText?: string | null): boolean {
+  if (pathname.replace(/\/$/, '') !== REPORT_ROUTE) return false;
+  if (method === 'GET') return ['1', 'match', 'year'].includes(search.get('sample') ?? '') && !search.has('slug');
+  if (method !== 'POST' || !bodyText) return false;
+  try { return JSON.parse(bodyText)?.action === 'preview'; } catch { return false; }
+}
+
+async function runReport(u: URL, bodyText?: string | null): Promise<DeviceResult> {
+  const rb = await import('@/lib/vedic/reportBuild');
+  const r = bodyText ? await rb.previewResponse(JSON.parse(bodyText)) : await rb.sampleResponse(u.searchParams.get('sample'), u.searchParams.get('lang'));
+  return r ? { status: r.status, body: JSON.stringify(r.body) } : { status: 0, body: '' };
+}
+
 /** status 0 = "could not do it here — ask the server". Never throws. */
-export async function runOnDevice(url: string): Promise<DeviceResult> {
+export async function runOnDevice(url: string, bodyText?: string | null): Promise<DeviceResult> {
   try {
     const u = new URL(url, 'http://localhost');
+    if (isFreeReportRequest(u.pathname, u.searchParams, bodyText ? 'POST' : 'GET', bodyText)) return await runReport(u, bodyText);
     const route = deviceRouteOf(u.pathname);
     if (!route) return { status: 0, body: '' };
     if (route === '/api/kundali') {
@@ -55,7 +73,7 @@ export async function warm(): Promise<void> {
     await Promise.all([
       import('@/services/kundaliLocal'), import('@/lib/vedic/calculateBirthChart'), import('@/lib/vedic/legacyAdapters'),
       import('@/lib/vedic/engine/vedicEngine'), import('../../api/_birthParams'),
-      import('../../api/sade-sati'), import('../../api/kundali-match'),
+      import('../../api/sade-sati'), import('../../api/kundali-match'), import('@/lib/vedic/reportBuild'),
     ]);
   } catch { /* the real request will fall back to the server if needed */ }
 }
