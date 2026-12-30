@@ -1,3 +1,4 @@
+import { LangNote } from '@/components/LangNote';
 import { ReactNode } from 'react';
 import { Navigation } from '@/components/Navigation';
 import { AuthNav } from '@/components/AuthNav';
@@ -18,6 +19,7 @@ export function AnswerLayout({ children }: { children: ReactNode }) {
           <AuthNav />
         </div>
       </div>
+      <LangNote />
       {children}
       <Footer />
     </div>

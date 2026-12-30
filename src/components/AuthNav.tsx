@@ -1,4 +1,5 @@
 import { Link } from '@/components/seo/CanonicalLink';
+import { useSiteLang } from '@/lib/lang/pref';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useLocation } from 'react-router-dom';
 import { t, uiLangOf } from '@/lib/lang/chrome';
@@ -20,7 +21,7 @@ import {
 export const AuthNav = () => {
   const { user, profile, signOut, isPremium } = useAuth();
   const { isAdmin } = useIsAdmin(user?.id);
-  const lang = uiLangOf(useLocation().pathname);
+  const lang = useSiteLang(); // Dec 2026: the remembered language, not only the URL's
 
   if (!user) {
     return (

@@ -6,6 +6,7 @@ import "./i18n";
 import { applyCurrencyOverrideFromUrl } from "@/lib/pricing";
 import { captureServedPage } from "@/lib/servedPage";
 import { installApiRetry } from "@/lib/apiRetry";
+import { installEnglishLinkListener } from "@/lib/lang/pref";
 
 // Honour ?currency=USD|INR before first paint — forces display + checkout
 // currency for the session (persisted in sessionStorage). Testing/admin aid.
@@ -13,6 +14,7 @@ applyCurrencyOverrideFromUrl();
 
 // Keep the served (prerendered) page on screen while its code loads — see src/lib/servedPage.
 captureServedPage();
+installEnglishLinkListener(); // Dec 2026: "Read in English" links switch the remembered language back
 installApiRetry(); // Dec 2026: quiet retries for /api GETs cut off by the Worker CPU limit
 createRoot(document.getElementById("root")!).render(<App />);
 

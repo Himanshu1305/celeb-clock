@@ -80,7 +80,7 @@ export default function LangKundaliPage({ code }: { code: LangCode }) {
         <label className="block text-xs text-brand-muted">{K.tob}
           <input data-testid={`lkm-time-${who}`} type="time" value={b ? f.timeB : f.timeG} onChange={set(b ? 'timeB' : 'timeG')} className={input} />
         </label>
-        <CityPicker testid={`lkm-city-${who}`} value={b ? cityB : cityG} dob={b ? f.dobB : f.dobG} time={b ? f.timeB : f.timeG} placeholder={K.pobPlaceholder} ariaLabel={`${title} — ${K.pob}`}
+        <CityPicker lang={code} testid={`lkm-city-${who}`} value={b ? cityB : cityG} dob={b ? f.dobB : f.dobG} time={b ? f.timeB : f.timeG} placeholder={K.pobPlaceholder} ariaLabel={`${title} — ${K.pob}`}
           onPick={c => { (b ? setCityB : setCityG)(c); setResult(null); }} />
       </div>
     );

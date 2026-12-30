@@ -71,8 +71,8 @@ export function HindiJeevanPratyashaPage() {
           articleSchema={false}
         />
       )}
-      breadcrumb={{ trail: [{ label: 'Articles', to: '/articles/' }], current: 'मेरी जीवन प्रत्याशा क्या है?' }}
-      eyebrow="Articles"
+      breadcrumb={{ trail: [{ label: 'लेख', to: '/articles/' }], current: 'मेरी जीवन प्रत्याशा क्या है?' }}
+      eyebrow="लेख"
       h1={<>मेरी जीवन प्रत्याशा क्या है?</>}
     >
       <JsonLd data={articleSchema} />

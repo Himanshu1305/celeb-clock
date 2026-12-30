@@ -20,6 +20,7 @@
  *  • ARIA combobox/listbox semantics + keyboard (↑ ↓ Enter Esc);
  *  • same-name suggestions with an identical label get their coordinates appended.
  */
+import { CITY_TEXT, cityBornLine } from './cityPickerText';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { geocodeCity, type GeoResult } from '@/services/geocoding';
 import type { SavedCity } from '@/services/savedProfile';
@@ -29,7 +30,8 @@ import { describeBirthZone, birthPlaceConfirmLine } from '@/lib/timezone/placeCo
 
 export interface CityPickerProps {
   /** Dec 2026: Hindi labels on Hindi pages. */
-  lang?: 'en' | 'hi';
+  /** 'en' | 'hi', or a regional language code (ta, te, bn, mr, gu, kn, ml, pa). */
+  lang?: string;
   testid: string;
   value: SavedCity | null;
   onPick: (c: SavedCity | null) => void;
@@ -48,6 +50,7 @@ const DOB_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function CityPicker({ testid, value, onPick, dob, time, id, placeholder: placeholderProp, ariaLabel: ariaProp, mode = 'birth', lang = 'en' }: CityPickerProps) {
   const hi = lang === 'hi';
+  const rx = CITY_TEXT[lang]; // regional wording, when the page is in one of the eight languages
   const placeholder = placeholderProp ?? (hi ? 'शहर खोजें (जैसे दिल्ली)' : 'Birth city (e.g. Delhi)');
   const ariaLabel = ariaProp ?? (hi ? 'जन्म का शहर' : 'Birth city');
   const birth = mode === 'birth';
@@ -173,18 +176,18 @@ export function CityPicker({ testid, value, onPick, dob, time, id, placeholder: 
             <li role="presentation">
               <button type="button" data-testid={`${testid}-more`} onClick={() => runSearch(query, true)}
                       className="w-full text-left px-3 py-2 text-xs text-brand-purple underline hover:bg-brand-purple/10">
-                {hi ? `सूची में नहीं? “${query.trim()}” नाम की और जगहें खोजें` : `Not listed? Search more places named “${query.trim()}”`}
+                {rx ? rx.notListed.replace('{q}', query.trim()) : hi ? `सूची में नहीं? “${query.trim()}” नाम की और जगहें खोजें` : `Not listed? Search more places named “${query.trim()}”`}
               </button>
             </li>
           )}
         </ul>
       )}
-      {searching && <p className="text-[11px] text-muted-foreground mt-1" aria-live="polite">{hi ? 'खोज रहे हैं…' : 'Searching…'}</p>}
+      {searching && <p className="text-[11px] text-muted-foreground mt-1" aria-live="polite">{rx ? rx.searching : hi ? 'खोज रहे हैं…' : 'Searching…'}</p>}
       {needsPick && (
         <p data-testid={`${testid}-pick-hint`} className="text-xs text-amber-700 mt-1" role="status">
-          {hi ? 'कृपया सूची से अपनी जगह चुनें, ताकि सही स्थान और समय क्षेत्र लगे।' : birth ? 'Please pick your birth city from the list so we use the right place and time zone.' : 'Please pick a place from the list so we use the right coordinates and time zone.'}
+          {rx ? rx.pick : hi ? 'कृपया सूची से अपनी जगह चुनें, ताकि सही स्थान और समय क्षेत्र लगे।' : birth ? 'Please pick your birth city from the list so we use the right place and time zone.' : 'Please pick a place from the list so we use the right coordinates and time zone.'}
           {!searchedNetwork && query.trim().length >= 3 && (
-            <> <button type="button" className="underline" onClick={() => runSearch(query, true)}>{hi ? 'और जगहें खोजें' : 'Search more places'}</button></>
+            <> <button type="button" className="underline" onClick={() => runSearch(query, true)}>{rx ? rx.searchMore : hi ? 'और जगहें खोजें' : 'Search more places'}</button></>
           )}
         </p>
       )}
@@ -192,14 +195,14 @@ export function CityPicker({ testid, value, onPick, dob, time, id, placeholder: 
         <div id={confirmId} data-testid={`${testid}-confirm`} role="status" aria-live="polite"
              className="mt-1 flex items-start justify-between gap-2 rounded-lg border border-border bg-background/60 px-2 py-1">
           <p data-testid={`${testid}-tz`} className="text-xs text-foreground break-words">
-            {hi
+            {rx ? cityBornLine(rx, value.name, summary.timezone, summary.offsetShort, !!summary.today, !!value.manualTimezone) : hi
               ? `जन्म स्थान: ${value.name} · समय क्षेत्र ${summary.timezone} (${summary.offsetShort} ${summary.today ? 'आज — उस दिन का अंतर देखने के लिए जन्म तिथि डालें' : 'उस तारीख को'})${value.manualTimezone ? ' · हाथ से चुना गया' : ''}`
               : birthPlaceConfirmLine(value.name, summary, !!value.manualTimezone)}
           </p>
           <button type="button" data-testid={`${testid}-edit`} onClick={edit}
                   aria-label={`Edit birth city (${value.name})`}
                   className="shrink-0 text-xs text-brand-purple underline">
-            {hi ? 'बदलें' : 'Edit'}
+            {rx ? rx.edit : hi ? 'बदलें' : 'Edit'}
           </button>
         </div>
       )}
@@ -214,24 +217,24 @@ export function CityPicker({ testid, value, onPick, dob, time, id, placeholder: 
       {birth && value && summary?.pre1970Note && <p data-testid={`${testid}-pre1970`} className="text-[11px] text-muted-foreground mt-1">{summary.pre1970Note}</p>}
       {birth && value && (
         <details className="mt-1">
-          <summary className="text-[11px] text-muted-foreground cursor-pointer">{hi ? 'उन्नत: समय क्षेत्र खुद चुनें' : 'Advanced: set timezone manually'}</summary>
+          <summary className="text-[11px] text-muted-foreground cursor-pointer">{rx ? rx.advanced : hi ? 'उन्नत: समय क्षेत्र खुद चुनें' : 'Advanced: set timezone manually'}</summary>
           <select data-testid={`${testid}-tz-manual`} aria-label="Time zone"
                   value={value.manualTimezone ? (value.timezone ?? '') : ''}
                   onChange={e => setManual(e.target.value)}
                   className="mt-1 w-full px-2 py-1 border border-border rounded-lg bg-background text-foreground text-xs">
-            <option value="">{hi ? 'अपने-आप (जन्म स्थान से)' : 'Automatic (from birthplace)'}</option>
+            <option value="">{rx ? rx.automatic : hi ? 'अपने-आप (जन्म स्थान से)' : 'Automatic (from birthplace)'}</option>
             {usingIst && <option value={FIXED_IST_ZONE}>IST, fixed UTC+05:30</option>}
             {zones.map(z => <option key={z} value={z}>{z}</option>)}
           </select>
           {resolved && (
             <p data-testid={`${testid}-tz-preview`} className="text-[11px] text-muted-foreground mt-1">
-              {hi ? 'समय क्षेत्र' : 'Offset applied'}: {resolved.utcOffsetLabel} ({resolved.timezone})
+              {rx ? rx.offset : hi ? 'समय क्षेत्र' : 'Offset applied'}: {resolved.utcOffsetLabel} ({resolved.timezone})
             </p>
           )}
         </details>
       )}
       <p className="text-[11px] text-muted-foreground mt-1">
-        {hi ? 'नक्शा डेटा' : 'City search'} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{hi ? '' : ' contributors'}
+        {rx ? rx.mapData : hi ? 'नक्शा डेटा' : 'City search'} © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">OpenStreetMap</a>{hi || rx ? '' : ' contributors'}
       </p>
     </div>
   );

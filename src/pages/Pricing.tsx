@@ -10,6 +10,8 @@ import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, CHAT_PA
 import { bundleSaving } from '@/components/vedic/KundaliReportOffer';
 import { reportPrice as reportPriceFor, resolveCurrency, subscriptionPrice, annualSaving, formatMoney } from '@/lib/pricing';
 import { FreeWeekPanel } from '@/components/FreeWeekPanel';
+import { usePageLang } from '@/lib/lang/pref';
+import { PricingBodyHi, PRICING_HI } from './PricingHi';
 
 // Indexable pricing/comparison page (distinct from the login-gated /upgrade
 // conversion page). Every benefit below is drawn from the REAL feature set:
@@ -46,6 +48,8 @@ export default function Pricing() {
   const [country, setCountry] = useState<CountryInfo | null>(null);
   useEffect(() => { detectCountry().then(setCountry).catch(() => {}); }, []);
 
+  // Dec 2026: a reader who chose Hindi sees this page in Hindi (same address, same prices).
+  const hi = usePageLang(['hi']) === 'hi';
   const isIndia = country?.isIndia ?? true;
   const currency = resolveCurrency(country?.currency);
   const monthly = country ? formatPrice(country, 'monthly') : { amount: '₹299', period: '/month' };
@@ -63,10 +67,11 @@ export default function Pricing() {
           canonicalUrl="/pricing"
         />
       }
-      breadcrumb={{ current: 'Pricing' }}
-      h1="Simple pricing. Free forever, premium when you want more."
-      lead={<>The birthday and age tools are free for everyone. Upgrade for the full science-backed longevity suite, or buy a one-time Birthday Blueprint to gift.</>}
+      breadcrumb={{ current: hi ? PRICING_HI.breadcrumb : 'Pricing' }}
+      h1={hi ? PRICING_HI.h1 : 'Simple pricing. Free forever, premium when you want more.'}
+      lead={hi ? <>{PRICING_HI.lead}</> : <>The birthday and age tools are free for everyone. Upgrade for the full science-backed longevity suite, or buy a one-time Birthday Blueprint to gift.</>}
     >
+      {hi ? <PricingBodyHi currency={currency} monthly={monthly} reportPrice={reportPrice} /> : (
       <div className="max-w-5xl mx-auto px-4 pb-16">
         {/* Three offers */}
         <div className="grid md:grid-cols-3 gap-6 mb-14">
@@ -215,6 +220,7 @@ export default function Pricing() {
           <Button asChild size="lg"><Link to="/upgrade/">Compare plans &amp; subscribe <ArrowRight className="w-4 h-4 ml-1" /></Link></Button>
         </div>
       </div>
+      )}
     </MoneyLayout>
   );
 }

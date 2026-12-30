@@ -86,8 +86,8 @@ export function HindiLifeExpectancyArticle() {
           articleSchema={false}
         />
       )}
-      breadcrumb={{ trail: [{ label: 'Articles', to: '/articles/' }], current: 'जीवन प्रत्याशा कैलकुलेटर' }}
-      eyebrow="Articles"
+      breadcrumb={{ trail: [{ label: 'लेख', to: '/articles/' }], current: 'जीवन प्रत्याशा कैलकुलेटर' }}
+      eyebrow="लेख"
       h1={<>जीवन प्रत्याशा कैलकुलेटर — आप कितने साल जिएंगे?</>}
     >
       <JsonLd data={articleSchema} />

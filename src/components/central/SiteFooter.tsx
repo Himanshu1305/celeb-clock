@@ -3,6 +3,7 @@ import { LANGS } from '@/lib/lang/langs.js';
 import { POPULAR_TOOLS } from './popularTools';
 import { useLocation } from 'react-router-dom';
 import { t, uiLangOf, menuTarget } from '@/lib/lang/chrome';
+import { useSiteLang } from '@/lib/lang/pref';
 
 export type FooterLink = { label: string; to: string };
 
@@ -36,7 +37,7 @@ export function SiteFooter({
   note?: string;
 }) {
   // Language pages: the footer in the page's language, links to that language's pages where they exist.
-  const lang = uiLangOf(useLocation().pathname);
+  const lang = useSiteLang(); // Dec 2026: the remembered language, not only the URL's
   const to = (path: string) => (lang === 'en' ? path : menuTarget(path, lang).to);
   return (
     <footer className="site-footer">

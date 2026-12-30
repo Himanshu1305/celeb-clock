@@ -78,7 +78,7 @@ function SourceLinks({ sources, lang }: { sources: Source[]; lang: Lang }) {
         <span key={s.url}>
           {i > 0 && ' · '}
           {s.url.startsWith('/')
-            ? <Link to={s.url} className="underline">{s.label}</Link>
+            ? <Link to={s.url} className="underline">{lang === 'hi' && s.labelHi ? s.labelHi : s.label}</Link>
             : <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline">{s.label}</a>}
         </span>
       ))}
@@ -254,7 +254,7 @@ export default function VratPage({ lang = 'en' }: { lang?: Lang }) {
             <h2 className="font-semibold text-foreground mb-2">{t.sources}</h2>
             <ul className="list-disc pl-5 space-y-1 break-words">
               {vratSources(c).map(src => (
-                <li key={src.url}>{src.url.startsWith('/') ? <Link to={src.url} className="underline">{src.label}</Link> : <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline">{src.label}</a>}</li>
+                <li key={src.url}>{src.url.startsWith('/') ? <Link to={src.url} className="underline">{lang === 'hi' && src.labelHi ? src.labelHi : src.label}</Link> : <a href={src.url} target="_blank" rel="noopener noreferrer" className="underline">{src.label}</a>}</li>
               ))}
             </ul>
             <p className="text-xs text-muted-foreground mt-2">{t.sourceNote}</p>

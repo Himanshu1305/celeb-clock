@@ -7,6 +7,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { HelpCircle } from 'lucide-react';
 import { pageFaqs, type FAQ } from '@/data/pageFaqs';
+import { t, uiLangOf } from '@/lib/lang/chrome';
 
 interface PageFAQProps {
   /** Pull FAQs from the shared pageFaqs map. Optional when `items` is provided. */
@@ -19,7 +20,9 @@ interface PageFAQProps {
   variant?: 'card' | 'plain';
 }
 
-export const PageFAQ = ({ slug, title = 'Frequently Asked Questions', items, variant = 'card' }: PageFAQProps) => {
+export const PageFAQ = ({ slug, title: titleProp, items, variant = 'card' }: PageFAQProps) => {
+  // Dec 2026: the default heading follows the page's URL language (Hindi and regional pages).
+  const title = titleProp ?? t('Frequently Asked Questions', typeof window !== 'undefined' ? uiLangOf(window.location.pathname) : 'en');
   const faqs = items ?? (slug ? pageFaqs[slug] : undefined);
   if (!faqs || faqs.length === 0) return null;
 
