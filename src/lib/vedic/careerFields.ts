@@ -110,3 +110,39 @@ export function rankCareerFields(chart: BirthChartResult): CareerFieldsResult {
     note: 'Fields are ranked from your three strongest career significators (by Shadbala strength plus their involvement with your 10th house, the D10 career chart, and any career Yogas). This is decision-support from the classical significations — a lean, never a limit on what you can do.',
   };
 }
+
+// ───────────────────────────────────────────────────────────────────────────────────────
+// Dec 2026 — "Which field should this child (or I) go into?" in one plain answer:
+// the five best-suited fields, and whether the chart leans to own business or to a
+// profession / salaried career. Same scoring as rankCareerFields; nothing is guessed.
+export interface CareerDirections {
+  /** Best-suited fields, strongest first (at most five, at most two per planet). */
+  fields: Array<{ field: string; planet: string; grade: CareerFieldRank['grade']; reason: string }>;
+  workStyle: { lean: 'business' | 'job' | 'either'; reasons: string[] };
+}
+
+export function careerDirections(chart: BirthChartResult): CareerDirections {
+  const r = rankCareerFields(chart);
+  const per: Record<string, number> = {};
+  const fields = r.ranked.filter(f => (per[f.planet] = (per[f.planet] || 0) + 1) <= 2).slice(0, 5);
+
+  const lagnaIdx = chart.lagna.rashiIndex;
+  const lordOf = (house: number) => SIGN_LORDS[(lagnaIdx + house - 1) % 12];
+  const houseOf = (planet: string) => chart.planets.find(p => p.name === planet)?.house;
+  const ord = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+  const tenthLord = lordOf(10), seventhLord = lordOf(7), sixthLord = lordOf(6);
+  let b = 0, j = 0; const br: string[] = [], jr: string[] = [];
+  const h10 = houseOf(tenthLord), h7 = houseOf(seventhLord), h6 = houseOf(sixthLord);
+  if (h10 && [2, 7, 11].includes(h10)) { b += 2; br.push(`the 10th lord ${tenthLord} sits in the ${ord(h10)} house (${h10 === 7 ? 'partnership and trade' : h10 === 11 ? 'gains' : 'earnings'})`); }
+  if (h7 && [10, 11].includes(h7)) { b += 2; br.push(`the 7th lord ${seventhLord} (trade and partnership) sits in the ${ord(h7)} house`); }
+  const merc = houseOf('Mercury'); if (merc && [7, 10, 11].includes(merc)) { b += 1; br.push(`Mercury, the planet of commerce, is in the ${ord(merc)} house`); }
+  const rahu = houseOf('Rahu'); if (rahu && [10, 11].includes(rahu)) { b += 1; br.push(`Rahu in the ${ord(rahu)} house favours an independent, unconventional path`); }
+  const mars = houseOf('Mars'); if (mars === 3) { b += 1; br.push('Mars in the 3rd house gives the nerve for self-started work'); }
+  if (h10 === 6) { j += 2; jr.push(`the 10th lord ${tenthLord} sits in the 6th house of service`); }
+  if (h6 === 10) { j += 2; jr.push(`the 6th lord ${sixthLord} (service) sits in the 10th house`); }
+  const sat = houseOf('Saturn'); if (sat && [6, 10].includes(sat)) { j += 1; jr.push(`Saturn in the ${ord(sat)} house suits steady work inside an organisation`); }
+  const sun = houseOf('Sun'); if (sun === 10) { j += 1; jr.push('the Sun in the 10th house suits a position of authority in an institution'); }
+  const moon = houseOf('Moon'); if (moon === 6) { j += 1; jr.push('the Moon in the 6th house is at ease in service roles'); }
+  const lean: CareerDirections['workStyle']['lean'] = b - j >= 2 ? 'business' : j - b >= 2 ? 'job' : 'either';
+  return { fields, workStyle: { lean, reasons: lean === 'business' ? br : lean === 'job' ? jr : [...br, ...jr] } };
+}

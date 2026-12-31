@@ -3,6 +3,7 @@
  * SEO target: "dasha calculator" / "vimshottari dasha calculator" queries.
  * Distinct from the full Kundali page; reuses existing building blocks only.
  */
+import { YearReportLink } from '@/components/vedic/YearReportLink';
 import { useState } from 'react';
 import { faqItemsFromSchema } from '@/lib/seo/faqFromSchema';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -298,6 +299,7 @@ export default function DashaCalculatorPage() {
         </nav>
       </section>
       {/* B14: explanatory guide below the tool; its FAQ (the page's one FAQPage) keeps the Batch 10 Q&As first. */}
+      <YearReportLink from="dasha" />
       <DashaGuide baseFaq={faqItemsFromSchema(FAQ_LD)} />
     </PajPage>
   );

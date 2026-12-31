@@ -13,7 +13,7 @@ describe('Complete Kundli Report', () => {
     const r = buildKundliReport(await chart(), NOW, { birth: new Date(Date.UTC(1978, 4, 13, 14)), tzHours: 5.5 });
     const ids = r.sections.map(s => s.id);
     expect(ids).toEqual(expect.arrayContaining(['who', 'career', 'wealth', 'education', 'foreign', 'health', 'partnership', 'family', 'year', 'months', 'decade', 'careful', 'yogas', 'remedies']));
-    expect(r.sections.find(s => s.id === 'months')!.rows).toHaveLength(12);
+    expect(r.sections.find(s => s.id === 'months')!.rows!.length).toBeLessThanOrEqual(4); // Dec 2026: brief; month-by-month is the Year-Ahead Report
     expect(r.sections.find(s => s.id === 'decade')!.rows!.length).toBe(9);
     expect(r.sections.find(s => s.id === 'year')!.title).toContain('2027');
     for (const s of r.sections) expect(s.teaser.length).toBeGreaterThan(5);

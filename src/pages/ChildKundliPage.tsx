@@ -4,6 +4,7 @@
  * gentle tendencies not labels; the health section is wellbeing-only and points to
  * the paediatrician; name letters link to the baby-names tool.
  */
+import type { CareerDirections } from '@/lib/vedic/careerFields';
 import { useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
 import { PajPage } from '@/components/central';
@@ -25,6 +26,9 @@ export default function ChildKundliPage() {
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [saveChecked, setSaveChecked] = useState(false);
+  // Dec 2026: which fields the chart leans toward, and business vs a profession — from the same
+  // scoring the adult Career Report uses (strength of each planet, the 10th house, the D10 chart).
+  const [career, setCareer] = useState<CareerDirections | null>(null);
 
   const run = async (d: BirthDetails) => {
     setLoading(true); setFailed(false); setResult(null);
@@ -38,6 +42,8 @@ export default function ChildKundliPage() {
       const child = buildChildKundli(data, d.dob);
       if (!child) throw new Error('unavailable');
       setResult(child);
+      setCareer(null);
+      fetch(`/api/career-report?${p.toString()}`).then(r => (r.ok ? r.json() : null)).then(j => { if (j?.directions?.fields?.length) setCareer(j.directions); }).catch(() => {});
     } catch { setFailed(true); } finally { setLoading(false); }
   };
 
@@ -96,6 +102,30 @@ export default function ChildKundliPage() {
                 <p className="text-sm text-foreground leading-relaxed">{s.body}</p>
               </div>
             ))}
+
+            {career && (
+              <div className="rounded-xl border border-border p-5" data-testid="child-career-directions">
+                <div className="font-semibold text-foreground mb-1">Career directions the chart leans toward</div>
+                <p className="text-sm text-foreground leading-relaxed">
+                  Read from the strongest planets in your child's chart, the 10th house of career and the D10 career chart, these are the fields that come most naturally. They are leanings to explore, not a decision made for your child.
+                </p>
+                <ol className="text-sm text-foreground leading-relaxed" style={{ marginTop: 8, paddingLeft: 20, listStyle: 'decimal' }}>
+                  {career.fields.map(f => (
+                    <li key={f.field} style={{ marginTop: 4 }}><strong>{f.field}</strong> <span className="text-muted-foreground">({f.grade} leaning)</span> — {f.reason}</li>
+                  ))}
+                </ol>
+                <p className="text-sm text-foreground leading-relaxed" style={{ marginTop: 10 }} data-testid="child-work-style">
+                  <strong>Own business or a profession? </strong>
+                  {career.workStyle.lean === 'business' ? 'The chart leans toward independent work or their own business'
+                    : career.workStyle.lean === 'job' ? 'The chart leans toward a profession or a career inside an organisation'
+                    : 'The chart does not lean strongly either way; both a profession and their own venture are open'}
+                  {career.workStyle.reasons.length > 0 ? `: ${career.workStyle.reasons.join('; ')}.` : '.'}
+                </p>
+                <p className="text-xs text-muted-foreground" style={{ marginTop: 8 }}>
+                  Interests become clearer around ages 14 to 16. Use this as one input alongside your child's own marks, interests and a school counsellor's advice.
+                </p>
+              </div>
+            )}
 
             {result.ageBands.bands.length > 0 && (
               <div data-testid="child-kundli-age-bands" className="rounded-xl border border-border p-5">

@@ -38,6 +38,7 @@ export default function CareerReportPage() {
   const autoRan = useRef(false);
   const [report, setReport] = useState<Report | null>(null);
   const [fields, setFields] = useState<FieldsResult | null>(null);
+  const [workStyle, setWorkStyle] = useState<{ lean: 'business' | 'job' | 'either'; reasons: string[] } | null>(null);
   const [basis, setBasis] = useState<{ place: string; basis: ChartBasis } | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -56,6 +57,7 @@ export default function CareerReportPage() {
       setReport(data.report as Report);
       setBasis(data.basis ? { place: d.city.name, basis: data.basis } : null);
       if (data.fields) setFields(data.fields as FieldsResult);
+      setWorkStyle(data.directions?.workStyle ?? null);
     } catch { setFailed(true); } finally { setLoading(false); }
   };
 
@@ -163,6 +165,15 @@ export default function CareerReportPage() {
                       </ul>
                       <p className="text-xs text-muted-foreground mt-1">These are workable — the tradition simply reads them as asking for more conscious effort in your chart. Never a limit on what you can do.</p>
                     </div>
+                  )}
+                  {workStyle && (
+                    <p className="text-sm text-foreground mt-3" data-testid="career-work-style">
+                      <strong>Own business or a job? </strong>
+                      {workStyle.lean === 'business' ? 'Your chart leans toward independent work or your own business'
+                        : workStyle.lean === 'job' ? 'Your chart leans toward a profession or a career inside an organisation'
+                        : 'Your chart does not lean strongly either way; both a job and your own venture are open'}
+                      {workStyle.reasons.length > 0 ? `: ${workStyle.reasons.join('; ')}.` : '.'}
+                    </p>
                   )}
                 </div>
               )}

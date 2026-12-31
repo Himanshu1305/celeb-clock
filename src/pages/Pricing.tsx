@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ReportCompare } from '@/components/vedic/ReportCompare';
+import { cameFromKundli } from '@/lib/chartCarry';
 import { Link } from '@/components/seo/CanonicalLink';
 import { SEO } from '@/components/SEO';
 import { MoneyLayout } from '@/components/central';
@@ -50,6 +52,9 @@ export default function Pricing() {
 
   // Dec 2026: a reader who chose Hindi sees this page in Hindi (same address, same prices).
   const hi = usePageLang(['hi']) === 'hi';
+  // Dec 2026: a visitor arriving from a Kundli page sees the one-time reports first.
+  const [fromKundli, setFromKundli] = useState(false);
+  useEffect(() => { setFromKundli(cameFromKundli(window.location.search, document.referrer || '', window.location.hostname)); }, []);
   const isIndia = country?.isIndia ?? true;
   const currency = resolveCurrency(country?.currency);
   const monthly = country ? formatPrice(country, 'monthly') : { amount: '₹299', period: '/month' };
@@ -72,7 +77,7 @@ export default function Pricing() {
       lead={hi ? <>{PRICING_HI.lead}</> : <>The birthday and age tools are free for everyone. Upgrade for the full science-backed longevity suite, or buy a one-time Birthday Blueprint to gift.</>}
     >
       {hi ? <PricingBodyHi currency={currency} monthly={monthly} reportPrice={reportPrice} /> : (
-      <div className="max-w-5xl mx-auto px-4 pb-16">
+      <div className="max-w-5xl mx-auto px-4 pb-16" style={{ display: 'flex', flexDirection: 'column' }} data-from-kundli={fromKundli ? '1' : undefined}>
         {/* Three offers */}
         <div className="grid md:grid-cols-3 gap-6 mb-14">
           {/* Free */}
@@ -135,13 +140,15 @@ export default function Pricing() {
         </div>
 
         {/* Dec 2026: the Complete Kundli Report (one-time, per chart). */}
-        <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, margin: '0 auto 48px' }}>
+        <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, width: '100%', margin: '0 auto 48px', order: fromKundli ? -1 : 0 }}>
+          <div className="text-sm font-semibold text-gray-900 mb-2" data-testid="pricing-compare-head">Free Kundli, Year-Ahead and Complete Kundli: the difference</div>
+          <div className="mb-5"><ReportCompare lang="en" currency={currency} /></div>
           <div className="text-lg font-bold text-gray-900 mb-1">Complete Kundli Report</div>
           <div className="flex items-baseline gap-2 mb-1 flex-wrap">
             <span className="text-3xl font-black text-gray-900">{krPriceLabel(currency)}</span>
             <span className="text-xs text-gray-600">one-time, per chart{krIsLaunch() ? ` · launch price until ${KR_LAUNCH_ENDS_LABEL.en}, then ${currency === 'INR' ? '₹299' : '$9.99'}` : ''} · or 1 Premium credit</span>
           </div>
-          <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your coming year month by month and your next 10 years year by year, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
+          <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your next 10 years year by year and the coming year in brief, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
           <div data-testid="pricing-match-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">Kundli Matching Report — {paidPriceLabel('match_report', currency)}</div>
           <p className="text-sm text-gray-600 mb-3">One-time, per couple. Both 7th houses and Navamsas, how the two charts meet, and a shared year-by-year timeline. The 36-guna match, Manglik check and remedies stay free. <Link to="/kundli-match-report/" className="underline">See a full sample →</Link></p>
           <div data-testid="pricing-year-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">{reportYear()} Year-Ahead Report — {paidPriceLabel('year_report', currency)}</div>

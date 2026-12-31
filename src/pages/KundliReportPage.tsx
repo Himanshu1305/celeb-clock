@@ -8,7 +8,9 @@
 import { ReportCompare } from '@/components/vedic/ReportCompare';
 import { ReportRowLines, ReportRowCard } from '@/components/vedic/ReportRowBody';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { BirthDetailsForm } from '@/components/BirthDetailsForm';
+import { saveChart } from '@/lib/chartCarry';
 import { Link } from '@/components/seo/CanonicalLink';
 import { PajPage } from '@/components/central';
 import { SEO } from '@/components/SEO';
@@ -48,7 +50,7 @@ const U = {
     credit: (n: number) => `Use 1 report credit (${n} left)`, pay: (p: string) => `Pay ${p} and open my report`,
     onlyOwner: 'Only the person who made this report can open it.',
     launch: (d: string) => `Launch price until ${d}. `, fine: 'One-time · includes GST · no subscription, no wallet. Not helpful? Write to hello@bornclock.com within 7 days for a full refund. Remedies are always free.',
-    thenGet: (p: string) => `then get my report (${p})`, failed: 'This report could not be loaded. Please check the link, or sign in with the account that made it.',
+    thenGet: (p: string) => `then get my report (${p})`, failed: 'This report could not be loaded. Please check the link, or sign in with the account that made it. If you have paid and still cannot open it, write to hello@bornclock.com with your payment ID and we will sort it out.',
     print: 'Save as PDF / print',
     disclaimer: 'This report is based on the rules of Vedic astrology and rigorously computed from your chart; read it as guidance, not certainty. Timing windows are periods, not dates on which something must happen. Wellbeing notes are not medical advice.',
     paid: 'Payment received — your full report is open below. A receipt is on its way to your email.', unlockedCredit: 'Unlocked with a report credit.', creditFail: 'Could not use a credit. Please try again.',
@@ -71,7 +73,7 @@ const U = {
     credit: (n: number) => `1 रिपोर्ट क्रेडिट इस्तेमाल करें (${n} बचे)`, pay: (p: string) => `${p} चुकाएँ और मेरी रिपोर्ट खोलें`,
     onlyOwner: 'यह रिपोर्ट सिर्फ़ वही खोल सकते हैं जिन्होंने इसे बनाया है।',
     launch: (d: string) => `${d} तक लॉन्च वाली कीमत। `, fine: 'एक बार का पेमेंट · GST सहित · कोई सब्सक्रिप्शन या वॉलेट नहीं। काम की न लगे? 7 दिन के अंदर hello@bornclock.com पर लिखें, पूरा पैसा वापस। उपाय हमेशा मुफ़्त।',
-    thenGet: (p: string) => `फिर मेरी रिपोर्ट पाएँ (${p})`, failed: 'यह रिपोर्ट खुल नहीं सकी। कृपया लिंक जाँचें, या उसी खाते से साइन इन करें जिससे रिपोर्ट बनाई थी।',
+    thenGet: (p: string) => `फिर मेरी रिपोर्ट पाएँ (${p})`, failed: 'यह रिपोर्ट खुल नहीं सकी। कृपया लिंक जाँचें, या उसी खाते से साइन इन करें जिससे रिपोर्ट बनाई थी। अगर आपने पेमेंट कर दिया है और रिपोर्ट फिर भी नहीं खुल रही, तो अपनी पेमेंट ID के साथ hello@bornclock.com पर लिखें — हम इसे ठीक करेंगे।',
     print: 'PDF के रूप में सेव करें / प्रिंट करें',
     disclaimer: 'यह रिपोर्ट वैदिक ज्योतिष के नियमों पर आधारित है और आपकी कुंडली से ध्यान से हिसाब लगाकर बनी है; इसे मार्गदर्शन की तरह पढ़ें, पक्की बात की तरह नहीं। बताए गए समय मौके हैं, ऐसी तारीख़ें नहीं जिन पर कुछ होना ही हो। सेहत से जुड़ी बातें डॉक्टर की सलाह नहीं हैं।',
     paid: 'पेमेंट मिल गया — आपकी पूरी रिपोर्ट नीचे खुल गई है। रसीद आपके ईमेल पर आ रही है।', unlockedCredit: 'रिपोर्ट क्रेडिट से खुल गई।', creditFail: 'क्रेडिट इस्तेमाल नहीं हो सका। फिर कोशिश करें।',
@@ -161,10 +163,10 @@ const KIND_COPY = {
   kundli_report: {
     name: 'Complete Kundli Report', base: '/kundli-report', sampleApi: '/api/kundli-report?sample=1', free: '/kundali/', freeLabel: 'Make my free Kundli',
     seoTitle: 'Complete Kundli Report — Sample & Price | BornClock',
-    seoDesc: 'A full sample of the Complete Kundli Report: each life area from your chart, your next 10 years and the coming year month by month. One-time price.',
+    seoDesc: 'A full sample of the Complete Kundli Report: each life area from your chart, your next 10 years and the coming year in brief. One-time price.',
     sampleLead: 'This is the full report for a fictional person (21 Aug 1992, 6:45 am, Mumbai), exactly as a buyer sees it. Yours is built the same way from your own birth details — every line comes from the chart (house lords, planet strength, Dasha periods, yogas); the reading is assembled by BornClock’s own written astrology rules, not written by an AI chatbot. Make your free Kundli first, then open your report from there.',
     lead: 'Built only from your chart — house lords, planet strength, your Vimshottari periods and the yogas in your chart. Based on the rules of Vedic astrology; remedies are on your Kundli page.',
-    bullets: ['Every chapter in full: career, money, learning, travel, wellbeing, partnership, family', 'Your coming year month by month, and the next 10 years year by year, with dates', 'Every yoga in your chart with the period that brings it forward', 'Yours to keep: reopen it any time from your account, save it as a PDF'],
+    bullets: ['Every chapter in full: career, money, learning, travel, wellbeing, partnership, family', 'Your coming year in brief, and the next 10 years year by year, with dates', 'Every yoga in your chart with the period that brings it forward', 'Yours to keep: reopen it any time from your account, save it as a PDF'],
   },
   match_report: {
     name: 'Kundli Matching Report', base: '/kundli-match-report', sampleApi: '/api/kundli-report?sample=match', free: '/kundali-match/', freeLabel: 'Match two Kundlis free',
@@ -195,10 +197,10 @@ const KIND_COPY_HI: Record<keyof typeof KIND_COPY, { name: string; base: string;
   kundli_report: {
     name: 'पूरी कुंडली रिपोर्ट', base: '/hi/kundli-report', free: '/hi/kundali/', freeLabel: 'मेरी मुफ़्त कुंडली बनाएँ',
     seoTitle: 'पूरी कुंडली रिपोर्ट हिंदी में — सैंपल और कीमत | BornClock',
-    seoDesc: 'पूरी कुंडली रिपोर्ट का हिंदी सैंपल: आपकी कुंडली से ज़िंदगी का हर हिस्सा, अगले 10 साल और आने वाला साल महीने-दर-महीने। एक बार की कीमत।',
+    seoDesc: 'पूरी कुंडली रिपोर्ट का हिंदी सैंपल: आपकी कुंडली से ज़िंदगी का हर हिस्सा, अगले 10 साल और आने वाला साल संक्षेप में। एक बार की कीमत।',
     sampleLead: 'यह एक काल्पनिक व्यक्ति (21 अगस्त 1992, सुबह 6:45, मुंबई) की पूरी रिपोर्ट है, ठीक वैसी जैसी ख़रीदने वाले देखते हैं। आपकी रिपोर्ट इसी तरह आपकी जन्म की जानकारी से बनती है — हर लाइन कुंडली से आती है (भावों के स्वामी, ग्रहों की ताक़त, दशाएँ, योग); रिपोर्ट BornClock के अपने लिखे ज्योतिष नियमों से तैयार, किसी AI चैटबॉट की लिखी नहीं। पहले अपनी मुफ़्त कुंडली बनाएँ, फिर वहीं से अपनी रिपोर्ट खोलें।',
     lead: 'सिर्फ़ आपकी कुंडली से बनी — भावों के स्वामी, ग्रहों की ताक़त, आपकी विंशोत्तरी दशाएँ और आपकी कुंडली के योग। वैदिक ज्योतिष के नियमों पर आधारित; उपाय आपके कुंडली पेज पर हैं।',
-    bullets: ['हर अध्याय पूरा: करियर, पैसा, पढ़ाई, यात्रा, सेहत, शादी, परिवार', 'आने वाला साल महीने-दर-महीने, और अगले 10 साल साल-दर-साल, तारीख़ों के साथ', 'आपकी कुंडली का हर योग, उस समय के साथ जब वह असर दिखाता है', 'हमेशा आपकी: अपने अकाउंट से कभी भी खोलें, PDF के रूप में सेव करें'],
+    bullets: ['हर अध्याय पूरा: करियर, पैसा, पढ़ाई, यात्रा, सेहत, शादी, परिवार', 'आने वाला साल संक्षेप में, और अगले 10 साल साल-दर-साल, तारीख़ों के साथ', 'आपकी कुंडली का हर योग, उस समय के साथ जब वह असर दिखाता है', 'हमेशा आपकी: अपने अकाउंट से कभी भी खोलें, PDF के रूप में सेव करें'],
   },
   match_report: {
     name: 'कुंडली मिलान रिपोर्ट', base: '/hi/kundli-match-report', free: '/hi/kundli-milan/', freeLabel: 'मुफ़्त कुंडली मिलान करें',
@@ -237,6 +239,7 @@ export default function KundliReportPage({ sampleKind, lang = 'en' }: { sampleKi
   const K = hi ? { ...KIND_COPY[kind], ...KIND_COPY_HI[kind] } : KIND_COPY[kind];
   const { user, profile } = useAuth() as any;
   const { trackFunnel } = useAnalytics();
+  const navigate = useNavigate();
   const [data, setData] = useState<Resp | null>(null);
   const [failed, setFailed] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
@@ -370,6 +373,28 @@ export default function KundliReportPage({ sampleKind, lang = 'en' }: { sampleKi
         )}
         {failed && <p className="subtle" style={{ marginTop: 12 }}>{T.failed}</p>}
       </section>
+
+      {sample && kind !== 'match_report' && (
+        <section className="section white" data-testid="kr-sample-form">
+          <div className="form-band">
+            <div>
+              <h3>{kind === 'year_report' ? (hi ? `अपना ${reportYear()} का पहला महीना मुफ़्त देखें` : `See your own first month of ${reportYear()}, free`) : (hi ? 'अपनी कुंडली मुफ़्त बनाएँ' : 'Make your own Kundli, free')}</h3>
+              <p className="small muted">{hi ? 'जन्म की जानकारी भरें। कुंडली मुफ़्त बनती है; रिपोर्ट लेना आपकी मर्ज़ी है।' : 'Enter your birth details. The Kundli is free; the report is your choice.'}</p>
+            </div>
+            <BirthDetailsForm
+              lang={hi ? 'hi' : 'en'} testIdPrefix="kr-sample"
+              submitLabel={hi ? 'मेरी कुंडली बनाएँ — मुफ़्त' : 'Make my Kundli — free'}
+              onSubmit={d => {
+                const q = new URLSearchParams({ dob: d.dob, time: d.time, place: d.city.name, lat: String(d.city.lat), lon: String(d.city.lon), tz: String(d.city.tz) });
+                if (d.name) q.set('name', d.name);
+                if (d.city.manualTimezone && d.city.timezone) q.set('tzid', d.city.timezone);
+                saveChart(q.toString());
+                navigate(`${hi ? '/hi' : ''}/kundali/?use=chart${kind === 'year_report' ? '&for=year-report' : ''}`);
+              }}
+            />
+          </div>
+        </section>
+      )}
 
       {sample && kind !== 'match_report' && (
         <section className="section" data-testid="kr-sample-compare">

@@ -97,6 +97,7 @@ export default function Terms() {
               <li>Pricing is determined by your location at time of purchase.</li>
               <li>Subscriptions auto-renew until cancelled.</li>
               <li>7-day money-back guarantee on first payment. Email hello@bornclock.com for refunds.</li>
+              <li data-testid="terms-report-refund">One-time reports (Complete Kundli Report, Year-Ahead Report, Matching Report and Birthday report): if a report does not help you, write to hello@bornclock.com within 7 days of payment, with the email on your account or your payment ID, and we refund the full amount.</li>
             </ul>
           </CardContent>
         </Card>

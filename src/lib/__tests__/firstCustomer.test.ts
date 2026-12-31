@@ -80,3 +80,28 @@ describe('funnel stages and splits', () => {
     expect(sideCounts(live)).toMatchObject({ report_preview_viewed: 2, sample_opened: 1, preview_failed: 0 });
   });
 });
+
+// Dec 2026 (second batch) — links between tools, Pricing order, career directions.
+import { carriedParams, cameFromKundli } from '../chartCarry';
+describe('chart carried between tools without the address', () => {
+  beforeEach(() => { sessionStorage.clear(); localStorage.clear(); });
+  it('?use=chart reads this tab’s chart and keeps other parameters', () => {
+    saveChart(Q);
+    const sp = carriedParams('?use=chart&year=2027');
+    expect(sp.get('dob')).toBe('1992-04-18'); expect(sp.get('place')).toBe('Lucknow'); expect(sp.get('year')).toBe('2027'); expect(sp.has('use')).toBe(false);
+  });
+  it('an old link with details wins; no flag means no auto-fill', () => {
+    saveChart(Q);
+    expect(carriedParams('?dob=1988-11-02&time=09:10').get('dob')).toBe('1988-11-02');
+    expect(carriedParams('').has('dob')).toBe(false);
+    sessionStorage.clear();
+    expect(carriedParams('?use=chart').has('dob')).toBe(false);
+  });
+  it('Pricing knows a Kundli visitor', () => {
+    expect(cameFromKundli('?from=kundli', '', 'bornclock.com')).toBe(true);
+    expect(cameFromKundli('', 'https://bornclock.com/hi/kundali/', 'bornclock.com')).toBe(true);
+    expect(cameFromKundli('', 'https://www.google.com/search?q=kundli', 'bornclock.com')).toBe(false);
+    expect(cameFromKundli('', '', 'bornclock.com')).toBe(false);
+    saveChart(Q); expect(cameFromKundli('', '', 'bornclock.com')).toBe(true);
+  });
+});

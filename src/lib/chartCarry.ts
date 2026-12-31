@@ -47,3 +47,32 @@ export function stripBirth(search: string): string {
   return out ? `?${out}` : '';
 }
 export const hasBirth = (search: string): boolean => { const sp = new URLSearchParams(search); return BIRTH_PARAMS.some(k => sp.has(k)); };
+
+/**
+ * Dec 2026 — did this visitor come to a page from a Kundli tool or report? True when the
+ * link says so (?from=kundli), the previous page on this site was a Kundli / report / Rashifal
+ * page, or this tab holds a chart. Used by Pricing to show the one-time reports first.
+ */
+export function cameFromKundli(search: string, referrer: string, host: string): boolean {
+  if (/[?&]from=kundli\b/.test(search)) return true;
+  try {
+    const u = new URL(referrer);
+    if (u.hostname === host && /kundali|kundli|year-ahead|varshphal|rashifal|2027/.test(u.pathname)) return true;
+  } catch { /* no referrer */ }
+  return readChart() !== null;
+}
+
+/**
+ * Dec 2026 — links between tools no longer put the birth details in the address. A link
+ * says `?use=chart`; the page it opens reads this tab's chart from the device. An old link
+ * that still carries the details keeps working. Other parameters (year, …) pass through.
+ */
+export function carriedParams(search: string): URLSearchParams {
+  const sp = new URLSearchParams(search);
+  if (sp.has('dob') || sp.get('use') !== 'chart') return sp;
+  const kept = typeof window === 'undefined' ? null : readChart();
+  if (!kept) return sp;
+  const out = new URLSearchParams(kept);
+  sp.forEach((v, k) => { if (k !== 'use') out.set(k, v); });
+  return out;
+}

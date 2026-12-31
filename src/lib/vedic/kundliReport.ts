@@ -163,14 +163,14 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
     const best2 = ranked.filter(c => c.mood !== 'care').slice(0, 2).sort((a, b) => a.index - b.index);
     const care2 = [...cards].sort((a, b) => a.score - b.score || a.index - b.index).filter(c => c.mood === 'care' || c.score <= 0).slice(0, 2).sort((a, b) => a.index - b.index);
     sections.push({
-      id: 'months', title: `Chapter 10 · ${y1} month by month`, free: false,
-      teaser: `Twelve months of ${y1}: for each one a mood (Good, Steady or Go carefully), why, one practical tip and the key sky dates.`,
+      id: 'months', title: `Chapter 10 · ${y1} in brief: your best and careful months`, free: false,
+      teaser: `The two best months of ${y1} for you and the two to go carefully in, with the reason.`,
       paragraphs: [
         `Best two months of ${y1}: ${best2.map(c => c.label).join(' and ') || 'none stands out — steady effort matters more'}. Go carefully in: ${care2.map(c => c.label).join(' and ') || 'no month stands out as testing'}.`,
-        'Each month combines the period (Dasha) you are running with where the Sun and Mars move from your Moon. This is the shorter version — the Year-Ahead Report goes deeper.',
+        `These come from the period (Dasha) you are running and where the Sun and Mars move from your Moon in each month. This report reads your whole life and the next ten years; the month-by-month reading of ${y1} — work, money, relationships and wellbeing for every month — is the Year-Ahead Report.`,
       ],
-      rows: cards.map(c => ({ label: `${c.label} · ${c.moodLabel}`, value: `Why: ${c.why}`, note: `Tip: ${c.tip}${c.dates.length ? ` · Key dates: ${c.dates.join('; ')}` : ''}` })),
-      links: [{ label: 'Full detail for the whole year: Year-Ahead Report →', href: '/year-ahead-report/' }],
+      rows: [...best2, ...care2].map(c => ({ label: `${c.label} · ${c.moodLabel}`, value: `Why: ${c.why}`, note: `Tip: ${c.tip}` })),
+      links: [{ label: 'All twelve months in detail: Year-Ahead Report →', href: '/year-ahead-report/' }],
       terms: ['dasha', 'gochar'],
     });
   }
@@ -347,14 +347,14 @@ function buildKundliReportHi(chart: BirthChartResult, now: Date, opts: { birth?:
     const best2 = ranked.filter(c => c.mood !== 'care').slice(0, 2).sort((a, b) => a.index - b.index);
     const care2 = [...cards].sort((a, b) => a.score - b.score || a.index - b.index).filter(c => c.mood === 'care' || c.score <= 0).slice(0, 2).sort((a, b) => a.index - b.index);
     sections.push({
-      id: 'months', title: `अध्याय 10 · ${y1} महीने-दर-महीने`, free: false,
-      teaser: `${y1} के बारह महीने: हर महीने का मूड (अच्छा, ठीक या संभलकर), उसकी वजह, एक काम की सलाह और ज़रूरी तारीख़ें।`,
+      id: 'months', title: `अध्याय 10 · ${y1} संक्षेप में: आपके सबसे अच्छे और संभलकर चलने वाले महीने`, free: false,
+      teaser: `${y1} के आपके दो सबसे अच्छे महीने और दो संभलकर चलने वाले महीने, वजह के साथ।`,
       paragraphs: [
         `${y1} के सबसे अच्छे 2 महीने: ${best2.map(c => c.label).join(' और ') || 'कोई अलग से नहीं दिखता — लगातार मेहनत ज़्यादा मायने रखती है'}। संभलकर चलने वाले 2 महीने: ${care2.map(c => c.label).join(' और ') || 'कोई महीना मुश्किल नहीं दिखता'}।`,
-        'हर महीना दो बातों को जोड़ता है: आपकी चल रही दशा, और उस महीने सूर्य व मंगल आपकी चंद्र राशि से कहाँ हैं। यह छोटा रूप है — पूरे साल की गहरी जानकारी सालाना रिपोर्ट में है।',
+        `ये महीने आपकी चल रही दशा और उस महीने सूर्य व मंगल की चंद्र राशि से स्थिति से निकाले गए हैं। यह रिपोर्ट आपका पूरा जीवन और अगले दस साल पढ़ती है; ${y1} का महीने-दर-महीने पाठ — हर महीने काम, पैसा, रिश्ते और सेहत — सालाना रिपोर्ट में है।`,
       ],
-      rows: cards.map(c => ({ label: `${c.label} · ${c.moodLabel}`, value: `वजह: ${c.why}`, note: `सलाह: ${c.tip}${c.dates.length ? ` · ज़रूरी तारीख़ें: ${c.dates.join('; ')}` : ''}` })),
-      links: [{ label: 'पूरे साल की डिटेल: सालाना रिपोर्ट →', href: '/hi/year-ahead-report/' }],
+      rows: [...best2, ...care2].map(c => ({ label: `${c.label} · ${c.moodLabel}`, value: `वजह: ${c.why}`, note: `सलाह: ${c.tip}` })),
+      links: [{ label: 'सभी बारह महीने विस्तार से: सालाना रिपोर्ट →', href: '/hi/year-ahead-report/' }],
       terms: ['dasha', 'gochar'],
     });
   }

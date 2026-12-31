@@ -4,7 +4,7 @@ import { calculateBirthChart } from '../src/lib/vedic/calculateBirthChart.js';
 import { chartBasisFromResult } from '../src/lib/vedic/chartBasis.js';
 import { birthRangeError, resolveRequestBirthTz } from './_birthParams.js';
 import { buildCareerReport } from '../src/lib/vedic/careerReport.js';
-import { rankCareerFields } from '../src/lib/vedic/careerFields.js';
+import { rankCareerFields, careerDirections } from '../src/lib/vedic/careerFields.js';
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' } });
@@ -25,7 +25,7 @@ async function handler(request) {
   try {
     const now = new Date();
     const chart = await calculateBirthChart({ year: y, month: m, day: d, hour: h, minute: min, latitude: lat, longitude: lon, timezoneOffset: tz }, { includeShadbala: true, refDate: now });
-    return json({ report: buildCareerReport(chart, now), fields: rankCareerFields(chart), birthTimezone: btz.birthTimezone, basis: chartBasisFromResult(chart, btz.birthTimezone), _cache: 'miss' });
+    return json({ report: buildCareerReport(chart, now), fields: rankCareerFields(chart), directions: careerDirections(chart), birthTimezone: btz.birthTimezone, basis: chartBasisFromResult(chart, btz.birthTimezone), _cache: 'miss' });
   } catch (e) {
     return json({ error: 'career-report-failed', detail: String(e?.message || e) }, 500);
   }

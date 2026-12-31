@@ -54,8 +54,11 @@ describe.each(['en', 'hi'] as const)('Kundli report chapters 7, 8 and 10 (%s)', 
     }
     const r = buildKundliReport(await charts[1], NOW, { lang, birth: birthOf(BIRTHS[1]), tzHours: 5.5 });
     const m = r.sections.find(s => s.id === 'months')!;
-    expect(m.rows).toHaveLength(12);
-    expect(new Set(m.rows!.map(x => x.value + (x.note ?? ''))).size).toBe(12);
+    // Dec 2026: the Complete Kundli keeps only the best and careful months (at most four);
+    // the month-by-month reading lives in the Year-Ahead Report, as competitors split it.
+    expect(m.rows!.length).toBeGreaterThan(0); expect(m.rows!.length).toBeLessThanOrEqual(4);
+    expect(m.title).toMatch(lang === 'hi' ? /संक्षेप में/ : /in brief/);
+    expect(m.paragraphs![1]).toMatch(lang === 'hi' ? /सालाना रिपोर्ट/ : /Year-Ahead Report/);
     expect(m.links![0].href).toMatch(/year-ahead-report/);
     expect(m.paragraphs![0]).toMatch(lang === 'hi' ? /सबसे अच्छे 2 महीने/ : /Best two months/);
   });

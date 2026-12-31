@@ -274,7 +274,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
       const q = new URLSearchParams({ dob: details.dob, time: details.time, place: details.city.name, lat: String(details.city.lat), lon: String(details.city.lon), tz: String(details.city.tz) });
       if (details.city.manualTimezone && details.city.timezone) q.set('tzid', details.city.timezone);
       if (details.name) q.set('name', details.name);
-      setLalKitabHref(`/lal-kitab/?${q.toString()}`);
+      setLalKitabHref('/lal-kitab/?use=chart'); // Dec 2026: the chart travels on the device, not in the address
       // Dec 2026 (first-customer release): the chart is remembered on the device for this tab,
       // not written into the address (history, screenshots and copied links kept it before).
       // A reload or the EN/हि switch still shows the same chart; an old link is cleaned here.
@@ -682,12 +682,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
               {/* B18: the free Varshphal for this year, carried forward with the same birth details. */}
               {usedCoords && readingDob && readingTime && !timeUnknown && (
                 <p data-testid="kundali-varshphal-link" className="text-sm" style={{ marginTop: 12 }}>
-                  <Link className="textlink underline" to={`${hi ? '/hi' : ''}/varshphal/?${new URLSearchParams({
-                    dob: readingDob, time: readingTime, place: usedPlace, lat: String(usedCoords.lat), lon: String(usedCoords.lon),
-                    tz: String(lastLoc.current?.loc?.tz ?? ''), year: String(varshphalYear),
-                    ...(lastLoc.current?.loc?.manualTimezone && lastLoc.current.loc.timezone ? { tzid: lastLoc.current.loc.timezone } : {}),
-                    ...(displayName ? { name: displayName } : {}),
-                  }).toString()}`}>{hi ? `अपना ${varshphalYear} का वर्षफल देखें (साल भर का फल, मुफ़्त) →` : `See your Varshphal for ${varshphalYear} (annual horoscope, free) →`}</Link>
+                  <Link className="textlink underline" to={`${hi ? '/hi' : ''}/varshphal/?use=chart&year=${varshphalYear}`}>{hi ? `अपना ${varshphalYear} का वर्षफल देखें (साल भर का फल, मुफ़्त) →` : `See your Varshphal for ${varshphalYear} (annual horoscope, free) →`}</Link>
                 </p>
               )}
             </section>

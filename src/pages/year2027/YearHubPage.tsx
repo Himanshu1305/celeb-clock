@@ -131,6 +131,10 @@ export default function YearHubPage({ system, lang = 'en' }: { system: System; l
             <p className="text-sm text-brand-ink !mb-3">{L === 'hi'
               ? 'ऊपर के पेज पूरी राशि के लिए हैं। यह रिपोर्ट आपकी जन्म तारीख़, समय और जगह से बनती है — हर महीने की दशा और गोचर आपकी अपनी कुंडली से। एक बार का भुगतान, कोई सदस्यता नहीं।'
               : 'The pages above are for everyone with a sign. This report is built from your own birth date, time and place — the Dasha and transits for each month of 2027 from your own chart. One-time payment, no subscription.'}</p>
+            <h3 className="font-semibold text-brand-ink !mt-2 !mb-1" data-testid="year2027-hub-difference">{L === 'hi' ? 'राशिफल और जन्म-कुंडली की रिपोर्ट में क्या फ़र्क़ है?' : 'How is a Rashifal different from a birth-chart report?'}</h3>
+            <p className="text-sm text-brand-ink !mb-3">{L === 'hi'
+              ? 'राशिफल सिर्फ़ आपकी चंद्र राशि देखता है, इसलिए एक राशि के करोड़ों लोगों के लिए एक ही बात कहता है। जन्म-कुंडली की रिपोर्ट आपका लग्न, आपकी चल रही दशा और हर ग्रह की आपकी कुंडली में जगह देखती है, इसलिए एक ही राशि के दो लोगों की रिपोर्ट अलग होती है। राशिफल से साल का आम रुख़ समझें; अपने फ़ैसलों के लिए अपनी कुंडली की रिपोर्ट देखें।'
+              : 'A Rashifal looks only at your Moon sign, so it says the same thing to everyone born under that sign. A birth-chart report reads your Lagna, the Dasha you are running and where each planet sits in your own chart, so two people of the same sign get different reports. Use the Rashifal for the general mood of the year, and your own chart for your own decisions.'}</p>
             <Link to={L === 'hi' ? '/hi/kundali/?for=year-report' : '/kundali/?for=year-report'} data-testid="year2027-hub-report-buy" className="inline-flex items-center bg-brand-navy text-white rounded-lg px-5 py-2.5 font-semibold">
               {L === 'hi' ? `मेरी 2027 रिपोर्ट — ${paidPriceLabel('year_report', 'INR')}` : `Get my 2027 report — ${paidPriceLabel('year_report', 'INR')}`}
             </Link>{' '}
