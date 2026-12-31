@@ -65,3 +65,23 @@ describe('visibility is only what timeanddate.com lists', () => {
     expect(diff).toEqual(['2027-07-18']);
   }, 60_000);
 });
+
+import { indiaVisibilityNote } from '../eclipses';
+describe('indiaVisibilityNote (Dec 2026)', () => {
+  const y27 = eclipsesOfYear(2027);
+  it('2 Aug 2027: total elsewhere, said as partial from India', () => {
+    const e = y27.find(x => x.date === '2027-08-02')!;
+    expect(e.type).toBe('Total');
+    expect(indiaVisibilityNote(e, 'en')).toMatch(/partial eclipse from parts of India/);
+    expect(indiaVisibilityNote(e, 'hi')).toMatch(/आंशिक/);
+  });
+  it('a penumbral lunar eclipse is called too faint, whatever the flag', () => {
+    const e = y27.find(x => x.body === 'lunar' && x.type === 'Penumbral')!;
+    expect(indiaVisibilityNote(e, 'en')).toMatch(/too faint/);
+  });
+  it('no central solar eclipse of 2026–2030 is described as plainly "visible from India"', () => {
+    for (const y of [2026, 2027, 2028, 2029, 2030]) for (const e of eclipsesOfYear(y)) {
+      if (e.body === 'solar' && e.type !== 'Partial' && e.india) expect(indiaVisibilityNote(e, 'en')).toMatch(/partial/);
+    }
+  });
+});

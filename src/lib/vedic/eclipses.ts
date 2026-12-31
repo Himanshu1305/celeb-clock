@@ -148,3 +148,19 @@ export function durationText(min: number): string {
   const h = Math.floor(min / 60), m = min % 60;
   return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
 }
+
+/**
+ * Dec 2026 — what "visible from India" means for one eclipse, said honestly.
+ * No total or annular solar path crosses India in 2026–2030 (NASA paths above), so a
+ * central solar eclipse listed for India is seen there as a PARTIAL one. A penumbral
+ * lunar eclipse is too faint to notice by eye wherever it is above the horizon.
+ */
+export function indiaVisibilityNote(e: { body: string; type: string; india: boolean }, lang: 'en' | 'hi' = 'en', whenNot = true): string {
+  const hi = lang === 'hi';
+  if (e.body === 'lunar' && e.type === 'Penumbral') return hi ? 'बहुत हल्का — आँख से फ़र्क़ दिखना मुश्किल' : 'too faint to notice by eye';
+  if (!e.india) return whenNot ? (hi ? 'भारत में नहीं दिखेगा' : 'not visible from India') : '';
+  if (e.body === 'solar') return e.type === 'Partial'
+    ? (hi ? 'भारत के कुछ हिस्सों में दिखेगा' : 'visible from parts of India')
+    : (hi ? 'भारत के कुछ हिस्सों में आंशिक ग्रहण के रूप में दिखेगा; कितना दिखेगा, यह जगह पर निर्भर है' : 'seen as a partial eclipse from parts of India; what you see depends on where you are');
+  return hi ? 'भारत में दिखेगा; कितना दिखेगा, यह जगह पर निर्भर है' : 'visible from India; how much you see depends on where you are';
+}

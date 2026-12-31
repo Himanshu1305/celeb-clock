@@ -17,7 +17,7 @@ describe('Year-Ahead Report', () => {
   it('builds every chapter for the calendar year, all twelve months', async () => {
     const v = computeVarshphal({ birthUTC: BIRTH, birthLat: 32.73, birthLon: 74.87, lat: 32.73, lon: 74.87, timezone: 'Asia/Kolkata', year: 2027 });
     const r = buildYearReport(await chart(), 2027, NOW, { birth: BIRTH, tzHours: 5.5, varshphal: { outlook: buildOutlook(v, 'en'), pravesh: v.varshaPravesh.localDate } });
-    expect(r.sections.map(s => s.id)).toEqual(['glance', 'sky', 'transits', 'months', 'best', 'careful', 'varshphal', 'remedies']);
+    expect(r.sections.map(s => s.id)).toEqual(['glance', 'sky', 'transits', 'months', 'best', 'careful', 'varshphal', 'limits', 'remedies']);
     const months = r.sections.find(s => s.id === 'months')!.rows!;
     expect(months).toHaveLength(12);
     expect(months[0].label).toBe('January');
@@ -43,7 +43,7 @@ describe('Year-Ahead Report', () => {
 
   it('the preview keeps the free chapters and locks the rest', async () => {
     const p = previewOf(buildYearReport(await chart(), 2027, NOW, { birth: BIRTH, tzHours: 5.5 }));
-    expect(p.sections.filter(s => s.free).map(s => s.id)).toEqual(['glance', 'sky', 'remedies']);
+    expect(p.sections.filter(s => s.free).map(s => s.id)).toEqual(['glance', 'sky', 'limits', 'remedies']);
     for (const s of p.sections.filter(x => !x.free)) { expect(s.rows).toBeUndefined(); expect(s.paragraphs).toBeUndefined(); }
   });
 
@@ -88,5 +88,43 @@ describe('Year-Ahead and bundle prices', () => {
     expect(reportYear(new Date(Date.UTC(2026, 11, 17)))).toBe(2027);
     expect(reportYear(new Date(Date.UTC(2027, 5, 1)))).toBe(2027);
     expect(reportYear(new Date(Date.UTC(2027, 10, 2)))).toBe(2028);
+  });
+});
+
+
+// Dec 2026 — the deeper month chapter and the one free month.
+import { previewOf as previewOf2 } from '../kundliReport';
+describe('Year-Ahead month chapter (Dec 2026)', () => {
+  const FORBIDDEN = /\b(death|die[sd]?|dying|fatal|lifespan|cancer|diabetes|stroke|heart attack|tumou?r|suicide)\b|मृत्यु|मौत|कैंसर|मधुमेह|आयु कम/i;
+  for (const lang of ['en', 'hi'] as const) {
+    it(`${lang}: every month reads four life areas, dates, do and hold-off; no two months are the same`, async () => {
+      const { yearReportFor, SAMPLE } = await import('../reportBuild');
+      const r = await yearReportFor(SAMPLE, 2027, new Date('2026-12-31T06:00:00Z'), lang);
+      const m = r.sections.find(s => s.id === 'months')!;
+      expect(m.rows).toHaveLength(12);
+      for (const row of m.rows!) expect(row.lines).toHaveLength(7);
+      expect(new Set(m.rows!.map(x => x.value + JSON.stringify(x.lines))).size).toBe(12);
+      const all = JSON.stringify(r.sections);
+      expect(all).not.toMatch(FORBIDDEN);
+      const words = m.rows!.reduce((a, x) => a + (x.value + ' ' + x.lines!.map(l => l.text).join(' ')).split(/\s+/).length, 0);
+      expect(words).toBeGreaterThan(1430); // at least 1.6x the 893 words of the old chapter
+    });
+    it(`${lang}: the preview shows exactly one whole month and only headlines for the rest`, async () => {
+      const { yearReportFor, SAMPLE } = await import('../reportBuild');
+      const full = await yearReportFor(SAMPLE, 2027, new Date('2026-12-31T06:00:00Z'), lang);
+      const pv = previewOf2(full).sections.find(s => s.id === 'months')!;
+      const rows = full.sections.find(s => s.id === 'months')!.rows!;
+      expect(pv.rows).toBeUndefined();
+      expect(pv.sampleRow).toEqual(rows[0]); // 2027 has not started: January
+      expect(pv.outline).toHaveLength(12);
+      const sent = JSON.stringify(pv);
+      // Another month's own reading (its 'why' sentence and its full set of lines) never rides along.
+      for (const row of rows.slice(1)) { expect(sent).not.toContain(row.value); expect(sent).not.toContain(JSON.stringify(row.lines)); }
+    });
+  }
+  it('a report built inside its year previews the current month', async () => {
+    const { yearReportFor, SAMPLE } = await import('../reportBuild');
+    const full = await yearReportFor(SAMPLE, 2027, new Date('2027-05-10T06:00:00Z'), 'en');
+    expect(previewOf2(full).sections.find(s => s.id === 'months')!.sampleRow!.label).toBe('May');
   });
 });

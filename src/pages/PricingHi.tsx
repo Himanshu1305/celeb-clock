@@ -3,6 +3,9 @@
  * (src/lib/lang/pref.ts). Same prices, from the same functions as the English page; only the
  * words differ. Simple spoken Hindi.
  */
+import { useEffect, useState } from 'react';
+import { ReportCompare } from '@/components/vedic/ReportCompare';
+import { cameFromKundli } from '@/lib/chartCarry';
 import { Link } from '@/components/seo/CanonicalLink';
 import { Button } from '@/components/ui/button';
 import { Check, X, Gift, Shield, ArrowRight, Repeat } from 'lucide-react';
@@ -32,13 +35,15 @@ const COMPARISON_HI: Array<[string, boolean]> = [
   ['देशों की तुलना (57 देश)', false],
   ['लंबी उम्र लीडरबोर्ड', false],
   ['PDF रिपोर्ट डाउनलोड', false],
-  ['जन्मदिन रिपोर्ट के क्रेडिट (हर महीने 3 · बचे हुए जुड़ते हैं · ज़्यादा से ज़्यादा 9)', false],
+  ['रिपोर्ट के क्रेडिट (हर महीने 3 · बचे हुए जुड़ते हैं · ज़्यादा से ज़्यादा 9)', false],
 ];
 
 export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Currency; monthly: { amount: string; period: string }; reportPrice: string }) {
+  const [fromKundli, setFromKundli] = useState(false);
+  useEffect(() => { setFromKundli(cameFromKundli(window.location.search, document.referrer || '', window.location.hostname)); }, []);
   const sample = 'पूरा नमूना देखें →';
   return (
-    <div className="max-w-5xl mx-auto px-4 pb-16" lang="hi" data-testid="pricing-hi">
+    <div className="max-w-5xl mx-auto px-4 pb-16" style={{ display: 'flex', flexDirection: 'column' }} data-from-kundli={fromKundli ? '1' : undefined} lang="hi" data-testid="pricing-hi">
       <div className="grid md:grid-cols-3 gap-6 mb-14">
         <div className="bg-white rounded-2xl border-2 border-gray-200 p-6 flex flex-col">
           <div className="text-lg font-bold text-gray-700 mb-1">मुफ़्त</div>
@@ -51,7 +56,6 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
         </div>
 
         <div className="bg-white rounded-2xl border-2 border-brand-purple/30 p-6 flex flex-col relative shadow-md">
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-navy text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">सबसे लोकप्रिय</div>
           <div className="text-lg font-bold text-brand-purple-dark mb-1">प्रीमियम</div>
           <div className="text-4xl font-black text-gray-900 mb-1">{monthly.amount}</div>
           <div className="text-gray-600 text-sm">हर महीने · जब चाहें बंद करें</div>
@@ -64,7 +68,7 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
             ))}
             <li className="flex items-start gap-2 text-sm font-semibold text-brand-purple-dark">
               <Repeat size={14} className="text-brand-purple-dark flex-shrink-0 mt-0.5" />
-              हर महीने 3 जन्मदिन रिपोर्ट क्रेडिट — अपने-आप लगते हैं, बचे हुए आगे जुड़ते हैं (9 तक)
+              हर महीने 3 रिपोर्ट क्रेडिट — कुंडली, सालाना, मिलान या जन्मदिन रिपोर्ट पर; अपने-आप लगते हैं, बचे हुए आगे जुड़ते हैं (9 तक)
             </li>
           </ul>
           <Button asChild className="w-full"><Link to="/upgrade/">प्रीमियम लें <ArrowRight className="w-4 h-4 ml-1" /></Link></Button>
@@ -86,13 +90,15 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
         </div>
       </div>
 
-      <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, margin: '0 auto 48px' }}>
+      <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, width: '100%', margin: '0 auto 48px', order: fromKundli ? -1 : 0 }}>
+          <div className="text-sm font-semibold text-gray-900 mb-2" data-testid="pricing-compare-head">मुफ़्त कुंडली, सालाना रिपोर्ट और पूरी कुंडली रिपोर्ट में फ़र्क़</div>
+          <div className="mb-5"><ReportCompare lang="hi" currency={currency} /></div>
         <div className="text-lg font-bold text-gray-900 mb-1">संपूर्ण कुंडली रिपोर्ट</div>
         <div className="flex items-baseline gap-2 mb-1 flex-wrap">
           <span className="text-3xl font-black text-gray-900">{krPriceLabel(currency)}</span>
           <span className="text-xs text-gray-600">एक बार का पेमेंट, हर कुंडली के लिए{krIsLaunch() ? ` · ${KR_LAUNCH_ENDS_LABEL.hi} तक लॉन्च कीमत, उसके बाद ${currency === 'INR' ? '₹299' : '$9.99'}` : ''} · या 1 प्रीमियम क्रेडिट</span>
         </div>
-        <p className="text-sm text-gray-600 mb-3">आपकी कुंडली से जीवन का हर क्षेत्र आसान भाषा में, आने वाला साल महीने-दर-महीने और अगले 10 साल साल-दर-साल, तारीख़ों के साथ। आपकी कुंडली, उसका लिखित फल, दोष और सारे उपाय मुफ़्त ही रहते हैं — यह रिपोर्ट ज़्यादा गहराई के लिए है, ज़रूरी नहीं। <Link to="/hi/kundli-report/" className="underline">{sample}</Link></p>
+        <p className="text-sm text-gray-600 mb-3">आपकी कुंडली से जीवन का हर क्षेत्र आसान भाषा में, आने वाला साल संक्षेप में और अगले 10 साल साल-दर-साल, तारीख़ों के साथ। आपकी कुंडली, उसका लिखित फल, दोष और सारे उपाय मुफ़्त ही रहते हैं — यह रिपोर्ट ज़्यादा गहराई के लिए है, ज़रूरी नहीं। <Link to="/hi/kundli-report/" className="underline">{sample}</Link></p>
         <div data-testid="pricing-match-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">कुंडली मिलान रिपोर्ट — {paidPriceLabel('match_report', currency)}</div>
         <p className="text-sm text-gray-600 mb-3">एक बार का पेमेंट, हर जोड़े के लिए। दोनों के सातवें भाव और नवांश, दोनों कुंडलियाँ कैसे मिलती हैं, और साथ का साल-दर-साल समय। 36 गुण मिलान, मांगलिक जाँच और उपाय मुफ़्त रहते हैं। <Link to="/hi/kundli-match-report/" className="underline">{sample}</Link></p>
         <div data-testid="pricing-year-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">{reportYear()} वार्षिक रिपोर्ट — {paidPriceLabel('year_report', currency)}</div>
@@ -128,9 +134,9 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
       <div className="bg-brand-purple/10 border border-brand-purple/30 rounded-2xl p-6 mb-8 flex items-start gap-3">
         <Repeat className="text-brand-purple-dark flex-shrink-0 mt-0.5" size={20} />
         <div>
-          <div className="font-semibold text-brand-purple-dark mb-1">जन्मदिन रिपोर्ट के क्रेडिट कैसे काम करते हैं</div>
+          <div className="font-semibold text-brand-purple-dark mb-1">रिपोर्ट के क्रेडिट कैसे काम करते हैं</div>
           <div className="text-sm text-brand-purple-dark">
-            प्रीमियम सदस्यों को <strong>हर महीने तीन क्रेडिट</strong> मिलते हैं। जो बच जाएँ वे <strong>अगले महीने जुड़ जाते हैं</strong>, ज़्यादा से ज़्यादा 9 तक — यानी आप जमा करके कई रिपोर्ट एक साथ उपहार में दे सकते हैं। एक क्रेडिट से एक पूरी बर्थडे ब्लूप्रिंट खुलती है, और बंद रिपोर्ट खोलते ही क्रेडिट <strong>अपने-आप लग जाता है</strong>।
+            प्रीमियम सदस्यों को <strong>हर महीने तीन क्रेडिट</strong> मिलते हैं। जो बच जाएँ वे <strong>अगले महीने जुड़ जाते हैं</strong>, ज़्यादा से ज़्यादा 9 तक — यानी आप जमा करके कई रिपोर्ट एक साथ उपहार में दे सकते हैं। एक क्रेडिट से एक पूरी रिपोर्ट खुलती है — कुंडली, सालाना, मिलान या बर्थडे ब्लूप्रिंट (चैट पैक और बंडल नहीं), और बंद रिपोर्ट खोलते ही क्रेडिट <strong>अपने-आप लग जाता है</strong>।
           </div>
         </div>
       </div>

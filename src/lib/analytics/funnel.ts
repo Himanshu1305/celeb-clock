@@ -12,6 +12,7 @@ export interface AnalyticsEventRow {
   event_type: string;
   event_name: string;
   session_id?: string | null;
+  metadata?: Record<string, unknown> | null;
 }
 
 export interface FunnelStage {
@@ -49,12 +50,33 @@ export const FUNNEL_STAGES: StageDef[] = [
 const anon = (...names: string[]) => (e: AnalyticsEventRow) => e.event_type === 'funnel_anon' && names.includes(e.event_name);
 export const ANON_FUNNEL_STAGES: StageDef[] = [
   { key: 'visit', label: 'Visited', match: anon('visit') },
-  { key: 'used_tool', label: 'Used a tool (Kundli, matching or AI chat)', match: anon('chart_generated', 'match_generated', 'chat_asked') },
-  { key: 'saw_offer', label: 'Saw a paid offer', match: anon('report_preview_viewed', 'paywall_viewed') },
+  { key: 'used_tool', label: 'Chart ready (Kundli, matching or AI chat)', match: anon('chart_generated', 'match_generated', 'chat_asked') },
+  { key: 'offer_visible', label: 'Offer really on screen', match: anon('offer_visible', 'paywall_viewed') },
   { key: 'clicked_buy', label: 'Clicked buy', match: anon('paywall_opened') },
-  { key: 'checkout_opened', label: 'Opened checkout', match: anon('checkout_opened') },
+  { key: 'signup_completed', label: 'Signed in for the purchase', match: anon('signup_completed', 'checkout_opened', 'purchase_completed') },
+  { key: 'checkout_opened', label: 'Opened checkout', match: anon('checkout_opened', 'purchase_completed') },
   { key: 'purchase_completed', label: 'Paid', match: anon('purchase_completed') },
+  { key: 'report_delivered', label: 'Report opened', match: anon('report_delivered') },
 ];
+/** Side steps and errors: raw counts, not funnel gates. */
+export const ANON_SIDE_EVENTS = ['report_preview_viewed', 'sample_opened', 'preview_failed', 'buy_failed', 'checkout_failed', 'paid_not_delivered'] as const;
+
+/** Rows from the founder's own devices / signed-in admin (metadata.internal) are left out. */
+export const withoutInternal = (rows: AnalyticsEventRow[]): AnalyticsEventRow[] => rows.filter(r => r.metadata?.internal !== true);
+const metaOf = (r: AnalyticsEventRow, k: string, d: string) => (typeof r.metadata?.[k] === 'string' ? String(r.metadata?.[k]) : d);
+
+/** The same funnel, once per value of a metadata key (lang, product, src). A session counts under every value it sent. */
+export function funnelBy(rows: AnalyticsEventRow[], key: 'lang' | 'product' | 'src', fallback: string): Array<{ value: string; stages: FunnelStage[] }> {
+  const groups = new Map<string, AnalyticsEventRow[]>();
+  for (const r of rows) { const v = metaOf(r, key, fallback); (groups.get(v) ?? groups.set(v, []).get(v)!).push(r); }
+  return [...groups.entries()].map(([value, g]) => ({ value, stages: computeFunnel(g, ANON_FUNNEL_STAGES) })).sort((a, b) => b.stages[0].sessions - a.stages[0].sessions || a.value.localeCompare(b.value));
+}
+/** Raw counts of the side steps and errors. */
+export function sideCounts(rows: AnalyticsEventRow[]): Record<string, number> {
+  const out: Record<string, number> = Object.fromEntries(ANON_SIDE_EVENTS.map(k => [k, 0]));
+  for (const r of rows) if (r.event_type === 'funnel_anon' && r.event_name in out) out[r.event_name]++;
+  return out;
+}
 
 const pct = (num: number, den: number): number =>
   den <= 0 ? 0 : Math.round((num / den) * 1000) / 10;

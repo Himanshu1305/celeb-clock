@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { ReportCompare } from '@/components/vedic/ReportCompare';
+import { cameFromKundli } from '@/lib/chartCarry';
 import { Link } from '@/components/seo/CanonicalLink';
 import { SEO } from '@/components/SEO';
 import { MoneyLayout } from '@/components/central';
@@ -41,7 +43,7 @@ const COMPARISON: Array<[string, boolean]> = [
   ['Country comparison (57 countries)', false],
   ['Longevity leaderboard', false],
   ['Downloadable PDF reports', false],
-  ['Birthday report credits (3/month · rollover · cap 9)', false],
+  ['Report credits (3/month · rollover · cap 9)', false],
 ];
 
 export default function Pricing() {
@@ -50,6 +52,9 @@ export default function Pricing() {
 
   // Dec 2026: a reader who chose Hindi sees this page in Hindi (same address, same prices).
   const hi = usePageLang(['hi']) === 'hi';
+  // Dec 2026: a visitor arriving from a Kundli page sees the one-time reports first.
+  const [fromKundli, setFromKundli] = useState(false);
+  useEffect(() => { setFromKundli(cameFromKundli(window.location.search, document.referrer || '', window.location.hostname)); }, []);
   const isIndia = country?.isIndia ?? true;
   const currency = resolveCurrency(country?.currency);
   const monthly = country ? formatPrice(country, 'monthly') : { amount: '₹299', period: '/month' };
@@ -72,7 +77,7 @@ export default function Pricing() {
       lead={hi ? <>{PRICING_HI.lead}</> : <>The birthday and age tools are free for everyone. Upgrade for the full science-backed longevity suite, or buy a one-time Birthday Blueprint to gift.</>}
     >
       {hi ? <PricingBodyHi currency={currency} monthly={monthly} reportPrice={reportPrice} /> : (
-      <div className="max-w-5xl mx-auto px-4 pb-16">
+      <div className="max-w-5xl mx-auto px-4 pb-16" style={{ display: 'flex', flexDirection: 'column' }} data-from-kundli={fromKundli ? '1' : undefined}>
         {/* Three offers */}
         <div className="grid md:grid-cols-3 gap-6 mb-14">
           {/* Free */}
@@ -92,7 +97,6 @@ export default function Pricing() {
 
           {/* Premium */}
           <div className="bg-white rounded-2xl border-2 border-brand-purple/30 p-6 flex flex-col relative shadow-md">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-navy text-white text-xs font-bold px-3 py-1 rounded-full">MOST POPULAR</div>
             <div className="text-lg font-bold text-brand-purple-dark mb-1">Premium</div>
             <div className="text-4xl font-black text-gray-900 mb-1">{monthly.amount}</div>
             <div className="text-gray-600 text-sm">{monthly.period} · cancel anytime</div>
@@ -109,7 +113,7 @@ export default function Pricing() {
               ))}
               <li className="flex items-start gap-2 text-sm font-semibold text-brand-purple-dark">
                 <Repeat size={14} className="text-brand-purple-dark flex-shrink-0 mt-0.5" />
-                3 birthday report credits per month — auto-applied, roll over, stack up to 9
+                3 report credits per month — use on the Kundli, Year-Ahead, Matching or Birthday report; roll over, stack up to 9
               </li>
             </ul>
             <Button asChild className="w-full"><Link to="/upgrade/">Go Premium <ArrowRight className="w-4 h-4 ml-1" /></Link></Button>
@@ -136,13 +140,15 @@ export default function Pricing() {
         </div>
 
         {/* Dec 2026: the Complete Kundli Report (one-time, per chart). */}
-        <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, margin: '0 auto 48px' }}>
+        <div data-testid="pricing-kundli-report" className="bg-white rounded-2xl border-2 border-border p-6 mb-12" style={{ maxWidth: 760, width: '100%', margin: '0 auto 48px', order: fromKundli ? -1 : 0 }}>
+          <div className="text-sm font-semibold text-gray-900 mb-2" data-testid="pricing-compare-head">Free Kundli, Year-Ahead and Complete Kundli: the difference</div>
+          <div className="mb-5"><ReportCompare lang="en" currency={currency} /></div>
           <div className="text-lg font-bold text-gray-900 mb-1">Complete Kundli Report</div>
           <div className="flex items-baseline gap-2 mb-1 flex-wrap">
             <span className="text-3xl font-black text-gray-900">{krPriceLabel(currency)}</span>
             <span className="text-xs text-gray-600">one-time, per chart{krIsLaunch() ? ` · launch price until ${KR_LAUNCH_ENDS_LABEL.en}, then ${currency === 'INR' ? '₹299' : '$9.99'}` : ''} · or 1 Premium credit</span>
           </div>
-          <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your coming year month by month and your next 10 years year by year, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
+          <p className="text-sm text-gray-600 mb-3">Every life area from your chart in plain language, your next 10 years year by year and the coming year in brief, with dates. Your Kundli, its written reading, doshas and every remedy stay free — this is optional depth. <Link to="/kundli-report/" className="underline">See a full sample →</Link></p>
           <div data-testid="pricing-match-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">Kundli Matching Report — {paidPriceLabel('match_report', currency)}</div>
           <p className="text-sm text-gray-600 mb-3">One-time, per couple. Both 7th houses and Navamsas, how the two charts meet, and a shared year-by-year timeline. The 36-guna match, Manglik check and remedies stay free. <Link to="/kundli-match-report/" className="underline">See a full sample →</Link></p>
           <div data-testid="pricing-year-report" className="text-lg font-bold text-gray-900 mb-1 mt-4">{reportYear()} Year-Ahead Report — {paidPriceLabel('year_report', currency)}</div>
@@ -182,11 +188,11 @@ export default function Pricing() {
         <div className="bg-brand-purple/10 border border-brand-purple/30 rounded-2xl p-6 mb-8 flex items-start gap-3">
           <Repeat className="text-brand-purple-dark flex-shrink-0 mt-0.5" size={20} />
           <div>
-            <div className="font-semibold text-brand-purple-dark mb-1">How birthday report credits work</div>
+            <div className="font-semibold text-brand-purple-dark mb-1">How report credits work</div>
             <div className="text-sm text-brand-purple-dark">
-              Premium members earn <strong>three birthday report credits each month</strong>. Unused credits
+              Premium members earn <strong>three report credits each month</strong>. Unused credits
               <strong> carry forward</strong> and stack up to a maximum of 9 — so you can save them up and
-              gift several reports at once. Each credit unlocks one full Birthday Blueprint, and for members
+              gift several reports at once. Each credit unlocks one full report — Complete Kundli, Year-Ahead, Matching or Birthday Blueprint (not chat packs or the bundle) — and for members
               a credit is <strong>applied automatically</strong> when you open a locked report.
             </div>
           </div>

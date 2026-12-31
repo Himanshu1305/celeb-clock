@@ -7,7 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Skeleton } from '@/components/ui/skeleton';
 import { Eye, Zap, BookOpen, TrendingUp, Globe, Filter } from 'lucide-react';
 import { format, subDays, startOfDay, endOfDay } from 'date-fns';
-import { computeFunnel, ANON_FUNNEL_STAGES, type FunnelStage, type AnalyticsEventRow } from '@/lib/analytics/funnel';
+import { computeFunnel, ANON_FUNNEL_STAGES, funnelBy, sideCounts, withoutInternal, type FunnelStage, type AnalyticsEventRow } from '@/lib/analytics/funnel';
+import { INTERNAL_KEY } from '@/lib/analytics/funnelBeacon';
 
 interface AnalyticsData {
   pageViews: { name: string; views: number }[];
@@ -16,6 +17,7 @@ interface AnalyticsData {
   trends: { date: string; page_views: number; feature_uses: number; blog_reads: number }[];
   countryData: { country: string; count: number }[];
   funnel: FunnelStage[];
+  funnelSplits: { lang: ReturnType<typeof funnelBy>; product: ReturnType<typeof funnelBy>; src: ReturnType<typeof funnelBy>; side: Record<string, number>; internalRows: number };
   feedback: FeedbackRow[];
 }
 
@@ -57,6 +59,7 @@ export const AnalyticsDashboard = () => {
     trends: [],
     countryData: [],
     funnel: [],
+    funnelSplits: { lang: [], product: [], src: [], side: {}, internalRows: 0 },
     feedback: []
   });
   const [loading, setLoading] = useState(true);
@@ -132,6 +135,8 @@ export const AnalyticsDashboard = () => {
         countryMap.set(country, (countryMap.get(country) || 0) + 1);
       });
 
+      const anonAll = await loadAnonFunnelEvents();
+      const anonRows = withoutInternal(anonAll);
       setData({
         pageViews: Array.from(pageViewMap.entries())
           .map(([name, views]) => ({ name: formatPageName(name), views }))
@@ -150,7 +155,8 @@ export const AnalyticsDashboard = () => {
           .map(([country, count]) => ({ country, count }))
           .sort((a, b) => b.count - a.count)
           .slice(0, 10),
-        funnel: computeFunnel(await loadAnonFunnelEvents(), ANON_FUNNEL_STAGES),
+        funnel: computeFunnel(anonRows, ANON_FUNNEL_STAGES),
+        funnelSplits: { lang: funnelBy(anonRows, 'lang', 'en'), product: funnelBy(anonRows.filter(r => r.metadata?.product), 'product', '-'), src: funnelBy(anonRows.filter(r => r.event_name === 'visit'), 'src', 'not recorded'), side: sideCounts(anonRows), internalRows: anonAll.length - anonRows.length },
         feedback: await loadFeedback()
       });
 
@@ -382,6 +388,7 @@ export const AnalyticsDashboard = () => {
                   No funnel data yet. It fills as visitors generate charts and reach checkout.
                 </div>
               )}
+              <FunnelSplits splits={data.funnelSplits} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -709,7 +716,7 @@ async function loadAnonFunnelEvents(): Promise<AnalyticsEventRow[]> {
   const out: AnalyticsEventRow[] = [];
   for (let from = 0; from < 200000; from += 1000) {
     const { data, error } = await supabase.from('analytics_events')
-      .select('event_type, event_name, session_id')
+      .select('event_type, event_name, session_id, metadata')
       .eq('event_type', 'funnel_anon').gte('created_at', since)
       .order('created_at', { ascending: true }).range(from, from + 999);
     if (error || !data) break;
@@ -717,4 +724,37 @@ async function loadAnonFunnelEvents(): Promise<AnalyticsEventRow[]> {
     if (data.length < 1000) break;
   }
   return out;
+}
+
+
+/** Dec 2026: the buying path by language, product and source — raw visitor-day counts, no percentages on tiny numbers. */
+function FunnelSplits({ splits }: { splits: AnalyticsData['funnelSplits'] }) {
+  const [mine, setMine] = useState(() => { try { return localStorage.getItem(INTERNAL_KEY) === '1'; } catch { return false; } });
+  const toggle = () => { const v = !mine; try { v ? localStorage.setItem(INTERNAL_KEY, '1') : localStorage.removeItem(INTERNAL_KEY); } catch { /* ignore */ } setMine(v); };
+  const table = (title: string, rows: ReturnType<typeof funnelBy>) => rows.length > 0 && (
+    <div className="mt-6 overflow-x-auto" data-testid={`funnel-split-${title.toLowerCase().replace(/\W+/g, '-')}`}>
+      <div className="text-sm font-semibold mb-2">{title}</div>
+      <table className="w-full text-xs border-collapse">
+        <thead><tr><th className="text-left p-1 border-b">Value</th>{ANON_FUNNEL_STAGES.map(s => <th key={s.key} className="text-right p-1 border-b font-medium">{s.label}</th>)}</tr></thead>
+        <tbody>{rows.map(r => <tr key={r.value}><td className="p-1 border-b">{r.value}</td>{r.stages.map(s => <td key={s.key} className="text-right p-1 border-b tabular-nums">{s.sessions}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+  return (
+    <div data-testid="funnel-splits">
+      {table('By language', splits.lang)}
+      {table('By product', splits.product)}
+      {table('Visits by source', splits.src)}
+      <div className="mt-6 text-xs text-muted-foreground">
+        <div className="font-semibold text-foreground mb-1">Side steps and errors (raw counts, 30 days)</div>
+        {Object.entries(splits.side).map(([k, v]) => <span key={k} className="inline-block mr-4">{k}: <strong>{v}</strong></span>)}
+      </div>
+      <div className="mt-4 text-xs text-muted-foreground">
+        Counts are visitor-days, not people. {splits.internalRows} rows from your own devices are left out.{' '}
+        <button type="button" className="underline" onClick={toggle} data-testid="funnel-internal-toggle">
+          {mine ? 'This device is marked as mine — click to count it again' : 'This is my own device — leave it out of the numbers'}
+        </button>
+      </div>
+    </div>
+  );
 }

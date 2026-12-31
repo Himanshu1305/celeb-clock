@@ -12,8 +12,9 @@ describe('cookie-free funnel stages', () => {
       ev('a', 'paywall_opened'), ev('a', 'checkout_opened'), ev('a', 'purchase_completed'),
       { event_type: 'funnel', event_name: 'purchase_completed', session_id: 'z' },
     ], ANON_FUNNEL_STAGES);
-    expect(f.map(s => s.sessions)).toEqual([4, 3, 2, 1, 1, 1]);
-    expect(f[5].pctOfTop).toBe(25);
+    // Dec 2026: a preview that only LOADED (b) is no longer 'saw the offer'; sign-up and delivery are their own steps.
+    expect(f.map(s => s.sessions)).toEqual([4, 3, 1, 1, 1, 1, 1, 0]);
+    expect(f.find(s => s.key === 'purchase_completed')!.pctOfTop).toBe(25);
   });
 });
 

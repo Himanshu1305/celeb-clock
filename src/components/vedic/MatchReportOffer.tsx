@@ -19,14 +19,14 @@ export interface MatchPerson { dob: string; time: string; loc: SavedCity; name?:
 const T = {
   en: {
     eyebrow: 'Go deeper · optional', h3: 'Kundli Matching Report',
-    sub: 'Everything above stays free. The report reads both full charts — each 7th house and Navamsa, how your Moons and Lagnas meet, and a shared year-by-year timeline. Built only from the two charts; nothing is a template.',
+    sub: 'Everything above stays free. The report reads both full charts — each 7th house and Navamsa, how your Moons and Lagnas meet, and a shared year-by-year timeline. Built only from the two charts, by BornClock’s own written rules.',
     loading: 'Preparing your preview…', free: '✓ Free preview', locked: '🔒 In the full report', working: 'One moment…',
     cta: (p: string) => `Get our Kundli Matching Report — ${p}`,
     fine: 'One-time · includes GST · no subscription · 7-day refund. Remedies are always free.', sample: 'See a full sample →',
   },
   hi: {
     eyebrow: 'और गहराई से · चाहें तो', h3: 'कुंडली मिलान रिपोर्ट',
-    sub: 'ऊपर की सारी जानकारी मुफ़्त रहेगी। रिपोर्ट दोनों की पूरी कुंडलियाँ पढ़ती है — दोनों का सातवाँ भाव और नवांश, आपके चंद्र और लग्न कैसे मिलते हैं, और साल-दर-साल साझा समय-रेखा। सिर्फ़ दोनों कुंडलियों से बनी, कोई टेम्पलेट नहीं।',
+    sub: 'ऊपर की सारी जानकारी मुफ़्त रहेगी। रिपोर्ट दोनों की पूरी कुंडलियाँ पढ़ती है — दोनों का सातवाँ भाव और नवांश, आपके चंद्र और लग्न कैसे मिलते हैं, और साल-दर-साल साझा समय-रेखा। सिर्फ़ दोनों कुंडलियों से, BornClock के अपने लिखे नियमों से बनी।',
     loading: 'झलक तैयार हो रही है…', free: '✓ मुफ़्त झलक', locked: '🔒 पूरी रिपोर्ट में', working: 'एक पल…',
     cta: (p: string) => `कुंडली मिलान रिपोर्ट पाएँ — ${p}`,
     fine: 'एक बार का पेमेंट · GST सहित · कोई सब्सक्रिप्शन नहीं · 7 दिन में रिफ़ंड। उपाय हमेशा मुफ़्त।', sample: 'पूरी सैंपल रिपोर्ट देखें →',

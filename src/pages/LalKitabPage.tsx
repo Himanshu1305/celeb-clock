@@ -8,6 +8,7 @@
  * simple optional remedies. Arriving from /kundali carries the birth details in the URL
  * (?dob=&time=&place=&lat=&lon=&tz=[&tzid=&name=]), exactly like /kundali's own carry-forward.
  */
+import { carriedParams } from '@/lib/chartCarry';
 import { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -48,7 +49,7 @@ export default function LalKitabPage({ lang = 'en' }: { lang?: Lang }) {
   const [usingDifferent, setUsingDifferent] = useState(false);
 
   const carried = useMemo(() => {
-    const sp = new URLSearchParams(location.search);
+    const sp = carriedParams(location.search); // Dec 2026: ?use=chart reads this tab's chart from the device
     const dob = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dob') || '') ? sp.get('dob')! : '';
     const time = /^\d{2}:\d{2}$/.test(sp.get('time') || '') ? sp.get('time')! : '';
     const lat = sp.get('lat'), lon = sp.get('lon'), tz = sp.get('tz'), tzid = sp.get('tzid');

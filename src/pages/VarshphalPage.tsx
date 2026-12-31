@@ -8,6 +8,8 @@
  * month-by-month Mudda dasha, Sahams, Tajik yogas, free-first remedies and a print/PDF copy.
  * Free: no paywall, no pricing flags touched.
  */
+import { YearReportLink } from '@/components/vedic/YearReportLink';
+import { carriedParams } from '@/lib/chartCarry';
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -146,7 +148,7 @@ export default function VarshphalPage({ lang = 'en' }: { lang?: Lang }) {
 
   // Carry-forward from /kundali (same ?dob=&time=&place=&lat=&lon=&tz=[&tzid=][&name=] scheme).
   const carried = useMemo(() => {
-    const sp = new URLSearchParams(location.search);
+    const sp = carriedParams(location.search); // Dec 2026: ?use=chart reads this tab's chart from the device
     const dob = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dob') || '') ? sp.get('dob')! : '';
     const time = /^\d{2}:\d{2}$/.test(sp.get('time') || '') ? sp.get('time')! : '';
     const lat = Number(sp.get('lat')), lon = Number(sp.get('lon'));
@@ -485,6 +487,7 @@ export default function VarshphalPage({ lang = 'en' }: { lang?: Lang }) {
         </div>
       )}
 
+      <YearReportLink from="varshphal" lang={lang === 'hi' ? 'hi' : 'en'} />
       <VarshphalGuide lang={lang} />
     </PajPage>
   );

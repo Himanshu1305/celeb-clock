@@ -3,6 +3,7 @@
  * Sade Sati phase logic and turns it into real cycle START/END dates. Focused UI
  * around already-validated data, matching the other Vedic tool pages.
  */
+import { YearReportLink } from '@/components/vedic/YearReportLink';
 import { ComparedWithLeaders } from '@/components/vedic/ComparedWithLeaders';
 import { useState } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -274,6 +275,7 @@ export default function SadeSatiPage() {
         </section>
 
         {/* B14: explanatory guide — always below the tool and its results. */}
+        <YearReportLink from="sadesati" />
         <SadeSatiGuide />
     </PajPage>
   );
