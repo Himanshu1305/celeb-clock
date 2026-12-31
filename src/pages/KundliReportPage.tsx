@@ -5,8 +5,9 @@
  * Checkout reuses the audited one-time report flow (region/GST modal → Razorpay → verify-payment),
  * and subscriber report credits unlock it the same way they unlock a Birthday Blueprint.
  */
+import { ReportCompare } from '@/components/vedic/ReportCompare';
 import { ReportRowLines, ReportRowCard } from '@/components/vedic/ReportRowBody';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
 import { PajPage } from '@/components/central';
@@ -278,6 +279,14 @@ export default function KundliReportPage({ sampleKind, lang = 'en' }: { sampleKi
 
   const r = data?.report;
   const unlocked = sample || !!data?.unlocked;
+  // Dec 2026: the last funnel step — a buyer's full report really on screen (never the sample).
+  const deliveredSent = useRef(false);
+  useEffect(() => {
+    if (sample || deliveredSent.current || !data?.unlocked || !data.report) return;
+    deliveredSent.current = true;
+    trackFunnel('report_delivered', { product: kind });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sample, data]);
   const price = paidPriceLabel(kind, currency);
   const activeSub = profile?.subscription_status === 'active' && kind !== 'bundle';
   const yr = data?.year ?? reportYear();
@@ -361,6 +370,13 @@ export default function KundliReportPage({ sampleKind, lang = 'en' }: { sampleKi
         )}
         {failed && <p className="subtle" style={{ marginTop: 12 }}>{T.failed}</p>}
       </section>
+
+      {sample && kind !== 'match_report' && (
+        <section className="section" data-testid="kr-sample-compare">
+          <div className="section-head"><div><h2>{hi ? 'मुफ़्त कुंडली, सालाना रिपोर्ट और पूरी कुंडली रिपोर्ट में फ़र्क़' : 'Free Kundli, Year-Ahead and Complete Kundli: the difference'}</h2></div></div>
+          <ReportCompare lang={hi ? 'hi' : 'en'} currency={currency} />
+        </section>
+      )}
 
       {r && !(kind === 'bundle' && unlocked) && (
         <section className="section white">

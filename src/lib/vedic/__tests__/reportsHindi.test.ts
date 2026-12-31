@@ -46,7 +46,7 @@ describe('Hindi reports', () => {
     const birth = new Date(Date.UTC(1990, 7, 15, 5));
     const v = computeVarshphal({ birthUTC: birth, birthLat: 28.61, birthLon: 77.2, lat: 28.61, lon: 77.2, timezone: 'Asia/Kolkata', year: 2027 });
     const hi = buildYearReport(c, 2027, NOW, { birth, tzHours: 5.5, lang: 'hi', varshphal: { outlook: buildOutlook(v, 'hi'), pravesh: v.varshaPravesh.localDate } });
-    expect(hi.sections.map(s => s.id)).toEqual(['glance', 'sky', 'transits', 'months', 'best', 'careful', 'varshphal', 'remedies']);
+    expect(hi.sections.map(s => s.id)).toEqual(['glance', 'sky', 'transits', 'months', 'best', 'careful', 'varshphal', 'limits', 'remedies']);
     const text = visible(hi);
     expect(text.match(ENGLISH) ?? []).toEqual([]);
     expect(text).not.toMatch(/undefined|NaN|\d+वें भाव/);

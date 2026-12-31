@@ -77,7 +77,7 @@ export const useAnalytics = () => {
   // fire-and-forget like the rest.
   const trackFunnel = useCallback((eventName: string, metadata?: AnalyticsMetadata) => {
     // Cookie-free count (always) + the detailed consented event (only with consent).
-    funnelBeacon(eventName, { product: metadata?.product as string | undefined });
+    funnelBeacon(eventName, { product: metadata?.product as string | undefined, placement: metadata?.placement as string | undefined, currency: metadata?.currency as string | undefined });
     trackEvent('funnel', eventName, { page: location.pathname, ...metadata });
   }, [location.pathname, trackEvent]);
 

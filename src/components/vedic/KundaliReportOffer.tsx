@@ -11,6 +11,8 @@ import { detectCountry } from '@/services/CountryDetectionService';
 import { resolveCurrency } from '@/lib/pricing';
 import { krPriceLabel, krIsLaunch, KR_LAUNCH_ENDS_LABEL, paidPriceLabel, reportYear } from '@/lib/kundliReportPrice';
 import { useAnalytics } from '@/hooks/useAnalytics';
+import { keepChartForReturn } from '@/lib/chartCarry';
+import { useSeenOnce } from '@/hooks/useSeenOnce';
 import type { KundliReport } from '@/lib/vedic/kundliReport';
 import type { SavedCity } from '@/services/savedProfile';
 
@@ -85,14 +87,15 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
     fetch('/api/kundli-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'preview', lang: reportLang, ...JSON.parse(key) }) })
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(d => { if (live) { setPreview(d.report); trackFunnel('report_preview_viewed', { product: 'kundli_report' }); } })
-      .catch(() => { if (live) setFailed(true); });
+      .catch(() => { if (live) { setFailed(true); trackFunnel('preview_failed', { product: 'kundli_report', placement: 'lower' }); } });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, reportLang]);
 
   const start = async (product: Product = 'kundli_report') => {
-    trackFunnel('paywall_opened', { product });
+    trackFunnel('paywall_opened', { product, placement: 'lower' });
     if (!user) {
+      keepChartForReturn();
       const back = new URL(window.location.href);
       back.searchParams.set('krbuy', product === 'kundli_report' ? '1' : product);
       back.searchParams.set('krlang', reportLang);
@@ -104,7 +107,7 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
       const res = await fetch('/api/kundli-report', { method: 'POST', headers: await authJsonHeaders(), body: JSON.stringify({ action: 'create', product, lang: reportLang, ...JSON.parse(key) }) });
       const d = await res.json().catch(() => ({}));
       if (res.ok && d.slug) navigate(`${reportLang === 'hi' ? '/hi' : ''}/kundli-report/${d.slug}/`);
-      else setFailed(true);
+      else { setFailed(true); trackFunnel('buy_failed', { product, placement: 'lower' }); }
     } finally { setBusy(false); }
   };
 
@@ -116,6 +119,7 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
     if (!want) return;
     sp.delete('krbuy');
     try { window.history.replaceState(window.history.state, '', `${window.location.pathname}?${sp.toString()}`); } catch { /* ignore */ }
+    trackFunnel('signup_completed', { product: want === 'year_report' || want === 'bundle' ? want : 'kundli_report' });
     void start(want === 'year_report' || want === 'bundle' ? want : 'kundli_report');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, preview]);
@@ -135,16 +139,16 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusYear, preview]);
 
-  if (failed && !preview) return null;
+  const seenRef = useSeenOnce<HTMLElement>(() => trackFunnel('offer_visible', { product: 'kundli_report', placement: 'lower' }), !!preview || failed);
   const price = krPriceLabel(currency);
   const year = reportYear();
   return (
-    <section className="section white" data-testid="kundli-report-offer">
+    <section className="section white" data-testid="kundli-report-offer" ref={seenRef}>
       <div className="section-head">
         <div><span className="eyebrow">{t.eyebrow}</span><h2>{t.h2}</h2></div>
         <p>{t.sub}</p>
       </div>
-      {!preview && <p className="subtle">{t.loading}</p>}
+      {!preview && !failed && <p className="subtle">{t.loading}</p>}
       {preview && (
         <ol className="space-y-2" style={{ listStyle: 'none', padding: 0 }} data-testid="kundli-report-toc">
           {preview.sections.map(s => (
@@ -160,20 +164,16 @@ export function KundaliReportOffer({ birth, lang = 'en' }: { birth: ReportBirth;
       )}
       <ReportLangToggle value={reportLang} onChange={setReportLang} pageLang={lang} />
       <div style={{ marginTop: 16 }}>
-        <button type="button" data-testid="kundli-report-buy" className="btn" disabled={busy || !preview} onClick={() => void start()}>
+        <button type="button" data-testid="kundli-report-buy" className="btn" disabled={busy} aria-busy={busy || (!preview && !failed)} onClick={() => void start()}>
           {busy ? t.working : t.cta(price)}
         </button>
         <p className="small muted" style={{ marginTop: 8 }}>
           {krIsLaunch() ? `${t.launch(KR_LAUNCH_ENDS_LABEL[lang])} ` : ''}{t.fine}
         </p>
-        <p className="small" style={{ marginTop: 4 }}><a className="underline" href={lang === 'hi' ? '/hi/kundli-report/' : '/kundli-report/'}>{t.sample} →</a></p>
+        <p className="small" style={{ marginTop: 4 }}><a className="underline" href={lang === 'hi' ? '/hi/kundli-report/' : '/kundli-report/'} onClick={() => trackFunnel('sample_opened', { product: 'kundli_report', placement: 'lower' })}>{t.sample} →</a></p>
       </div>
       <div style={{ marginTop: 20 }} data-testid="kundli-report-more">
         <h3 style={{ fontSize: 16, marginBottom: 8 }}>{t.more}</h3>
-        <div data-testid="year-report-card" className={`rounded-lg p-3 ${focusYear ? 'border-2 border-brand-gold bg-brand-gold/10' : 'border border-border'}`} style={{ marginBottom: 10 }}>
-          <button type="button" data-testid="year-report-buy" className={focusYear ? 'btn' : 'btn secondary'} disabled={busy} onClick={() => void start('year_report')}>{t.year(year, paidPriceLabel('year_report', currency))}</button>
-          <p className="small" style={{ marginTop: 6 }}>{t.yearSub(year)} <a className="underline" href={lang === 'hi' ? '/hi/year-ahead-report/' : '/year-ahead-report/'}>{t.yearSample} →</a></p>
-        </div>
         <div className="rounded-lg border-2 border-border p-3" style={{ marginBottom: 10 }}>
           <button type="button" data-testid="bundle-buy" className="btn" disabled={busy} onClick={() => void start('bundle')}>{t.bundle(paidPriceLabel('bundle', currency))}</button>
           <p className="small" style={{ marginTop: 6 }}>{t.bundleSub(bundleSaving(currency))}</p>

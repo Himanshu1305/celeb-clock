@@ -70,6 +70,8 @@ import { HiKundaliGuide } from '@/content/guides/HiKundaliGuide';
 import { PlanetTable } from '@/components/vedic/PlanetTable';
 import { RASHI_HI, NAKSHATRA_HI } from '@/lib/vedic/planetTableExtras';
 import { KundaliReportOffer } from '@/components/vedic/KundaliReportOffer';
+import { YearAheadOffer } from '@/components/vedic/YearAheadOffer';
+import { saveChart, readChart, takeReturnChart, stripBirth, hasBirth } from '@/lib/chartCarry';
 import { MonthAheadSignup } from '@/components/vedic/MonthAheadSignup';
 
 const SITE = 'https://bornclock.com';
@@ -214,7 +216,12 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
   // date + time + place (with coordinates, since Lagna/Dasha need the exact place, not
   // just a name). /kundali?dob=…&time=…&place=…&lat=…&lon=…&tz=…[&name=…]
   const carried = useMemo(() => {
-    const sp = new URLSearchParams(location.search);
+    // Dec 2026: the address no longer carries the chart. An old link with the details still
+    // wins; otherwise the chart kept for a purchase return, then this tab's own chart.
+    const fromUrl = new URLSearchParams(location.search);
+    const kept = fromUrl.has('dob') || typeof window === 'undefined' ? null : ((fromUrl.has('krbuy') ? takeReturnChart() : null) ?? readChart());
+    const sp = kept ? new URLSearchParams(kept) : fromUrl;
+    if (kept && !readChart()) saveChart(kept);
     const dob = /^\d{4}-\d{2}-\d{2}$/.test(sp.get('dob') || '') ? sp.get('dob')! : '' /* ISO only — never guess DD/MM vs MM/DD */;
     const time = sp.get('time') || '';
     const lat = sp.get('lat'), lon = sp.get('lon'), tz = sp.get('tz');
@@ -268,11 +275,13 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
       if (details.city.manualTimezone && details.city.timezone) q.set('tzid', details.city.timezone);
       if (details.name) q.set('name', details.name);
       setLalKitabHref(`/lal-kitab/?${q.toString()}`);
-      // Dec 2026: keep the birth details in this page's address, so a reload or the EN/हि
-      // switch shows the same chart (canonical stays the bare page; query URLs aren't indexed).
+      // Dec 2026 (first-customer release): the chart is remembered on the device for this tab,
+      // not written into the address (history, screenshots and copied links kept it before).
+      // A reload or the EN/हि switch still shows the same chart; an old link is cleaned here.
       const own = new URLSearchParams(q);
       if (tu) { own.set('tu', '1'); own.delete('time'); }
-      try { window.history.replaceState(window.history.state, '', `${window.location.pathname}?${own.toString()}`); } catch { /* ignore */ }
+      saveChart(own.toString());
+      try { if (hasBirth(window.location.search)) window.history.replaceState(window.history.state, '', `${window.location.pathname}${stripBirth(window.location.search)}`); } catch { /* ignore */ }
     }
     if (tu) {
       void import('@/lib/vedic/dateOnlyMoonSign').then(({ moonSignsForDate }) => {
@@ -368,7 +377,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
   };
 
   const shareText = data
-    ? `My Kundali: ${data.lagna.sign} Lagna, ${data.rashi} Rashi, ${data.nakshatra.nakshatra} Nakshatra. Get yours at https://bornclock.com/kundali`
+    ? `My Kundali: ${data.lagna.sign} Lagna, ${data.rashi} Rashi, ${data.nakshatra.nakshatra} Nakshatra. Get yours at https://bornclock.com/kundali/?ref=share`
     : '';
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(shareText).replace(/'/g, '%27')}`;
   const kundaliFindings = data && !timeUnknown ? findingsFromKundali(data as unknown as KundaliLike) : [];
@@ -684,6 +693,10 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
             </section>
 
             {!timeUnknown && <>
+            {/* Dec 2026 (first-customer release): the one clear paid offer, right after the chart. */}
+            {reportLoc && readingDob && readingTime && (
+              <YearAheadOffer lang={lang} birth={{ dob: readingDob, time: readingTime, loc: reportLoc, name: displayName }} />
+            )}
             <section className="section">
               <div data-testid="kundali-interpretation">
                 <div className="section-head"><div><span className="eyebrow">{c.readEyebrow}</span><h2 data-testid="kundali-interp-heading" style={{ overflowWrap: 'anywhere' }}>{c.readH2(displayName)}</h2></div></div>
