@@ -198,30 +198,8 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
     const tone: 'good' | 'mixed' | 'care' = m.grade === 'testing' || score <= -1 ? 'care' : score >= 2 ? 'good' : 'mixed';
     return { m, i, sun, mars, jup, sat, score, tone };
   });
-  const TONE_WORD = { good: 'A good month', mixed: 'A mixed month', care: 'A month to take care' } as const;
   const tipOf = (t: { text: string }) => t.text.split('. ').slice(-1)[0];
-  const TONE_WORD_HI = { good: 'अच्छा महीना', mixed: 'मिला-जुला महीना', care: 'संभलकर चलने का महीना' } as const;
-  const GRADE_WORD_HI = { strong: 'बहुत अच्छा', moderate: 'स्थिर', mild: 'धीमा', testing: 'कठिन' } as const;
-  const MARS_HI = (t: string) => (t === 'favourable' ? 'ऊर्जा आपके साथ' : t === 'challenging' ? 'ग़ुस्सा काबू में रखें और ध्यान से गाड़ी चलाएँ' : 'काम करें, पर जल्दबाज़ी नहीं');
-  const monthRows: ReportRow[] = hi ? monthInfo.map(({ m, i, sun, mars, tone }) => ({
-    label: MONTH_HI[i],
-    value: `${TONE_WORD_HI[tone]}। दशा: ${[m.maha, m.antar, m.pratyantar].filter(Boolean).map(planetHi).join('–')} (${GRADE_WORD_HI[m.grade]}, सबसे ज़्यादा असर ${m.areaLocal} पर)। `
-      + `ध्यान: सूर्य आपकी चंद्र राशि से ${HOUSE_ORD_HI[sun.house]} भाव में है — ${HOUSE_SHORT_HI[sun.house]}। ${TIP_HI[sun.house][sun.tone]} `
-      + `मंगल ${HOUSE_ORD_HI[mars.house]} भाव में है — ${HOUSE_SHORT_HI[mars.house]} (${MARS_HI(mars.tone)})।`
-      + `${skyByMonth[i].length ? ` खगोलीय: ${skyByMonth[i].join('; ')}।` : ''}`,
-  })) : monthInfo.map(({ m, i, sun, mars, tone }) => ({
-    label: MONTH_FULL[i],
-    value: `${TONE_WORD[tone]}. Period: ${[m.maha, m.antar, m.pratyantar].filter(Boolean).join('–')} (${gradeWord(m.grade)}, most active in ${m.area}). `
-      + `Focus: the Sun moves through your ${ORD[sun.house]} house from the Moon — ${HOUSE_SHORT[sun.house]}. ${tipOf(sun)} `
-      + `Mars is in your ${ORD[mars.house]} house — ${HOUSE_SHORT[mars.house]} (${mars.tone === 'favourable' ? 'energy on your side' : mars.tone === 'challenging' ? 'keep your temper and drive carefully' : 'act, but don’t rush'}).`
-      + `${skyByMonth[i].length ? ` Sky: ${skyByMonth[i].join('; ')}.` : ''}`,
-  }));
-  sections.push({
-    id: 'months', title: hi ? `अध्याय 4 · ${year} महीने-दर-महीने` : `Chapter 4 · ${year} month by month`, free: false,
-    teaser: hi ? `${year} के सभी बारह महीने: हर महीना आपके लिए अच्छा, मिला-जुला या संभलकर चलने वाला, उसका मुख्य ध्यान, और उस महीने की खगोलीय घटनाएँ।` : `All twelve months of ${year}: whether each is a good, mixed or careful month for you, what it focuses on, and the sky events of that month.`,
-    paragraphs: [hi ? 'हर महीना आपकी कुंडली की दो बातों को जोड़ता है: चल रही विंशोत्तरी दशा (महादशा–अंतर्दशा–प्रत्यंतर) और उस महीने सूर्य व मंगल आपकी चंद्र राशि से कहाँ हैं — मासिक फल पढ़ने का ज्योतिष का तरीका। मिला-जुला महीना साधारण है, बुरा नहीं।' : 'Each month combines two readings from your chart: the Vimshottari period you are running (Mahadasha–Antardasha–Pratyantar) and where the Sun and Mars move from your Moon that month — the classical way a monthly forecast is read. A mixed month is ordinary, not bad.'],
-    rows: monthRows,
-  });
+  const monthsAt = sections.length; // Chapter 4 is built below, once the per-area timing windows are known.
 
   // ── Chapter 5 — best months for each area (locked).
   const CAT_HOUSES: Record<Cat, number[]> = { career: [10, 11, 1], money: [2, 11], relationships: [7, 5], travel: [9, 12, 3], home: [4] };
@@ -233,6 +211,121 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   }
   catWin.home = categoryTiming(chart, 'family', now).windows;
   const cats = (Object.keys(CAT_HOUSES) as Cat[]).filter(c => adult || (c !== 'career' && c !== 'relationships' && c !== 'money'));
+  // ── Chapter 4 — month by month (locked). Dec 2026: each month now reads work, money,
+  // relationships and wellbeing separately, from the factors actually running that month:
+  // the person's own timing window for the area, the Sun and Jupiter from the Moon, the
+  // Dasha's active area, and Saturn or Mars pressing on the area's houses. Nothing rotates:
+  // a line only names a factor that is true for that month.
+  type Level = 'open' | 'steady' | 'slow';
+  type AreaKey = 'work' | 'money' | 'relationships' | 'learning' | 'home' | 'wellbeing';
+  const AREA_SRC: Record<Exclude<AreaKey, 'wellbeing'>, { cat: Cat; houses: number[] }> = {
+    work: { cat: 'career', houses: CAT_HOUSES.career }, money: { cat: 'money', houses: CAT_HOUSES.money },
+    relationships: { cat: 'relationships', houses: CAT_HOUSES.relationships }, learning: { cat: 'travel', houses: [5, 9, 4] }, home: { cat: 'home', houses: CAT_HOUSES.home },
+  };
+  const AREA_LABEL: Record<AreaKey, [string, string]> = { work: ['Work', 'काम'], money: ['Money', 'पैसा'], relationships: ['Relationships', 'रिश्ते'], learning: ['Learning', 'पढ़ाई'], home: ['Home', 'घर'], wellbeing: ['Wellbeing', 'सेहत'] };
+  const ADVICE: Record<AreaKey, Record<Level, [string, string]>> = {
+    work: {
+      open: ['Use it to ask, apply, present or start something.', 'माँगने, अप्लाई करने, अपनी बात रखने या नई शुरुआत के लिए इसका इस्तेमाल करें।'],
+      steady: ['Keep regular work moving; there is no need to force a change.', 'रोज़ का काम चलता रखें; ज़बरदस्ती बदलाव की ज़रूरत नहीं।'],
+      slow: ['Finish what is pending and hold big moves if you can.', 'जो काम अटका है उसे पूरा करें; बड़े क़दम हो सके तो रोकें।'] },
+    money: {
+      open: ['Good for planned buying, saving, or asking for what you are owed.', 'सोची-समझी ख़रीद, बचत, या अपना बकाया माँगने के लिए अच्छा।'],
+      steady: ['Stay with your budget; nothing unusual either way.', 'अपने बजट पर टिके रहें; कुछ ख़ास ऊपर-नीचे नहीं।'],
+      slow: ['Avoid lending, new loans and buying on impulse this month.', 'इस महीने उधार देने, नया क़र्ज़ लेने और बिना सोचे ख़रीदने से बचें।'] },
+    relationships: {
+      open: ['Good for time together, a pending talk, or families meeting.', 'साथ समय बिताने, रुकी हुई बात करने या परिवारों के मिलने के लिए अच्छा।'],
+      steady: ['Ordinary and settled; small gestures are enough.', 'सामान्य और शांत; छोटी-छोटी बातें काफ़ी हैं।'],
+      slow: ['Listen more than you speak, and do not settle an argument in anger.', 'बोलने से ज़्यादा सुनें, और ग़ुस्से में कोई बात तय न करें।'] },
+    learning: {
+      open: ['A good month to start a course, sit an exam or plan a trip.', 'कोर्स शुरू करने, परीक्षा देने या यात्रा की योजना के लिए अच्छा महीना।'],
+      steady: ['Keep a steady study routine.', 'पढ़ाई का नियमित रूटीन बनाए रखें।'],
+      slow: ['Revise rather than start something new.', 'कुछ नया शुरू करने की जगह दोहराएँ।'] },
+    home: {
+      open: ['Good for home matters, repairs, and time with elders.', 'घर के काम, मरम्मत और बड़ों के साथ समय के लिए अच्छा।'],
+      steady: ['Home stays as it is; keep in touch with family.', 'घर जैसा है वैसा रहेगा; परिवार से जुड़े रहें।'],
+      slow: ['Give family more patience and time; put off big home decisions.', 'परिवार को ज़्यादा धैर्य और समय दें; घर के बड़े फ़ैसले टालें।'] },
+    wellbeing: {
+      open: ['Energy is on your side; a good month to begin a routine.', 'ऊर्जा आपके साथ है; कोई रूटीन शुरू करने के लिए अच्छा महीना।'],
+      steady: ['Keep sleep and meals regular.', 'नींद और खाना समय पर रखें।'],
+      slow: ['Protect your sleep, do not skip meals, and drive carefully. See a doctor about anything that worries you.', 'नींद पूरी करें, खाना न छोड़ें और गाड़ी ध्यान से चलाएँ। कोई बात परेशान करे तो डॉक्टर को दिखाएँ।'] },
+  };
+  const LEVEL_WORD: Record<Level, [string, string]> = { open: ['Supportive', 'साथ देने वाला'], steady: ['Steady', 'स्थिर'], slow: ['Go slow', 'धीरे चलें'] };
+  const ordL = (h: number) => (hi ? `${HOUSE_ORD_HI[h]} भाव` : `${ORD[h]} house`);
+  const pl = (n: string) => (hi ? planetHi(n) : n);
+  const join = (xs: string[]) => (hi ? xs.join('; ') : xs.join('; '));
+  type MI = (typeof monthInfo)[number];
+  const areaLine = (x: MI, a: AreaKey): { level: Level; text: string } => {
+    const why: string[] = []; let pts = 0; let transit = false;
+    if (a === 'wellbeing') {
+      if (x.mars.tone === 'challenging') { pts -= 2; why.push(hi ? `मंगल आपकी चंद्र राशि से ${ordL(x.mars.house)} में है, जो थकाने वाली जगह है` : `Mars is in your ${ordL(x.mars.house)} from the Moon, a tiring place for it`); }
+      if ([6, 8, 12].includes(x.sun.house)) { pts -= 1; why.push(hi ? `सूर्य ${ordL(x.sun.house)} से गुज़र रहा है, जो कम ऊर्जा का समय होता है` : `the Sun passes your ${ordL(x.sun.house)}, a lower-energy stretch`); }
+      if (x.sat.tone === 'challenging' && [1, 8, 12].includes(x.sat.house)) { pts -= 1; why.push(hi ? `शनि ${ordL(x.sat.house)} में दबाव बना रहा है` : `Saturn is pressing from your ${ordL(x.sat.house)}`); }
+      if (x.m.grade === 'testing') { pts -= 1; why.push(hi ? 'चल रही दशा मेहनत माँगने वाली है' : 'the running period is a demanding one'); }
+      if (pts === 0 && [1, 3, 10, 11].includes(x.sun.house) && x.mars.tone !== 'challenging') { pts += 2; why.push(hi ? `सूर्य ${ordL(x.sun.house)} में है और मंगल आपके ख़िलाफ़ नहीं` : `the Sun is in your ${ordL(x.sun.house)} and Mars is not against you`); }
+      if (!why.length) why.push(hi ? `सूर्य ${ordL(x.sun.house)} में, मंगल ${ordL(x.mars.house)} में — दोनों सामान्य` : `the Sun in your ${ordL(x.sun.house)} and Mars in your ${ordL(x.mars.house)} are both neutral for the body`);
+    } else {
+      const { cat, houses } = AREA_SRC[a];
+      const s0 = Date.UTC(year, x.i, 1), e0 = Date.UTC(year, x.i + 1, 1);
+      if ((catWin[cat] ?? []).some(w => overlaps(w, s0, e0))) { pts += 1; why.push(hi ? 'इस क्षेत्र के लिए आपकी अपनी दशा का समय खुला है' : 'your own Dasha window for this area is open'); }
+      if (houses.includes(x.sun.house)) { pts += 2; transit = true; why.push(hi ? `सूर्य आपकी चंद्र राशि से ${ordL(x.sun.house)} से गुज़र रहा है` : `the Sun crosses your ${ordL(x.sun.house)} from the Moon`); }
+      if (houses.includes(x.jup.house) && x.jup.tone !== 'challenging') { pts += 1; transit = true; why.push(hi ? `गुरु ${ordL(x.jup.house)} में साथ दे रहा है` : `Jupiter supports from your ${ordL(x.jup.house)}`); }
+      if ((AREA_CATEGORY[x.m.area] ?? []).includes(cat)) { pts += 1; why.push(hi ? `चल रही दशा (${[x.m.maha, x.m.antar].filter(Boolean).map(pl).join('–')}) का असर इसी क्षेत्र पर है` : `the running period (${[x.m.maha, x.m.antar].filter(Boolean).join('–')}) is active in this area`); }
+      if (houses.includes(x.sat.house) && x.sat.tone === 'challenging') { pts -= 2; why.push(hi ? `शनि ${ordL(x.sat.house)} में देरी और दबाव ला रहा है` : `Saturn brings delay and pressure from your ${ordL(x.sat.house)}`); }
+      if (houses.includes(x.mars.house) && x.mars.tone === 'challenging') { pts -= 1; why.push(hi ? `मंगल ${ordL(x.mars.house)} में जल्दबाज़ी करा सकता है` : `Mars in your ${ordL(x.mars.house)} can make you hasty`); }
+      if (x.tone === 'care') { pts -= 1; if (!why.length) why.push(hi ? 'पूरा महीना संभलकर चलने वाला है' : 'the month as a whole asks for care'); }
+      if (!why.length) why.push(hi ? `इस महीने कोई ग्रह इस क्षेत्र को न आगे धकेल रहा है, न रोक रहा है (सूर्य ${ordL(x.sun.house)} में)` : `nothing in your chart pushes or blocks this area this month (the Sun is in your ${ordL(x.sun.house)})`);
+    }
+    // Wellbeing needs two pressures before it says "go slow" (one alone is ordinary). The other
+    // areas need a transit this month, not only the long background, before they say "supportive".
+    const level: Level = a === 'wellbeing'
+      ? (pts >= 2 ? 'open' : pts <= -2 ? 'slow' : 'steady')
+      : (pts >= 3 || (pts >= 2 && transit) ? 'open' : pts <= -1 ? 'slow' : 'steady');
+    const lean = level !== 'steady' ? '' : pts > 0
+      ? (hi ? 'माहौल आपके पक्ष में है, पर इस महीने कोई ख़ास धक्का नहीं। ' : 'The background is in your favour, without a special push this month. ')
+      : pts < 0 ? (hi ? 'थोड़ा ध्यान रखें। ' : 'A little extra care helps. ') : '';
+    const reason = join(why);
+    return { level, text: hi ? `${LEVEL_WORD[level][1]} — ${reason}। ${lean}${ADVICE[a][level][1]}` : `${LEVEL_WORD[level][0]} — ${reason}. ${lean}${ADVICE[a][level][0]}` };
+  };
+  const AREAS: AreaKey[] = adult ? ['work', 'money', 'relationships', 'wellbeing'] : ['learning', 'home', 'wellbeing'];
+  const HEAD: Record<'good' | 'mixed' | 'care', [string, string]> = { good: ['A good month', 'अच्छा महीना'], mixed: ['A mixed month', 'मिला-जुला महीना'], care: ['A month to take care', 'संभलकर चलने का महीना'] };
+  const monthRows: ReportRow[] = monthInfo.map(x => {
+    const read = AREAS.map(a => ({ a, ...areaLine(x, a) }));
+    const best = read.find(r => r.level === 'open'), weak = read.find(r => r.level === 'slow' && r.a !== 'wellbeing') ?? read.find(r => r.level === 'slow');
+    const L1 = (a: AreaKey) => AREA_LABEL[a][hi ? 1 : 0];
+    const headline = hi
+      ? `${HEAD[x.tone][1]}${best ? ` — ${L1(best.a)} के लिए सबसे अच्छा` : ''}${weak ? `${best ? ';' : ' —'} ${L1(weak.a)} में धीरे चलें` : ''}।`
+      : `${HEAD[x.tone][0]}${best ? ` — strongest for ${L1(best.a).toLowerCase()}` : ''}${weak ? `${best ? ';' : ' —'} go slow on ${L1(weak.a).toLowerCase()}` : ''}.`;
+    const whyLine = hi
+      ? `क्यों: दशा ${[x.m.maha, x.m.antar, x.m.pratyantar].filter(Boolean).map(planetHi).join('–')} चल रही है (सबसे ज़्यादा असर ${x.m.areaLocal} पर); सूर्य आपकी चंद्र राशि से ${HOUSE_ORD_HI[x.sun.house]} भाव में — ${HOUSE_SHORT_HI[x.sun.house]}; मंगल ${HOUSE_ORD_HI[x.mars.house]} भाव में।`
+      : `Why: you are running ${[x.m.maha, x.m.antar, x.m.pratyantar].filter(Boolean).join('–')} (most active in ${x.m.area}); the Sun is in your ${ORD[x.sun.house]} house from the Moon — ${HOUSE_SHORT[x.sun.house]}; Mars is in your ${ORD[x.mars.house]}.`;
+    const doIt = best ? ADVICE[best.a].open[hi ? 1 : 0] : ADVICE[read[0].a][read[0].level][hi ? 1 : 0];
+    const hold = weak?.a === 'wellbeing' ? (hi ? 'देर रात जागना, खाना छोड़ना और ज़रूरत से ज़्यादा काम।' : 'Late nights, skipped meals and overwork.') : weak ? ADVICE[weak.a].slow[hi ? 1 : 0] : (hi ? (x.mars.tone === 'challenging' ? 'ग़ुस्से या जल्दबाज़ी में कोई फ़ैसला न लें।' : 'कुछ ख़ास रोकने की ज़रूरत नहीं; बस जल्दबाज़ी न करें।') : (x.mars.tone === 'challenging' ? 'Do not decide anything in anger or in a hurry.' : 'Nothing special to hold back; just do not rush.'));
+    return {
+      label: `${hi ? MONTH_HI[x.i] : MONTH_FULL[x.i]}`,
+      value: `${headline} ${whyLine}`,
+      lines: [
+        ...read.map(r => ({ label: L1(r.a), text: r.text })),
+        { label: hi ? 'ख़ास तारीख़ें' : 'Dates that matter', text: skyByMonth[x.i].length ? `${skyByMonth[x.i].join('; ')}${hi ? '।' : '.'}` : (hi ? 'इस महीने कोई बड़ी खगोलीय घटना नहीं।' : 'No major sky event this month.') },
+        { label: hi ? 'यह करें' : 'Do', text: doIt },
+        { label: hi ? 'यह रोकें' : 'Hold off', text: hold },
+      ],
+    };
+  });
+  // Free preview: one whole month, exactly as a buyer sees it — the current month of the report
+  // year, or January when the year has not started. The other eleven show their headline only.
+  const sampleIdx = now.getUTCFullYear() === year ? now.getUTCMonth() : 0;
+  const firstSentence = (v: string) => v.split(hi ? '। ' : '. ')[0].replace(/[।.]$/, '');
+  sections.splice(monthsAt, 0, {
+    id: 'months', title: hi ? `अध्याय 4 · ${year} महीने-दर-महीने` : `Chapter 4 · ${year} month by month`, free: false,
+    teaser: hi ? `${year} के सभी बारह महीने: हर महीने काम, पैसा, रिश्ते और सेहत अलग-अलग, ख़ास तारीख़ें, क्या करें और क्या रोकें।` : `All twelve months of ${year}: work, money, relationships and wellbeing read separately for each month, the dates that matter, what to do and what to hold off.`,
+    paragraphs: [hi
+      ? 'हर महीना आपकी कुंडली की बातों को जोड़कर पढ़ा गया है: चल रही विंशोत्तरी दशा (महादशा–अंतर्दशा–प्रत्यंतर), हर क्षेत्र के लिए आपकी अपनी दशा का समय, और उस महीने सूर्य, मंगल, गुरु और शनि आपकी चंद्र राशि से कहाँ हैं। "साथ देने वाला" का मतलब है कि वह क्षेत्र आसान चलेगा, "धीरे चलें" का मतलब है कि ज़्यादा ध्यान चाहिए। कोई भी लाइन किसी नतीजे का वादा नहीं है।'
+      : 'Each month is read from several things in your chart together: the Vimshottari period you are running (Mahadasha–Antardasha–Pratyantar), your own timing window for each area of life, and where the Sun, Mars, Jupiter and Saturn are from your Moon that month. "Supportive" means that area should move more easily; "Go slow" means it needs more care. No line is a promise of an outcome.'],
+    rows: monthRows,
+    sampleRow: monthRows[sampleIdx],
+    outline: monthRows.map(r => `${r.label}: ${firstSentence(r.value)}`),
+  });
+
   const bestRows: ReportRow[] = cats.map(c => {
     const scored = monthInfo.filter(x => x.tone !== 'care').map(x => {
       const s = Date.UTC(year, x.i, 1), e = Date.UTC(year, x.i + 1, 1);
@@ -302,6 +395,21 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
       ],
     });
   }
+
+  // ── What this reading cannot tell you (free, always). Dec 2026.
+  sections.push({
+    id: 'limits', title: hi ? 'यह रिपोर्ट क्या नहीं बता सकती' : 'What this reading cannot tell you', free: true,
+    teaser: hi ? 'इस रिपोर्ट की सीमाएँ, साफ़ शब्दों में।' : 'The limits of this report, said plainly.',
+    paragraphs: hi ? [
+      'यह रिपोर्ट बताती है कि पारंपरिक ज्योतिष किन महीनों को आसान और किन को मेहनत वाला मानता है। यह कोई नतीजा तय नहीं करती — आपके फ़ैसले और मेहनत सबसे ज़्यादा मायने रखते हैं।',
+      'सब कुछ आपके जन्म के समय पर टिका है। समय कुछ मिनट भी आगे-पीछे हो तो लग्न और कुछ तारीख़ें बदल सकती हैं।',
+      'यह डॉक्टर, वकील या आर्थिक सलाहकार की सलाह की जगह नहीं है। सेहत, क़ानून या पैसे के बड़े फ़ैसले किसी जानकार से पूछकर ही लें।',
+    ] : [
+      'This report shows which months traditional astrology reads as easier and which as more demanding. It does not fix any outcome — your own choices and effort count for more.',
+      'Everything rests on your birth time. If the time is off by even a few minutes, the Lagna and some dates can change.',
+      'It is not medical, legal or financial advice. For a big decision about health, law or money, ask a qualified person.',
+    ],
+  });
 
   // ── Remedies (free, always).
   sections.push({

@@ -5,6 +5,7 @@
  * Checkout reuses the audited one-time report flow (region/GST modal → Razorpay → verify-payment),
  * and subscriber report credits unlock it the same way they unlock a Birthday Blueprint.
  */
+import { ReportRowLines, ReportRowCard } from '@/components/vedic/ReportRowBody';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Link } from '@/components/seo/CanonicalLink';
@@ -116,6 +117,12 @@ function Section({ s, lang = 'en' }: { s: ReportSection; lang?: Lang }) {
       {s.locked ? (
         <div data-testid={`kr-locked-${s.id}`}>
           <p>{s.teaser}</p>
+          {s.sampleRow && <div style={{ marginTop: 10 }}><ReportRowCard row={s.sampleRow} badge={lang === 'hi' ? '✓ यह महीना मुफ़्त — पूरा' : '✓ This month free — in full'} /></div>}
+          {s.outline && s.outline.length > 0 && (
+            <ul data-testid={`kr-outline-${s.id}`} className="small" style={{ marginTop: 10, paddingLeft: 18, listStyle: 'disc' }}>
+              {s.outline.filter(o => !s.sampleRow || !o.startsWith(`${s.sampleRow.label}:`)).map(o => <li key={o}>🔒 {o}</li>)}
+            </ul>
+          )}
           <p className="small muted" style={{ marginTop: 6 }}>{U[lang].lockedNote}</p>
         </div>
       ) : (
@@ -135,7 +142,7 @@ function Section({ s, lang = 'en' }: { s: ReportSection; lang?: Lang }) {
                 return (
                   <tr key={i}>
                     <th style={{ textAlign: 'left', fontWeight: 600 }}>{yid ? <TermTip id={yogaTermId(r.label)!} lang={lang}>{r.label}</TermTip> : labelWithTip(r.label, lang, used)}</th>
-                    <td>{r.value}{r.note && <span data-testid="kr-row-note" className="small muted" style={{ display: 'block', marginTop: 2 }}>{r.note}</span>}</td>
+                    <td>{r.value}{r.note && <span data-testid="kr-row-note" className="small muted" style={{ display: 'block', marginTop: 2 }}>{r.note}</span>}<ReportRowLines row={r} /></td>
                   </tr>
                 );
               })}</tbody>

@@ -21,7 +21,7 @@ import { planetHi, signHi, nakHi, houseIn, HOUSE_NOM_HI, rangeHi, monYearHi, yog
 import { partnershipParagraphs, familyParagraphs, windowMeaning, remedyRows } from './kundliChapters';
 import { buildMonthCards } from './yearReport';
 
-export interface ReportRow { label: string; value: string; /** One plain line shown under the row (what the period means). */ note?: string }
+export interface ReportRow { label: string; value: string; /** One plain line shown under the row (what the period means). */ note?: string; /** Dec 2026: labelled lines under the row (a month's work, money, relationships, wellbeing…). */ lines?: Array<{ label: string; text: string }> }
 export interface ReportLink { label: string; href: string }
 export interface ReportSection {
   id: string;
@@ -29,6 +29,10 @@ export interface ReportSection {
   free: boolean;
   /** One line shown on the locked card (always sent). */
   teaser: string;
+  /** Dec 2026: on a locked chapter, ONE row shown in full in the free preview (e.g. one whole month), exactly as a buyer sees it. */
+  sampleRow?: ReportRow;
+  /** Dec 2026: on a locked chapter, the headline of every row (label + first sentence) — never the body. */
+  outline?: string[];
   paragraphs?: string[];
   rows?: ReportRow[];
   /** Links shown under the chapter (e.g. to the full Year-Ahead report). */
@@ -245,7 +249,7 @@ export function buildKundliReport(chart: BirthChartResult, now: Date = new Date(
 
 /** The free preview: free chapters whole; locked chapters keep only title + teaser. */
 export function previewOf(r: KundliReport): KundliReport {
-  return { ...r, sections: r.sections.map(s => s.free ? s : { id: s.id, title: s.title, free: false, teaser: s.teaser, locked: true }) };
+  return { ...r, sections: r.sections.map(s => s.free ? s : { id: s.id, title: s.title, free: false, teaser: s.teaser, locked: true, ...(s.sampleRow ? { sampleRow: s.sampleRow } : {}), ...(s.outline ? { outline: s.outline } : {}) }) };
 }
 
 // ── Dec 2026: the Complete Kundli Report in Hindi — same chapters, same facts, written natively.

@@ -155,7 +155,7 @@ export function durationText(min: number): string {
  * central solar eclipse listed for India is seen there as a PARTIAL one. A penumbral
  * lunar eclipse is too faint to notice by eye wherever it is above the horizon.
  */
-export function indiaVisibilityNote(e: Pick<EclipseInfo, 'body' | 'type' | 'india'>, lang: 'en' | 'hi' = 'en', whenNot = true): string {
+export function indiaVisibilityNote(e: { body: string; type: string; india: boolean }, lang: 'en' | 'hi' = 'en', whenNot = true): string {
   const hi = lang === 'hi';
   if (e.body === 'lunar' && e.type === 'Penumbral') return hi ? 'बहुत हल्का — आँख से फ़र्क़ दिखना मुश्किल' : 'too faint to notice by eye';
   if (!e.india) return whenNot ? (hi ? 'भारत में नहीं दिखेगा' : 'not visible from India') : '';
