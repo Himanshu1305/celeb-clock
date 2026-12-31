@@ -65,7 +65,7 @@ const GIFT_INFO: Record<'en' | 'hi', (y: number) => ExplainerSection[]> = {
     { title: 'What they receive', points: [
       'Complete Kundli Report: who they are (Lagna, Rashi, Nakshatra), career, money, studies, travel, health and wellbeing, marriage and family, the next 10 years with dates, the coming year month by month, their yogas, and remedies (mantra, daan, daily habits).',
       `${y} Year-Ahead Report: every month of ${y} graded, the best months for career, money and relationships, the months to go carefully, major planet movements, eclipses and their Varshphal.`,
-      'Everything is calculated from their own birth chart — nothing is a template, and nothing is written by AI.',
+      'Everything is calculated from their own birth chart — the reading is assembled by BornClock’s own written astrology rules, not written by an AI chatbot.',
     ] },
     { title: 'Good occasions', points: [
       'A birthday, especially a milestone one.',
@@ -84,7 +84,7 @@ const GIFT_INFO: Record<'en' | 'hi', (y: number) => ExplainerSection[]> = {
     { title: 'उन्हें क्या मिलेगा', points: [
       'पूरी कुंडली रिपोर्ट: लग्न, राशि, नक्षत्र, करियर, पैसा, पढ़ाई, यात्रा, सेहत, शादी और परिवार, अगले 10 साल तारीख़ों के साथ, आने वाला साल महीने-दर-महीने, उनके योग, और उपाय (मंत्र, दान, रोज़ की आदतें)।',
       `${y} सालाना रिपोर्ट: ${y} का हर महीना, करियर-पैसे-रिश्तों के सबसे अच्छे महीने, संभलकर चलने वाले महीने, बड़े ग्रहों की चाल, ग्रहण और उनका वर्षफल।`,
-      'सब कुछ उन्हीं की कुंडली से निकाला जाता है — कोई टेम्पलेट नहीं, और AI से लिखा कुछ नहीं।',
+      'सब कुछ उन्हीं की कुंडली से निकाला जाता है — रिपोर्ट BornClock के अपने लिखे ज्योतिष नियमों से तैयार, किसी AI चैटबॉट की लिखी नहीं।',
     ] },
     { title: 'किन मौकों पर दें', points: [
       'जन्मदिन पर, ख़ासकर कोई ख़ास साल हो तो।',

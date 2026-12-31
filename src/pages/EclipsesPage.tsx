@@ -14,7 +14,7 @@ import { ToolLayout } from '@/components/central';
 import { SEO } from '@/components/SEO';
 import { PageFAQ } from '@/components/PageFAQ';
 import { TermTip } from '@/components/vedic/TermTip';
-import { eclipsesOfYear, eclipsesMeta, durationText, ECLIPSE_RANGE, ECLIPSE_YEARS_LIST, type EclipseInfo } from '@/lib/vedic/eclipses';
+import { eclipsesOfYear, eclipsesMeta, durationText, ECLIPSE_RANGE, ECLIPSE_YEARS_LIST, indiaVisibilityNote, type EclipseInfo } from '@/lib/vedic/eclipses';
 import { formatLongDateEn } from '@/lib/daily/dates';
 
 const hmText = (s: string) => { const m = s.match(/^(\d+)h(\d+)m$/); return m ? durationText(Number(m[1]) * 60 + Number(m[2])) : s; };
@@ -27,7 +27,7 @@ function EclipseCard({ e }: { e: EclipseInfo }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-semibold text-foreground">{e.name}</h3>
         <span className={`text-xs px-2 py-0.5 rounded-full border ${e.india ? 'border-emerald-300 text-emerald-700 bg-emerald-50' : 'border-border text-muted-foreground'}`}>
-          {e.india ? 'Visible from India' : 'Not visible from India'}
+          {e.india ? (e.body === 'solar' && e.type !== 'Partial' ? 'Partial from India' : e.body === 'lunar' && e.type === 'Penumbral' ? 'Too faint to notice' : 'Visible from India') : 'Not visible from India'}
         </span>
       </div>
       <dl className="mt-2 grid gap-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-4">

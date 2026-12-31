@@ -32,7 +32,7 @@ const COMPARISON_HI: Array<[string, boolean]> = [
   ['देशों की तुलना (57 देश)', false],
   ['लंबी उम्र लीडरबोर्ड', false],
   ['PDF रिपोर्ट डाउनलोड', false],
-  ['जन्मदिन रिपोर्ट के क्रेडिट (हर महीने 3 · बचे हुए जुड़ते हैं · ज़्यादा से ज़्यादा 9)', false],
+  ['रिपोर्ट के क्रेडिट (हर महीने 3 · बचे हुए जुड़ते हैं · ज़्यादा से ज़्यादा 9)', false],
 ];
 
 export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Currency; monthly: { amount: string; period: string }; reportPrice: string }) {
@@ -51,7 +51,6 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
         </div>
 
         <div className="bg-white rounded-2xl border-2 border-brand-purple/30 p-6 flex flex-col relative shadow-md">
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-navy text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">सबसे लोकप्रिय</div>
           <div className="text-lg font-bold text-brand-purple-dark mb-1">प्रीमियम</div>
           <div className="text-4xl font-black text-gray-900 mb-1">{monthly.amount}</div>
           <div className="text-gray-600 text-sm">हर महीने · जब चाहें बंद करें</div>
@@ -64,7 +63,7 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
             ))}
             <li className="flex items-start gap-2 text-sm font-semibold text-brand-purple-dark">
               <Repeat size={14} className="text-brand-purple-dark flex-shrink-0 mt-0.5" />
-              हर महीने 3 जन्मदिन रिपोर्ट क्रेडिट — अपने-आप लगते हैं, बचे हुए आगे जुड़ते हैं (9 तक)
+              हर महीने 3 रिपोर्ट क्रेडिट — कुंडली, सालाना, मिलान या जन्मदिन रिपोर्ट पर; अपने-आप लगते हैं, बचे हुए आगे जुड़ते हैं (9 तक)
             </li>
           </ul>
           <Button asChild className="w-full"><Link to="/upgrade/">प्रीमियम लें <ArrowRight className="w-4 h-4 ml-1" /></Link></Button>
@@ -128,9 +127,9 @@ export function PricingBodyHi({ currency, monthly, reportPrice }: { currency: Cu
       <div className="bg-brand-purple/10 border border-brand-purple/30 rounded-2xl p-6 mb-8 flex items-start gap-3">
         <Repeat className="text-brand-purple-dark flex-shrink-0 mt-0.5" size={20} />
         <div>
-          <div className="font-semibold text-brand-purple-dark mb-1">जन्मदिन रिपोर्ट के क्रेडिट कैसे काम करते हैं</div>
+          <div className="font-semibold text-brand-purple-dark mb-1">रिपोर्ट के क्रेडिट कैसे काम करते हैं</div>
           <div className="text-sm text-brand-purple-dark">
-            प्रीमियम सदस्यों को <strong>हर महीने तीन क्रेडिट</strong> मिलते हैं। जो बच जाएँ वे <strong>अगले महीने जुड़ जाते हैं</strong>, ज़्यादा से ज़्यादा 9 तक — यानी आप जमा करके कई रिपोर्ट एक साथ उपहार में दे सकते हैं। एक क्रेडिट से एक पूरी बर्थडे ब्लूप्रिंट खुलती है, और बंद रिपोर्ट खोलते ही क्रेडिट <strong>अपने-आप लग जाता है</strong>।
+            प्रीमियम सदस्यों को <strong>हर महीने तीन क्रेडिट</strong> मिलते हैं। जो बच जाएँ वे <strong>अगले महीने जुड़ जाते हैं</strong>, ज़्यादा से ज़्यादा 9 तक — यानी आप जमा करके कई रिपोर्ट एक साथ उपहार में दे सकते हैं। एक क्रेडिट से एक पूरी रिपोर्ट खुलती है — कुंडली, सालाना, मिलान या बर्थडे ब्लूप्रिंट (चैट पैक और बंडल नहीं), और बंद रिपोर्ट खोलते ही क्रेडिट <strong>अपने-आप लग जाता है</strong>।
           </div>
         </div>
       </div>

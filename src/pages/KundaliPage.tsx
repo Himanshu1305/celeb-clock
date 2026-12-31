@@ -519,7 +519,7 @@ export default function KundaliPage({ lang = 'en' }: { lang?: 'en' | 'hi' } = {}
           )}
           {/* Batch 8: dated claim backed by /accuracy. Dec 2026: moved under the form so the form is on the first phone screen. */}
           <div style={{ marginTop: 16 }}>
-            <TrustStrip claim={hi ? 'आपकी कुंडली, प्रोफ़ेशनल ज्योतिष सॉफ़्टवेयर जितने सही हिसाब से। आपकी असली जन्म तारीख़, समय और जगह से बनी — कोई टेम्पलेट नहीं।' : "Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place — not a template."} href="/why-bornclock/" linkLabel={hi ? 'हम कैसे जाँचते हैं' : 'See how we test'} />
+            <TrustStrip claim={hi ? 'आपकी कुंडली, प्रोफ़ेशनल ज्योतिष सॉफ़्टवेयर जितने सही हिसाब से। आपकी असली जन्म तारीख़, समय और जगह से बनी।' : "Your chart, calculated as precisely as professional astrologers' software. Built from your exact birth date, time and place."} href="/why-bornclock/" linkLabel={hi ? 'हम कैसे जाँचते हैं' : 'See how we test'} />
             {!hi && <ComparedWithLeaders id="kundali" />}
           </div>
         </section>

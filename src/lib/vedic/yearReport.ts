@@ -19,7 +19,7 @@ import { monthForecast, calendarYearForecast, lordPlacements, type NodePlacement
 import { categoryTiming, ageInYears, ADULT_TIMING_AGE, type ActivationWindow } from './yogaTiming';
 import { readPlanetTransit, signSegments, RASHIS, type PlanetName } from './rashifal';
 import { computeMercuryRetrogrades } from './transits';
-import { eclipsesOfYear } from './eclipses';
+import { eclipsesOfYear, indiaVisibilityNote } from './eclipses';
 import { computeSadeSati } from './sadeSati';
 import { getSaturnSignIndex } from './engine/vedicEngine';
 import type { Outlook } from './varshphalOutlook';
@@ -133,7 +133,7 @@ export function buildYearReport(chart: BirthChartResult, year: number, now: Date
   const eclipses = eclipsesOfYear(year);
   for (const e of eclipses) {
     const m = Number(e.istDate.slice(5, 7)) - 1;
-    skyByMonth[m].push(hi ? `${dl(e.istDate)} को ${eclipseHi(e)}${e.india ? ' (भारत में दिखेगा)' : ' (भारत में नहीं दिखेगा)'}` : `${e.name} on ${dayLabel(e.istDate)}${e.india ? ' (visible from India)' : ' (not visible from India)'}`);
+    skyByMonth[m].push(hi ? `${dl(e.istDate)} को ${eclipseHi(e)}${` (${indiaVisibilityNote(e, 'hi')})`}` : `${e.name} on ${dayLabel(e.istDate)}${` (${indiaVisibilityNote(e, 'en')})`}`);
   }
 
   // ── Sade Sati / Dhaiya during the year.
@@ -349,7 +349,7 @@ export function buildMonthAhead(chart: BirthChartResult, year: number, monthIdx:
     }
   }
   for (const r of computeMercuryRetrogrades(year)) if (Number(r.startISO.slice(5, 7)) - 1 === monthIdx && r.startISO.startsWith(String(year))) sky.push(hi ? `बुध वक्री ${dayMonHi(r.startISO)} – ${dayMonHi(r.endISO)}: काग़ज़ात और मैसेज दोबारा जाँचें` : `Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
-  for (const ec of eclipsesOfYear(year)) if (Number(ec.istDate.slice(5, 7)) - 1 === monthIdx) sky.push(hi ? `${dayMonHi(ec.istDate)} को ${eclipseHi(ec)}${ec.india ? ' (भारत में दिखेगा)' : ''}` : `${ec.name} on ${dayLabel(ec.istDate)}${ec.india ? ' (visible from India)' : ''}`);
+  for (const ec of eclipsesOfYear(year)) if (Number(ec.istDate.slice(5, 7)) - 1 === monthIdx) sky.push(hi ? `${dayMonHi(ec.istDate)} को ${eclipseHi(ec)}${indiaVisibilityNote(ec, 'hi', false) ? ` (${indiaVisibilityNote(ec, 'hi', false)})` : ''}` : `${ec.name} on ${dayLabel(ec.istDate)}${indiaVisibilityNote(ec, 'en', false) ? ` (${indiaVisibilityNote(ec, 'en', false)})` : ''}`);
   const transits = (['Jupiter', 'Saturn'] as PlanetName[]).map(p => { const r = readPlanetTransit(p, moonIdx0, mid); return { planet: p, house: r.house, text: hi ? transitHi(p, r.house, r.tone) : r.text }; });
   let sadeSati = '';
   try {
@@ -396,7 +396,7 @@ export function buildMonthCards(chart: BirthChartResult, year: number, lang: Rep
     const periods = [m.maha, m.antar].filter(Boolean) as string[];
     const dates: string[] = [];
     for (const r of retros) if (r.startISO.startsWith(String(year)) && Number(r.startISO.slice(5, 7)) - 1 === i) dates.push(hi ? `बुध वक्री ${dayMonHi(r.startISO)} – ${dayMonHi(r.endISO)}: काग़ज़ात और मैसेज दोबारा जाँचें` : `Mercury retrograde ${dayLabel(r.startISO)} – ${dayLabel(r.endISO)}: double-check papers and messages`);
-    for (const ec of eclipses) if (Number(ec.istDate.slice(5, 7)) - 1 === i) dates.push(hi ? `${dayMonHi(ec.istDate)} को ${eclipseHi(ec)}${ec.india ? ' (भारत में दिखेगा)' : ''}` : `${ec.name} on ${dayLabel(ec.istDate)}${ec.india ? ' (visible from India)' : ''}`);
+    for (const ec of eclipses) if (Number(ec.istDate.slice(5, 7)) - 1 === i) dates.push(hi ? `${dayMonHi(ec.istDate)} को ${eclipseHi(ec)}${indiaVisibilityNote(ec, 'hi', false) ? ` (${indiaVisibilityNote(ec, 'hi', false)})` : ''}` : `${ec.name} on ${dayLabel(ec.istDate)}${indiaVisibilityNote(ec, 'en', false) ? ` (${indiaVisibilityNote(ec, 'en', false)})` : ''}`);
     const marsWarn = mars.tone === 'challenging';
     const why = hi
       ? `${periods.map(planetHi).join('–')} दशा चल रही है (${m.areaLocal ?? m.area}); सूर्य आपकी चंद्र राशि से ${HOUSE_ORD_HI[sun.house]} भाव में है (${HOUSE_SHORT_HI[sun.house]})।`

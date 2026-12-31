@@ -25,7 +25,7 @@ export function birthBody(b: ReportBirth) {
 const T = {
   en: {
     eyebrow: 'Go deeper · optional', h2: 'Your Complete Kundli Report',
-    sub: 'Every chapter of your chart in plain language, each life area placed in time — your next 10 years year by year, and the coming year month by month. Built only from your chart; nothing is a template.',
+    sub: 'Every chapter of your chart in plain language, each life area placed in time — your next 10 years year by year, and the coming year month by month. Built only from your chart, by BornClock’s own written rules.',
     free: 'Free preview', locked: 'In the full report',
     cta: (p: string) => `Get my Complete Kundli Report — ${p}`,
     launch: (d: string) => `Launch price until ${d}.`,
@@ -40,7 +40,7 @@ const T = {
   },
   hi: {
     eyebrow: 'और गहराई से · चाहें तो', h2: 'आपकी पूरी कुंडली रिपोर्ट',
-    sub: 'आपकी कुंडली का हर अध्याय सरल भाषा में, हर क्षेत्र समय के साथ — अगले 10 साल साल-दर-साल, और आने वाला साल महीने-दर-महीने। सिर्फ़ आपकी कुंडली से बनी, कोई टेम्पलेट नहीं।',
+    sub: 'आपकी कुंडली का हर अध्याय सरल भाषा में, हर क्षेत्र समय के साथ — अगले 10 साल साल-दर-साल, और आने वाला साल महीने-दर-महीने। सिर्फ़ आपकी कुंडली से, BornClock के अपने लिखे नियमों से बनी।',
     free: 'मुफ़्त झलक', locked: 'पूरी रिपोर्ट में',
     cta: (p: string) => `मेरी पूरी कुंडली रिपोर्ट पाएँ — ${p}`,
     launch: (d: string) => `${d} तक लॉन्च वाली कीमत।`,

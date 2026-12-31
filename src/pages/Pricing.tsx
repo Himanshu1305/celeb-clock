@@ -41,7 +41,7 @@ const COMPARISON: Array<[string, boolean]> = [
   ['Country comparison (57 countries)', false],
   ['Longevity leaderboard', false],
   ['Downloadable PDF reports', false],
-  ['Birthday report credits (3/month · rollover · cap 9)', false],
+  ['Report credits (3/month · rollover · cap 9)', false],
 ];
 
 export default function Pricing() {
@@ -92,7 +92,6 @@ export default function Pricing() {
 
           {/* Premium */}
           <div className="bg-white rounded-2xl border-2 border-brand-purple/30 p-6 flex flex-col relative shadow-md">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-brand-navy text-white text-xs font-bold px-3 py-1 rounded-full">MOST POPULAR</div>
             <div className="text-lg font-bold text-brand-purple-dark mb-1">Premium</div>
             <div className="text-4xl font-black text-gray-900 mb-1">{monthly.amount}</div>
             <div className="text-gray-600 text-sm">{monthly.period} · cancel anytime</div>
@@ -109,7 +108,7 @@ export default function Pricing() {
               ))}
               <li className="flex items-start gap-2 text-sm font-semibold text-brand-purple-dark">
                 <Repeat size={14} className="text-brand-purple-dark flex-shrink-0 mt-0.5" />
-                3 birthday report credits per month — auto-applied, roll over, stack up to 9
+                3 report credits per month — use on the Kundli, Year-Ahead, Matching or Birthday report; roll over, stack up to 9
               </li>
             </ul>
             <Button asChild className="w-full"><Link to="/upgrade/">Go Premium <ArrowRight className="w-4 h-4 ml-1" /></Link></Button>
@@ -182,11 +181,11 @@ export default function Pricing() {
         <div className="bg-brand-purple/10 border border-brand-purple/30 rounded-2xl p-6 mb-8 flex items-start gap-3">
           <Repeat className="text-brand-purple-dark flex-shrink-0 mt-0.5" size={20} />
           <div>
-            <div className="font-semibold text-brand-purple-dark mb-1">How birthday report credits work</div>
+            <div className="font-semibold text-brand-purple-dark mb-1">How report credits work</div>
             <div className="text-sm text-brand-purple-dark">
-              Premium members earn <strong>three birthday report credits each month</strong>. Unused credits
+              Premium members earn <strong>three report credits each month</strong>. Unused credits
               <strong> carry forward</strong> and stack up to a maximum of 9 — so you can save them up and
-              gift several reports at once. Each credit unlocks one full Birthday Blueprint, and for members
+              gift several reports at once. Each credit unlocks one full report — Complete Kundli, Year-Ahead, Matching or Birthday Blueprint (not chat packs or the bundle) — and for members
               a credit is <strong>applied automatically</strong> when you open a locked report.
             </div>
           </div>

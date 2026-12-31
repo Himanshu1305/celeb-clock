@@ -19,6 +19,8 @@
  *   • lucky months (the three highest-scoring), colours and numbers.
  */
 import { gocharTone, RASHIS, type Tone, type PlanetName } from '../vedic/rashifal';
+import { indiaVisibilityNote } from '@/lib/vedic/eclipses';
+const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
 import { periodsFor } from '../vedic/sadeSatiRashi';
 import { computeYearSky, dayGrid, houseFrom, signOn, istISO, type YearSky, type YPlanet, type Zodiac } from './sky';
 import { westernTone, WESTERN_SIGNS } from './western';
@@ -273,8 +275,8 @@ export function computeYearReading(ref: number, system: System, lang: Lang): Yea
     const text = system === 'western'
       ? `Falls in your ${ORD_EN[h]} solar house — ${WESTERN_AREA[h]}. ${angular ? 'It lands on an angle of your chart, so expect this area to need a reset or a fresh decision around the date.' : 'Use the weeks around it to review this area rather than to force it.'}`
       : en
-        ? `Falls in your ${ORD_EN[h]} house from the Moon — ${AREA.en[h]}. ${angular ? 'An angular house: expect a reset here.' : 'A point of review, not a time to push.'} ${e.india ? 'Listed as visible from India.' : 'Not visible from India.'}`
-        : `आपकी राशि से ${ORD_HI[h]} भाव — ${AREA.hi[h]} — में। ${angular ? 'केंद्र भाव: यहाँ नए सिरे से सोचने का समय।' : 'समीक्षा का समय, ज़ोर लगाने का नहीं।'} ${e.india ? 'भारत से दिखाई देने वाला बताया गया है।' : 'भारत से दिखाई नहीं देगा।'}`;
+        ? `Falls in your ${ORD_EN[h]} house from the Moon — ${AREA.en[h]}. ${angular ? 'An angular house: expect a reset here.' : 'A point of review, not a time to push.'} ${cap(indiaVisibilityNote(e, 'en'))}.`
+        : `आपकी राशि से ${ORD_HI[h]} भाव — ${AREA.hi[h]} — में। ${angular ? 'केंद्र भाव: यहाँ नए सिरे से सोचने का समय।' : 'समीक्षा का समय, ज़ोर लगाने का नहीं।'} ${indiaVisibilityNote(e, 'hi')}।`;
     return { name: nm, date: e.istDate, time: e.istTime, house: h, area: area(system, h, lang), india: e.india, text, body: e.body, type: e.type };
   });
 
