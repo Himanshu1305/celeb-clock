@@ -174,9 +174,15 @@ jobs:
       - name: Check the live site
         if: github.event_name == 'schedule' || github.event.inputs.mode == 'deploy'
         run: |
-          sleep 20
-          live=$(curl -fsS https://bornclock.com/build-info.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).sha))")
-          test "$live" = "$(git rev-parse HEAD)" || { echo "Live site reports $live, expected $(git rev-parse HEAD)"; exit 1; }
+          # The edge can serve the previous build for a short while after a deploy (31 Dec 2026:
+          # a good deploy was marked failed 20 s in). Ask up to 9 times, 20 s apart.
+          want=$(git rev-parse HEAD); live=""
+          for i in 1 2 3 4 5 6 7 8 9; do
+            sleep 20
+            live=$(curl -fsS "https://bornclock.com/build-info.json?t=$i$RANDOM" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).sha))" || true)
+            [ "$live" = "$want" ] && break
+          done
+          test "$live" = "$want" || { echo "Live site reports $live, expected $want"; exit 1; }
           # Saved to a file first: `curl | grep -q` fails under pipefail when grep stops reading early.
           curl -fsS -o "$RUNNER_TEMP/kundali.html" https://bornclock.com/kundali/
           grep -q "<h1" "$RUNNER_TEMP/kundali.html" || { echo "Kundli page has no H1"; exit 1; }
