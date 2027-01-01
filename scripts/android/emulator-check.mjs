@@ -51,6 +51,36 @@ await step('print opens Android print screen', async () => { await go('/privacy'
 await step('share opens Android share sheet', async () => { await js(`navigator.share({title:'t',text:'hello',url:location.href}).catch(()=>{}); return 1`); await sleep(4000); shot('91-share'); const f = adb('shell', 'dumpsys', 'activity', 'activities'); adb('shell', 'input', 'keyevent', '4'); await sleep(2500); return /chooser|resolver/i.test(f); });
 await step('file download opens save/share', async () => { await js(`const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['x'],{type:'text/plain'}));a.download='a b.txt';a.click();URL.revokeObjectURL(a.href); return 1`); await sleep(4000); const f = adb('shell', 'dumpsys', 'activity', 'activities'); adb('shell', 'input', 'keyevent', '4'); await sleep(2500); return /chooser|resolver/i.test(f); });
 await step('Back button goes back', async () => { adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`); await sleep(1500); await go('/kundali'); await go('/panchang'); adb('shell', 'input', 'keyevent', '4'); await sleep(2500); const p = await js('return location.pathname'); return { pass: p.startsWith('/kundali'), info: p }; });
+// Real AI astrologer conversation through the screen, as a user would (commit message with [chat]).
+// Dummy birth chart; uses the three free questions of a signed-out visitor, then checks the limit.
+if (process.env.CHAT === '1') {
+  const P = { dob: '1990-05-15', time: '10:30', name: 'Test User', city: { name: 'Delhi, India', lat: 28.6139, lon: 77.209, tz: 5.5, timezone: 'Asia/Kolkata' } };
+  const count = () => js(`return document.querySelectorAll('[data-testid=astrologer-msg-bot]').length`);
+  const ask = async q => {
+    const before = await count(), t0 = Date.now();
+    await js(`document.querySelector('[data-testid=astrologer-input]').focus(); return 1`);
+    await send('Input.insertText', { text: q }); await sleep(400);
+    await js(`document.querySelector('[data-testid=astrologer-send]').click(); return 1`);
+    for (let i = 0; i < 90; i++) { await sleep(1000); if (!(await js(`return !!document.querySelector('[data-testid=astrologer-loading]')`)) && (await count()) > before) break; }
+    const text = await js(`const b=[...document.querySelectorAll('[data-testid=astrologer-msg-bot]')]; return b.length>${before} ? b.at(-1).innerText : ''`);
+    return { text, secs: Math.round((Date.now() - t0) / 1000) };
+  };
+  await js(`localStorage.setItem('bornclock-birth-profile', ${JSON.stringify(JSON.stringify(P))}); localStorage.setItem('bc_lang','en'); setTimeout(()=>location.assign('/astrologer'),50); return 1`);
+  await sleep(10000);
+  const QS = ['Which career suits me, job or my own business? Please give reasons from my chart.', 'And which of the next few years looks strongest for that?', 'मेरी शादी के बारे में मेरी कुंडली क्या कहती है?'];
+  for (const [i, q] of QS.entries()) await step(`astrologer question ${i + 1}`, async () => {
+    const a = await ask(q); shot(`8${i}-astrologer`);
+    console.log(`::notice title=Astrologer Q${i + 1} (${a.secs}s)::Q: ${q}%0AA: ${a.text.replace(/%/g, '%25').replace(/\r?\n/g, '%0A').slice(0, 3500)}`);
+    return { pass: a.text.length > 150 && !/unavailable right now/i.test(a.text), info: `${a.text.length} chars in ${a.secs}s` };
+  });
+  await step('astrologer daily limit message', async () => {
+    const a = await ask('What is my lucky colour?').catch(() => ({ text: '' }));
+    const t = await js(`return [document.querySelector('[data-testid=astrologer-ratelimit]')?.innerText, document.querySelector('[data-testid=astrologer-remaining]')?.innerText].filter(Boolean).join(' / ')`);
+    shot('84-astrologer-limit');
+    console.log(`::notice title=Astrologer after 3 questions::${(t + ' | ' + a.text).replace(/[\r\n%]+/g, ' ').slice(0, 900)}`);
+    return { pass: /limit|free questions|tomorrow|0/i.test(t + a.text), info: t };
+  });
+}
 adb('shell', 'svc', 'wifi', 'disable'); adb('shell', 'svc', 'data', 'disable'); await sleep(3000);
 await step('offline: Panchang', async () => { await go('/panchang/mumbai'); await sleep(3000); shot('95-offline-panchang'); const l = await js('return document.body.innerText'); return { pass: /tithi/i.test(l) && l.length > 1000, info: l.length }; });
 await step('offline: Kundli calculation', async () => { const r = await js(`const r=await fetch('/api/kundali?${K}'); return {s:r.status,on:r.headers.get('X-Computed-On'),t:(await r.text()).slice(0,140)}`); return { pass: r.on === 'device' && r.s === 200, info: JSON.stringify(r) }; });

@@ -47,6 +47,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: BornClock-test }
       - name: Try the app on an Android 15 emulator
+        env:
+          CHAT: ${{ contains(github.event.head_commit.message, '[chat]') && '1' || '0' }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
