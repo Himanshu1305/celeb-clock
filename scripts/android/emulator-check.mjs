@@ -58,4 +58,7 @@ adb('shell', 'svc', 'wifi', 'enable'); adb('shell', 'svc', 'data', 'enable');
 ok('no page crashes', errors.length === 0, [...new Set(errors)].join(' | '));
 writeFileSync(`${OUT}/results.json`, JSON.stringify({ results, errors: [...new Set(errors)] }, null, 1));
 writeFileSync(`${OUT}/logcat.txt`, adb('logcat', '-d', '-t', '1500'));
+// One-line summaries readable from the run page and the GitHub API.
+const line = results.filter(r => !r.pass).map(r => `${r.name} :: ${r.info}`).join(' ## ') || 'all passed';
+console.log(`::notice title=Emulator check::${results.filter(r => r.pass).length}/${results.length} passed. FAILED: ${line.replace(/[\r\n%]+/g, ' ').slice(0, 3500)}`);
 ws.close(); process.exit(results.every(r => r.pass) ? 0 : 1);
