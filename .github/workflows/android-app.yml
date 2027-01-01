@@ -35,6 +35,11 @@ jobs:
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk BornClock-test.apk
       - uses: actions/upload-artifact@v4
         with: { name: BornClock-test, path: BornClock-test.apk }
+      # For Google Play. UNSIGNED on purpose: the upload key never comes to GitHub (public repo).
+      - run: ./gradlew bundleRelease --console=plain && cp app/build/outputs/bundle/release/app-release.aab ../BornClock-play-unsigned.aab
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with: { name: BornClock-play-unsigned, path: BornClock-play-unsigned.aab }
 
   emulator:
     needs: build
