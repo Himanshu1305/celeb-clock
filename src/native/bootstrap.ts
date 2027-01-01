@@ -1,6 +1,6 @@
 /** Browser features the website uses that an Android WebView lacks. Loaded only in the app. */
 import { App } from '@capacitor/app';
-import { CapacitorHttp, registerPlugin } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { SITE, withNativeApi, type NativeRequest } from './appFetch';
@@ -112,7 +112,8 @@ function installWindowOpen(): void {
 
 export function installApp(): void {
   document.documentElement.dataset.app = 'android';
-  window.fetch = withNativeApi(window.fetch.bind(window), CapacitorHttp.request as unknown as NativeRequest);
+  // (In a desktop browser CapacitorHttp itself calls window.fetch, which would loop.)
+  if (Capacitor.isNativePlatform()) window.fetch = withNativeApi(window.fetch.bind(window), CapacitorHttp.request as unknown as NativeRequest);
   Object.defineProperty(navigator, 'share', { configurable: true, value: share });
   Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
   // App visits are not website visits: keep them out of the site's anonymous visit counter.
@@ -120,5 +121,9 @@ export function installApp(): void {
   installDownloads();
   installPrint();
   installWindowOpen();
-  void App.addListener('backButton', ({ canGoBack }) => { if (canGoBack) history.back(); else void App.exitApp(); });
+  // React Router numbers its entries (state.idx). Android's own canGoBack ignores pages reached
+  // without a tap, which would close the app too early. On the first page, Back leaves the app.
+  void App.addListener('backButton', ({ canGoBack }) => {
+    if (canGoBack || Number(history.state?.idx) > 0) history.back(); else void App.minimizeApp();
+  });
 }
