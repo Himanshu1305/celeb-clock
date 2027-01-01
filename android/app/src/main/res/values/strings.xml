@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BornClock</string>
+    <string name="title_activity_main">BornClock</string>
+    <string name="package_name">com.bornclock.app</string>
+    <string name="custom_url_scheme">com.bornclock.app</string>
+</resources>

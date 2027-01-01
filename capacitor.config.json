@@ -1,0 +1,11 @@
+{
+  "appId": "com.bornclock.app",
+  "appName": "BornClock",
+  "webDir": "dist-app",
+  "server": { "androidScheme": "https", "hostname": "bornclock.com" },
+  "android": { "backgroundColor": "#0E2238" },
+  "plugins": {
+    "SplashScreen": { "backgroundColor": "#FFFFFF", "launchAutoHide": true, "launchShowDuration": 900, "showSpinner": false },
+    "SystemBars": { "insetsHandling": "disable", "style": "DARK" }
+  }
+}

@@ -1,0 +1,66 @@
+name: Android app (test build)
+
+# Builds the test APK and tries it on an emulator. Runs only for the android-app branch.
+# It never deploys the website, has no secrets and does not touch Google Play.
+on:
+  push:
+    branches: [android-app]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-app
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      # Same throw-away test key every time, so a new test build installs over the old one.
+      - uses: actions/cache@v4
+        with: { path: ~/.android/debug.keystore, key: bornclock-debug-key-1 }
+      - run: npm ci
+      - run: npx vitest run src/native
+      - run: npm run build:app-android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --console=plain
+        working-directory: android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk BornClock-test.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: BornClock-test, path: BornClock-test.apk }
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: BornClock-test }
+      - name: Try the app on an Android 15 emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          IMG="system-images;android-35;google_apis;x86_64"
+          yes | sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n t -k "$IMG" -d pixel_6 --force
+          emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > emulator.log 2>&1 &
+          adb wait-for-device
+          timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
+          sleep 15
+          adb install -r BornClock-test.apk
+          node scripts/android/emulator-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: emulator-shots, path: emulator-shots }

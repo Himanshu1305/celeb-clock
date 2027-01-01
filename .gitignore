@@ -106,3 +106,14 @@ e2e/__screens_h__/
 .wrangler/
 docs/review/.ml-review-rows.json
 public/edge/
+
+# Android app — this repository is PUBLIC: signing files must never be committed
+dist-app/
+*.jks
+*.keystore
+*.p12
+keystore.properties
+key.properties
+google-services.json
+*.apk
+*.aab

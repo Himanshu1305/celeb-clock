@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { IS_APP } from '@/native/isApp';
 
 /**
  * AdUnit — a self-contained AdSense slot (Task 17).
@@ -14,7 +15,7 @@ import { useEffect, useRef } from 'react';
 /** Part AO: ads run only on the real production hosts — never on staging / *.workers.dev
  *  previews / localhost, so automated testing can't generate invalid ad traffic. */
 function isProductionHost(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (IS_APP || typeof window === 'undefined') return false;
   const h = window.location.hostname.toLowerCase();
   return h === 'bornclock.com' || h === 'www.bornclock.com';
 }

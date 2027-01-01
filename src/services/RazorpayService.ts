@@ -2,6 +2,7 @@ import { CountryInfo } from './CountryDetectionService';
 import { RAZORPAY_PLANS } from '@/lib/pricing';
 import { supabase } from '@/integrations/supabase/client';
 import { palette } from '../theme/palette';
+import { IS_APP, appPurchaseMessage } from '@/native/isApp';
 
 // Payment endpoints identify the buyer from the Supabase access token, never from
 // a userId in the body (one payment must only ever unlock the account that paid).
@@ -76,6 +77,7 @@ export async function initiateSubscription(options: SubscriptionOptions): Promis
   // India is charged INR with a matching CGST/SGST invoice).
   const checkoutCurrency = currency ?? countryInfo.currency;
 
+  if (IS_APP) { onError(appPurchaseMessage()); return; }
   const loaded = await loadRazorpayScript();
   if (!loaded) {
     onError('Failed to load payment gateway. Please refresh and try again.');
@@ -212,6 +214,7 @@ export async function initiateOrderPayment(options: OrderPaymentOptions): Promis
           buyerCountry, buyerState, buyerStateCode, taxMode,
           onSuccess, onError, onDismiss } = options;
 
+  if (IS_APP) { onError(appPurchaseMessage()); return; }
   const loaded = await loadRazorpayScript();
   if (!loaded) {
     onError('Failed to load payment gateway. Please refresh and try again.');
