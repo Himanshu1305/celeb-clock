@@ -40,6 +40,21 @@ export function birthFromProfile(p: SavedBirthProfile) {
   return { y, m, d, h, min, lat: p.city.lat, lon: p.city.lon, tz: r.utcOffsetHours, tzid: r.timezone }; // f5-city-picker: always the picked place's IANA zone
 }
 
+/**
+ * Cloudflare's free plan sometimes cuts a chat request off before it answers (HTTP 503, error
+ * 1102; measured 1 Jan 2027: 2 of 4 questions). Nothing was answered or counted then, so asking
+ * again is safe. Any answer from our own code, including its errors, is never repeated.
+ */
+export const CHAT_RETRY_DELAYS_MS = [600, 1200, 2000, 3000, 4000];
+export async function postChat(init: RequestInit, delays = CHAT_RETRY_DELAYS_MS): Promise<Response> {
+  for (let i = 0; ; i++) {
+    const res = await fetch('/api/vedic-chat', init);
+    const cutOff = [502, 503, 504].includes(res.status) && !/json/i.test(res.headers.get('content-type') || '');
+    if (!cutOff || i >= delays.length) return res;
+    await new Promise(r => setTimeout(r, delays[i]));
+  }
+}
+
 export async function sendChatMessage(
   profile: SavedBirthProfile,
   history: ChatTurn[],
@@ -54,7 +69,7 @@ export async function sendChatMessage(
   // tier:'admin' alone. For non-admins this header is simply absent.
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
-  const res = await fetch('/api/vedic-chat', {
+  const res = await postChat({
     method: 'POST',
     headers,
     // Audit K7: the user's own time zone so "today" is their today; marital status
