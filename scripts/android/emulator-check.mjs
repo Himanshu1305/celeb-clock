@@ -67,6 +67,8 @@ if (process.env.CHAT === '1') {
   };
   await js(`localStorage.setItem('bornclock-birth-profile', ${JSON.stringify(JSON.stringify(P))}); localStorage.setItem('bc_lang','en'); setTimeout(()=>location.assign('/astrologer'),50); return 1`);
   await sleep(10000);
+  // Record what the live server really answered, so a failure can be explained.
+  await js(`window.__chat=[]; const f=window.fetch; window.fetch=async(i,o)=>{ const u=String(i?.url||i); if(!u.includes('/api/vedic-chat')) return f(i,o); const t=Date.now(); try{ const r=await f(i,o); const b=await r.clone().text(); window.__chat.push(r.status+' '+(Date.now()-t)+'ms cf-ray='+r.headers.get('cf-ray')+' '+(r.ok&&!/degraded/.test(b)?'ok':b.replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').slice(0,260))); return r; }catch(e){ window.__chat.push('threw '+e.message); throw e; } }; return 1`);
   const QS = ['Which career suits me, job or my own business? Please give reasons from my chart.', 'And which of the next few years looks strongest for that?', 'मेरी शादी के बारे में मेरी कुंडली क्या कहती है?'];
   for (const [i, q] of QS.entries()) await step(`astrologer question ${i + 1}`, async () => {
     const a = await ask(q); shot(`8${i}-astrologer`);
@@ -78,6 +80,7 @@ if (process.env.CHAT === '1') {
     const t = await js(`return [document.querySelector('[data-testid=astrologer-ratelimit]')?.innerText, document.querySelector('[data-testid=astrologer-remaining]')?.innerText].filter(Boolean).join(' / ')`);
     shot('84-astrologer-limit');
     console.log(`::notice title=Astrologer after 3 questions::${(t + ' | ' + a.text).replace(/[\r\n%]+/g, ' ').slice(0, 900)}`);
+    console.log(`::notice title=Astrologer server answers::${(await js('return window.__chat.join(" ## ")')).replace(/[\r\n%]+/g, ' ').slice(0, 3000)}`);
     return { pass: /limit|free questions|tomorrow|0/i.test(t + a.text), info: t };
   });
 }
