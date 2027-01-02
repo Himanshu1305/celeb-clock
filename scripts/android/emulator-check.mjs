@@ -1,6 +1,6 @@
 // CI: opens the installed app on an emulator, visits real screens, checks them and saves screenshots.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const OUT = 'emulator-shots'; mkdirSync(OUT, { recursive: true });
 const PKG = 'com.bornclock.app';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -49,6 +49,19 @@ await step('live server reads posted JSON', async () => { const r = await js(`co
 await step('login service reachable', async () => { const r = await js(`const r=await fetch('https://jwrpqiypvystivtqyhro.supabase.co/auth/v1/health'); return r.status`); return { pass: r > 0, info: r }; });
 const pdfState = `return (async()=>{for(let i=0;i<70;i++){const b=document.getElementById('app-pdf-bar');if(b&&b.dataset.state!=='busy')return b.dataset.state+' | '+b.innerText.replace(/\\s+/g,' ');await new Promise(r=>setTimeout(r,1000))}return 'no answer'})()`;
 await step('print saves a PDF in Downloads', async () => { await go('/privacy'); await js('window.print()'); const s = await js(pdfState); shot('90-pdf'); const ls = adb('shell', 'ls', '-l', '/sdcard/Download'); ok('PDF file', /\d{4,}.*\.pdf/.test(ls), ls); return /^saved/.test(s) && !/printspooler/i.test(adb('shell', 'dumpsys', 'activity', 'activities')); });
+// A real Kundli PDF, and a tiny picture of each page in the run's notes (artifacts are not readable everywhere).
+await step('Kundli PDF', async () => {
+  await js(`document.getElementById('app-pdf-bar')?.remove(); return 1`);
+  await go('/kundali/?dob=1990-05-15&time=10:30&place=Delhi&lat=28.61&lon=77.21&tz=5.5');
+  const s = await js(`for(let i=0;i<40&&!document.querySelector('[data-testid=kundali-download-pdf]');i++)await new Promise(r=>setTimeout(r,1000)); await new Promise(r=>setTimeout(r,3000)); document.querySelector('[data-testid=kundali-download-pdf]').click(); await new Promise(r=>setTimeout(r,1500)); ${pdfState}`);
+  shot('91-kundli-pdf');
+  const name = adb('shell', 'ls -t /sdcard/Download | head -1').trim(); adb('pull', `/sdcard/Download/${name}`, `${OUT}/kundli.pdf`);
+  try {
+    execFileSync('bash', ['-c', `command -v pdftoppm >/dev/null || sudo apt-get install -y -qq poppler-utils >/dev/null; cd ${OUT} && pdftoppm -r 52 -gray -jpeg -jpegopt quality=22 kundli.pdf kp`]);
+    let left = 9; for (const f of readdirSync(OUT).filter(x => /^kp.*jpg$/.test(x)).slice(0, 3)) { const b = readFileSync(`${OUT}/${f}`).toString('base64'); for (let k = 0; k * 3900 < b.length && left-- > 0; k++) console.log(`::notice title=IMG ${f} ${String(k).padStart(2, '0')}::${b.slice(k * 3900, (k + 1) * 3900)}`); }
+  } catch (e) { console.log('preview failed', e.message); }
+  return { pass: /^saved/.test(s), info: `${s} ${name}` };
+});
 await step('share opens Android share sheet', async () => { await js(`navigator.share({title:'t',text:'hello',url:location.href}).catch(()=>{}); return 1`); await sleep(4000); shot('91-share'); const f = adb('shell', 'dumpsys', 'activity', 'activities'); adb('shell', 'input', 'keyevent', '4'); await sleep(2500); return /chooser|resolver/i.test(f); });
 await step('file download opens save/share', async () => { await js(`const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['x'],{type:'text/plain'}));a.download='a b.txt';a.click();URL.revokeObjectURL(a.href); return 1`); await sleep(4000); const f = adb('shell', 'dumpsys', 'activity', 'activities'); adb('shell', 'input', 'keyevent', '4'); await sleep(2500); return /chooser|resolver/i.test(f); });
 await step('Back button goes back', async () => { adb('shell', 'am', 'start', '-n', `${PKG}/.MainActivity`); await sleep(1500); await go('/kundali'); await go('/panchang'); adb('shell', 'input', 'keyevent', '4'); await sleep(2500); const p = await js('return location.pathname'); return { pass: p.startsWith('/kundali'), info: p }; });
