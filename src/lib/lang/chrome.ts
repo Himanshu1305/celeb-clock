@@ -269,7 +269,7 @@ export function equivalentPath(pathname: string, lang: UiLang, readDocument = fa
 /** Each language's home page (the switch's fallback when a page has no translation). */
 export function landingPath(lang: UiLang): string {
   if (lang === 'en') return '/';
-  if (lang === 'hi') return '/hi/rashifal';
+  if (lang === 'hi') return '/'; // Jan 2027: the home page renders in Hindi at the same address
   return `/${lang}`;
 }
 

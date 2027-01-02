@@ -44,7 +44,12 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # [full] in the commit message = the complete round (every page and tool); otherwise the quick one.
+        part: ${{ fromJSON(contains(github.event.head_commit.message, '[full]') && '["quick","journeys","pages-0","pages-1","pages-2"]' || '["quick"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -54,6 +59,7 @@ jobs:
       - name: Try the app on an Android 15 emulator
         env:
           CHAT: ${{ contains(github.event.head_commit.message, '[chat]') && '1' || '0' }}
+          JOB_PART: ${{ matrix.part }}
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -67,7 +73,11 @@ jobs:
           timeout 400 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           sleep 15
           adb install -r BornClock-test.apk
-          node scripts/android/emulator-check.mjs
+          case "$JOB_PART" in
+            quick) node scripts/android/emulator-check.mjs ;;
+            journeys) PART=journeys node scripts/android/full-check.mjs ;;
+            pages-*) PART=pages SHARD="${JOB_PART#pages-}" node scripts/android/full-check.mjs ;;
+          esac
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: emulator-shots, path: emulator-shots }
+        with: { name: 'emulator-shots-${{ matrix.part }}', path: emulator-shots }

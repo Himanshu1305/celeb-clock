@@ -253,6 +253,13 @@ export const TodaysBirthdays = () => {
         </div>
       ) : (
         <>
+          {/* Jan 2027: above the world list — at the bottom, after 50 people, nobody found it. */}
+          <CountryExtrasSection
+            defaultCountry="IN"
+            monthDay={`${String(todayMonth).padStart(2, '0')}-${String(todayDay).padStart(2, '0')}`}
+            mainListNames={[]}
+          />
+
           {/* Entertainment + Public Figures */}
           {allFiltered.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
@@ -333,11 +340,6 @@ export const TodaysBirthdays = () => {
               </div>
             </section>
           )}
-
-          <CountryExtrasSection
-            monthDay={`${String(todayMonth).padStart(2, '0')}-${String(todayDay).padStart(2, '0')}`}
-            mainListNames={allCelebrities.map(c => c.name)}
-          />
         </>
       )}
     </div>

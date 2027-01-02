@@ -60,7 +60,9 @@ describe('site chrome in the page language', () => {
     expect(switchTo('/panchang/delhi/', 'hi')).toBe('/hi/panchang/delhi');
     expect(switchTo('/hi/varshphal/', 'en')).toBe('/varshphal');
     expect(switchTo('/hi/meri-jeevan-pratyasha/', 'en')).toBe('/life-expectancy');
-    expect(switchTo('/gift/', 'hi')).toBe(landingPath('hi'));
+    expect(switchTo('/gift/', 'hi')).toBe('/gift/'); // no Hindi version: stays, with the note
+    expect(switchTo('/', 'hi')).toBe('/');
+    expect(switchTo('/', 'ta')).toBe('/ta');
     expect(switchTo('/hi/rashifal/', 'hi')).toBe('/hi/rashifal/');
   });
 

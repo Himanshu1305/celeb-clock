@@ -31,6 +31,8 @@ interface Props {
   monthDay: string;
   /** Names already shown in the main global list — used for deduplication */
   mainListNames: string[];
+  /** Used when the visitor's country could not be detected. */
+  defaultCountry?: string;
 }
 
 /**
@@ -41,8 +43,8 @@ interface Props {
  * Suppressed during prerender (window.__PRERENDER__ = true) so bots always
  * see the global-only HTML that matches the prerendered snapshot.
  */
-export function CountryExtrasSection({ monthDay, mainListNames }: Props) {
-  const country = useCountryCode();
+export function CountryExtrasSection({ monthDay, mainListNames, defaultCountry }: Props) {
+  const country = useCountryCode() ?? defaultCountry;
   const [extras, setExtras] = useState<CelebrityBirthdayResult[]>([]);
   const [loaded, setLoaded] = useState(false);
 

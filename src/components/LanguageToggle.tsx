@@ -19,13 +19,19 @@ export function withQuery(target: string, lang: string): string {
   return href + search;
 }
 
-/** The same page in `lang` (the page's declared translations included), else that language's home. */
+/** The same page in `lang` (the page's declared translations included), else the page itself. */
 export function switchTo(pathname: string, lang: string): string {
   if (!isUiLang(lang)) return '/';
   if (uiLangOf(pathname) === lang) return pathname;
   // Dec 2026: pages that render in the chosen language at the same address stay where they are.
   if (rendersInPlace(pathname, lang as UiLang)) return pathname;
-  return equivalentPath(pathname, lang as UiLang, true) ?? landingPath(lang as UiLang);
+  const same = equivalentPath(pathname, lang as UiLang, true);
+  if (same) return same;
+  // Jan 2027: no translation → stay on this page (the menu changes language and LangNote says the
+  // page is in English) instead of jumping somewhere else. Only the home page, and a language
+  // page with no English version, go to the chosen language's home.
+  const p = pathname.replace(/\/+$/, '') || '/';
+  return p === '/' || uiLangOf(pathname) !== 'en' ? landingPath(lang as UiLang) : pathname;
 }
 
 /**
@@ -68,7 +74,7 @@ export function LanguageToggle() {
                 lang={l.code}
                 hrefLang={l.code}
                 data-lang={l.code}
-                onClick={e => { e.preventDefault(); savePref(l.code); window.location.assign(withQuery(switchTo(here(), l.code), l.code)); }}
+                onClick={e => { e.preventDefault(); savePref(l.code); i18n.changeLanguage(l.code === 'hi' ? 'hi' : 'en'); const to = switchTo(here(), l.code); e.currentTarget.closest('details')?.removeAttribute('open'); if (to !== here()) window.location.assign(withQuery(to, l.code)); }}
                 className="block rounded px-2 py-1.5 text-sm text-brand-ink hover:bg-brand-gold/10"
               >
                 {l.native}

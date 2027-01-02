@@ -36,6 +36,7 @@ const PREF_EVENT = 'bc-lang-change';
 
 /** English-address pages that render in the visitor's language instead of showing the note. */
 const IN_PLACE: Record<string, UiLang[] | 'all'> = {
+  '/': ['hi'], // Jan 2027: the home page itself, in Hindi
   '/auth': 'all',
   '/upgrade': ['hi'],
   '/pricing': ['hi'],

@@ -14,7 +14,8 @@ vi.mock('@/context/BirthDateContext', () => ({
   BirthDateProvider: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock('@/hooks/useSavedProfile', () => ({ useSavedProfile: () => ({ profile: null }) }));
-vi.mock('@/services/BirthdaySearchService', () => ({ getRankedBirthdayCelebrities: () => Promise.resolve([]) }));
+vi.mock('@/services/BirthdaySearchService', () => ({ getNationalityCelebritiesForDate: vi.fn().mockResolvedValue([]),
+  getRankedBirthdayCelebrities: () => Promise.resolve([]) }));
 vi.mock('@/services/WikipediaImageService', () => ({ fetchCelebrityImage: () => Promise.resolve(null) }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
