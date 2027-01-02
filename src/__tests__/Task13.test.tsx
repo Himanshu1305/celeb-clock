@@ -18,9 +18,9 @@ describe('TC-I18N', () => {
   it('TC-I18N-P-06: kundali = कुंडली', () => expect((hi as any)['kundali']).toContain('कुंडली'));
   it('TC-I18N-P-07: buy_report has 199 not 299', () => { const v = (hi as any)['buy_report']; if (v) { expect(v).toContain('199'); expect(v).not.toContain('299'); } });
   it('TC-I18N-P-08: gift_report has 199 not 299', () => { const v = (hi as any)['gift_report']; if (v) { expect(v).toContain('199'); expect(v).not.toContain('299'); } });
-  it('TC-I18N-P-09: LanguageToggle renders EN + Hindi buttons', () => { render(<LanguageToggle />); const btns = document.querySelectorAll('[data-testid="language-toggle"] button'); const text = Array.from(btns).map(b => b.textContent).join(''); expect(text).toMatch(/EN|en/); expect(text).toMatch(/हि|Hindi/i); });
+  it('TC-I18N-P-09: the language menu offers English + Hindi on the home page', () => { render(<LanguageToggle />); const text = document.querySelector('[data-testid="language-menu"]')?.textContent ?? ''; expect(text).toMatch(/English/); expect(text).toMatch(/हिन्दी/); });
   it('TC-I18N-P-10: all 27 Nakshatra have Devanagari in mapping', () => { VALID_27_NAKSHATRAS.forEach(n => { expect(NAKSHATRA_DEVANAGARI[n], `Missing: ${n}`).toBeTruthy(); expect(NAKSHATRA_DEVANAGARI[n]).toMatch(/[ऀ-ॿ]/); }); });
   it('TC-I18N-P-11: all 12 Rashi have Devanagari', () => { Object.keys(RASHI_DEVANAGARI).forEach(r => expect(RASHI_DEVANAGARI[r]).toMatch(/[ऀ-ॿ]/)); });
   it('TC-I18N-N-01: Hindi no empty string values', () => { Object.entries(hi).forEach(([k, v]) => expect(v, `Empty: ${k}`).not.toBe('')); });
-  it('TC-I18N-EDGE-01: switching to Hindi stores in localStorage', () => { render(<LanguageToggle />); const btns = document.querySelectorAll('[data-testid="language-toggle"] button'); const hiBtn = btns[1]; if (hiBtn) { fireEvent.click(hiBtn); expect(localStorage.getItem('i18nextLng')).toMatch(/hi/); } });
+  it('TC-I18N-EDGE-01: switching to Hindi stores in localStorage', () => { render(<LanguageToggle />); fireEvent.click(document.querySelector('[data-lang="hi"]')!); expect(localStorage.getItem('i18nextLng')).toMatch(/hi/); expect(localStorage.getItem('bc_lang')).toBe('hi'); });
 });

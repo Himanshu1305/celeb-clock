@@ -25,7 +25,8 @@ test.describe('Batch C Kundali+Hindi Human Tester', () => {
   test('HT-C-05: language toggle shows Devanagari on click', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('[data-testid="language-toggle"]')).toBeVisible();
-    await page.locator('[data-testid="language-toggle"] button').last().click();
+    await page.locator('[data-testid="language-button"]').click();
+    await page.locator('[data-testid="language-menu"] [data-lang="hi"]').click();
     await page.waitForTimeout(600);
     expect(await page.textContent('body')).toMatch(/[ऀ-ॿ]/);
   });

@@ -1,3 +1,4 @@
+import { SiteHeader } from '@/components/central';
 import React from 'react';
 import { SEO } from '@/components/SEO';
 import { calculateDaysLived } from '@/utils/celebrityCalculations';
@@ -147,6 +148,7 @@ export function AgeDaysHoursMinutesArticle() {
       <JsonLd data={softwareSchema} />
       <JsonLd data={faqSchema} />
 
+      <div className="paj"><SiteHeader /></div>
       <main data-testid="age-in-days-article" className="min-h-screen bg-white">
         <article className="max-w-3xl mx-auto px-4 py-10">
 

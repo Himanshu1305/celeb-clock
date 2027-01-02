@@ -1,3 +1,4 @@
+import { SiteHeader } from '@/components/central';
 import { useState, useEffect, Component, type ReactNode, type ErrorInfo } from 'react';
 import { Link } from '@/components/seo/CanonicalLink';
 import { Users, Plus, Trash2, Lock, ArrowRight } from 'lucide-react';
@@ -349,6 +350,8 @@ function FamilyDashboardInner() {
 
   if (!isPremium && !isInTrial) {
     return (
+      <>
+      <div className="paj"><SiteHeader /></div>
       <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
         <SEO title="Family Longevity Dashboard | BornClock Premium" description="Compare longevity forecasts for your family." noindex={true} />
         <div className="max-w-md text-center bg-white rounded-2xl p-8 shadow-sm border border-gray-200">
@@ -361,6 +364,7 @@ function FamilyDashboardInner() {
           <p className="text-xs text-gray-400 mt-3">Included in all premium plans from ₹299/month</p>
         </div>
       </div>
+      </>
     );
   }
 

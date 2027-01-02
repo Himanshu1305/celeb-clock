@@ -3,9 +3,14 @@ import { App } from '@capacitor/app';
 import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { pdfBar } from './pdfBar';
 import { SITE, withNativeApi, type NativeRequest } from './appFetch';
 
-const PrintHtml = registerPlugin<{ print(o: { html: string; name: string }): Promise<void> }>('PrintHtml');
+const SavePdf = registerPlugin<{
+  save(o: { html: string; name: string }): Promise<{ uri: string; downloads: boolean; bytes: number }>;
+  open(o: { uri: string }): Promise<void>;
+  share(o: { uri: string }): Promise<void>;
+}>('SavePdf');
 
 // ── files: save to the app's cache, then Android's share sheet (Save to Files, WhatsApp, …) ──
 const base64 = (b: Blob) => new Promise<string>((ok, no) => {
@@ -61,7 +66,7 @@ function installDownloads(): void {
   }, true);
 }
 
-// ── print / "Save as PDF" ──
+// ── print / "Download PDF" ──
 function snapshot(doc: Document): string {
   const css = [...doc.styleSheets].map(s => {
     try { const t = [...s.cssRules].map(r => r.cssText).join('\n'); return s.media.mediaText ? `@media ${s.media.mediaText}{${t}}` : t; } catch { return ''; }
@@ -74,15 +79,27 @@ function snapshot(doc: Document): string {
     img.style.cssText = c.style.cssText; img.className = c.className;
     c.replaceWith(img);
   });
-  root.querySelectorAll('script,style,link,iframe,noscript').forEach(n => n.remove());
+  root.querySelectorAll('script,style,link,iframe,noscript,#app-pdf-bar').forEach(n => n.remove());
   const style = doc.createElement('style');
   style.textContent = css;
   (root.querySelector('head') ?? root).append(style);
   return '<!doctype html>' + root.outerHTML;
 }
+// Jan 2027: the print screen picked the home printer and then hung on "Preparing preview", so
+// every print / "Download PDF" button now saves a PDF straight into Downloads.
+let making = false;
 const printDoc = (doc: Document) => {
-  void PrintHtml.print({ html: snapshot(doc), name: doc.title || document.title || 'BornClock' })
-    .catch(e => console.error('[app] print failed', e));
+  if (making) return;
+  making = true;
+  pdfBar('busy');
+  const title = (doc.title || document.title || 'BornClock').split('|')[0].trim();
+  void SavePdf.save({ html: snapshot(doc), name: safeName(title).slice(0, 80).trim() })
+    .then(r => {
+      const share = () => void SavePdf.share(r).catch(e => console.error('[app] share failed', e));
+      pdfBar(r.downloads ? 'saved' : 'ready', { open: () => void SavePdf.open(r).catch(share), share });
+    })
+    .catch(e => { console.error('[app] PDF failed', e); pdfBar('failed'); })
+    .finally(() => { making = false; });
 };
 function installPrint(): void {
   window.print = () => printDoc(document);

@@ -12,7 +12,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        registerPlugin(PrintHtmlPlugin.class);
+        registerPlugin(SavePdfPlugin.class);
         super.onCreate(savedInstanceState);
         // Android 15+ draws apps behind the status and navigation bars. Keep the site between them
         // (and above the keyboard), so its sticky header and fixed buttons need no change.

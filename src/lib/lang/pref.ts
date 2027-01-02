@@ -96,6 +96,6 @@ export function installEnglishLinkListener(): void {
   if (typeof document === 'undefined') return;
   document.addEventListener('click', e => {
     const a = (e.target as HTMLElement | null)?.closest?.('a[hreflang="en"], a[lang="en"]');
-    if (a && !a.closest('[data-testid="language-menu"]')) savePref('en');
+    if (a && !a.closest('[data-testid="language-toggle"]')) savePref('en');
   }, true);
 }

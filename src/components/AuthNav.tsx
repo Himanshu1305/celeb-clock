@@ -56,6 +56,9 @@ export const AuthNav = () => {
     : user.email?.[0]?.toUpperCase() || 'U';
 
   return (
+    <div className="flex items-center gap-2">
+    {/* Jan 2027: signed-in readers had no language menu at all. */}
+    <LanguageToggle />
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -128,5 +131,6 @@ export const AuthNav = () => {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    </div>
   );
 };

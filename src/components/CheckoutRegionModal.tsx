@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { INDIA_STATES, taxModeFor } from '@/data/indiaStates';
 import { countries } from '@/data/countries';
 import { detectCountry } from '@/services/CountryDetectionService';
+import { IS_APP, APP_PURCHASE_MESSAGE } from '@/native/isApp';
 import { reportPrice, type Currency } from '@/lib/pricing';
 
 export interface RegionSelection {
@@ -91,6 +92,20 @@ export function CheckoutRegionModal({ open, onOpenChange, onConfirm, priceLabel,
   const regionCurrency: Currency | null = base === 'India' ? 'INR' : base === 'Outside' ? 'USD' : null;
   const priceOf = priceForCurrency ?? reportPrice;
   const shownPrice = regionCurrency ? priceOf(regionCurrency) : priceLabel;
+
+  // Google Play does not allow our website checkout inside the app, so say so at the first tap
+  // instead of asking for a state and then leaving the buyer with nothing.
+  if (IS_APP) return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md" data-testid="app-purchase-soon">
+        <DialogHeader>
+          <DialogTitle>{APP_PURCHASE_MESSAGE[lang]}</DialogTitle>
+          <DialogDescription>{lang === 'hi' ? 'आपसे कोई पैसा नहीं लिया गया है।' : 'You have not been charged.'}</DialogDescription>
+        </DialogHeader>
+        <Button onClick={() => onOpenChange(false)} className="w-full">{lang === 'hi' ? 'ठीक है' : 'OK'}</Button>
+      </DialogContent>
+    </Dialog>
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

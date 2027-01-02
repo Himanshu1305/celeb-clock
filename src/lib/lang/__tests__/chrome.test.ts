@@ -4,7 +4,7 @@ import { t, uiLangOf, menuTarget, equivalentPath, landingPath, CHROME_ROWS, CHRO
 import { NAV_CATEGORIES } from '@/components/Navigation';
 import { DEFAULT_NAV, DEFAULT_TAGLINE } from '@/components/central/SiteFooter';
 import { POPULAR_TOOLS } from '@/components/central/popularTools';
-import { switchTo } from '@/components/LanguageToggle';
+import { switchTo, languagesFor, shownLang } from '@/components/LanguageToggle';
 
 const LANGS = CHROME_LANG_ORDER as UiLang[];
 const SCRIPT: Record<string, RegExp> = {
@@ -71,5 +71,18 @@ describe('site chrome in the page language', () => {
     expect(switchTo('/sade-sati/dhanu/', 'hi')).toBe('/hi/sade-sati/dhanu');
     expect(equivalentPath('/sade-sati/dhanu/', 'hi')).toBeNull(); // menus never read the current page's tags
     document.head.innerHTML = '';
+  });
+
+  it('the language menu lists only the languages a page really has', () => {
+    const codes = (p: string) => languagesFor(p).map(l => l.code);
+    expect(codes('/age-in-seconds/')).toEqual(['en']);
+    expect(codes('/age-calculator/')).toEqual(['en', 'hi']);
+    expect(codes('/meri-umar-kitni-hai/')).toEqual(['en', 'hi']);
+    expect(codes('/rashifal/')).toEqual(['en', ...LANGS]);
+    expect(codes('/')).toEqual(['en', ...LANGS]);
+    expect(codes('/ta/')).toEqual(['en', ...LANGS]);
+    expect(languagesFor('/').find(l => l.code === 'hi')?.to).toBe('/');
+    expect(shownLang('/age-in-seconds/', 'hi')).toBe('en');
+    expect(shownLang('/', 'hi')).toBe('hi');
   });
 });

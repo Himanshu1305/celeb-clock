@@ -10,6 +10,7 @@ export const APP_PURCHASE_MESSAGE = {
   hi: 'ऐप में खरीदारी की सुविधा जल्द आ रही है।',
 } as const;
 export function appPurchaseMessage(): string {
-  const hi = typeof location !== 'undefined' && /^\/hi(\/|$)/.test(location.pathname);
+  let hi = typeof location !== 'undefined' && /^\/hi(\/|$)/.test(location.pathname);
+  try { hi = hi || localStorage.getItem('bc_lang') === 'hi'; } catch { /* the address decides */ }
   return APP_PURCHASE_MESSAGE[hi ? 'hi' : 'en'];
 }

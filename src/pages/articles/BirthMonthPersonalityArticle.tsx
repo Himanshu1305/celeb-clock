@@ -1,3 +1,4 @@
+import { SiteHeader } from '@/components/central';
 import React from 'react';
 import { SEO } from '@/components/SEO';
 import { WESTERN_ZODIAC_PROFILES } from '@/data/astrologicalData';
@@ -78,6 +79,7 @@ export function BirthMonthPersonalityArticle() {
       <JsonLd data={articleSchema} />
       <JsonLd data={faqSchema} />
 
+      <div className="paj"><SiteHeader /></div>
       <main data-testid="birth-month-personality-article" className="min-h-screen bg-white">
         <article className="max-w-3xl mx-auto px-4 py-10">
 

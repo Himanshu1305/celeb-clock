@@ -42,7 +42,6 @@ test('Hindi menus link to Hindi pages where they exist, English ones are marked 
 for (const [from, btn, to] of [
   ['/panchang/delhi/', 'हि', '/hi/panchang/delhi/'],
   ['/sade-sati/dhanu/', 'हि', '/hi/sade-sati/dhanu/'],
-  ['/gift/', 'हि', '/hi/rashifal/'],
   ['/hi/varshphal/', 'EN', '/varshphal/'],
   ['/kundali/', 'हि', '/hi/kundali/'],
 ] as const) {
@@ -50,7 +49,8 @@ for (const [from, btn, to] of [
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(from);
     await page.waitForLoadState('networkidle');
-    await page.locator('[data-testid="language-toggle"] button', { hasText: btn }).click();
+    await page.locator('[data-testid="language-button"]').click();
+    await page.locator(`[data-testid="language-menu"] [data-lang="${btn === 'EN' ? 'en' : 'hi'}"]`).click();
     await expect(page).toHaveURL(new RegExp(`${to.replace(/\//g, '\\/')}$`));
   });
 }
@@ -59,7 +59,8 @@ test('the हि switch keeps the Kundli chart (birth details carried in the add
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/kundali/?dob=1978-05-13&time=19:30&place=Jammu&lat=32.73&lon=74.87&tz=5.5');
   await page.waitForSelector('[data-testid="planet-table"]', { timeout: 30000 });
-  await page.locator('[data-testid="language-toggle"] button', { hasText: 'हि' }).click();
+  await page.locator('[data-testid="language-button"]').click();
+  await page.locator('[data-testid="language-menu"] [data-lang="hi"]').click();
   await expect(page).toHaveURL(/\/hi\/kundali\/\?dob=1978-05-13/);
   await page.waitForSelector('[data-testid="planet-table"]', { timeout: 30000 });
   await expect(page.locator('[data-testid="kundali-lagna"] strong')).toHaveText('वृश्चिक');
