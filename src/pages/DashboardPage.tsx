@@ -85,7 +85,7 @@ export default function DashboardPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Link to="/kundli/"><Button className="gap-2">Create your Kundli <ArrowRight className="h-4 w-4" /></Button></Link>
+              <Link to="/kundali/"><Button className="gap-2">Create your Kundli <ArrowRight className="h-4 w-4" /></Button></Link>
             </CardContent>
           </Card>
         )}
@@ -161,7 +161,7 @@ export default function DashboardPage() {
                   {dtb === 0 ? "It's your birthday today! 🎉" : `${dtb} day${dtb === 1 ? '' : 's'} until your next birthday.`}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <Link to="/kundli/"><Button variant="outline" size="sm">Your Kundli</Button></Link>
+                  <Link to="/kundali/"><Button variant="outline" size="sm">Your Kundli</Button></Link>
                   <Link to="/whats-ahead/"><Button variant="outline" size="sm">What's Ahead</Button></Link>
                   <Link to="/family/"><Button variant="outline" size="sm" className="gap-1.5"><Users className="h-3.5 w-3.5" /> Family</Button></Link>
                 </div>

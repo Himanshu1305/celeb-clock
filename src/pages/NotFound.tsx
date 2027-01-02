@@ -1,4 +1,5 @@
-import { useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import { RENAMED_ROUTES } from "@/lib/seo/renamedRoutes";
 import { Link } from '@/components/seo/CanonicalLink';
 import { useEffect } from "react";
 import { UtilityLayout } from "@/components/central";
@@ -7,8 +8,12 @@ const NotFound = () => {
   const location = useLocation();
 
   useEffect(() => {
-    console.warn("404: User attempted to access non-existent route:", location.pathname);
+    if (!RENAMED_ROUTES[location.pathname]) console.warn("404: User attempted to access non-existent route:", location.pathname);
   }, [location.pathname]);
+
+  // Jan 2027: a tap inside the site or app never reaches the server's redirects.
+  const renamed = RENAMED_ROUTES[location.pathname];
+  if (renamed) return <Navigate to={renamed + location.search} replace />;
 
   return (
     <UtilityLayout

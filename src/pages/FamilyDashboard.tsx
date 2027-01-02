@@ -281,7 +281,7 @@ function FamilyDashboardInner() {
   // Deep-link to a member's Kundli tool, prefilling the date (time/place entered there).
   function kundliHref(m: FamilyMemberExt): string {
     const age = m.date_of_birth ? calcAge(m.date_of_birth) : 99;
-    const base = age <= 17 ? '/child-kundli' : '/kundli';
+    const base = age <= 17 ? '/child-kundli' : '/kundali';
     return m.date_of_birth ? `${base}?dob=${encodeURIComponent(m.date_of_birth)}` : base;
   }
 
